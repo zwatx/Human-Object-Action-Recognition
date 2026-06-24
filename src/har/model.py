@@ -1,0 +1,96 @@
+"""ST-GCN (Yan et al., AAAI 2018) for skeleton-based action recognition."""
+
+import torch
+import torch.nn as nn
+
+
+class SpatialGraphConv(nn.Module):
+    def __init__(self, in_ch, out_ch, k):
+        super().__init__()
+        self.k = k
+        self.conv = nn.Conv2d(in_ch, out_ch * k, kernel_size=1)
+
+    def forward(self, x, A):
+        # x: (N, C, T, V), A: (K, V, V)
+        N, _, T, V = x.shape
+        x = self.conv(x).view(N, self.k, -1, T, V)
+        return torch.einsum("nkctv,kvw->nctw", x, A)
+
+
+class STGCNBlock(nn.Module):
+    def __init__(self, in_ch, out_ch, k, stride=1, t_kernel=9, dropout=0.5, residual=True):
+        super().__init__()
+        pad = (t_kernel - 1) // 2
+        self.gcn = SpatialGraphConv(in_ch, out_ch, k)
+        self.bn1 = nn.BatchNorm2d(out_ch)
+        self.tcn = nn.Sequential(
+            nn.ReLU(inplace=True),
+            nn.Conv2d(out_ch, out_ch, (t_kernel, 1), (stride, 1), (pad, 0)),
+            nn.BatchNorm2d(out_ch),
+            nn.Dropout(dropout),
+        )
+        if not residual:
+            self.residual = None
+        elif in_ch == out_ch and stride == 1:
+            self.residual = nn.Identity()
+        else:
+            self.residual = nn.Sequential(
+                nn.Conv2d(in_ch, out_ch, 1, (stride, 1)), nn.BatchNorm2d(out_ch)
+            )
+        self.relu = nn.ReLU(inplace=True)
+
+    def forward(self, x, A):
+        res = self.residual(x) if self.residual is not None else 0
+        x = self.tcn(self.bn1(self.gcn(x, A)))
+        return self.relu(x + res)
+
+
+class STGCN(nn.Module):
+    def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True):
+        super().__init__()
+        self.register_buffer("A", torch.tensor(A))
+        k, V, _ = A.shape
+        self.data_bn = nn.BatchNorm1d(in_channels * V)
+        cfg = [
+            (in_channels, 64, 1, False),
+            (64, 64, 1, True),
+            (64, 64, 1, True),
+            (64, 64, 1, True),
+            (64, 128, 2, True),
+            (128, 128, 1, True),
+            (128, 128, 1, True),
+            (128, 256, 2, True),
+            (256, 256, 1, True),
+            (256, 256, 1, True),
+        ]
+        self.blocks = nn.ModuleList(
+            [STGCNBlock(i, o, k, stride=s, dropout=dropout, residual=r) for i, o, s, r in cfg]
+        )
+        if edge_importance:
+            self.edge_imp = nn.ParameterList(
+                [nn.Parameter(torch.ones(A.shape)) for _ in self.blocks]
+            )
+        else:
+            self.edge_imp = [1.0] * len(self.blocks)
+        self.fc = nn.Conv2d(256, num_classes, kernel_size=1)
+
+    def forward(self, x):
+        # x: (N, C, T, V)
+        N, C, T, V = x.shape
+        x = x.permute(0, 3, 1, 2).reshape(N, V * C, T)
+        x = self.data_bn(x)
+        x = x.view(N, V, C, T).permute(0, 2, 3, 1).contiguous()
+        for block, imp in zip(self.blocks, self.edge_imp):
+            x = block(x, self.A * imp)
+        x = torch.nn.functional.adaptive_avg_pool2d(x, 1)
+        return self.fc(x).view(N, -1)
+
+    def extract_features(self, x):
+        """Pooled 256-d features before the classifier (for t-SNE etc.)."""
+        N, C, T, V = x.shape
+        x = x.permute(0, 3, 1, 2).reshape(N, V * C, T)
+        x = self.data_bn(x)
+        x = x.view(N, V, C, T).permute(0, 2, 3, 1).contiguous()
+        for block, imp in zip(self.blocks, self.edge_imp):
+            x = block(x, self.A * imp)
+        return torch.nn.functional.adaptive_avg_pool2d(x, 1).view(N, -1)
