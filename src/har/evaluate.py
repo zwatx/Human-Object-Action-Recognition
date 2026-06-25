@@ -1,0 +1,236 @@
+"""Evaluate a trained ST-GCN and produce gap-analysis visuals.
+
+Outputs (into <run>/figures and <run>/report.json):
+  - training_curves.png
+  - confusion_matrix.png
+  - per_class_metrics.png / .csv
+  - tsne_features.png
+  - expert_vs_beginner.png
+  - latency.png (clip inference latency, CPU vs MPS)
+  - online_delay.png (sliding-window recognition delay simulation)
+
+Usage: python -m har.evaluate --data data/processed --run outputs/run1
+"""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from sklearn.manifold import TSNE
+from sklearn.metrics import confusion_matrix, f1_score
+
+from .graph import Graph
+from .model import STGCN
+from .train import get_device, load_split
+
+def load_model(run, data, device):
+    parents = json.load(open(Path(data) / "parents.json"))
+    graph = Graph(parents["parents"], center=parents.get("center", 0))
+    classes = json.load(open(Path(data) / "classes.json"))
+    model = STGCN(len(classes), graph.A, in_channels=3).to(device)
+    model.load_state_dict(torch.load(Path(run) / "best.pt", map_location=device))
+    model.eval()
+    return model, classes
+
+
+def batched_forward(model, X, device, bs=64, features=False):
+    outs = []
+    with torch.no_grad():
+        for i in range(0, len(X), bs):
+            xb = X[i : i + bs].to(device)
+            o = model.extract_features(xb) if features else model(xb)
+            outs.append(o.cpu())
+    return torch.cat(outs)
+
+
+def plot_training_curves(run, fig_dir):
+    hist = json.load(open(Path(run) / "history.json"))
+    ep = [h["epoch"] for h in hist]
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+    ax[0].plot(ep, [h["train_loss"] for h in hist], label="train")
+    ax[0].plot(ep, [h["val_loss"] for h in hist], label="val")
+    ax[0].set_title("Loss"); ax[0].set_xlabel("epoch"); ax[0].legend()
+    ax[1].plot(ep, [h["train_acc"] for h in hist], label="train")
+    ax[1].plot(ep, [h["val_acc"] for h in hist], label="val")
+    ax[1].axhline(max(h["val_acc"] for h in hist), ls="--", c="gray", lw=0.8)
+    ax[1].set_title("Accuracy"); ax[1].set_xlabel("epoch"); ax[1].legend()
+    fig.tight_layout(); fig.savefig(Path(fig_dir) / "training_curves.png", dpi=130); plt.close(fig)
+
+
+def plot_confusion(y_true, y_pred, labels, fig_dir):
+    cm = confusion_matrix(y_true, y_pred, normalize="true")
+    fig, ax = plt.subplots(figsize=(9, 8))
+    im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
+    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, rotation=90, fontsize=8)
+    ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels, fontsize=8)
+    ax.set_xlabel("predicted"); ax.set_ylabel("true")
+    ax.set_title("Row-normalized confusion matrix (val)")
+    for i in range(len(labels)):
+        for j in range(len(labels)):
+            v = cm[i, j]
+            if v > 0.01:
+                ax.text(j, i, f"{v:.2f}", ha="center", va="center",
+                        color="white" if v > 0.5 else "black", fontsize=6)
+    fig.colorbar(im, fraction=0.046)
+    fig.tight_layout(); fig.savefig(Path(fig_dir) / "confusion_matrix.png", dpi=130); plt.close(fig)
+    return cm
+
+
+def plot_per_class(y_true, y_pred, labels, counts, fig_dir):
+    cm = confusion_matrix(y_true, y_pred)
+    per_acc = cm.diagonal() / cm.sum(1).clip(min=1)
+    per_f1 = f1_score(y_true, y_pred, average=None, labels=range(len(labels)))
+    order = np.argsort(per_acc)
+    fig, ax = plt.subplots(figsize=(9, 6))
+    yy = np.arange(len(labels))
+    ax.barh(yy - 0.2, per_acc[order], height=0.4, label="accuracy")
+    ax.barh(yy + 0.2, per_f1[order], height=0.4, label="F1")
+    ax.set_yticks(yy); ax.set_yticklabels([f"{labels[i]} (n={counts[i]})" for i in order], fontsize=8)
+    ax.set_xlim(0, 1); ax.legend(); ax.set_title("Per-class accuracy & F1 (val, sorted)")
+    fig.tight_layout(); fig.savefig(Path(fig_dir) / "per_class_metrics.png", dpi=130); plt.close(fig)
+    rows = [{"label": labels[i], "n": int(counts[i]), "accuracy": float(per_acc[i]), "f1": float(per_f1[i])}
+            for i in range(len(labels))]
+    return rows
+
+
+def plot_tsne(feats, y_true, labels, fig_dir):
+    emb = TSNE(n_components=2, perplexity=30, init="pca", random_state=0).fit_transform(feats)
+    fig, ax = plt.subplots(figsize=(9, 8))
+    cmap = plt.get_cmap("tab20")
+    for c in range(len(labels)):
+        m = y_true == c
+        ax.scatter(emb[m, 0], emb[m, 1], s=8, color=cmap(c % 20), label=labels[c])
+    ax.legend(fontsize=7, markerscale=1.5, ncol=2)
+    ax.set_title("t-SNE of ST-GCN features (val)")
+    fig.tight_layout(); fig.savefig(Path(fig_dir) / "tsne_features.png", dpi=130); plt.close(fig)
+
+
+def plot_expert_beginner(y_true, y_pred, meta, fig_dir):
+    exp = np.array([m["expert"] for m in meta])
+    correct = y_true == y_pred
+    acc_exp = correct[exp].mean() if exp.any() else 0.0
+    acc_beg = correct[~exp].mean() if (~exp).any() else 0.0
+    fig, ax = plt.subplots(figsize=(5, 4))
+    bars = ax.bar(["expert", "beginner"], [acc_exp, acc_beg], color=["#2a9d8f", "#e76f51"])
+    for b, v, n in zip(bars, [acc_exp, acc_beg], [exp.sum(), (~exp).sum()]):
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.01, f"{v:.3f}\n(n={n})", ha="center", fontsize=9)
+    ax.set_ylim(0, 1); ax.set_ylabel("accuracy"); ax.set_title("Accuracy by subject expertise (val)")
+    fig.tight_layout(); fig.savefig(Path(fig_dir) / "expert_vs_beginner.png", dpi=130); plt.close(fig)
+    return {"expert_acc": float(acc_exp), "beginner_acc": float(acc_beg),
+            "n_expert": int(exp.sum()), "n_beginner": int((~exp).sum())}
+
+
+def measure_latency(model, X, fig_dir):
+    results = {}
+    for dev_name in ["cpu"] + (["mps"] if torch.backends.mps.is_available() else []):
+        dev = torch.device(dev_name)
+        m = model.to(dev)
+        for bs in [1, 8, 32]:
+            xb = X[:bs].to(dev)
+            with torch.no_grad():  # warmup
+                for _ in range(3):
+                    m(xb)
+                if dev_name == "mps":
+                    torch.mps.synchronize()
+                t0 = time.time()
+                reps = 20
+                for _ in range(reps):
+                    m(xb)
+                if dev_name == "mps":
+                    torch.mps.synchronize()
+                dt = (time.time() - t0) / reps
+            results[f"{dev_name}_bs{bs}"] = {"total_ms": dt * 1e3, "per_clip_ms": dt * 1e3 / bs}
+    model.to(get_device())
+    # bar chart of per-clip latency
+    keys = list(results)
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.bar(keys, [results[k]["per_clip_ms"] for k in keys], color="#457b9d")
+    for i, k in enumerate(keys):
+        ax.text(i, results[k]["per_clip_ms"], f"{results[k]['per_clip_ms']:.1f}", ha="center", va="bottom", fontsize=8)
+    ax.set_ylabel("ms per clip"); ax.set_title("Inference latency (4 s clip, 21 joints)")
+    plt.xticks(rotation=45, ha="right")
+    fig.tight_layout(); fig.savefig(Path(fig_dir) / "latency.png", dpi=130); plt.close(fig)
+    return results
+
+
+def simulate_online_delay(model, X, y, meta, device, fig_dir, t_full=120):
+    """For each val clip, feed growing prefixes (padded to T) and record the earliest
+    fraction of the action observed before the prediction locks onto the final label."""
+    fracs = np.linspace(0.1, 1.0, 10)
+    model.eval()
+    n = min(400, len(X))  # subsample for speed
+    idx = np.random.default_rng(0).choice(len(X), n, replace=False)
+    acc_by_frac = []
+    with torch.no_grad():
+        for f in fracs:
+            k = max(4, int(t_full * f))
+            xb = X[idx].clone()
+            # zero-out (pad) frames beyond the observed prefix, then repeat last seen frame
+            for b in range(n):
+                xb[b, :, k:, :] = xb[b, :, k - 1 : k, :]
+            preds = batched_forward(model, xb, device).argmax(1).numpy()
+            acc_by_frac.append((preds == y[idx].numpy()).mean())
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(fracs * 100, acc_by_frac, "o-")
+    ax.axhline(acc_by_frac[-1], ls="--", c="gray", lw=0.8, label="full-clip acc")
+    ax.set_xlabel("% of action observed"); ax.set_ylabel("accuracy")
+    ax.set_title("Early recognition: accuracy vs. observed fraction (val)")
+    ax.legend(); ax.grid(alpha=0.3)
+    fig.tight_layout(); fig.savefig(Path(fig_dir) / "online_delay.png", dpi=130); plt.close(fig)
+    return {"fracs": fracs.tolist(), "acc": [float(a) for a in acc_by_frac]}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/processed")
+    ap.add_argument("--run", default="outputs/run1")
+    args = ap.parse_args()
+    device = get_device()
+    fig_dir = Path(args.run) / "figures"
+    fig_dir.mkdir(parents=True, exist_ok=True)
+
+    model, classes = load_model(args.run, args.data, device)
+    labels = [c["label"] for c in classes]
+    Xva, yva = load_split(args.data, "val")
+    meta = json.load(open(Path(args.data) / "val_meta.json"))
+
+    logits = batched_forward(model, Xva, device)
+    y_pred = logits.argmax(1).numpy()
+    y_true = yva.numpy()
+    np.savez(Path(args.run) / "val_preds.npz", y_true=y_true, y_pred=y_pred, logits=logits.numpy())
+    counts = np.bincount(y_true, minlength=len(labels))
+    overall_acc = float((y_pred == y_true).mean())
+    macro_f1 = float(f1_score(y_true, y_pred, average="macro"))
+    print(f"val accuracy {overall_acc:.4f}  macro-F1 {macro_f1:.4f}")
+
+    plot_training_curves(args.run, fig_dir)
+    plot_confusion(y_true, y_pred, labels, fig_dir)
+    per_class = plot_per_class(y_true, y_pred, labels, counts, fig_dir)
+    exp_beg = plot_expert_beginner(y_true, y_pred, meta, fig_dir)
+    report = {
+        "val_accuracy": overall_acc,
+        "macro_f1": macro_f1,
+        "per_class": per_class,
+        "expert_vs_beginner": exp_beg,
+    }
+    feats = batched_forward(model, Xva, device, features=True).numpy()
+    plot_tsne(feats, y_true, labels, fig_dir)
+    latency = measure_latency(model, Xva, fig_dir)
+    online = simulate_online_delay(model, Xva, yva, meta, device, fig_dir)
+    report["latency"] = latency
+    report["online_delay"] = online
+    json.dump(report, open(Path(args.run) / "report.json", "w"), indent=2)
+    print("wrote figures to", fig_dir)
+    print("latency (per clip):", {k: round(v["per_clip_ms"], 1) for k, v in latency.items()})
+
+
+if __name__ == "__main__":
+    main()
