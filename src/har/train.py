@@ -1,0 +1,129 @@
+"""Train ST-GCN on preprocessed InHARD tensors.
+
+Usage: python -m har.train --data data/processed --out outputs/run1
+"""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, TensorDataset
+
+from .graph import Graph
+from .model import STGCN
+
+
+def get_device():
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def load_split(data_dir, split):
+    z = np.load(Path(data_dir) / f"{split}.npz")
+    return torch.from_numpy(z["X"]), torch.from_numpy(z["y"])
+
+
+def evaluate(model, loader, device):
+    model.eval()
+    correct, total, loss_sum = 0, 0, 0.0
+    preds, targets = [], []
+    crit = torch.nn.CrossEntropyLoss(reduction="sum")
+    with torch.no_grad():
+        for X, y in loader:
+            X, y = X.to(device), y.to(device)
+            logits = model(X)
+            loss_sum += crit(logits, y).item()
+            p = logits.argmax(1)
+            correct += (p == y).sum().item()
+            total += y.numel()
+            preds.append(p.cpu())
+            targets.append(y.cpu())
+    return correct / total, loss_sum / total, torch.cat(preds).numpy(), torch.cat(targets).numpy()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/processed")
+    ap.add_argument("--out", default="outputs/run1")
+    ap.add_argument("--parents-json", default=None)
+    ap.add_argument("--epochs", type=int, default=60)
+    ap.add_argument("--batch-size", type=int, default=32)
+    ap.add_argument("--lr", type=float, default=0.05)
+    ap.add_argument("--weight-decay", type=float, default=1e-4)
+    ap.add_argument("--seed", type=int, default=0)
+    args = ap.parse_args()
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    if args.parents_json is None:
+        args.parents_json = str(Path(args.data) / "parents.json")
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "config.json", "w") as f:
+        json.dump(vars(args), f, indent=2)
+    device = get_device()
+    print("device:", device)
+
+    Xtr, ytr = load_split(args.data, "train")
+    Xva, yva = load_split(args.data, "val")
+    num_classes = int(max(ytr.max(), yva.max())) + 1
+    print(f"train {tuple(Xtr.shape)}  val {tuple(Xva.shape)}  classes {num_classes}")
+
+    parents = json.load(open(args.parents_json))
+    graph = Graph(parents["parents"], center=parents.get("center", 0))
+
+    gen = torch.Generator().manual_seed(args.seed)
+    train_loader = DataLoader(TensorDataset(Xtr, ytr), batch_size=args.batch_size, shuffle=True, generator=gen)
+    val_loader = DataLoader(TensorDataset(Xva, yva), batch_size=args.batch_size)
+
+    model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1]).to(device)
+    opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
+    crit = torch.nn.CrossEntropyLoss()
+
+    history, best_acc = [], 0.0
+    for epoch in range(args.epochs):
+        model.train()
+        t0 = time.time()
+        loss_sum, correct, total = 0.0, 0, 0
+        for X, y in train_loader:
+            X, y = X.to(device), y.to(device)
+            opt.zero_grad()
+            logits = model(X)
+            loss = crit(logits, y)
+            loss.backward()
+            opt.step()
+            loss_sum += loss.item() * y.numel()
+            correct += (logits.argmax(1) == y).sum().item()
+            total += y.numel()
+        sched.step()
+        val_acc, val_loss, _, _ = evaluate(model, val_loader, device)
+        row = {
+            "epoch": epoch,
+            "train_loss": loss_sum / total,
+            "train_acc": correct / total,
+            "val_loss": val_loss,
+            "val_acc": val_acc,
+            "lr": sched.get_last_lr()[0],
+            "sec": time.time() - t0,
+        }
+        history.append(row)
+        if val_acc > best_acc:
+            best_acc = val_acc
+            torch.save(model.state_dict(), out / "best.pt")
+        print(
+            f"epoch {epoch:3d}  train_loss {row['train_loss']:.3f} acc {row['train_acc']:.3f}"
+            f"  val_loss {val_loss:.3f} acc {val_acc:.3f}  best {best_acc:.3f}  {row['sec']:.1f}s"
+        )
+        with open(out / "history.json", "w") as f:
+            json.dump(history, f)
+    torch.save(model.state_dict(), out / "last.pt")
+    print("best val acc:", best_acc)
+
+
+if __name__ == "__main__":
+    main()
