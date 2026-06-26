@@ -97,3 +97,17 @@
     "fix" is statistically provable on InHARD alone. Fixing the split and pooling the take/put-X pairs is Phase&nbsp;0.
   </div>
 
+  <h2><span class="n">§2</span>The approach families, honestly judged</h2>
+  
+    <div class="card v-secondary">
+      <div class="card-head">
+        <h3>Modern skeleton-only backbones (CTR-GCN, ST-GCN++, BlockGCN, SkateFormer, ProtoGCN, HD-GCN)</h3>
+        <span class="verdict-tag v-secondary">SECONDARY</span>
+      </div>
+      <p class="what">Swap vanilla ST-GCN for a dynamic-topology GCN or spatio-temporal transformer, typically with joint+bone+velocity multi-stream ensembling.</p>
+      <div class="proscons">
+        <div><h4>Pros</h4><ul><li>Pure-PyTorch/MPS-clean for CTR-GCN, ST-GCN++, SkateFormer (your current pipeline is already clean einsum+Conv2d, so a drop-in swap is low-risk).</li><li>Multi-stream (joint+bone+velocity) is the single biggest cheap, MPS-safe win in the whole digest — historically +2-4 pts and directly helps rare-class macro-F1.</li><li>Reuses your existing 21-joint/4s/30Hz pipeline almost unchanged; bone/velocity streams are trivial to compute.</li></ul></div>
+        <div><h4>Cons</h4><ul><li>ZERO expected effect on Gap 1: ProtoGCN&#x27;s own wins are motion-different pairs (&#x27;writing vs typing&#x27;), never object-different identical motions — cannot touch the 67% confusion.</li><li>NTU deltas are ~1.4 pts across the whole modern family and are undetectable on your 1,501-clip val set (1 pt ≈ 15 clips, within seed noise).</li><li>Pretrained weights don&#x27;t transfer: every repo hardcodes NTU 25-joint / H36M 17-joint topology; SkateFormer&#x27;s partitions and MotionBERT&#x27;s joints need surgery for your 21 Perception-Neuron layout, forfeiting the small-data advantage.</li><li>InfoGCN (Apex/CUDA) and Shift-GCN (custom CUDA kernel) are hard MPS blockers; ProtoGCN drags in PYSKL/mmcv (painful Apple-Silicon install).</li></ul></div>
+      </div>
+      <p class="verdict"><strong>Verdict.</strong> SECONDARY. Do the cheap version only: add bone+velocity streams and/or the ST-GCN++ training recipe as a 1-2 day control. Do NOT spend weeks porting a transformer — it targets the wrong gap and the gain is statistically invisible on InHARD.</p>
+    </div>
