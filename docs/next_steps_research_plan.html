@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRC Action Recognition — Roadmap from the Skeleton Baseline</title>
+<style>
+  :root {
+    --ink:#1a1a1f; --muted:#5c6070; --line:#e2e3ea; --bg:#fbfbfd; --card:#fff;
+    --accent:#2f5fe0; --primary:#0f9d6b; --reject:#d1493f; --secondary:#c98a1e;
+    --chip:#eef1fb;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:960px; margin:0 auto; padding:48px 24px 96px; }
+  header.top { border-bottom:2px solid var(--ink); padding-bottom:20px; margin-bottom:8px; }
+  .kicker { text-transform:uppercase; letter-spacing:.14em; font-size:12px; color:var(--muted); font-weight:600; }
+  h1 { font-size:30px; line-height:1.2; margin:8px 0 6px; letter-spacing:-.02em; }
+  .sub { color:var(--muted); font-size:15px; }
+  .provenance { font-size:12.5px; color:var(--muted); margin-top:14px; padding:8px 12px; background:var(--chip); border-radius:8px; }
+  h2 { font-size:21px; margin:44px 0 14px; padding-top:10px; letter-spacing:-.01em; }
+  h2 .n { color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px; }
+  .tldr { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:10px; padding:18px 22px; font-size:15.5px; }
+  .tldr .rec { margin-top:14px; padding-top:14px; border-top:1px dashed var(--line); }
+  .callout { background:#fff6f4; border:1px solid #f3cfc9; border-left:4px solid var(--reject);
+    border-radius:10px; padding:14px 18px; margin:18px 0; font-size:14.5px; }
+  .callout strong { color:var(--reject); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:14px 0;
+    border-left:4px solid var(--secondary); }
+  .card.v-primary { border-left-color:var(--primary); }
+  .card.v-reject { border-left-color:var(--reject); }
+  .card.v-secondary { border-left-color:var(--secondary); }
+  .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .card h3 { font-size:17px; margin:0 0 4px; }
+  .verdict-tag { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+    padding:4px 9px; border-radius:99px; white-space:nowrap; }
+  .verdict-tag.v-primary { background:#e3f6ee; color:#0b7a53; }
+  .verdict-tag.v-reject { background:#fbe7e5; color:#b23a30; }
+  .verdict-tag.v-secondary { background:#fbf1dc; color:#9a6a12; }
+  .what { color:var(--muted); font-size:14.5px; margin:.2em 0 .8em; }
+  .proscons { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin:6px 0; }
+  .proscons h4 { margin:0 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .proscons ul { margin:0; padding-left:18px; font-size:13.8px; }
+  .proscons li { margin:4px 0; }
+  .verdict { font-size:14px; margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line); }
+  table.cmp { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0; }
+  table.cmp th { text-align:left; background:var(--ink); color:#fff; padding:9px 10px; font-weight:600; font-size:12px; }
+  table.cmp td { padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.cmp tr:nth-child(even) td { background:#f6f7fb; }
+  .dsname a, .refs a { color:var(--accent); text-decoration:none; }
+  .dsname a:hover, .refs a:hover { text-decoration:underline; }
+  .phase { display:flex; gap:16px; margin:0 0 10px; }
+  .phase-num { flex:0 0 34px; height:34px; border-radius:99px; background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; margin-top:2px; }
+  .phase-body { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; flex:1; }
+  .phase-body h3 { margin:0 0 4px; font-size:16px; }
+  .phase-body .goal { color:var(--muted); font-size:14px; margin:.1em 0 .6em; }
+  .phase-body ul { margin:.3em 0; padding-left:18px; font-size:13.8px; }
+  .phase-body .deliv, .phase-body .risk { font-size:13px; margin:6px 0 0; }
+  .phase-body .deliv { color:#0b7a53; } .phase-body .risk { color:#9a6a12; }
+  .cols2 { columns:2; column-gap:28px; font-size:14px; }
+  .cols2 li { break-inside:avoid; margin-bottom:8px; }
+  ul.plain { padding-left:20px; }
+  details.strat { border:1px solid var(--line); border-radius:10px; padding:6px 16px; margin:10px 0; background:var(--card); }
+  details.strat summary { cursor:pointer; font-weight:600; font-size:14.5px; padding:6px 0; }
+  details.strat h4 { margin:12px 0 2px; font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  details.strat ul { font-size:13.6px; margin:.2em 0; }
+  .refs ol { font-size:13.5px; padding-left:22px; }
+  .refs li { margin:6px 0; }
+  .note { color:var(--muted); font-size:12.5px; }
+  footer { margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+  @media (max-width:680px) { .proscons,.cols2 { grid-template-columns:1fr; columns:1; } table.cmp { font-size:12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">HRC · Fine-grained Human–Object–Action Recognition</div>
+    <h1>From the Skeleton Baseline: What to Build Next</h1>
+    <div class="sub">A research &amp; strategy plan for the InHARD action-recognition project — skeleton vs. RGB vs. third options, honestly weighed against the M3&nbsp;Max / MPS, small-data, and real-time constraints.</div>
+    <div class="provenance">Synthesized from a 19-agent research workflow (14 parallel web-research agents → 3 strategy lenses + red-team on Fable&nbsp;5 → lead-architect synthesis); ~836k tokens, 22 tool calls.</div>
+  </header>
+
+  <h2><span class="n">§1</span>Bottom line</h2>
+  <div class="tldr">
+    Skeleton vs RGB is a false binary — the answer is &quot;keep skeleton as the backbone, add an RGB-appearance object cue, and fix evaluation first.&quot; Verified against your files: the dominant error (Take subsystem→Take component 67%) is object-identity confusion that is information-theoretically absent from 21 mocap joints, so no skeleton architecture (CTR-GCN, SkateFormer, ProtoGCN) can fix it — only an appearance/object modality can. But two facts constrain everything: (1) your &quot;official cross-recording split&quot; overlaps 8/9 val subjects with train (only P02 is unseen) and is single-room/single-rig, so any RGB gain will be partly subject-appearance and scene-state leakage unless you build a cross-subject split; and (2) the flagship class has n=12 val / n=27 train clips, so one clip = 8.3 accuracy points and no per-class &quot;fix&quot; is statistically provable on InHARD. The decisive path is therefore: fix the split + adopt pooled take/put-X pair metrics, harvest the FREE wins InHARD fully supports (class-balanced control, a progress/action-state head from segment boundaries, a true continuous-stream eval harness), then add a feature-level hand-crop object embedding (NOT optical flow, NOT geometric object-nodes which need absent camera calibration), and develop/validate the object-fusion method on IKEA ASM (which has boxes + per-part IDs + statistical power) before demonstrating transfer to InHARD as the HRC result. Reproducing Xiong&#x27;s optical-flow two-stream is the one clearly wrong move: flow discards the appearance that identifies the object and has no real-time MPS path.
+    <div class="rec"><strong>Recommended path.</strong> Adopt a staged &quot;skeleton-first, object-aware, state-aware, evaluation-honest&quot; plan and explicitly REJECT optical flow. Concretely: (Phase 0, days) fix the evaluation before touching any model — build a strict cross-subject split alongside the official one (your official split overlaps 8/9 val subjects with train; only P02 is unseen), report a POOLED take/put-X object-identity confusion metric (val n≈360 across pairs, vs n=12 per-class), and run ≥3 seeds. (Phase 1, ~1 week) harvest the free InHARD-supported wins: class-balanced training as a pre-registered CONTROL (it quantifies how much of Gap 1 is imbalance, it is NOT a fix), a ProgressNet-style action-state head from segment boundaries (the one north-star axis fully supported today), and a continuous-stream eval harness so early-recognition numbers become interpretable. (Phase 2, ~2 weeks) do the legibility go/no-go: download one recording&#x27;s RGB (or a public sample), crop the 3-view mosaic, and confirm a human can distinguish subsystem/component in the hand region — if not, the object claim moves to IKEA ASM immediately. (Phase 3) add the calibration-free object cue: a frozen CLIP/DINOv2 hand-crop embedding fused at feature level into the ST-GCN, weakly supervised by the object names already present in your 102 fine-grained action strings — no camera calibration, no box annotation to first result. (Phase 4) develop and STATISTICALLY validate the object-fusion architecture on IKEA ASM (which has boxes, per-part instance IDs, near-identical third-person geometry, and hundreds-to-thousands of samples per verb-object class), then demonstrate transfer to InHARD as the HRC-domain result. This beats the alternatives because: it attacks the actual dominant error (object identity) with the only modality that carries it, without wasting weeks on skeleton-transformer porting that cannot move the 67% confusion; it avoids optical flow (wrong modality, no MPS real-time path); it sidesteps the two unpriced prerequisites (absent calibration, absent boxes) that block the digest&#x27;s &quot;top pick&quot; geometric object-node methods on InHARD; it delivers the action-state and early-recognition north-star axes from data you already have; and it puts the flagship publishable claim on a dataset that can actually support it statistically. Everything stays on the M3 Max/MPS with pure-PyTorch components; the only CUDA temptations (InfoGCN-Apex, Shift-GCN, official Grounding-DINO/RT-DETR/RLIPv2, Mamba, 100DOH) are explicitly excluded.</div>
+  </div>
+
+  <div class="callout">
+    <strong>Before any modeling — the evaluation is optimistic.</strong> The current "official" split is
+    <em>cross-recording, not cross-subject</em>: 8 of 9 validation subjects also appear in training (only P02 is unseen),
+    and the worst "object confusion" class (<em>Take subsystem</em>, 8.3% accuracy) has just 12 val / 27 train clips —
+    one clip is worth 8 accuracy points. So the 82.7% / 0.711 headline overstates generalization, and no per-class
+    "fix" is statistically provable on InHARD alone. Fixing the split and pooling the take/put-X pairs is Phase&nbsp;0.
+  </div>
+
