@@ -123,3 +123,15 @@
       </div>
       <p class="verdict"><strong>Verdict.</strong> PRIMARY for Gap 1, but sequence it: start with the calibration-free feature-level hand-crop CLIP/DINOv2 embedding fused into ST-GCN; reserve heavy RGBPose-Conv3D/PoseC3D-object-heatmap for after IKEA ASM validation. Verify part legibility and build a cross-subject split before trusting any number.</p>
     </div>
+    <div class="card v-reject">
+      <div class="card-head">
+        <h3>Optical-flow two-stream (reproducing Xiong et al. 2020)</h3>
+        <span class="verdict-tag v-reject">REJECT</span>
+      </div>
+      <p class="what">Spatial RGB CNN + temporal optical-flow CNN, late-fused, as in the reference paper.</p>
+      <div class="proscons">
+        <div><h4>Pros</h4><ul><li>Is a named reference paper on file, so reproducing it is an obvious-seeming baseline.</li><li>The RGB spatial half does carry appearance and could help object identity.</li></ul></div>
+        <div><h4>Cons</h4><ul><li>Optical flow discards appearance by construction — &#x27;take subsystem&#x27; and &#x27;take component&#x27; are identical in flow, exactly as in skeleton. It attacks the wrong error mode.</li><li>No real-time MPS path: RAFT/SEA-RAFT all-pairs correlation is CUDA-only; on MPS it falls to CPU and is nowhere near 30Hz.</li><li>MARS-style evidence shows flow adds only ~0.1-1 pt over a good RGB model even where it helps — not worth a CUDA-shaped dependency.</li></ul></div>
+      </div>
+      <p class="verdict"><strong>Verdict.</strong> REJECT. Cite Xiong as motivation, not a blueprint. Replace &#x27;reproduce two-stream&#x27; with &#x27;skeleton + RGB-appearance fusion.&#x27; Flow is the single clearest dead end for this project.</p>
+    </div>
