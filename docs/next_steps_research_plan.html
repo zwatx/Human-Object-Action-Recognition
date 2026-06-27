@@ -111,3 +111,15 @@
       </div>
       <p class="verdict"><strong>Verdict.</strong> SECONDARY. Do the cheap version only: add bone+velocity streams and/or the ST-GCN++ training recipe as a 1-2 day control. Do NOT spend weeks porting a transformer — it targets the wrong gap and the gain is statistically invisible on InHARD.</p>
     </div>
+    <div class="card v-primary">
+      <div class="card-head">
+        <h3>RGB video backbones + skeleton fusion (RGBPose-Conv3D, PoseC3D, X3D, MViTv2, VideoMAE, CLIP-adapters)</h3>
+        <span class="verdict-tag v-primary">PRIMARY for Gap 1</span>
+      </div>
+      <p class="what">Add an RGB stream — either a full video backbone, a heatmap 3D-CNN with object channels, or a frozen CLIP/DINOv2 hand-crop embedding — fused with the skeleton.</p>
+      <div class="proscons">
+        <div><h4>Pros</h4><ul><li>This is the ONLY family that can see &#x27;which object,&#x27; the direct fix for the dominant 67% confusion. RGBPose-Conv3D lifts NTU pose-only 92.9→96.6 fused; Assembly101 proves the division of labor (pose wins verbs 65.7 vs 59.0, video wins nouns).</li><li>Feature-level hand-crop object embedding (CLIP/DINOv2, frozen) needs NO camera calibration and NO box annotation to a first result — the InHARD-feasible variant.</li><li>Object-as-heatmap PoseC3D gave the largest documented assembly gain anywhere (+17 mAcc IKEA ASM with GT boxes); PoseC3D Conv3d is MPS-accelerated since PyTorch 2.3.</li></ul></div>
+        <div><h4>Cons</h4><ul><li>Gated on the un-downloaded ~50GB RGB (12-part 7z, ~100GB transient disk) and on cropping the 3-view mosaic — a multi-hour ffmpeg pipeline before any experiment.</li><li>LEAKAGE: on your 8/9-subject-overlap split an RGB net can shortcut via worker appearance (full mocap suit) or visible assembly-scene state rather than the held object — gains won&#x27;t survive a cross-subject re-split.</li><li>Low-res webcam mosaic may not render tiny parts (screw, fixture-key) legibly at ±45°/overhead — a human-legibility check is a mandatory go/no-go before any annotation.</li><li>Geometric object-node/heatmap-painting variants (ST-VGCN, joint+object heatmaps) assume a common coordinate frame; InHARD ships NO camera calibration and 3D world-space mocap, so they need calibration or 2D-pose re-extraction first.</li></ul></div>
+      </div>
+      <p class="verdict"><strong>Verdict.</strong> PRIMARY for Gap 1, but sequence it: start with the calibration-free feature-level hand-crop CLIP/DINOv2 embedding fused into ST-GCN; reserve heavy RGBPose-Conv3D/PoseC3D-object-heatmap for after IKEA ASM validation. Verify part legibility and build a cross-subject split before trusting any number.</p>
+    </div>
