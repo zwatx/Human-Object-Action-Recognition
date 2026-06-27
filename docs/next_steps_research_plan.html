@@ -135,3 +135,15 @@
       </div>
       <p class="verdict"><strong>Verdict.</strong> REJECT. Cite Xiong as motivation, not a blueprint. Replace &#x27;reproduce two-stream&#x27; with &#x27;skeleton + RGB-appearance fusion.&#x27; Flow is the single clearest dead end for this project.</p>
     </div>
+    <div class="card v-primary">
+      <div class="card-head">
+        <h3>Object detection + skeleton fusion (YOLO object stream, ST-VGCN object-nodes, object-as-joints)</h3>
+        <span class="verdict-tag v-primary">STRONG but staged</span>
+      </div>
+      <p class="what">Detect the held part per frame (YOLO/RF-DETR), track it (ByteTrack), and inject object identity into the skeleton — as extra graph nodes (geometric) or as a feature embedding.</p>
+      <div class="proscons">
+        <div><h4>Pros</h4><ul><li>Directly encodes &#x27;which object&#x27;; the object-as-joints recipe gave +19 mAcc (GT) / +10.4 (predicted) on IKEA ASM.</li><li>Ultralytics YOLO11 is the only fully MPS-native detector (device=&#x27;mps&#x27;, ~50 FPS on M-series); ByteTrack is pure-Python, zero MPS risk.</li><li>Interpretable and safety-auditable (explicit object node/label the robot can reason over).</li></ul></div>
+        <div><h4>Cons</h4><ul><li>Geometric injection (object-as-joint) needs joints and boxes in a common frame — impossible on InHARD without camera calibration (absent) or abandoning the mocap skeleton for 2D pose.</li><li>Annotation is the true critical path: InHARD has zero boxes; parts are small on low-res mosaic webcams and the worker wears a mocap suit (domain gap for pretrained detectors/CLIP).</li><li>Open-vocab auto-labelers (Grounding DINO, YOLO-World) are weakest on exactly the near-identical subsystem/component pairs you need — &#x27;few thousand boxes, days&#x27; assumes the easy classes.</li><li>Official Grounding DINO/RT-DETR/Deformable-DETR/RLIPv2 compile CUDA MSDeformAttn; only the HuggingFace pure-PyTorch ports are MPS-safe.</li></ul></div>
+      </div>
+      <p class="verdict"><strong>Verdict.</strong> STRONG but staged. Use the calibration-free version: per-frame hand-crop object embedding weakly supervised by the object names ALREADY in your 102 fine-grained action strings — zero box annotation to first result. Full YOLO+box-annotation route belongs on IKEA ASM (boxes exist) first, then transfer.</p>
+    </div>
