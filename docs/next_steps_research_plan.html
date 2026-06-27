@@ -147,3 +147,64 @@
       </div>
       <p class="verdict"><strong>Verdict.</strong> STRONG but staged. Use the calibration-free version: per-frame hand-crop object embedding weakly supervised by the object names ALREADY in your 102 fine-grained action strings — zero box annotation to first result. Full YOLO+box-annotation route belongs on IKEA ASM (boxes exist) first, then transfer.</p>
     </div>
+    <div class="card v-primary">
+      <div class="card-head">
+        <h3>Action-state / temporal segmentation + progress (ProgressNet head, MS-TCN++/ASFormer, OnlineTAS, assembly-state reasoning)</h3>
+        <span class="verdict-tag v-primary">PRIMARY and IMMEDIATE</span>
+      </div>
+      <p class="what">Move from clip classification to dense untrimmed segmentation with a per-frame progress head (starting/ongoing/near-complete/done) plus a logic/HMM assembly-state tracker.</p>
+      <div class="proscons">
+        <div><h4>Pros</h4><ul><li>Delivers the &#x27;action STATE&#x27; half of your north star from data you ALREADY have: segment start/end times in InHARD.csv and the .anvil files give free per-frame progress targets (0→1) — zero annotation.</li><li>MS-TCN++/ASFormer are ~1M-param pure-PyTorch, the safest MPS bet; OnlineTAS gives the causal/streaming variant for HRC.</li><li>Assembly-state reasoning (logic/HMM with duration modeling, RO-MAN 2026) is CPU-light and turns noisy per-clip predictions into a stable, robot-actionable progress signal.</li></ul></div>
+        <div><h4>Cons</h4><ul><li>Segmentation architecture is feature-agnostic: on skeleton features it inherits object-blindness; object identity still comes from the RGB/object stream, not the TAS head.</li><li>Noisy InHARD segment boundaries produce noisy near-complete/done labels — validate boundary quality first.</li><li>Published TAS numbers are RGB-I3D on 50Salads/Breakfast; they rank methods but don&#x27;t transfer to skeleton InHARD.</li></ul></div>
+      </div>
+      <p class="verdict"><strong>Verdict.</strong> PRIMARY and IMMEDIATE. This is the highest-ROI north-star axis that InHARD fully supports today, is pure-PyTorch/MPS-safe, and is ~days of work. Build the progress head and the continuous-stream eval harness before any RGB download.</p>
+    </div>
+    <div class="card v-secondary">
+      <div class="card-head">
+        <h3>Early/online recognition heads (OadTR, TeSTra, RULSTM, LSTR, InfoGCN++)</h3>
+        <span class="verdict-tag v-secondary">SECONDARY</span>
+      </div>
+      <p class="what">Lightweight causal transformers/recurrent heads over per-frame features that emit a label + anticipation every frame instead of after the full clip.</p>
+      <div class="proscons">
+        <div><h4>Pros</h4><ul><li>Directly targets Gap 2; runs over cached skeleton features in ms — Furnari&#x27;s runtime-charged streaming protocol tends to REWARD exactly these lightweight, MPS-deployable models.</li><li>Object identity is visible early in the reach/grasp phase, so an object-aware feature stream should improve early recognition disproportionately — a strong, testable HRC claim.</li></ul></div>
+        <div><h4>Cons</h4><ul><li>Your &#x27;80% at 60% observed&#x27; curve is a prefix-masking simulation on SEGMENTED clips (confirmed in your gap analysis line 43); with median action 1.92s inside a 4s window it partly masks padding, not the action — it is not a deployment number.</li><li>Honest evaluation requires a continuous-stream harness (sliding window over the Online BVH + .anvil timeline, background/no-action class, onset-latency metric) that changes the task and must be built first.</li><li>OAD methods are tuned on hours of untrimmed video; InHARD offers 38 recordings (~9 min each) — small for training a memory transformer.</li></ul></div>
+      </div>
+      <p class="verdict"><strong>Verdict.</strong> SECONDARY, and blocked on infrastructure: build the continuous-stream eval harness FIRST, then bolt on a lightweight causal head. Stop quoting the prefix-masking curve as a real-time result.</p>
+    </div>
+    <div class="card v-secondary">
+      <div class="card-head">
+        <h3>HOI detection &amp; Video-LLM / open-vocab (QPIC/UPT/HOICLIP, Qwen2.5-VL, ViFi-CLIP)</h3>
+        <span class="verdict-tag v-secondary">OFFLINE-ONLY</span>
+      </div>
+      <p class="what">Image/video human-object-interaction transformers, or a video-LLM/CLIP recognizer, to name &#x27;who does what with which object.&#x27;</p>
+      <div class="proscons">
+        <div><h4>Pros</h4><ul><li>Conceptually the closest to &#x27;who-what-which-object&#x27;; UPT/HOICLIP are MPS-feasible (no deformable-attention CUDA) and CLIP-text prompting could express your object vocabulary.</li><li>Video-LLMs are useful OFFLINE for auto-labeling hard cases and for the fine-grained-label QA.</li></ul></div>
+        <div><h4>Cons</h4><ul><li>Video-LLMs are seconds/query even via MLX — 3 orders of magnitude over your 3.3ms budget; unusable in the live loop and documented to fail on assembly-part identity (LEGO Co-builder) and fine-grained temporal state (TemporalBench ~31-38% vs 89.7% human).</li><li>&#x27;subsystem/component/LARD fixture key&#x27; are project jargon with no pretraining grounding; zero-shot won&#x27;t separate the exact pairs you care about, and pseudo-label errors concentrate on the rare visually-similar parts.</li><li>Image-HOI SOTA is only ~35-45 mAP; InHARD has no HOI-triplet labels, so any of these needs new box+verb annotation.</li></ul></div>
+      </div>
+      <p class="verdict"><strong>Verdict.</strong> OFFLINE-ONLY, DESCOPED. Use a bounded ≤100-clip pre-cropped Qwen2.5-VL probe to test whether it can even name the held part before considering any auto-labeling. Never on the real-time or critical path.</p>
+    </div>
+
+  <h2><span class="n">§3</span>Side-by-side comparison</h2>
+  <table class="cmp"><thead><tr><th>Approach</th><th>Fine-grained fit</th><th>Accuracy ceiling</th><th>M3 Max / MPS</th><th>Data need</th><th>Real-time / online</th><th>Maturity</th></tr></thead><tbody><tr><td>Cheap skeleton upgrade (bone+velocity multi-stream, ST-GCN++)</td><td>None on object identity; small lift on motion classes</td><td>+2-4 pts NTU-scale; statistically invisible on InHARD val</td><td>MPS-clean, pure PyTorch, drop-in on current pipeline</td><td>None (recompute streams from existing skeleton)</td><td>Excellent (~3ms/clip unchanged)</td><td>Very high (PYSKL configs/weights; your code already this class)</td></tr><tr><td>Skeleton + feature-level RGB hand-crop embedding (frozen CLIP/DINOv2)</td><td>Directly attacks &#x27;which object&#x27;; no calibration needed</td><td>Unprovable on n=12; use pooled take/put-X pairs + IKEA ASM</td><td>MPS-safe (frozen ViT-B + concat); no CUDA ops</td><td>~50GB RGB download + mosaic crop; weak labels free from action strings</td><td>Good (frozen-encoder crop inference; detector-free)</td><td>Medium (build-it-yourself from HF CLIP + your ST-GCN)</td></tr><tr><td>Optical-flow two-stream (Xiong 2020)</td><td>None — flow discards the appearance that identifies objects</td><td>~0.1-1 pt over good RGB even where useful</td><td>BLOCKED — RAFT correlation CUDA-only, CPU-fallback on MPS</td><td>50GB RGB + expensive flow precompute</td><td>Poor (flow not real-time on MPS)</td><td>Legacy; no InHARD repo, reference paywalled</td></tr><tr><td>YOLO object stream + object-as-joints (geometric)</td><td>Strong in principle (+19/+10 mAcc IKEA ASM)</td><td>Blocked on InHARD (no calibration; boxes must be annotated)</td><td>YOLO11 MPS-native; ByteTrack pure-Python</td><td>Camera calibration (ABSENT) + thousands of boxes</td><td>Moderate (per-frame detector tens of ms; can subsample)</td><td>High components, but geometric fusion infeasible on InHARD as-is</td></tr><tr><td>Progress head + assembly-state reasoning (ProgressNet + logic/HMM)</td><td>Delivers action-STATE axis (starting/ongoing/near-complete/done)</td><td>State accuracy target &gt;75%; labels derived from boundaries</td><td>MPS-trivial (small head) / CPU-light (state tracker)</td><td>NONE — free from segment boundaries + .anvil</td><td>Excellent (online by construction)</td><td>Medium (reimplement ~50-line head + tracker)</td></tr><tr><td>Online/early head (OadTR/TeSTra) + continuous-stream eval</td><td>Improves WHEN, not which-object</td><td>Only interpretable after continuous harness is built</td><td>MPS-safe lightweight feature-heads</td><td>Continuous BVH+.anvil timeline (have it); background class needed</td><td>Best-in-class for early recognition</td><td>Medium; harness is the real work</td></tr><tr><td>PoseC3D object-heatmap / RGBPose-Conv3D fusion</td><td>Highest (object channels); +17 mAcc IKEA ASM GT</td><td>Needs calibration/2D-pose + GT boxes for headline; ~half with predicted</td><td>Conv3d MPS-accelerated (PyTorch 2.3+); mmcv install caveat</td><td>50GB RGB + boxes + heavy training (full pretrain impractical on M3)</td><td>Moderate (clip-level; RGB pathway heavy)</td><td>High (PYSKL configs) but data-gated</td></tr><tr><td>Video-LLM (Qwen2.5-VL) / CLIP zero-shot</td><td>Weak on jargon parts; strong only as offline reasoner</td><td>~31-38% fine-grained temporal QA vs 89.7% human</td><td>MLX on M3 but seconds/query</td><td>Offline auto-label probe; pre-cropped mosaic</td><td>Poor (3 orders over 3.3ms budget)</td><td>High weights, wrong latency class for live loop</td></tr></tbody></table>
+
+  <h2><span class="n">§4</span>Recommended roadmap</h2>
+  
+    <div class="phase">
+      <div class="phase-num">0</div>
+      <div class="phase-body">
+        <h3>Phase 0 — Fix evaluation (prerequisite to every claim)</h3>
+        <p class="goal">Make any future object/RGB result attributable and statistically honest before spending compute.</p>
+        <ul><li>Build a strict cross-subject split (16 subjects allow it) and report it beside the official split; flag that the official split overlaps 8/9 val subjects with train (P02 the only unseen).</li><li>Define and report a POOLED object-identity confusion metric over all take/put-X pairs (val n≈360) instead of per-class numbers on n=12.</li><li>Adopt ≥3-seed runs with variance reporting; note 1 pt accuracy ≈ 15 val clips = seed noise.</li><li>Add per-pair McNemar tests for the subsystem-vs-component claim.</li></ul>
+        <p class="deliv"><strong>Deliverable:</strong> A dual-split, multi-seed evaluation harness + a pooled object-confusion metric wired into the existing evaluate.py.</p>
+        <p class="risk"><strong>Risk:</strong> Cross-subject split shrinks train diversity further; some rare classes may vanish from one side — document and pool.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-num">1</div>
+      <div class="phase-body">
+        <h3>Phase 1 — Free wins InHARD fully supports</h3>
+        <p class="goal">Bank the class-imbalance control, the action-state axis, and continuous-stream eval — all zero-annotation, MPS-clean.</p>
+        <ul><li>Run class-balanced sampling + logit adjustment as a PRE-REGISTERED control (interpretation: quantifies imbalance share of Gap 1, not a Gap-1 fix); optionally add bone+velocity streams as a 1-2 day backbone control.</li><li>Derive per-frame progress targets (0→1) from InHARD.csv/.anvil segment boundaries; add a small ordinal/regression head → starting/ongoing/near-complete/done.</li><li>Build the continuous-stream eval harness: sliding window over the Online BVH + .anvil timeline with a background/no-action class and an onset-latency metric.</li><li>Validate boundary quality on a sample before trusting near-complete/done labels.</li></ul>
+        <p class="deliv"><strong>Deliverable:</strong> Balanced-training control result + working action-state head + continuous-stream evaluator; the north-star STATE axis demonstrated on skeleton-only data.</p>
+        <p class="risk"><strong>Risk:</strong> Noisy segment boundaries → noisy state labels; background-class priors shift the task. Mitigate with boundary QA and reporting both trimmed and continuous numbers.</p>
+      </div>
