@@ -2,6 +2,7 @@
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 
 class SpatialGraphConv(nn.Module):
@@ -46,9 +47,10 @@ class STGCNBlock(nn.Module):
 
 
 class STGCN(nn.Module):
-    def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True):
+    def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True, progress_head=False):
         super().__init__()
         self.register_buffer("A", torch.tensor(A))
+        self.progress_head = progress_head
         k, V, _ = A.shape
         self.data_bn = nn.BatchNorm1d(in_channels * V)
         cfg = [
@@ -73,6 +75,8 @@ class STGCN(nn.Module):
         else:
             self.edge_imp = [1.0] * len(self.blocks)
         self.fc = nn.Conv2d(256, num_classes, kernel_size=1)
+        if self.progress_head:
+            self.progress_conv = nn.Conv1d(256, 1, kernel_size=1)
 
     def forward(self, x):
         # x: (N, C, T, V)
