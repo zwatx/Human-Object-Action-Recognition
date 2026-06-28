@@ -78,9 +78,13 @@ def segment_to_tensor(pos, t_out=T_OUT):
     if T >= t_out:
         s = (T - t_out) // 2
         pos = pos[s : s + t_out]
+        prog = prog[s : s + t_out]
+        mask = mask[s : s + t_out]
     else:
         pad = np.repeat(pos[-1:], t_out - T, axis=0)  # repeat last frame
         pos = np.concatenate([pos, pad], axis=0)
+        prog = np.concatenate([prog, np.repeat(prog[-1:], t_out - T, axis=0)], axis=0)
+        mask = np.concatenate([mask, np.zeros(t_out - T, dtype=np.float32)], axis=0)
     return pos.transpose(2, 0, 1).astype(np.float32), prog, mask  # (3, T, V), (T,), (T,)
 
 
@@ -100,6 +104,8 @@ def main():
     print(f"{len(df)} annotation rows, columns: {list(df.columns)}")
 
     splits = {"train": [], "val": []}
+    progs = {"train": [], "val": []}
+    prog_masks = {"train": [], "val": []}
     metas = {"train": [], "val": []}
     skipped = 0
     hierarchy = None
@@ -142,7 +148,10 @@ def main():
             if seg.shape[0] < 4:
                 skipped += 1
                 continue
-            splits[split].append(segment_to_tensor(seg))
+            clip, prog, prog_mask = segment_to_tensor(seg)
+            splits[split].append(clip)
+            progs[split].append(prog)
+            prog_masks[split].append(prog_mask)
             metas[split].append(
                 {
                     "file": file_name,
@@ -163,10 +172,12 @@ def main():
     for split in ("train", "val"):
         X = np.stack(splits[split])
         y = np.array([cls_id[m["meta_num"]] for m in metas[split]], dtype=np.int64)
-        np.savez_compressed(out / f"{split}.npz", X=X, y=y)
+        prog = np.stack(progs[split]).astype(np.float32)
+        prog_mask = np.stack(prog_masks[split]).astype(np.float32)
+        np.savez_compressed(out / f"{split}.npz", X=X, y=y, prog=prog, prog_mask=prog_mask)
         with open(out / f"{split}_meta.json", "w") as f:
             json.dump(metas[split], f)
-        print(f"{split}: X={X.shape} y={y.shape}")
+        print(f"{split}: X={X.shape} y={y.shape} prog={prog.shape} prog_mask={prog_mask.shape}")
     with open(out / "classes.json", "w") as f:
         json.dump([{"id": i, "meta_num": num, "label": lbl} for i, (num, lbl) in enumerate(classes)], f, indent=2)
     print(f"{len(classes)} classes, skipped {skipped} segments")
