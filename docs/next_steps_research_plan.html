@@ -208,3 +208,23 @@
         <p class="deliv"><strong>Deliverable:</strong> Balanced-training control result + working action-state head + continuous-stream evaluator; the north-star STATE axis demonstrated on skeleton-only data.</p>
         <p class="risk"><strong>Risk:</strong> Noisy segment boundaries → noisy state labels; background-class priors shift the task. Mitigate with boundary QA and reporting both trimmed and continuous numbers.</p>
       </div>
+    </div>
+    <div class="phase">
+      <div class="phase-num">2</div>
+      <div class="phase-body">
+        <h3>Phase 2 — RGB legibility go/no-go + logistics</h3>
+        <p class="goal">Decide whether InHARD RGB can even carry object identity before committing 100GB of disk and annotation effort.</p>
+        <ul><li>Download ONE recording&#x27;s RGB (or a public InHARD sample); crop the 3-view mosaic (top-left overhead, top-right left-45°, bottom-right right-45°).</li><li>Human-legibility check: can a person distinguish subsystem / component / measuring-rod in the hand region at native resolution? This is the go/no-go.</li><li>Decide external-drive vs streaming for the full 12-part 7z (~50GB archive + ~50GB extracted = 100GB+ transient); build the ffmpeg mosaic-crop pipeline.</li><li>If parts are illegible: pivot the object-identity claim to IKEA ASM/HA-ViD now.</li></ul>
+        <p class="deliv"><strong>Deliverable:</strong> A yes/no legibility verdict + reusable mosaic-crop pipeline (or a documented pivot to IKEA ASM).</p>
+        <p class="risk"><strong>Risk:</strong> Low-res C920 webcams at ±45°/overhead may render tiny parts illegibly — this is a real kill switch for the InHARD RGB route.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-num">3</div>
+      <div class="phase-body">
+        <h3>Phase 3 — Calibration-free object cue</h3>
+        <p class="goal">Attack the 67% confusion with an appearance signal that needs neither camera calibration nor box annotation.</p>
+        <ul><li>Extract a hand-region crop per frame (from RGB, hand-anchored via the skeleton&#x27;s projected hand region or a simple 2D-pose estimator on RGB).</li><li>Encode the crop with a FROZEN CLIP/DINOv2 ViT-B; concatenate / cross-attend the embedding into the ST-GCN feature stream at the temporal-pooling stage.</li><li>Weakly supervise the object channel using the object names already embedded in the 102 fine-grained action strings (e.g. &#x27;LARD&#x27;, &#x27;component&#x27;, &#x27;measuring rod&#x27;).</li><li>Evaluate on the pooled take/put-X metric under BOTH splits; compare against the Phase-1 balanced control to separate imbalance from object signal.</li></ul>
+        <p class="deliv"><strong>Deliverable:</strong> Skeleton+RGB-appearance fusion model with a measured drop in pooled object-identity confusion vs the balanced-training control.</p>
+        <p class="risk"><strong>Risk:</strong> On the leaky official split the CLIP branch may win via worker/scene appearance; only the cross-subject split + pooled metric reveal the true object contribution.</p>
+      </div>
