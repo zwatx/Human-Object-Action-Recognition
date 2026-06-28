@@ -67,16 +67,21 @@ def select_body_joints(names, parents):
 
 
 def segment_to_tensor(pos, t_out=T_OUT):
-    """pos: (T, V, 3) -> (3, t_out, V), first-frame-root-centered, pad/crop."""
+    """pos: (T, V, 3) -> ((3, t_out, V), (t_out,), (t_out,))."""
     pos = pos - pos[0:1, 0:1, :]  # translate so root of first frame is origin
     T = pos.shape[0]
+    if T == 1:
+        prog = np.zeros(1, dtype=np.float32)
+    else:
+        prog = np.linspace(0.0, 1.0, T, dtype=np.float32)
+    mask = np.ones(T, dtype=np.float32)
     if T >= t_out:
         s = (T - t_out) // 2
         pos = pos[s : s + t_out]
     else:
         pad = np.repeat(pos[-1:], t_out - T, axis=0)  # repeat last frame
         pos = np.concatenate([pos, pad], axis=0)
-    return pos.transpose(2, 0, 1).astype(np.float32)  # (3, T, V)
+    return pos.transpose(2, 0, 1).astype(np.float32), prog, mask  # (3, T, V), (T,), (T,)
 
 
 def main():
