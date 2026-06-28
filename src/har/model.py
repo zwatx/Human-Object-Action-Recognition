@@ -78,23 +78,22 @@ class STGCN(nn.Module):
         if self.progress_head:
             self.progress_conv = nn.Conv1d(256, 1, kernel_size=1)
 
-    def forward(self, x):
-        # x: (N, C, T, V)
+    def _features(self, x):
         N, C, T, V = x.shape
         x = x.permute(0, 3, 1, 2).reshape(N, V * C, T)
         x = self.data_bn(x)
         x = x.view(N, V, C, T).permute(0, 2, 3, 1).contiguous()
         for block, imp in zip(self.blocks, self.edge_imp):
             x = block(x, self.A * imp)
+        return x
+
+    def forward(self, x):
+        # x: (N, C, T, V)
+        x = self._features(x)
         x = torch.nn.functional.adaptive_avg_pool2d(x, 1)
-        return self.fc(x).view(N, -1)
+        return self.fc(x).view(x.shape[0], -1)
 
     def extract_features(self, x):
         """Pooled 256-d features before the classifier (for t-SNE etc.)."""
-        N, C, T, V = x.shape
-        x = x.permute(0, 3, 1, 2).reshape(N, V * C, T)
-        x = self.data_bn(x)
-        x = x.view(N, V, C, T).permute(0, 2, 3, 1).contiguous()
-        for block, imp in zip(self.blocks, self.edge_imp):
-            x = block(x, self.A * imp)
-        return torch.nn.functional.adaptive_avg_pool2d(x, 1).view(N, -1)
+        x = self._features(x)
+        return torch.nn.functional.adaptive_avg_pool2d(x, 1).view(x.shape[0], -1)
