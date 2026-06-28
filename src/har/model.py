@@ -97,3 +97,14 @@ class STGCN(nn.Module):
         """Pooled 256-d features before the classifier (for t-SNE etc.)."""
         x = self._features(x)
         return torch.nn.functional.adaptive_avg_pool2d(x, 1).view(x.shape[0], -1)
+
+    def forward_progress(self, x):
+        if not self.progress_head:
+            raise RuntimeError("progress head is disabled")
+        T = x.shape[2]
+        x = self._features(x)
+        logits = self.fc(torch.nn.functional.adaptive_avg_pool2d(x, 1)).view(x.shape[0], -1)
+        prog = x.mean(dim=3)
+        prog = torch.sigmoid(self.progress_conv(prog))
+        prog = F.interpolate(prog, size=T, mode="linear", align_corners=True).squeeze(1)
+        return logits, prog
