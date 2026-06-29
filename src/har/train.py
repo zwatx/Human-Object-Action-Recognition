@@ -33,6 +33,12 @@ def load_split(data_dir, split, with_progress=False):
     return X, y, torch.from_numpy(z["prog"]), torch.from_numpy(z["prog_mask"])
 
 
+def masked_mse(pred, target, mask):
+    se = (pred - target).pow(2) * mask
+    denom = mask.sum().clamp(min=1.0)
+    return se.sum() / denom, se.sum(), denom
+
+
 def evaluate(model, loader, device):
     model.eval()
     correct, total, loss_sum = 0, 0, 0.0
