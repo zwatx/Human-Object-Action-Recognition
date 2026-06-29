@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.data import DataLoader, TensorDataset, WeightedRandomSampler
 
 from .graph import Graph
 from .model import STGCN
@@ -22,9 +22,15 @@ def get_device():
     return torch.device("cpu")
 
 
-def load_split(data_dir, split):
+def load_split(data_dir, split, with_progress=False):
     z = np.load(Path(data_dir) / f"{split}.npz")
-    return torch.from_numpy(z["X"]), torch.from_numpy(z["y"])
+    X = torch.from_numpy(z["X"])
+    y = torch.from_numpy(z["y"])
+    if not with_progress:
+        return X, y
+    if "prog" not in z or "prog_mask" not in z:
+        raise ValueError(f"{split}.npz is missing prog/prog_mask")
+    return X, y, torch.from_numpy(z["prog"]), torch.from_numpy(z["prog_mask"])
 
 
 def evaluate(model, loader, device):
