@@ -96,8 +96,15 @@ def main():
     parents = json.load(open(args.parents_json))
     graph = Graph(parents["parents"], center=parents.get("center", 0))
 
+    counts = torch.bincount(ytr, minlength=num_classes).float()
     gen = torch.Generator().manual_seed(args.seed)
-    train_loader = DataLoader(TensorDataset(Xtr, ytr), batch_size=args.batch_size, shuffle=True, generator=gen)
+    train_ds = TensorDataset(Xtr, ytr)
+    if args.balanced_sampler:
+        sample_weights = (1.0 / counts.clamp(min=1))[ytr]
+        sampler = WeightedRandomSampler(sample_weights, num_samples=len(ytr), replacement=True, generator=gen)
+        train_loader = DataLoader(train_ds, batch_size=args.batch_size, sampler=sampler)
+    else:
+        train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, generator=gen)
     val_loader = DataLoader(TensorDataset(Xva, yva), batch_size=args.batch_size)
 
     model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1]).to(device)
