@@ -88,8 +88,12 @@ def main():
     device = get_device()
     print("device:", device)
 
-    Xtr, ytr = load_split(args.data, "train")
-    Xva, yva = load_split(args.data, "val")
+    if args.progress_head:
+        Xtr, ytr, prog_tr, prog_mask_tr = load_split(args.data, "train", with_progress=True)
+        Xva, yva, _, _ = load_split(args.data, "val", with_progress=True)
+    else:
+        Xtr, ytr = load_split(args.data, "train")
+        Xva, yva = load_split(args.data, "val")
     num_classes = int(max(ytr.max(), yva.max())) + 1
     print(f"train {tuple(Xtr.shape)}  val {tuple(Xva.shape)}  classes {num_classes}")
 
@@ -98,7 +102,7 @@ def main():
 
     counts = torch.bincount(ytr, minlength=num_classes).float()
     gen = torch.Generator().manual_seed(args.seed)
-    train_ds = TensorDataset(Xtr, ytr)
+    train_ds = TensorDataset(Xtr, ytr, prog_tr, prog_mask_tr) if args.progress_head else TensorDataset(Xtr, ytr)
     if args.balanced_sampler:
         sample_weights = (1.0 / counts.clamp(min=1))[ytr]
         sampler = WeightedRandomSampler(sample_weights, num_samples=len(ytr), replacement=True, generator=gen)
@@ -107,7 +111,7 @@ def main():
         train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, generator=gen)
     val_loader = DataLoader(TensorDataset(Xva, yva), batch_size=args.batch_size)
 
-    model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1]).to(device)
+    model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1], progress_head=args.progress_head).to(device)
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
     crit = torch.nn.CrossEntropyLoss()
@@ -119,12 +123,29 @@ def main():
     for epoch in range(args.epochs):
         model.train()
         t0 = time.time()
-        loss_sum, correct, total = 0.0, 0, 0
-        for X, y in train_loader:
-            X, y = X.to(device), y.to(device)
+        loss_sum, prog_se_sum, prog_mask_sum, correct, total = 0.0, 0.0, 0.0, 0, 0
+        for batch in train_loader:
+            if args.progress_head:
+                X, y, prog, prog_mask = batch
+                X = X.to(device)
+                y = y.to(device)
+                prog = prog.to(device)
+                prog_mask = prog_mask.to(device)
+            else:
+                X, y = batch
+                X = X.to(device)
+                y = y.to(device)
             opt.zero_grad()
-            logits = model(X)
-            loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
+            if args.progress_head:
+                logits, prog_pred = model.forward_progress(X)
+                ce_loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
+                prog_loss, prog_se, prog_denom = masked_mse(prog_pred, prog, prog_mask)
+                loss = ce_loss + args.progress_weight * prog_loss
+                prog_se_sum += prog_se.item()
+                prog_mask_sum += prog_denom.item()
+            else:
+                logits = model(X)
+                loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
             loss.backward()
             opt.step()
             loss_sum += loss.item() * y.numel()
@@ -141,6 +162,8 @@ def main():
             "lr": sched.get_last_lr()[0],
             "sec": time.time() - t0,
         }
+        if args.progress_head:
+            row["train_prog_loss"] = prog_se_sum / max(prog_mask_sum, 1.0)
         history.append(row)
         if val_acc > best_acc:
             best_acc = val_acc
