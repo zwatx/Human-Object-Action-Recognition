@@ -67,6 +67,14 @@ def main():
     ap.add_argument("--lr", type=float, default=0.05)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--seed", type=int, default=0)
+    # Pre-registered class-imbalance control (Phase 1). These are the control that
+    # quantifies how much of Gap 1 is imbalance vs. object ambiguity, NOT a Gap-1 fix.
+    ap.add_argument("--logit-adjust", type=float, default=0.0,
+                    help="tau for logit-adjusted loss (Menon et al. 2020); 0 disables")
+    ap.add_argument("--balanced-sampler", action="store_true",
+                    help="draw training samples with class-balanced (inverse-frequency) weights")
+    ap.add_argument("--progress-head", action="store_true")
+    ap.add_argument("--progress-weight", type=float, default=0.5)
     args = ap.parse_args()
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
