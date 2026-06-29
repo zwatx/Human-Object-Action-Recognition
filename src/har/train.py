@@ -111,6 +111,9 @@ def main():
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
     crit = torch.nn.CrossEntropyLoss()
+    # Logit adjustment adds tau*log(prior) to the logits inside the loss only; the
+    # model's raw logits stay calibrated for evaluation (no inference-time change).
+    log_prior = (counts / counts.sum()).clamp(min=1e-12).log().to(device) if args.logit_adjust else None
 
     history, best_acc = [], 0.0
     for epoch in range(args.epochs):
@@ -121,7 +124,7 @@ def main():
             X, y = X.to(device), y.to(device)
             opt.zero_grad()
             logits = model(X)
-            loss = crit(logits, y)
+            loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
             loss.backward()
             opt.step()
             loss_sum += loss.item() * y.numel()
