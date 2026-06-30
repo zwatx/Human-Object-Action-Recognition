@@ -33,3 +33,31 @@ should be reported against the numbers below.
 | **object confusion rate** | **14.0 ± 0.4 %** | **13.3 ± 1.3 %** |
 
 Per-seed accuracies — official: 83.5 / 82.3 / 84.1; xsubject: 74.9 / 78.5 / 76.5.
+
+## Findings
+
+1. **Subject leakage was worth ~6.7 accuracy points.** The honest cross-subject
+   baseline is **76.6%**, not 82.7% (run1). Report both splits, but treat
+   xsubject as the number that matters for generalization claims.
+2. **Object-identity confusion survives the split fix and is metric-stable.**
+   ~1 in 7 take/put clips gets the verb right but the object wrong on *both*
+   splits (14.0% / 13.3%), and object-acc-given-verb is split-invariant
+   (84.9% vs 84.6%). This confirms Gap 1 is a real, appearance-shaped problem —
+   the skeleton carries the verb, not the noun — and it is now measured with
+   n≈600 rather than n=12.
+3. **Seed noise is exactly as feared.** Official-split seeds span 82.3–84.1%
+   (±0.9 pts around the mean); xsubject spans 74.9–78.5%. Any future
+   single-seed improvement under ~2 pts is unattributable.
+4. **McNemar demo (seed 0 vs seed 1, official):** a 1.3-pt overall accuracy gap
+   between two *identical* models is not significant (b=71, c=52, p=0.10);
+   the pooled take/put gap of 1.5 pts likewise (p=0.24). See
+   `outputs/phase0/mcnemar_seed_noise.json`. Every future A-vs-B claim must
+   pass `python -m har.compare --run-a … --run-b …` on the same val set.
+
+## Rules going forward
+
+- Train ≥3 seeds; report mean ± std on **both** splits.
+- Judge object-identity progress on the **pooled confusion rate**, never on
+  single small classes.
+- Back any "model A beats model B" claim with the paired McNemar test
+  (overall + pooled rows).
