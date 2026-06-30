@@ -29,6 +29,10 @@ S_VAL = [
     "P08_R03", "P09_R02", "P11_R01", "P14_R02", "P16_R01",
 ]
 
+# Strict cross-subject val: all classes on both sides, expert recordings on both
+# sides, val ~=25%, and P02 remains unseen as in the official split.
+XSUBJECT_VAL = {"P02", "P05", "P06", "P07"}
+
 EXPERTS = {
     "P03_R03", "P07_R01", "P07_R02", "P08_R04", "P09_R01", "P10_R03", "P14_R01",
     "P15_R01", "P15_R02", "P02_R02", "P08_R03", "P09_R02", "P14_R02",
@@ -79,11 +83,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-root", default="data/InHARD")
     ap.add_argument("--out", default=None)
-    ap.add_argument("--split", choices=["official"], default="official")
+    ap.add_argument("--split", choices=["official", "xsubject"], default="official")
     args = ap.parse_args()
     root = Path(args.data_root)
     if args.out is None:
-        args.out = "data/processed"
+        args.out = "data/processed" if args.split == "official" else "data/processed_xsubject"
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -96,7 +100,13 @@ def main():
     hierarchy = None
 
     for file_name, group in df.groupby("File"):
-        split = "train" if file_name in S_TRAIN else "val" if file_name in S_VAL else None
+        if args.split == "official":
+            split = "train" if file_name in S_TRAIN else "val" if file_name in S_VAL else None
+        else:
+            if file_name in S_TRAIN + S_VAL:
+                split = "val" if file_name[:3] in XSUBJECT_VAL else "train"
+            else:
+                split = None
         if split is None:
             print(f"  {file_name}: not in {args.split} split, skipping")
             continue
