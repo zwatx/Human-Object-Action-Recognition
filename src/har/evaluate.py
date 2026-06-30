@@ -70,6 +70,21 @@ def batched_forward_progress(model, X, device, bs=64):
     return torch.cat(logits), torch.cat(prog)
 
 
+def progress_metrics(prog_true, prog_pred, prog_mask):
+    valid = prog_mask > 0
+    mae = float(np.abs(prog_pred - prog_true)[valid].mean()) if valid.any() else 0.0
+    bins = np.array([0.25, 0.75, 0.95], dtype=np.float32)
+    state_names = ["starting", "ongoing", "near-complete", "done"]
+    true_state = np.digitize(prog_true.clip(0.0, 1.0), bins, right=False)
+    pred_state = np.digitize(prog_pred.clip(0.0, 1.0), bins, right=False)
+    state_acc = float((true_state[valid] == pred_state[valid]).mean()) if valid.any() else 0.0
+    per_state = {}
+    for i, name in enumerate(state_names):
+        mask_i = valid & (true_state == i)
+        per_state[name] = float((pred_state[mask_i] == i).mean()) if mask_i.any() else 0.0
+    return mae, state_acc, per_state
+
+
 def object_identity_metrics(y_true, y_pred, labels):
     label_to_id = {lbl: i for i, lbl in enumerate(labels)}
     groups = {k: [label_to_id[lbl] for lbl in v if lbl in label_to_id] for k, v in VERB_GROUPS.items()}
