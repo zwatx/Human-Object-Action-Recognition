@@ -85,6 +85,28 @@ def progress_metrics(prog_true, prog_pred, prog_mask):
     return mae, state_acc, per_state
 
 
+def plot_progress_curves(prog_true, prog_pred, prog_mask, meta, fig_dir):
+    n = min(6, len(prog_true))
+    idx = np.linspace(0, len(prog_true) - 1, n, dtype=int) if n else np.array([], dtype=int)
+    fig, axes = plt.subplots(2, 3, figsize=(12, 6), sharex=True, sharey=True)
+    axes = axes.ravel()
+    for ax in axes[n:]:
+        ax.axis("off")
+    for ax, i in zip(axes, idx):
+        valid = prog_mask[i] > 0
+        last_valid = int(valid.sum()) - 1
+        if last_valid + 1 < len(valid):
+            ax.axvspan(last_valid, len(valid) - 1, color="#d9d9d9", alpha=0.5)
+        ax.plot(prog_true[i], label="true", lw=1.8)
+        ax.plot(prog_pred[i], label="pred", lw=1.4)
+        ax.set_title(meta[i]["action"], fontsize=9)
+        ax.set_ylim(-0.02, 1.02)
+    axes[0].legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(Path(fig_dir) / "progress_curves.png", dpi=130)
+    plt.close(fig)
+
+
 def object_identity_metrics(y_true, y_pred, labels):
     label_to_id = {lbl: i for i, lbl in enumerate(labels)}
     groups = {k: [label_to_id[lbl] for lbl in v if lbl in label_to_id] for k, v in VERB_GROUPS.items()}
