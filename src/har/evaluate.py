@@ -276,12 +276,18 @@ def main():
     fig_dir = Path(args.run) / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
-    model, classes = load_model(args.run, args.data, device)
+    model, classes, cfg = load_model(args.run, args.data, device)
     labels = [c["label"] for c in classes]
     Xva, yva = load_split(args.data, "val")
     meta = json.load(open(Path(args.data) / "val_meta.json"))
 
-    logits = batched_forward(model, Xva, device)
+    if cfg.get("progress_head", False):
+        Xva, yva, prog_va, prog_mask_va = load_split(args.data, "val", with_progress=True)
+        logits, prog_pred = batched_forward_progress(model, Xva, device)
+        prog_true = prog_va.numpy()
+        prog_mask = prog_mask_va.numpy()
+    else:
+        logits = batched_forward(model, Xva, device)
     y_pred = logits.argmax(1).numpy()
     y_true = yva.numpy()
     np.savez(Path(args.run) / "val_preds.npz", y_true=y_true, y_pred=y_pred, logits=logits.numpy())
@@ -310,12 +316,19 @@ def main():
         "expert_vs_beginner": exp_beg,
         "object_identity": object_identity,
     }
-    cfg_path = Path(args.run) / "config.json"
-    if cfg_path.exists():
-        cfg = json.load(open(cfg_path))
-        for k in ("seed", "data"):
-            if k in cfg:
-                report[k] = cfg[k]
+    if cfg.get("progress_head", False):
+        prog_pred_np = prog_pred.numpy()
+        mae, state_acc, per_state = progress_metrics(prog_true, prog_pred_np, prog_mask)
+        plot_progress_curves(prog_true, prog_pred_np, prog_mask, meta, fig_dir)
+        report["progress"] = {
+            "mae": mae,
+            "state_accuracy": state_acc,
+            "per_state_accuracy": per_state,
+        }
+        print(f"progress mae {mae:.4f}  state_acc {state_acc:.4f}")
+    for k in ("seed", "data", "progress_head", "progress_weight", "balanced_sampler", "logit_adjust"):
+        if k in cfg:
+            report[k] = cfg[k]
     if not args.quick:
         feats = batched_forward(model, Xva, device, features=True).numpy()
         plot_tsne(feats, y_true, labels, fig_dir)
