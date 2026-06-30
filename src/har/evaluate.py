@@ -59,6 +59,17 @@ def batched_forward(model, X, device, bs=64, features=False):
     return torch.cat(outs)
 
 
+def batched_forward_progress(model, X, device, bs=64):
+    logits, prog = [], []
+    with torch.no_grad():
+        for i in range(0, len(X), bs):
+            xb = X[i : i + bs].to(device)
+            lo, pr = model.forward_progress(xb)
+            logits.append(lo.cpu())
+            prog.append(pr.cpu())
+    return torch.cat(logits), torch.cat(prog)
+
+
 def object_identity_metrics(y_true, y_pred, labels):
     label_to_id = {lbl: i for i, lbl in enumerate(labels)}
     groups = {k: [label_to_id[lbl] for lbl in v if lbl in label_to_id] for k, v in VERB_GROUPS.items()}
