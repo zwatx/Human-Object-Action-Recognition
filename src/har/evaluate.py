@@ -41,10 +41,12 @@ def load_model(run, data, device):
     parents = json.load(open(Path(data) / "parents.json"))
     graph = Graph(parents["parents"], center=parents.get("center", 0))
     classes = json.load(open(Path(data) / "classes.json"))
-    model = STGCN(len(classes), graph.A, in_channels=3).to(device)
+    cfg_path = Path(run) / "config.json"
+    cfg = json.load(open(cfg_path)) if cfg_path.exists() else {}
+    model = STGCN(len(classes), graph.A, in_channels=3, progress_head=cfg.get("progress_head", False)).to(device)
     model.load_state_dict(torch.load(Path(run) / "best.pt", map_location=device))
     model.eval()
-    return model, classes
+    return model, classes, cfg
 
 
 def batched_forward(model, X, device, bs=64, features=False):
