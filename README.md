@@ -25,3 +25,18 @@ authors' expert/beginner tags. Only the `Skeleton/`, `Labels/`, and `InHARD.csv`
 | Evaluate | `python -m har.evaluate --run outputs/run1` | `outputs/run1/figures/*`, `report.json` |
 
 Run with `PYTHONPATH=src` and the project venv (`.venv`).
+
+### Modeling choices
+- **21 major body joints** selected from the 59-joint BVH (finger joints dropped for the
+  baseline; they can return for the fine-grained phase). See `prepare_data.BODY_JOINTS`.
+- Actions segmented from continuous recordings via `InHARD.csv` BVH frame annotations,
+  downsampled 120→30 Hz, center-cropped/edge-padded to a 4 s (120-frame) window,
+  first-frame root-centered.
+- **ST-GCN** (Yan et al., AAAI 2018): spatial graph conv with distance partitioning +
+  temporal conv, 10 blocks, learnable edge importance, ~3.1M params. Runs on Apple MPS.
+
+## Gap analysis (Phase 2)
+`evaluate.py` produces: training curves, row-normalized confusion matrix, per-class
+accuracy/F1, t-SNE of features, expert-vs-beginner accuracy, inference latency (CPU/MPS ×
+batch), and an early-recognition curve (accuracy vs. fraction of action observed) that
+probes the **response-time** gap for online HRC use.
