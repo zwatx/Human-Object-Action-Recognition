@@ -16,6 +16,42 @@ for data_dir in data/processed data/processed_xsubject; do
   fi
 done
 
+for seed in 0 1 2; do
+  run=outputs/phase1/progress/xsubject_prog_s${seed}
+  if [[ -f "$run/report.json" ]]; then
+    echo "skip $run"
+  else
+    "$PY" -m har.train \
+      --data data/processed_xsubject \
+      --out "$run" \
+      --epochs 60 \
+      --seed "$seed" \
+      --progress-head
+    "$PY" -m har.evaluate --data data/processed_xsubject --run "$run" --quick
+  fi
+done
+
+"$PY" -m har.aggregate \
+  --runs \
+  outputs/phase1/progress/xsubject_prog_s0 \
+  outputs/phase1/progress/xsubject_prog_s1 \
+  outputs/phase1/progress/xsubject_prog_s2 \
+  --out outputs/phase1/progress/xsubject_prog_summary.json
+
+"$PY" -m har.stream_eval \
+  --data data/processed_xsubject \
+  --run outputs/phase0/xsubject_s0 \
+  --data-root data/InHARD \
+  --split xsubject \
+  --out outputs/phase1/stream/baseline
+
+"$PY" -m har.stream_eval \
+  --data data/processed_xsubject \
+  --run outputs/phase1/progress/xsubject_prog_s0 \
+  --data-root data/InHARD \
+  --split xsubject \
+  --out outputs/phase1/stream/progress
+
 for split in official xsubject; do
   if [[ "$split" == official ]]; then
     data_dir=data/processed
