@@ -1,0 +1,259 @@
+"""Continuous-stream evaluation for InHARD recordings.
+
+Usage: python -m har.stream_eval --data data/processed_xsubject --run outputs/run1 --data-root data/InHARD
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from sklearn.metrics import f1_score
+
+from . import bvh
+from .evaluate import load_model
+from .prepare_data import OUT_FPS, S_TRAIN, S_VAL, XSUBJECT_VAL
+from .train import get_device
+
+
+def recording_list(split):
+    if split == "official":
+        return list(S_VAL)
+    return [f for f in S_TRAIN + S_VAL if f[:3] in XSUBJECT_VAL]
+
+
+def load_recording_positions(path, keep_indices):
+    mocap = bvh.load(str(path))
+    step = max(1, round((1.0 / mocap.frame_time) / OUT_FPS))
+    pos = mocap.world_positions()[:, keep_indices, :][::step]
+    return pos.astype(np.float32), step
+
+
+def build_timeline(rows, length, step, class_map):
+    gt = np.full(length, -1, dtype=np.int64)
+    segments = []
+    for _, row in rows.iterrows():
+        cls = class_map.get(int(row["Meta_action_class_number"]))
+        if cls is None:
+            continue
+        start = int(np.floor(int(row["Action_start_bvh_frame"]) / step))
+        end = int(np.ceil(int(row["Action_end_bvh_frame"]) / step)) - 1
+        start = min(max(start, 0), length - 1)
+        end = min(max(end, start), length - 1)
+        gt[start : end + 1] = cls
+        segments.append(
+            {
+                "class_id": cls,
+                "start": start,
+                "end": end,
+                "duration_frames": end - start + 1,
+                "label": row["Meta_action_label"],
+            }
+        )
+    return gt, segments
+
+
+def make_windows(pos, window, stride):
+    T = len(pos)
+    ends = np.arange(stride, T, stride, dtype=int)
+    windows = []
+    for end in ends:
+        start = end - window + 1
+        if start >= 0:
+            clip = pos[start : end + 1].copy()
+        else:
+            pad = np.repeat(pos[:1], -start, axis=0)
+            clip = np.concatenate([pad, pos[: end + 1]], axis=0)
+        clip -= clip[0:1, 0:1, :]
+        windows.append(clip.transpose(2, 0, 1))
+    if not windows:
+        shape = (0, pos.shape[2], window, pos.shape[1])
+        return np.empty(shape, dtype=np.float32), ends
+    return np.stack(windows).astype(np.float32), ends
+
+
+def predict_windows(model, X, device, batch_size=64):
+    probs, pred = [], []
+    with torch.no_grad():
+        for i in range(0, len(X), batch_size):
+            xb = torch.from_numpy(X[i : i + batch_size]).to(device)
+            logits = model(xb)
+            pr = logits.softmax(dim=1)
+            probs.append(pr.max(dim=1).values.cpu().numpy())
+            pred.append(pr.argmax(dim=1).cpu().numpy())
+    if not probs:
+        return np.empty(0, dtype=np.float32), np.empty(0, dtype=np.int64)
+    return np.concatenate(probs), np.concatenate(pred)
+
+
+def prediction_timeline(length, ends, pred):
+    out = np.full(length, -1, dtype=np.int64)
+    if len(ends) == 0:
+        return out
+    for i, end in enumerate(ends):
+        nxt = ends[i + 1] if i + 1 < len(ends) else length
+        out[end:nxt] = pred[i]
+    return out
+
+
+def onset_stats(segments, ends, pred_updates, stride, sustain):
+    detected = 0
+    skipped_short = 0
+    latencies = []
+    latency_fracs = []
+    for seg in segments:
+        seg_pred = False
+        min_len = sustain * stride
+        if seg["duration_frames"] < min_len:
+            skipped_short += 1
+        for i, end in enumerate(ends):
+            if end < seg["start"]:
+                continue
+            j = i + sustain - 1
+            if j >= len(ends) or ends[j] > seg["end"]:
+                break
+            if np.all(pred_updates[i : j + 1] == seg["class_id"]):
+                detected += 1
+                seg_pred = True
+                if seg["duration_frames"] >= min_len:
+                    latency = end - seg["start"]
+                    latencies.append(latency / OUT_FPS)
+                    latency_fracs.append(latency / max(seg["duration_frames"], 1))
+                break
+        if not seg_pred:
+            continue
+    return {
+        "segments": len(segments),
+        "detected": detected,
+        "detection_rate": float(detected / len(segments)) if segments else 0.0,
+        "skipped_short_segments": skipped_short,
+        "latencies_sec": latencies,
+        "latency_fracs": latency_fracs,
+    }
+
+
+def aggregate_metrics(gt_all, pred_all, num_classes):
+    bg = num_classes
+    y_true = np.where(gt_all < 0, bg, gt_all)
+    y_pred = np.where(pred_all < 0, bg, pred_all)
+    return {
+        "frame_accuracy": float((y_true == y_pred).mean()) if len(y_true) else 0.0,
+        "frame_macro_f1": float(f1_score(y_true, y_pred, labels=np.arange(num_classes + 1), average="macro")) if len(y_true) else 0.0,
+    }
+
+
+def summarize_threshold(gt_parts, pred_parts, segment_stats, num_classes):
+    if gt_parts:
+        metrics = aggregate_metrics(np.concatenate(gt_parts), np.concatenate(pred_parts), num_classes)
+    else:
+        metrics = {"frame_accuracy": 0.0, "frame_macro_f1": 0.0}
+    lat = segment_stats["latencies_sec"]
+    frac = segment_stats["latency_fracs"]
+    metrics.update(
+        {
+            "segments": segment_stats["segments"],
+            "detected_segments": segment_stats["detected"],
+            "detection_rate": segment_stats["detection_rate"],
+            "skipped_short_segments": segment_stats["skipped_short_segments"],
+            "latency_sec_median": float(np.median(lat)) if lat else None,
+            "latency_sec_mean": float(np.mean(lat)) if lat else None,
+            "latency_fraction_median": float(np.median(frac)) if frac else None,
+        }
+    )
+    return metrics
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/processed_xsubject")
+    ap.add_argument("--run", required=True)
+    ap.add_argument("--data-root", default="data/InHARD")
+    ap.add_argument("--split", choices=["official", "xsubject"], default="xsubject")
+    ap.add_argument("--window", type=int, default=120)
+    ap.add_argument("--stride", type=int, default=15)
+    ap.add_argument("--sustain", type=int, default=2)
+    ap.add_argument("--thresholds", nargs="+", type=float, default=[0.0, 0.5, 0.7, 0.9])
+    ap.add_argument("--max-recordings", type=int, default=0)
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+
+    out = Path(args.out) if args.out else Path(args.run) / "stream"
+    out.mkdir(parents=True, exist_ok=True)
+    device = get_device()
+    model, classes, _ = load_model(args.run, args.data, device)
+    class_map = {int(c["meta_num"]): int(c["id"]) for c in classes}
+    parents = json.load(open(Path(args.data) / "parents.json"))
+    df = pd.read_csv(next(Path(args.data_root).glob("**/InHARD.csv")))
+    recordings = recording_list(args.split)
+    if args.max_recordings:
+        recordings = recordings[: args.max_recordings]
+
+    per_tau_gt = [[] for _ in args.thresholds]
+    per_tau_pred = [[] for _ in args.thresholds]
+    per_tau_segments = [
+        {"segments": 0, "detected": 0, "skipped_short_segments": 0, "latencies_sec": [], "latency_fracs": []}
+        for _ in args.thresholds
+    ]
+
+    for rec in recordings:
+        bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
+        if bvh_path is None:
+            continue
+        pos, step = load_recording_positions(bvh_path, parents["keep_indices"])
+        gt, segments = build_timeline(df[df["File"] == rec], len(pos), step, class_map)
+        windows, ends = make_windows(pos, args.window, args.stride)
+        conf, pred_updates = predict_windows(model, windows, device)
+        for i, tau in enumerate(args.thresholds):
+            pred_tau = pred_updates.copy()
+            pred_tau[conf < tau] = -1
+            timeline = prediction_timeline(len(pos), ends, pred_tau)
+            per_tau_gt[i].append(gt)
+            per_tau_pred[i].append(timeline)
+            stats = onset_stats(segments, ends, pred_tau, args.stride, args.sustain)
+            agg = per_tau_segments[i]
+            agg["segments"] += stats["segments"]
+            agg["detected"] += stats["detected"]
+            agg["skipped_short_segments"] += stats["skipped_short_segments"]
+            agg["latencies_sec"].extend(stats["latencies_sec"])
+            agg["latency_fracs"].extend(stats["latency_fracs"])
+
+    rows = []
+    for i, tau in enumerate(args.thresholds):
+        seg = per_tau_segments[i]
+        seg["detection_rate"] = float(seg["detected"] / seg["segments"]) if seg["segments"] else 0.0
+        row = summarize_threshold(per_tau_gt[i], per_tau_pred[i], seg, len(classes))
+        row["threshold"] = tau
+        row["latencies_sec"] = seg["latencies_sec"]
+        row["latency_fracs"] = seg["latency_fracs"]
+        rows.append(row)
+
+    report_rows = []
+    for row in rows:
+        report_rows.append({k: v for k, v in row.items() if k not in {"latencies_sec", "latency_fracs"}})
+    report = {
+        "run": args.run,
+        "data": args.data,
+        "split": args.split,
+        "window": args.window,
+        "stride": args.stride,
+        "sustain": args.sustain,
+        "thresholds": args.thresholds,
+        "recordings": recordings,
+        "metrics": report_rows,
+    }
+    json.dump(report, open(out / "stream_report.json", "w"), indent=2)
+
+    print(f"stream eval recordings {len(recordings)}")
+    for row in report_rows:
+        latency_med = "n/a" if row["latency_sec_median"] is None else f"{row['latency_sec_median']:.3f}s"
+        print(
+            f"tau {row['threshold']:.2f} acc {row['frame_accuracy']:.4f} macro-F1 {row['frame_macro_f1']:.4f}"
+            f" detect {row['detection_rate']:.4f} latency_med {latency_med}"
+        )
+    print("wrote", out / "stream_report.json")
+
+
+if __name__ == "__main__":
+    main()
