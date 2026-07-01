@@ -220,6 +220,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/processed")
     ap.add_argument("--run", default="outputs/run1")
+    ap.add_argument("--quick", action="store_true")
     args = ap.parse_args()
     device = get_device()
     fig_dir = Path(args.run) / "figures"
@@ -259,15 +260,23 @@ def main():
         "expert_vs_beginner": exp_beg,
         "object_identity": object_identity,
     }
-    feats = batched_forward(model, Xva, device, features=True).numpy()
-    plot_tsne(feats, y_true, labels, fig_dir)
-    latency = measure_latency(model, Xva, fig_dir)
-    online = simulate_online_delay(model, Xva, yva, meta, device, fig_dir)
-    report["latency"] = latency
-    report["online_delay"] = online
+    cfg_path = Path(args.run) / "config.json"
+    if cfg_path.exists():
+        cfg = json.load(open(cfg_path))
+        for k in ("seed", "data"):
+            if k in cfg:
+                report[k] = cfg[k]
+    if not args.quick:
+        feats = batched_forward(model, Xva, device, features=True).numpy()
+        plot_tsne(feats, y_true, labels, fig_dir)
+        latency = measure_latency(model, Xva, fig_dir)
+        online = simulate_online_delay(model, Xva, yva, meta, device, fig_dir)
+        report["latency"] = latency
+        report["online_delay"] = online
     json.dump(report, open(Path(args.run) / "report.json", "w"), indent=2)
     print("wrote figures to", fig_dir)
-    print("latency (per clip):", {k: round(v["per_clip_ms"], 1) for k, v in latency.items()})
+    if not args.quick:
+        print("latency (per clip):", {k: round(v["per_clip_ms"], 1) for k, v in latency.items()})
 
 
 if __name__ == "__main__":
