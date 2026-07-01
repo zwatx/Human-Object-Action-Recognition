@@ -7,10 +7,15 @@ import argparse
 import json
 from pathlib import Path
 
+import matplotlib
 import numpy as np
 import pandas as pd
 import torch
 from sklearn.metrics import f1_score
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap
 
 from . import bvh
 from .evaluate import load_model
@@ -165,6 +170,54 @@ def summarize_threshold(gt_parts, pred_parts, segment_stats, num_classes):
     return metrics
 
 
+def plot_timeline(path, gt, pred, labels):
+    n = len(labels) + 1
+    colors = ["#bdbdbd"] + list(plt.get_cmap("tab20").colors[: max(n - 1, 1)])
+    cmap = ListedColormap(colors[:n])
+    data = np.vstack([np.where(gt < 0, 0, gt + 1), np.where(pred < 0, 0, pred + 1)])
+    fig, ax = plt.subplots(figsize=(12, 2.5))
+    ax.imshow(data, aspect="auto", cmap=cmap, interpolation="nearest", vmin=0, vmax=n - 1)
+    ax.set_yticks([0, 1])
+    ax.set_yticklabels(["GT", "pred"])
+    ax.set_xlabel("30 Hz frame")
+    ax.set_title(path.stem)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
+def plot_latency_cdf(out_path, thresholds, rows):
+    fig, ax = plt.subplots(figsize=(6, 4))
+    for tau, row in zip(thresholds, rows):
+        vals = np.sort(np.array(row["latencies_sec"], dtype=float))
+        if len(vals) == 0:
+            continue
+        yy = np.arange(1, len(vals) + 1) / len(vals)
+        ax.plot(vals, yy, label=f"tau={tau:g}")
+    ax.set_xlabel("latency (s)")
+    ax.set_ylabel("CDF")
+    ax.set_title("Onset latency CDF")
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=130)
+    plt.close(fig)
+
+
+def plot_metrics_vs_threshold(out_path, thresholds, rows):
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(thresholds, [r["frame_accuracy"] for r in rows], "o-", label="frame acc")
+    ax.plot(thresholds, [r["frame_macro_f1"] for r in rows], "o-", label="macro-F1")
+    ax.plot(thresholds, [r["detection_rate"] for r in rows], "o-", label="detection rate")
+    ax.set_xlabel("background threshold")
+    ax.set_ylim(0, 1)
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=130)
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/processed_xsubject")
@@ -183,6 +236,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     device = get_device()
     model, classes, _ = load_model(args.run, args.data, device)
+    labels = [c["label"] for c in classes]
     class_map = {int(c["meta_num"]): int(c["id"]) for c in classes}
     parents = json.load(open(Path(args.data) / "parents.json"))
     df = pd.read_csv(next(Path(args.data_root).glob("**/InHARD.csv")))
@@ -196,6 +250,7 @@ def main():
         {"segments": 0, "detected": 0, "skipped_short_segments": 0, "latencies_sec": [], "latency_fracs": []}
         for _ in args.thresholds
     ]
+    first_timeline = None
 
     for rec in recordings:
         bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
@@ -218,6 +273,8 @@ def main():
             agg["skipped_short_segments"] += stats["skipped_short_segments"]
             agg["latencies_sec"].extend(stats["latencies_sec"])
             agg["latency_fracs"].extend(stats["latency_fracs"])
+            if first_timeline is None and i == len(args.thresholds) // 2:
+                first_timeline = (rec, gt, timeline)
 
     rows = []
     for i, tau in enumerate(args.thresholds):
@@ -228,6 +285,12 @@ def main():
         row["latencies_sec"] = seg["latencies_sec"]
         row["latency_fracs"] = seg["latency_fracs"]
         rows.append(row)
+
+    if first_timeline is not None:
+        rec, gt, pred = first_timeline
+        plot_timeline(out / f"timeline_{rec}.png", gt, pred, labels)
+    plot_latency_cdf(out / "latency_cdf.png", args.thresholds, rows)
+    plot_metrics_vs_threshold(out / "metrics_vs_threshold.png", args.thresholds, rows)
 
     report_rows = []
     for row in rows:
