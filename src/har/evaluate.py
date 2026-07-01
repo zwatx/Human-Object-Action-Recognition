@@ -31,6 +31,12 @@ from .graph import Graph
 from .model import STGCN
 from .train import get_device, load_split
 
+VERB_GROUPS = {
+    "Take": ["Take screwdriver", "Take measuring rod", "Take component", "Take subsystem"],
+    "Put down": ["Put down screwdriver", "Put down measuring rod", "Put down component", "Put down subsystem"],
+}
+
+
 def load_model(run, data, device):
     parents = json.load(open(Path(data) / "parents.json"))
     graph = Graph(parents["parents"], center=parents.get("center", 0))
@@ -49,6 +55,28 @@ def batched_forward(model, X, device, bs=64, features=False):
             o = model.extract_features(xb) if features else model(xb)
             outs.append(o.cpu())
     return torch.cat(outs)
+
+
+def object_identity_metrics(y_true, y_pred, labels):
+    label_to_id = {lbl: i for i, lbl in enumerate(labels)}
+    groups = {k: [label_to_id[lbl] for lbl in v if lbl in label_to_id] for k, v in VERB_GROUPS.items()}
+    groups["pooled"] = sorted({i for ids in groups.values() for i in ids})
+    out = {}
+    for name, ids in groups.items():
+        true_in = np.isin(y_true, ids)
+        pred_in = np.isin(y_pred, ids)
+        n = int(true_in.sum())
+        same_group = true_in & pred_in
+        denom = int(same_group.sum())
+        correct = same_group & (y_pred == y_true)
+        confused = same_group & (y_pred != y_true)
+        out[name] = {
+            "n": n,
+            "verb_recall": float(denom / n) if n else 0.0,
+            "object_acc_given_verb": float(correct.sum() / denom) if denom else 0.0,
+            "object_confusion_rate": float(confused.sum() / n) if n else 0.0,
+        }
+    return out
 
 
 def plot_training_curves(run, fig_dir):
@@ -215,11 +243,21 @@ def main():
     plot_confusion(y_true, y_pred, labels, fig_dir)
     per_class = plot_per_class(y_true, y_pred, labels, counts, fig_dir)
     exp_beg = plot_expert_beginner(y_true, y_pred, meta, fig_dir)
+    object_identity = object_identity_metrics(y_true, y_pred, labels)
+    pooled = object_identity["pooled"]
+    print(
+        "object_identity pooled:"
+        f" n {pooled['n']} verb_recall {pooled['verb_recall']:.4f}"
+        f" object_acc_given_verb {pooled['object_acc_given_verb']:.4f}"
+        f" object_confusion_rate {pooled['object_confusion_rate']:.4f}"
+    )
+
     report = {
         "val_accuracy": overall_acc,
         "macro_f1": macro_f1,
         "per_class": per_class,
         "expert_vs_beginner": exp_beg,
+        "object_identity": object_identity,
     }
     feats = batched_forward(model, Xva, device, features=True).numpy()
     plot_tsne(feats, y_true, labels, fig_dir)
