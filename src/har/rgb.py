@@ -2,11 +2,16 @@
 
 The Online RGB files are a 3-view mosaic in a 2x2 grid:
 top-left = overhead, top-right = left-45, bottom-right = right-45
-(bottom-left quadrant is unused).
+ (bottom-left quadrant is unused). View positions are configurable in
+case a recording deviates; verify with `probe` before trusting crops.
 
 Usage:
   python -m har.rgb probe --video data/InHARD/Online/RGB/P06_R01.mp4
   python -m har.rgb crop-views --video ...P06_R01.mp4 --out outputs/phase2/views
+  python -m har.rgb action-frames --video ...P06_R01.mp4 \
+      --csv data/InHARD/Online/InHARD.csv --recording P06_R01 \
+      --meta-filter subsystem component measuring \
+      --out outputs/phase2/action_frames
 """
 
 import argparse
@@ -78,13 +83,16 @@ def cmd_crop_views(args):
         print("wrote", out)
 
 
-def load_segments(csv_path, recording):
+def load_segments(csv_path, recording, meta_filter):
     segments = []
     for row in csv.DictReader(open(csv_path)):
         if row["File"] != recording:
             continue
+        meta = row["Meta_action_label"]
+        if meta_filter and not any(k.lower() in meta.lower() for k in meta_filter):
+            continue
         segments.append({
-            "meta": row["Meta_action_label"],
+            "meta": meta,
             "action": row["Action_label"],
             "start": float(row["Action_start_rgb_sec"]),
             "end": float(row["Action_end_rgb_sec"]),
@@ -96,18 +104,21 @@ def cmd_action_frames(args):
     """Per matching segment, save native-resolution view crops at set fractions."""
     info = ffprobe(args.video)
     w, h = int(info["width"]), int(info["height"])
-    segments = load_segments(args.csv, args.recording)
+    segments = load_segments(args.csv, args.recording, args.meta_filter)
     print(f"{len(segments)} matching segments")
     out_root = Path(args.out)
+    index = []
     for i, seg in enumerate(segments):
         label_dir = out_root / seg["meta"].replace(" ", "_")
         label_dir.mkdir(parents=True, exist_ok=True)
-        for frac in (0.25, 0.5, 0.75):
+        for frac in args.fractions:
             t = seg["start"] + frac * (seg["end"] - seg["start"])
-            for view in VIEWS:
+            for view in args.views:
                 crop = view_crop(w, h, view)
                 name = f"{args.recording}_seg{i:03d}_{t:07.2f}s_f{int(frac*100):02d}_{view}.png"
                 extract_frame(args.video, t, label_dir / name, crop)
+        index.append({**seg, "index": i})
+    (out_root / "segments.json").write_text(json.dumps(index, indent=2))
     print("wrote", out_root)
 
 
@@ -130,6 +141,9 @@ def main():
     p.add_argument("--csv", required=True)
     p.add_argument("--recording", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--meta-filter", nargs="*", default=[])
+    p.add_argument("--fractions", nargs="*", type=float, default=[0.25, 0.5, 0.75])
+    p.add_argument("--views", nargs="*", default=list(VIEWS))
     p.set_defaults(func=cmd_action_frames)
 
     args = ap.parse_args()
