@@ -8,7 +8,26 @@ IKEA ASM immediately.*
 ## Verdict: GO — with the overhead view, for the pooled 3-way distinction
 
 The object classes behind Gap 1 are visually separable at native resolution in the
-**overhead** view.
+**overhead** view:
+
+- **Subsystem** — large wooden frame with an aluminum rail, carried with both hands.
+  Unmistakable in every sampled segment, including a motion-blurred fast put-down.
+- **Measuring rod** — long thin wooden strip; the elongated shape is distinctive in
+  hand and on the table.
+- **Component** — clearly reads as "small object in one hand". The *specific* component
+  (which small part) is marginal-to-illegible: parts span only ~10-30 px and the
+  IMU/mocap gloves partially occlude the grasp.
+
+Since the Phase 0/1 pooled take/put-X object-identity metric only requires the coarse
+subsystem-vs-component-vs-measuring-rod (vs screwdriver, which is bright orange) call,
+this is sufficient signal for the Phase 3 RGB object cue. A fine-grained
+component-instance claim (e.g. LARD vs bottom part) would NOT survive this resolution —
+that claim stays on IKEA ASM (Phase 4), as planned.
+
+Evidence: `outputs/phase2/legibility_contact_sheet.png` (4 samples × 6 classes,
+fixed work-zone crop of the overhead view), `outputs/phase2/hand_zooms/` (native-res
+hand-region crops, 3× nearest-neighbor upscale), `outputs/phase2/action_frames/`
+(61 segments × 3 views × 3 time points from P06_R01).
 
 ## Facts that shape Phase 3
 
