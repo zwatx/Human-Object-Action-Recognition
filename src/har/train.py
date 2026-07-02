@@ -40,14 +40,15 @@ def masked_mse(pred, target, mask):
 
 
 def evaluate(model, loader, device):
+    """Batches are (X, y) or (X, rgb, y); the last element is the target."""
     model.eval()
     correct, total, loss_sum = 0, 0, 0.0
     preds, targets = [], []
     crit = torch.nn.CrossEntropyLoss(reduction="sum")
     with torch.no_grad():
-        for X, y in loader:
-            X, y = X.to(device), y.to(device)
-            logits = model(X)
+        for batch in loader:
+            *xs, y = (t.to(device) for t in batch)
+            logits = model(*xs)
             loss_sum += crit(logits, y).item()
             p = logits.argmax(1)
             correct += (p == y).sum().item()
@@ -75,7 +76,12 @@ def main():
                     help="draw training samples with class-balanced (inverse-frequency) weights")
     ap.add_argument("--progress-head", action="store_true")
     ap.add_argument("--progress-weight", type=float, default=0.5)
+    # Phase 3: frozen RGB hand-crop embedding, late-fused (see har.embed align)
+    ap.add_argument("--rgb-features", default=None,
+                    help="npz with train/val embedding arrays aligned to the split")
     args = ap.parse_args()
+    if args.rgb_features and args.progress_head:
+        raise SystemExit("--rgb-features and --progress-head are not supported together")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     if args.parents_json is None:
@@ -83,8 +89,6 @@ def main():
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    with open(out / "config.json", "w") as f:
-        json.dump(vars(args), f, indent=2)
     device = get_device()
     print("device:", device)
 
@@ -97,21 +101,40 @@ def main():
     num_classes = int(max(ytr.max(), yva.max())) + 1
     print(f"train {tuple(Xtr.shape)}  val {tuple(Xva.shape)}  classes {num_classes}")
 
+    rgb_tr = rgb_va = None
+    if args.rgb_features:
+        z = np.load(args.rgb_features)
+        rgb_tr, rgb_va = torch.from_numpy(z["train"]), torch.from_numpy(z["val"])
+        assert len(rgb_tr) == len(Xtr) and len(rgb_va) == len(Xva), \
+            "rgb features not aligned with split (rerun har.embed align)"
+        print(f"rgb features {args.rgb_features}: dim {rgb_tr.shape[1]}")
+    # rgb_dim recorded so checkpoints stay loadable without the feature npz
+    with open(out / "config.json", "w") as f:
+        json.dump({**vars(args), "rgb_dim": 0 if rgb_tr is None else rgb_tr.shape[1]}, f, indent=2)
+
     parents = json.load(open(args.parents_json))
     graph = Graph(parents["parents"], center=parents.get("center", 0))
 
     counts = torch.bincount(ytr, minlength=num_classes).float()
     gen = torch.Generator().manual_seed(args.seed)
-    train_ds = TensorDataset(Xtr, ytr, prog_tr, prog_mask_tr) if args.progress_head else TensorDataset(Xtr, ytr)
+    if args.progress_head:
+        train_ds = TensorDataset(Xtr, ytr, prog_tr, prog_mask_tr)
+    elif rgb_tr is not None:
+        train_ds = TensorDataset(Xtr, rgb_tr, ytr)
+    else:
+        train_ds = TensorDataset(Xtr, ytr)
     if args.balanced_sampler:
         sample_weights = (1.0 / counts.clamp(min=1))[ytr]
         sampler = WeightedRandomSampler(sample_weights, num_samples=len(ytr), replacement=True, generator=gen)
         train_loader = DataLoader(train_ds, batch_size=args.batch_size, sampler=sampler)
     else:
         train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, generator=gen)
-    val_loader = DataLoader(TensorDataset(Xva, yva), batch_size=args.batch_size)
+    val_ds = TensorDataset(Xva, rgb_va, yva) if rgb_va is not None else TensorDataset(Xva, yva)
+    val_loader = DataLoader(val_ds, batch_size=args.batch_size)
 
-    model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1], progress_head=args.progress_head).to(device)
+    model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1],
+                  progress_head=args.progress_head,
+                  rgb_dim=rgb_tr.shape[1] if rgb_tr is not None else 0).to(device)
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
     crit = torch.nn.CrossEntropyLoss()
@@ -125,18 +148,9 @@ def main():
         t0 = time.time()
         loss_sum, prog_se_sum, prog_mask_sum, correct, total = 0.0, 0.0, 0.0, 0, 0
         for batch in train_loader:
-            if args.progress_head:
-                X, y, prog, prog_mask = batch
-                X = X.to(device)
-                y = y.to(device)
-                prog = prog.to(device)
-                prog_mask = prog_mask.to(device)
-            else:
-                X, y = batch
-                X = X.to(device)
-                y = y.to(device)
             opt.zero_grad()
             if args.progress_head:
+                X, y, prog, prog_mask = (t.to(device) for t in batch)
                 logits, prog_pred = model.forward_progress(X)
                 ce_loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
                 prog_loss, prog_se, prog_denom = masked_mse(prog_pred, prog, prog_mask)
@@ -144,7 +158,8 @@ def main():
                 prog_se_sum += prog_se.item()
                 prog_mask_sum += prog_denom.item()
             else:
-                logits = model(X)
+                *xs, y = (t.to(device) for t in batch)  # (X, y) or (X, rgb, y)
+                logits = model(*xs)
                 loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
             loss.backward()
             opt.step()

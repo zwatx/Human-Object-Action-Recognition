@@ -47,10 +47,14 @@ class STGCNBlock(nn.Module):
 
 
 class STGCN(nn.Module):
-    def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True, progress_head=False):
+    def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True,
+                 progress_head=False, rgb_dim=0):
         super().__init__()
         self.register_buffer("A", torch.tensor(A))
         self.progress_head = progress_head
+        self.rgb_dim = rgb_dim
+        if rgb_dim and progress_head:
+            raise ValueError("rgb fusion + progress head not supported together")
         k, V, _ = A.shape
         self.data_bn = nn.BatchNorm1d(in_channels * V)
         cfg = [
@@ -74,7 +78,18 @@ class STGCN(nn.Module):
             )
         else:
             self.edge_imp = [1.0] * len(self.blocks)
-        self.fc = nn.Conv2d(256, num_classes, kernel_size=1)
+        # Late fusion (Phase 3): frozen RGB hand-crop embedding projected to 256
+        # and concatenated with the pooled skeleton feature before the classifier.
+        if rgb_dim:
+            self.rgb_proj = nn.Sequential(
+                nn.BatchNorm1d(rgb_dim),
+                nn.Linear(rgb_dim, 256),
+                nn.ReLU(inplace=True),
+                nn.Dropout(dropout),
+            )
+            self.fusion_fc = nn.Linear(512, num_classes)
+        else:
+            self.fc = nn.Conv2d(256, num_classes, kernel_size=1)
         if self.progress_head:
             self.progress_conv = nn.Conv1d(256, 1, kernel_size=1)
 
@@ -87,10 +102,13 @@ class STGCN(nn.Module):
             x = block(x, self.A * imp)
         return x
 
-    def forward(self, x):
-        # x: (N, C, T, V)
+    def forward(self, x, rgb=None):
+        # x: (N, C, T, V); rgb: (N, rgb_dim) frozen embedding when rgb_dim > 0
         x = self._features(x)
         x = torch.nn.functional.adaptive_avg_pool2d(x, 1)
+        if self.rgb_dim:
+            z = self.rgb_proj(rgb)
+            return self.fusion_fc(torch.cat([x.view(x.shape[0], -1), z], dim=1))
         return self.fc(x).view(x.shape[0], -1)
 
     def extract_features(self, x):

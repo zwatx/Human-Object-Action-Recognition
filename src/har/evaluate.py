@@ -43,18 +43,27 @@ def load_model(run, data, device):
     classes = json.load(open(Path(data) / "classes.json"))
     cfg_path = Path(run) / "config.json"
     cfg = json.load(open(cfg_path)) if cfg_path.exists() else {}
-    model = STGCN(len(classes), graph.A, in_channels=3, progress_head=cfg.get("progress_head", False)).to(device)
+    rgb_dim = cfg.get("rgb_dim", 0)
+    if not rgb_dim and cfg.get("rgb_features"):  # older fusion runs
+        rgb_dim = int(np.load(cfg["rgb_features"])["val"].shape[1])
+    model = STGCN(len(classes), graph.A, in_channels=3,
+                  progress_head=cfg.get("progress_head", False), rgb_dim=rgb_dim).to(device)
     model.load_state_dict(torch.load(Path(run) / "best.pt", map_location=device))
     model.eval()
     return model, classes, cfg
 
 
-def batched_forward(model, X, device, bs=64, features=False):
+def batched_forward(model, X, device, bs=64, features=False, rgb=None):
     outs = []
     with torch.no_grad():
         for i in range(0, len(X), bs):
             xb = X[i : i + bs].to(device)
-            o = model.extract_features(xb) if features else model(xb)
+            if features:
+                o = model.extract_features(xb)
+            elif rgb is not None:
+                o = model(xb, rgb[i : i + bs].to(device))
+            else:
+                o = model(xb)
             outs.append(o.cpu())
     return torch.cat(outs)
 
@@ -281,13 +290,17 @@ def main():
     Xva, yva = load_split(args.data, "val")
     meta = json.load(open(Path(args.data) / "val_meta.json"))
 
+    rgb_va = None
+    if cfg.get("rgb_features"):
+        rgb_va = torch.from_numpy(np.load(cfg["rgb_features"])["val"])
+
     if cfg.get("progress_head", False):
         Xva, yva, prog_va, prog_mask_va = load_split(args.data, "val", with_progress=True)
         logits, prog_pred = batched_forward_progress(model, Xva, device)
         prog_true = prog_va.numpy()
         prog_mask = prog_mask_va.numpy()
     else:
-        logits = batched_forward(model, Xva, device)
+        logits = batched_forward(model, Xva, device, rgb=rgb_va)
     y_pred = logits.argmax(1).numpy()
     y_true = yva.numpy()
     np.savez(Path(args.run) / "val_preds.npz", y_true=y_true, y_pred=y_pred, logits=logits.numpy())
@@ -326,10 +339,12 @@ def main():
             "per_state_accuracy": per_state,
         }
         print(f"progress mae {mae:.4f}  state_acc {state_acc:.4f}")
-    for k in ("seed", "data", "progress_head", "progress_weight", "balanced_sampler", "logit_adjust"):
+    for k in ("seed", "data", "progress_head", "progress_weight", "balanced_sampler", "logit_adjust", "rgb_features"):
         if k in cfg:
             report[k] = cfg[k]
-    if not args.quick:
+    if not args.quick and rgb_va is None:
+        # these analyses run the skeleton-only pathway and would misrepresent
+        # a fusion model (t-SNE of pre-fusion features, rgb-less forward)
         feats = batched_forward(model, Xva, device, features=True).numpy()
         plot_tsne(feats, y_true, labels, fig_dir)
         latency = measure_latency(model, Xva, fig_dir)
@@ -338,8 +353,8 @@ def main():
         report["online_delay"] = online
     json.dump(report, open(Path(args.run) / "report.json", "w"), indent=2)
     print("wrote figures to", fig_dir)
-    if not args.quick:
-        print("latency (per clip):", {k: round(v["per_clip_ms"], 1) for k, v in latency.items()})
+    if "latency" in report:
+        print("latency (per clip):", {k: round(v["per_clip_ms"], 1) for k, v in report["latency"].items()})
 
 
 if __name__ == "__main__":
