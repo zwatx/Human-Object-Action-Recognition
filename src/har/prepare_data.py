@@ -139,7 +139,7 @@ def main():
                 json.dump(hierarchy, f, indent=2)
         step = max(1, round((1.0 / mocap.frame_time) / OUT_FPS))
         pos_all = mocap.world_positions()[:, hierarchy["keep_indices"], :]  # (T, 21, 3)
-        for _, row in group.iterrows():
+        for csv_row, row in group.iterrows():
             s, e = int(row["Action_start_bvh_frame"]), int(row["Action_end_bvh_frame"])
             if e <= s or e > pos_all.shape[0]:
                 skipped += 1
@@ -155,6 +155,7 @@ def main():
             metas[split].append(
                 {
                     "file": file_name,
+                    "row": int(csv_row),  # CSV data-row index: key into RGB features
                     "subject": row["Subject"],
                     "expert": file_name in EXPERTS,
                     "action": row["Action_label"],
