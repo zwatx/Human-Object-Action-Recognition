@@ -10,6 +10,7 @@ Usage:
 """
 
 import argparse
+import csv
 import json
 import subprocess
 from pathlib import Path
@@ -40,6 +41,17 @@ def view_crop(width, height, view):
     return w, h, col * w, row * h
 
 
+def extract_frame(video, t_sec, out_png, crop=None):
+    """Extract one frame at t_sec; crop is (w, h, x, y) or None for full mosaic."""
+    filters = [f"crop={crop[0]}:{crop[1]}:{crop[2]}:{crop[3]}"] if crop else []
+    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{t_sec:.3f}", "-i", str(video),
+           "-frames:v", "1"]
+    if filters:
+        cmd += ["-vf", ",".join(filters)]
+    cmd += [str(out_png)]
+    subprocess.run(cmd, check=True, capture_output=True)
+
+
 def cmd_probe(args):
     info = ffprobe(args.video)
     print(json.dumps(info, indent=2))
@@ -66,6 +78,39 @@ def cmd_crop_views(args):
         print("wrote", out)
 
 
+def load_segments(csv_path, recording):
+    segments = []
+    for row in csv.DictReader(open(csv_path)):
+        if row["File"] != recording:
+            continue
+        segments.append({
+            "meta": row["Meta_action_label"],
+            "action": row["Action_label"],
+            "start": float(row["Action_start_rgb_sec"]),
+            "end": float(row["Action_end_rgb_sec"]),
+        })
+    return segments
+
+
+def cmd_action_frames(args):
+    """Per matching segment, save native-resolution view crops at set fractions."""
+    info = ffprobe(args.video)
+    w, h = int(info["width"]), int(info["height"])
+    segments = load_segments(args.csv, args.recording)
+    print(f"{len(segments)} matching segments")
+    out_root = Path(args.out)
+    for i, seg in enumerate(segments):
+        label_dir = out_root / seg["meta"].replace(" ", "_")
+        label_dir.mkdir(parents=True, exist_ok=True)
+        for frac in (0.25, 0.5, 0.75):
+            t = seg["start"] + frac * (seg["end"] - seg["start"])
+            for view in VIEWS:
+                crop = view_crop(w, h, view)
+                name = f"{args.recording}_seg{i:03d}_{t:07.2f}s_f{int(frac*100):02d}_{view}.png"
+                extract_frame(args.video, t, label_dir / name, crop)
+    print("wrote", out_root)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -79,6 +124,13 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--crf", type=int, default=18)
     p.set_defaults(func=cmd_crop_views)
+
+    p = sub.add_parser("action-frames")
+    p.add_argument("--video", required=True)
+    p.add_argument("--csv", required=True)
+    p.add_argument("--recording", required=True)
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=cmd_action_frames)
 
     args = ap.parse_args()
     args.func(args)
