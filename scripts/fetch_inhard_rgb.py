@@ -1,16 +1,26 @@
 """Fetch a single file from the InHARD multi-part 7z on Zenodo without
 downloading the full ~50 GB archive.
 
+How it works: the 7z file table lives at the END of the archive (tail of
+volume .012). We create sparse placeholder files for all 12 volumes, inject
+the real 32-byte start header and the real tail of .012 via HTTP range
+requests, then parse the header to locate the solid block containing the
+target file.
+
 Usage:
   PYTHONPATH=src .venv/bin/python scripts/fetch_inhard_rgb.py \
       --target Online/RGB/P06_R01.mp4 --out data/InHARD/Online/RGB
 
-Requires: 7zz, curl.
+Requires: 7zz, curl, py7zr, multivolumefile.
 """
 
 import argparse
+import struct
 import subprocess
 from pathlib import Path
+
+import multivolumefile
+from py7zr.py7zr import SevenZipFile
 
 RECORD = "https://zenodo.org/records/4003541/files"
 ARCHIVE_DIR = Path("data/_archives")
@@ -18,6 +28,7 @@ STEM = "01-InHARD.7z"
 VOL_SIZE = 4290772992  # volumes .001-.011
 LAST_VOL_SIZE = 2848107233  # volume .012
 NUM_VOLS = 12
+HEADER_TAIL = 33554432  # 32 MiB tail of .012 covers the compressed file table
 
 
 def vol_name(i):
@@ -44,13 +55,52 @@ def range_download(vol, start, end, dest, dest_offset):
 
 
 def ensure_skeleton():
-    """Create sparse archive volumes."""
+    """Create sparse volumes with real start header and real .012 tail."""
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     for i in range(1, NUM_VOLS + 1):
         p = ARCHIVE_DIR / vol_name(i)
         if not p.exists():
             with open(p, "wb") as f:
                 f.truncate(vol_size(i))
+    p001 = ARCHIVE_DIR / vol_name(1)
+    with open(p001, "rb") as f:
+        have_sig = f.read(6) == b"7z\xbc\xaf\x27\x1c"
+    if not have_sig:
+        range_download(vol_name(1), 0, 1048575, p001, 0)
+    p012 = ARCHIVE_DIR / vol_name(NUM_VOLS)
+    tail_start = LAST_VOL_SIZE - HEADER_TAIL
+    with open(p012, "rb") as f:
+        f.seek(LAST_VOL_SIZE - 41)
+        have_tail = any(f.read(41))
+    if not have_tail:
+        range_download(vol_name(NUM_VOLS), tail_start, LAST_VOL_SIZE - 1, p012, tail_start)
+
+
+def locate_target(target):
+    """Return (pack_start_abs, pack_bytes_needed) for the solid block prefix."""
+    with multivolumefile.open(str(ARCHIVE_DIR / STEM), mode="rb") as mv:
+        z = SevenZipFile(mv, "r")
+        h = z.header
+        ms = h.main_streams
+        packpos = 32 + ms.packinfo.packpos
+        packsizes = ms.packinfo.packsizes
+        nspf = ms.substreamsinfo.num_unpackstreams_folders
+        unpacksizes = ms.substreamsinfo.unpacksizes
+        names = [f["filename"] for f in h.files_info.files
+                 if not f.get("emptystream", False)]
+    offs, cur = [], packpos
+    for s in packsizes:
+        offs.append(cur)
+        cur += s
+    idx = 0
+    for folder_i, n in enumerate(nspf):
+        fnames = names[idx:idx + n]
+        if target in fnames:
+            upto = sum(unpacksizes[idx:idx + fnames.index(target) + 1])
+            need = min(int(upto * 1.02) + 1_000_000, packsizes[folder_i])
+            return offs[folder_i], need
+        idx += n
+    raise SystemExit(f"target not found in archive: {target}")
 
 
 def fetch_pack_range(abs_start, length):
@@ -77,7 +127,7 @@ def main():
     args = ap.parse_args()
 
     ensure_skeleton()
-    print(args.target, args.out)
+    print(locate_target(args.target))
 
 
 if __name__ == "__main__":
