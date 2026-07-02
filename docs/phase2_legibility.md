@@ -67,3 +67,28 @@ hand crops, and delete recording-by-recording.
 24 Put down component, 4+4 measuring rod, 1+2 subsystem) and P06 is a held-out
 cross-subject val subject. Three P05 recordings (also a val subject) came free in the
 same solid block and are on disk for extra samples.
+
+## Reproduction
+
+```bash
+# fetch one recording's RGB (~1-3 GB, not 50 GB)
+PYTHONPATH=src .venv/bin/python scripts/fetch_inhard_rgb.py \
+    --target Online/RGB/P06_R01.mp4 --out data/InHARD/Online/RGB
+
+# verify mosaic geometry, split views, extract per-action frames
+PYTHONPATH=src .venv/bin/python -m har.rgb probe --video data/InHARD/Online/RGB/P06_R01.mp4
+PYTHONPATH=src .venv/bin/python -m har.rgb action-frames \
+    --video data/InHARD/Online/RGB/P06_R01.mp4 \
+    --csv data/InHARD/Online/InHARD.csv --recording P06_R01 \
+    --meta-filter subsystem component measuring \
+    --out outputs/phase2/action_frames
+```
+
+New dependencies: `py7zr` + `multivolumefile` (archive header parsing only);
+`7zz` and `ffmpeg` via Homebrew.
+
+## Decision
+
+Phase 3 proceeds on InHARD as planned: frozen CLIP/DINOv2 embedding of an
+overhead-view hand crop, fused into the ST-GCN, evaluated on the pooled take/put-X
+metric under both splits (≥3 seeds, McNemar vs the Phase 1 balanced control).
