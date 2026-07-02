@@ -4,8 +4,10 @@ downloading the full ~50 GB archive.
 How it works: the 7z file table lives at the END of the archive (tail of
 volume .012). We create sparse placeholder files for all 12 volumes, inject
 the real 32-byte start header and the real tail of .012 via HTTP range
-requests, then parse the header to locate the solid block containing the
-target file.
+requests, parse the header with py7zr to locate the solid block containing
+the target file, range-download only the packed bytes needed to decompress
+through the target (mp4 data is ~incompressible, so pack ~= unpack), and
+let 7zz extract normally. Cost per recording: ~1-3 GB instead of 50 GB.
 
 Usage:
   PYTHONPATH=src .venv/bin/python scripts/fetch_inhard_rgb.py \
@@ -77,7 +79,8 @@ def ensure_skeleton():
 
 
 def locate_target(target):
-    """Return (pack_start_abs, pack_bytes_needed) for the solid block prefix."""
+    """Return (pack_start_abs, pack_bytes_needed) for the solid block prefix
+    that must be present to decompress through the target file."""
     with multivolumefile.open(str(ARCHIVE_DIR / STEM), mode="rb") as mv:
         z = SevenZipFile(mv, "r")
         h = z.header
@@ -97,6 +100,7 @@ def locate_target(target):
         fnames = names[idx:idx + n]
         if target in fnames:
             upto = sum(unpacksizes[idx:idx + fnames.index(target) + 1])
+            # 2% + 1 MB margin over unpacked size covers LZMA2 overhead
             need = min(int(upto * 1.02) + 1_000_000, packsizes[folder_i])
             return offs[folder_i], need
         idx += n
@@ -104,7 +108,9 @@ def locate_target(target):
 
 
 def fetch_pack_range(abs_start, length):
-    """Range-download [abs_start, abs_start+length) of the concatenated archive."""
+    """Range-download [abs_start, abs_start+length) of the concatenated
+    archive into the sparse volumes, skipping already-present ranges is NOT
+    attempted -- re-fetching overlaps is simpler and correct."""
     remaining = length
     pos = abs_start
     while remaining > 0:
@@ -127,7 +133,18 @@ def main():
     args = ap.parse_args()
 
     ensure_skeleton()
-    print(locate_target(args.target))
+    start, need = locate_target(args.target)
+    print(f"pack range: [{start}, {start + need}) = {need / 1e9:.2f} GB")
+    fetch_pack_range(start, need)
+
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # -aos: skip if exists; extraction decompresses the solid block prefix
+    subprocess.run(
+        ["7zz", "e", str(ARCHIVE_DIR / vol_name(1)),
+         f"-o{out_dir}", "-aos", args.target],
+        check=True)
+    print("extracted", out_dir / Path(args.target).name)
 
 
 if __name__ == "__main__":
