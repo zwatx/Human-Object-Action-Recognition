@@ -2,7 +2,7 @@
 
 The Online RGB files are a 3-view mosaic in a 2x2 grid:
 top-left = overhead, top-right = left-45, bottom-right = right-45
- (bottom-left quadrant is unused). View positions are configurable in
+(bottom-left quadrant is unused). View positions are configurable in
 case a recording deviates; verify with `probe` before trusting crops.
 
 Usage:
