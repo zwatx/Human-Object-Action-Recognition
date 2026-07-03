@@ -124,15 +124,17 @@ def cmd_align(args):
     missing = []
     for split in ("train", "val"):
         meta = json.load(open(Path(args.data) / f"{split}_meta.json"))
+        # IKEA scan keys contain '/', flattened to '__' in crop/feature dirs
+        rec_keys = [m["file"].replace("/", "__") for m in meta]
         # a whole recording without features means extract never ran on it:
         # that is pipeline drift, not a legitimate gap -- hard fail
-        absent = {m["file"] for m in meta} - have_rec
+        absent = set(rec_keys) - have_rec
         if absent:
             raise SystemExit(f"no feature file for recordings: {sorted(absent)} "
                              f"(run har.embed extract first)")
         feats = np.zeros((len(meta), dim), np.float32)
         for i, m in enumerate(meta):
-            e = lookup.get((m["file"], m["row"]))
+            e = lookup.get((rec_keys[i], m["row"]))
             if e is None:
                 # zero vector: segment genuinely had no decodable RGB frames
                 missing.append((split, m["file"], m["row"]))
