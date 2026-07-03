@@ -64,19 +64,39 @@ on either split.
 | fusion CLIP | 85.7 ± 0.9 | 80.9 ± 0.6 |
 | **fusion DINOv2** | **87.3 ± 0.6** | **83.3 ± 0.1** |
 
-**Gap 1 — pooled take/put-X object identity.** Three views of the same
-metric, because fusion also raises verb recall, which enlarges the
-denominator of the pre-registered confusion rate:
+**Gap 1 — pooled take/put-X object identity** *(corrected metric, see
+`docs/phase3_metric_fix_proposal.md`: the original pooled implementation
+merged Take and Put-down into one super-group, so a Take↔Put-down verb swap
+counted as "object confusion". The corrected pooled metric aggregates the
+per-verb groups, matching the registered definition
+P(correct verb, wrong object); verb swaps are reported separately as
+`cross_verb_rate`. All reports/summaries were recomputed from the saved
+`val_preds.npz` — model outputs unchanged.)*
 
 | metric (xsubject) | baseline | CLIP | DINOv2 |
 |---|---|---|---|
 | pooled accuracy (verb ∧ object correct) | 72.9 ± 5.2 | 74.6 ± 2.2 | **79.9 ± 2.1** |
-| verb recall | 86.1 ± 6.3 | 88.2 ± 1.6 | 92.0 ± 2.9 |
-| object acc given verb | 84.6 ± 0.6 | 84.6 ± 1.2 | **86.9 ± 1.3** |
-| object confusion rate (pre-registered) | 13.3 ± 1.3 | 13.5 ± 0.9 | 12.1 ± 1.4 |
+| verb recall (same-verb) | 79.6 ± 4.8 | 78.9 ± 2.2 | **84.3 ± 2.2** |
+| object acc given verb | 91.5 ± 1.3 | 94.6 ± 0.4 | **94.8 ± 0.8** |
+| **object confusion rate (same-verb, corrected)** | 6.7 ± 0.7 | 4.2 ± 0.3 | **4.4 ± 0.7** |
+| cross-verb take↔put rate | 6.6 ± 1.5 | 9.3 ± 1.1 | 7.7 ± 0.9 |
+| super-group confusion (old buggy "pooled") | 13.3 ± 1.3 | 13.5 ± 0.9 | 12.1 ± 1.4 |
 
-Official split: DINOv2 confusion 10.7 ± 0.9 vs baseline 14.0 ± 0.4; object
-acc given verb 88.6 ± 0.7 vs 84.9 ± 0.4.
+Official split: DINOv2 same-verb confusion **5.4 ± 0.3 vs baseline
+9.0 ± 0.3**; object acc given verb 93.9 ± 0.3 vs 89.7 ± 0.3. The Phase 1
+balanced control does not touch the corrected metric either (7.4 ± 0.9
+xsubject, 9.7 ± 0.6 official) — Gap 1 remains a genuine
+object-ambiguity problem that only the RGB cue fixes.
+
+The correction separates three effects the old number conflated:
+(1) *overall recognition* — DINOv2 fusion is the clear winner, especially
+cross-subject; (2) *same-verb object identity* — the intended Gap 1 failure
+mode drops 6.7 → 4.4 % (xsubject) and 9.0 → 5.4 % (official), a real
+reduction the old metric partly masked; (3) *cross-verb take↔put swaps* —
+tracked separately because fusion shifts some errors into verb swaps
+(6.6 → 7.7 % DINOv2; 9.3 % CLIP). CLIP matches DINOv2 on same-verb
+confusion but pays for it with the worst cross-verb rate and no verb-recall
+gain — consistent with its non-significant pooled McNemar below.
 
 **McNemar (seed-0 pairs, Phase 0 rule).** DINOv2 fusion vs baseline,
 xsubject: overall p = 1.9e-10; **pooled take/put-X p = 5.1e-10** (114 clips
@@ -97,9 +117,9 @@ are near-invisible pre-grasp, and the crop's scene context may pull
 predictions toward the richer classes. Worth watching in Phase 4.
 
 **RGB-only linear probe** (leakage diagnostic): DINOv2 alone reaches 64.4%
-(official) / 60.8% (xsubject) overall with object-acc-given-verb ~0.65 on
-BOTH splits — the object signal itself is split-stable, not a worker
-appearance shortcut. The modest official-vs-xsubject gap (3.6 pts overall)
+(official) / 60.8% (xsubject) overall with object-acc-given-verb ~0.90-0.91
+on BOTH splits (corrected metric) — the object signal itself is
+split-stable, not a worker appearance shortcut. The modest official-vs-xsubject gap (3.6 pts overall)
 plus the fusion gains *holding on the cross-subject split* (83.3 ± 0.1, the
 most seed-stable run in the project) address the Phase 2-flagged leakage
 concern. Official-split absolute numbers remain inflated as established in
@@ -110,9 +130,13 @@ Phase 0.
 **Gap 1 is confirmed addressable with a calibration-free, annotation-free
 RGB object cue, and DINOv2 is the encoder to carry forward.** The fusion
 model is the new reference point on both splits (xsubject 83.3 ± 0.1 vs
-76.6 ± 1.5). Honest caveats: (1) the pre-registered confusion *rate* moved
-only ~1σ (13.3 → 12.1) — most of the pooled gain comes through verb recall
-plus a ~2.3-pt conditional object-accuracy improvement, and per-class n on
+76.6 ± 1.5), and under the corrected pooled metric it reduces the intended
+same-verb object-confusion failure mode from 6.7 % to 4.4 % (xsubject) —
+not merely the top-line accuracy. Honest caveats: (1) the *originally
+reported* pre-registered number (13.3 → 12.1, ~1σ) was computed with the
+super-group bug that counted verb swaps as object confusion; the corrected
+implementation matches the registered definition, and cross-verb swaps
+(which tick up 6.6 → 7.7 %) are now tracked separately. Per-class n on
 InHARD stays too small for instance-level claims, exactly as Phase 0
 predicted; (2) embedding latency was not integrated into the streaming
 harness (batch throughput during extraction was ~9 ms/crop on MPS, so a
