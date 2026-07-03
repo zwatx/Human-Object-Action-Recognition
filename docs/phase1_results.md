@@ -27,6 +27,13 @@ ambiguity, and the RGB investment gets scoped down.* Two controls: inverse-frequ
 | xsubject balanced | 68.6±3.1 | 66.2±0.9 | 14.5±1.3 | 82.4±0.6 |
 | xsubject logit-adjust | 72.3±0.6 | 66.7±1.4 | 15.7±1.3 | 81.3±1.1 |
 
+> **Metric correction (2026-07-02, `docs/phase3_metric_fix_proposal.md`):** the pooled
+> confusion column above counted Take↔Put-down verb swaps as object confusion. Under
+> the corrected same-verb definition the verdict is unchanged — no control beats the
+> baseline: official 9.0 (baseline) vs 9.7 (balanced) / 9.6 (logit-adjust); xsubject
+> 6.7 (baseline) vs 7.4 (balanced) / 8.4 (logit-adjust). Reports/summaries under
+> `outputs/phase1/` recomputed from saved predictions.
+
 **Verdict: the pre-registered condition did not fire.** Neither control reduces pooled
 object confusion on either split (if anything it worsens slightly), and
 object-accuracy-given-verb never improves. The object-identity confusion is genuine
