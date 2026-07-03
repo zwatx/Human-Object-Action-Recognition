@@ -34,6 +34,18 @@ should be reported against the numbers below.
 
 Per-seed accuracies — official: 83.5 / 82.3 / 84.1; xsubject: 74.9 / 78.5 / 76.5.
 
+> **Metric correction (2026-07-02, `docs/phase3_metric_fix_proposal.md`):** the
+> pooled implementation above merged Take and Put-down into one super-group, so
+> Take↔Put-down verb swaps were counted as object confusion. Under the corrected
+> definition (same-verb only, matching P(correct verb, wrong object)) the
+> baseline is: official confusion **9.0 ± 0.3 %** / cross-verb 4.9 ± 0.1 %,
+> xsubject confusion **6.7 ± 0.7 %** / cross-verb 6.6 ± 1.5 %; object acc given
+> verb 89.7 % / 91.5 %; verb recall 87.9 % / 79.6 %. Finding 2 stands: the
+> corrected rate is still split-stable and n≈600. Reports and summaries under
+> `outputs/phase0/` were recomputed from saved predictions; the table above
+> keeps the original numbers for the historical record (the old value is now
+> reported as `takeput_supergroup_confusion_rate`).
+
 ## Findings
 
 1. **Subject leakage was worth ~6.7 accuracy points.** The honest cross-subject
