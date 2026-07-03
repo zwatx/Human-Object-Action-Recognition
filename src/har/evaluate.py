@@ -116,25 +116,47 @@ def plot_progress_curves(prog_true, prog_pred, prog_mask, meta, fig_dir):
     plt.close(fig)
 
 
-def object_identity_metrics(y_true, y_pred, labels):
+def object_identity_metrics(y_true, y_pred, labels, groups=None):
+    if groups is None:
+        groups = VERB_GROUPS
     label_to_id = {lbl: i for i, lbl in enumerate(labels)}
-    groups = {k: [label_to_id[lbl] for lbl in v if lbl in label_to_id] for k, v in VERB_GROUPS.items()}
-    groups["pooled"] = sorted({i for ids in groups.values() for i in ids})
+    groups = {k: [label_to_id[lbl] for lbl in v if lbl in label_to_id] for k, v in groups.items()}
+    all_ids = sorted({i for ids in groups.values() for i in ids})
     out = {}
+    tot = {"n": 0, "same_verb": 0, "correct": 0, "confused": 0, "cross_verb": 0}
     for name, ids in groups.items():
         true_in = np.isin(y_true, ids)
         pred_in = np.isin(y_pred, ids)
         n = int(true_in.sum())
         same_group = true_in & pred_in
         denom = int(same_group.sum())
-        correct = same_group & (y_pred == y_true)
-        confused = same_group & (y_pred != y_true)
+        correct = int((same_group & (y_pred == y_true)).sum())
+        confused = int((same_group & (y_pred != y_true)).sum())
         out[name] = {
             "n": n,
             "verb_recall": float(denom / n) if n else 0.0,
-            "object_acc_given_verb": float(correct.sum() / denom) if denom else 0.0,
-            "object_confusion_rate": float(confused.sum() / n) if n else 0.0,
+            "object_acc_given_verb": float(correct / denom) if denom else 0.0,
+            "object_confusion_rate": float(confused / n) if n else 0.0,
         }
+        tot["n"] += n
+        tot["same_verb"] += denom
+        tot["correct"] += correct
+        tot["confused"] += confused
+        tot["cross_verb"] += int((true_in & np.isin(y_pred, all_ids) & ~pred_in).sum())
+    # Pooled aggregates the per-verb groups so a Take<->Put-down verb swap counts
+    # as a cross-verb error, not object confusion (docs/phase3_metric_fix_proposal.md).
+    # The old merged-supergroup number is kept under an explicit name for continuity.
+    supergroup = np.isin(y_true, all_ids) & np.isin(y_pred, all_ids)
+    supergroup_confused = int((supergroup & (y_pred != y_true)).sum())
+    n = tot["n"]
+    out["pooled"] = {
+        "n": n,
+        "verb_recall": float(tot["same_verb"] / n) if n else 0.0,
+        "object_acc_given_verb": float(tot["correct"] / tot["same_verb"]) if tot["same_verb"] else 0.0,
+        "object_confusion_rate": float(tot["confused"] / n) if n else 0.0,
+        "cross_verb_rate": float(tot["cross_verb"] / n) if n else 0.0,
+        "takeput_supergroup_confusion_rate": float(supergroup_confused / n) if n else 0.0,
+    }
     return out
 
 
@@ -289,6 +311,8 @@ def main():
     labels = [c["label"] for c in classes]
     Xva, yva = load_split(args.data, "val")
     meta = json.load(open(Path(args.data) / "val_meta.json"))
+    groups_path = Path(args.data) / "verb_groups.json"
+    verb_groups = json.load(open(groups_path)) if groups_path.exists() else None
 
     rgb_va = None
     if cfg.get("rgb_features"):
@@ -313,13 +337,14 @@ def main():
     plot_confusion(y_true, y_pred, labels, fig_dir)
     per_class = plot_per_class(y_true, y_pred, labels, counts, fig_dir)
     exp_beg = plot_expert_beginner(y_true, y_pred, meta, fig_dir)
-    object_identity = object_identity_metrics(y_true, y_pred, labels)
+    object_identity = object_identity_metrics(y_true, y_pred, labels, groups=verb_groups)
     pooled = object_identity["pooled"]
     print(
         "object_identity pooled:"
         f" n {pooled['n']} verb_recall {pooled['verb_recall']:.4f}"
         f" object_acc_given_verb {pooled['object_acc_given_verb']:.4f}"
         f" object_confusion_rate {pooled['object_confusion_rate']:.4f}"
+        f" cross_verb_rate {pooled['cross_verb_rate']:.4f}"
     )
 
     report = {
