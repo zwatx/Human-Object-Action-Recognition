@@ -63,12 +63,14 @@ def main():
     classes = json.load(open(classes_path))
     labels = [c["label"] for c in classes]
     label_to_id = {lbl: i for i, lbl in enumerate(labels)}
+    groups_path = classes_path.parent / "verb_groups.json"
+    verb_groups = json.load(open(groups_path)) if groups_path.exists() else VERB_GROUPS
 
     corr_a = y_pred_a == y_true_a
     corr_b = y_pred_b == y_true_a
     rows = [row("overall", np.ones(len(y_true_a), dtype=bool), corr_a, corr_b)]
     pooled_ids = set()
-    for name, group_labels in VERB_GROUPS.items():
+    for name, group_labels in verb_groups.items():
         ids = [label_to_id[lbl] for lbl in group_labels if lbl in label_to_id]
         pooled_ids.update(ids)
         rows.append(row(name, np.isin(y_true_a, ids), corr_a, corr_b))

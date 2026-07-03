@@ -45,6 +45,10 @@ def main():
             "verb_recall": mean_std([r["verb_recall"] for r in pooled]),
             "object_acc_given_verb": mean_std([r["object_acc_given_verb"] for r in pooled]),
             "object_confusion_rate": mean_std([r["object_confusion_rate"] for r in pooled]),
+            "cross_verb_rate": mean_std([r["cross_verb_rate"] for r in pooled]),
+            "takeput_supergroup_confusion_rate": mean_std(
+                [r["takeput_supergroup_confusion_rate"] for r in pooled]
+            ),
         },
         "per_class": per_class,
     }
@@ -56,7 +60,7 @@ def main():
     print("val_accuracy:", f"{summary['val_accuracy']['mean']:.4f} +/- {summary['val_accuracy']['std']:.4f}")
     print("macro_f1:", f"{summary['macro_f1']['mean']:.4f} +/- {summary['macro_f1']['std']:.4f}")
     obj = summary["object_identity_pooled"]
-    for k in ("verb_recall", "object_acc_given_verb", "object_confusion_rate"):
+    for k in ("verb_recall", "object_acc_given_verb", "object_confusion_rate", "cross_verb_rate"):
         print(f"pooled {k}: {obj[k]['mean']:.4f} +/- {obj[k]['std']:.4f}")
     print("wrote", args.out)
 
