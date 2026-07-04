@@ -36,10 +36,13 @@ environments/furniture types). 3 seeds, mean ± population std.
 | pooled cross-verb rate | 16.0 ± 1.2 | 19.5 ± 2.2 |
 
 **H1 (primary) — PASS.** Same-verb object confusion drops 19.0 → 7.2%
-(−62% relative). McNemar (seed-0 pair): pooled take/put-style clips
-0.489 → 0.631, 307 flipped right vs 133 wrong, **p = 6.4e-17**; overall
-0.530 → 0.640, p = 7.0e-16. Per family: pick up 0.427 → 0.605 (n=590,
-p = 8.0e-12), align 0.517 → 0.717 (n=325, p = 2.5e-8).
+(−62% relative). Exact-label McNemar on pooled verb-family clips (seed-0
+pair) is 0.489 → 0.631, 307 flipped right vs 133 wrong, **p = 6.4e-17**.
+Matching that descriptive drop, the seed-0 pooled non-confusion endpoint
+rises 0.836 → 0.925, with 156 clips leaving same-verb confusion vs 47
+entering it, **p = 7.4e-15**. Overall exact-label top-1 is 0.530 → 0.640,
+p = 7.0e-16. Per family: pick up 0.427 → 0.605 (n=590, p = 8.0e-12),
+align 0.517 → 0.717 (n=325, p = 2.5e-8).
 
 **H2 — PASS.** mAcc +12.4 points (bar was +5). Context: the object-cue
 precedent on this dataset (Aganian et al. 2023, PoseConv3D early fusion of
@@ -87,18 +90,7 @@ training against the noisy-pose lottery.
 ## Reproduction
 
 ```bash
-# data prep (annotations+pose fetched via gdown; pose read from zip)
-PYTHONPATH=src .venv/bin/python -m har.ikea_prepare
-
-# crops: ranged HTTP from the Drive zip, or --local-zip if downloaded
-PYTHONPATH=src:scripts caffeinate -i .venv/bin/python scripts/run_phase4_rgb.py
-
-# embeddings, fusion sweep, McNemar, probe
-PYTHONPATH=src .venv/bin/python -m har.embed extract --model dinov2 \
-    --crops data/ikea_asm/rgb_crops --out data/ikea_asm/rgb_features
-PYTHONPATH=src .venv/bin/python -m har.embed align --model dinov2 \
-    --features data/ikea_asm/rgb_features --data data/ikea_asm/processed
-# train/evaluate/aggregate/compare/probe: see outputs/phase4/ run configs
+scripts/run_phase4.sh [--local-zip /path/to/ikea_asm_dataset_RGB_top.zip]
 ```
 
 Ops notes: the 63 GB RGB zip enforces a Drive daily download quota
