@@ -61,20 +61,6 @@ def confusion_free(labels, y_true, y_pred, verb_groups):
     return pooled, good
 
 
-def confusion_free(labels, y_true, y_pred, verb_groups):
-    label_to_id = {lbl: i for i, lbl in enumerate(labels)}
-    groups = {k: [label_to_id[lbl] for lbl in v if lbl in label_to_id] for k, v in verb_groups.items()}
-    good = np.ones(len(y_true), dtype=bool)
-    pooled = np.zeros(len(y_true), dtype=bool)
-    for ids in groups.values():
-        true_in = np.isin(y_true, ids)
-        pred_in = np.isin(y_pred, ids)
-        same_group = true_in & pred_in
-        pooled |= true_in
-        good[same_group & (y_pred != y_true)] = False
-    return pooled, good
-
-
 def cross_verb_free(labels, y_true, y_pred, verb_groups):
     label_to_id = {lbl: i for i, lbl in enumerate(labels)}
     groups = {k: [label_to_id[lbl] for lbl in v if lbl in label_to_id] for k, v in verb_groups.items()}
@@ -89,9 +75,6 @@ def cross_verb_free(labels, y_true, y_pred, verb_groups):
         good[true_in & pred_grouped & ~pred_in] = False
     return pooled, good
 
-    pooled_mask, ok_a = confusion_free(labels, y_true_a, y_pred_a, verb_groups)
-    _, ok_b = confusion_free(labels, y_true_a, y_pred_b, verb_groups)
-    rows.append(row("pooled_confusion_event", pooled_mask, ok_a, ok_b))
 
 def main():
     ap = argparse.ArgumentParser()
