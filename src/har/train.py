@@ -13,7 +13,7 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset, WeightedRandomSampler
 
 from .graph import Graph
-from .model import STGCN
+from .model import STGCN, load_class_families
 
 
 def get_device():
@@ -79,7 +79,14 @@ def main():
     # Phase 3: frozen RGB hand-crop embedding, late-fused (see har.embed align)
     ap.add_argument("--rgb-features", default=None,
                     help="npz with train/val embedding arrays aligned to the split")
+    ap.add_argument("--factorized-head", action="store_true")
     args = ap.parse_args()
+    if args.factorized_head and not args.rgb_features:
+        raise SystemExit("--factorized-head requires --rgb-features")
+    if args.factorized_head and args.progress_head:
+        raise SystemExit("--factorized-head and --progress-head are not supported together")
+    if args.factorized_head and args.logit_adjust != 0.0:
+        raise SystemExit("--factorized-head and --logit-adjust are not supported together")
     if args.rgb_features and args.progress_head:
         raise SystemExit("--rgb-features and --progress-head are not supported together")
     torch.manual_seed(args.seed)
@@ -102,12 +109,18 @@ def main():
     print(f"train {tuple(Xtr.shape)}  val {tuple(Xva.shape)}  classes {num_classes}")
 
     rgb_tr = rgb_va = None
+    families = None
     if args.rgb_features:
         z = np.load(args.rgb_features)
         rgb_tr, rgb_va = torch.from_numpy(z["train"]), torch.from_numpy(z["val"])
         assert len(rgb_tr) == len(Xtr) and len(rgb_va) == len(Xva), \
             "rgb features not aligned with split (rerun har.embed align)"
         print(f"rgb features {args.rgb_features}: dim {rgb_tr.shape[1]}")
+    if args.factorized_head:
+        try:
+            families = load_class_families(args.data)
+        except FileNotFoundError as exc:
+            raise SystemExit(str(exc))
     # rgb_dim recorded so checkpoints stay loadable without the feature npz
     with open(out / "config.json", "w") as f:
         json.dump({**vars(args), "rgb_dim": 0 if rgb_tr is None else rgb_tr.shape[1]}, f, indent=2)
