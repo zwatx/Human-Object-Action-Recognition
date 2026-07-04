@@ -1,8 +1,33 @@
 """ST-GCN (Yan et al., AAAI 2018) for skeleton-based action recognition."""
 
+import json
+from pathlib import Path
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+
+def load_class_families(data_dir):
+    data_dir = Path(data_dir)
+    classes = json.load(open(data_dir / "classes.json"))
+    groups_path = data_dir / "verb_groups.json"
+    if not groups_path.exists():
+        raise FileNotFoundError(f"missing verb_groups.json at {groups_path}")
+    groups = json.load(open(groups_path))
+    label_to_id = {cls["label"]: i for i, cls in enumerate(classes)}
+    families, covered = [], set()
+    for group_labels in groups.values():
+        ids = [label_to_id[label] for label in group_labels if label in label_to_id]
+        if not ids:
+            continue
+        dup = sorted(i for i in ids if i in covered)
+        if dup:
+            raise ValueError(f"classes appear in multiple verb families: {dup}")
+        families.append(ids)
+        covered.update(ids)
+    families.extend([[i] for i in range(len(classes)) if i not in covered])
+    return families
 
 
 class SpatialGraphConv(nn.Module):
@@ -48,13 +73,15 @@ class STGCNBlock(nn.Module):
 
 class STGCN(nn.Module):
     def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True,
-                 progress_head=False, rgb_dim=0):
+                 progress_head=False, rgb_dim=0, families=None):
         super().__init__()
         self.register_buffer("A", torch.tensor(A))
         self.progress_head = progress_head
         self.rgb_dim = rgb_dim
         if rgb_dim and progress_head:
             raise ValueError("rgb fusion + progress head not supported together")
+        if families is not None and not rgb_dim:
+            raise ValueError("factorized head requires rgb fusion")
         k, V, _ = A.shape
         self.data_bn = nn.BatchNorm1d(in_channels * V)
         cfg = [
