@@ -114,11 +114,39 @@ class STGCN(nn.Module):
                 nn.ReLU(inplace=True),
                 nn.Dropout(dropout),
             )
-            self.fusion_fc = nn.Linear(512, num_classes)
+            if families is None:
+                self.fusion_fc = nn.Linear(512, num_classes)
+            else:
+                self._validate_families(num_classes, families)
+                fam_of = torch.empty(num_classes, dtype=torch.long)
+                family_mask = torch.zeros(len(families), num_classes, dtype=torch.bool)
+                for fam_idx, ids in enumerate(families):
+                    fam_of[ids] = fam_idx
+                    family_mask[fam_idx, ids] = True
+                self.register_buffer("fam_of", fam_of)
+                self.register_buffer("family_mask", family_mask)
+                self.family_fc = nn.Linear(512, len(families))
+                self.object_fc = nn.Linear(512, num_classes)
         else:
             self.fc = nn.Conv2d(256, num_classes, kernel_size=1)
         if self.progress_head:
             self.progress_conv = nn.Conv1d(256, 1, kernel_size=1)
+
+    @staticmethod
+    def _validate_families(num_classes, families):
+        seen = set()
+        for fam in families:
+            if not fam:
+                raise ValueError("families must not contain empty groups")
+            for class_id in fam:
+                if not 0 <= class_id < num_classes:
+                    raise ValueError(f"class id out of range in families: {class_id}")
+                if class_id in seen:
+                    raise ValueError(f"class id appears in multiple families: {class_id}")
+                seen.add(class_id)
+        missing = sorted(set(range(num_classes)) - seen)
+        if missing:
+            raise ValueError(f"families do not cover all classes: {missing}")
 
     def _features(self, x):
         N, C, T, V = x.shape
