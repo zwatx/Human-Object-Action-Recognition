@@ -15,6 +15,12 @@ def mean_std(vals):
     return {"mean": float(vals.mean()), "std": float(vals.std())}
 
 
+def optional_mean_std(rows, key):
+    if all(key in row for row in rows):
+        return mean_std([row[key] for row in rows])
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="+", required=True)
@@ -35,21 +41,23 @@ def main():
         row.update(mean_std(vals))
         per_class.append(row)
 
+    object_identity = {
+        "verb_recall": mean_std([r["verb_recall"] for r in pooled]),
+        "object_acc_given_verb": mean_std([r["object_acc_given_verb"] for r in pooled]),
+        "object_confusion_rate": mean_std([r["object_confusion_rate"] for r in pooled]),
+    }
+    for key in ("cross_verb_rate", "takeput_supergroup_confusion_rate"):
+        stats = optional_mean_std(pooled, key)
+        if stats is not None:
+            object_identity[key] = stats
+
     summary = {
         "std": "population",
         "runs": args.runs,
         "val_accuracy_values": [r["val_accuracy"] for r in reports],
         "val_accuracy": mean_std([r["val_accuracy"] for r in reports]),
         "macro_f1": mean_std([r["macro_f1"] for r in reports]),
-        "object_identity_pooled": {
-            "verb_recall": mean_std([r["verb_recall"] for r in pooled]),
-            "object_acc_given_verb": mean_std([r["object_acc_given_verb"] for r in pooled]),
-            "object_confusion_rate": mean_std([r["object_confusion_rate"] for r in pooled]),
-            "cross_verb_rate": mean_std([r["cross_verb_rate"] for r in pooled]),
-            "takeput_supergroup_confusion_rate": mean_std(
-                [r["takeput_supergroup_confusion_rate"] for r in pooled]
-            ),
-        },
+        "object_identity_pooled": object_identity,
         "per_class": per_class,
     }
 
