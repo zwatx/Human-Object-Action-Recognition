@@ -135,7 +135,21 @@ class STGCN(nn.Module):
         x = torch.nn.functional.adaptive_avg_pool2d(x, 1)
         if self.rgb_dim:
             z = self.rgb_proj(rgb)
-            return self.fusion_fc(torch.cat([x.view(x.shape[0], -1), z], dim=1))
+            fused = torch.cat([x.view(x.shape[0], -1), z], dim=1)
+            if hasattr(self, "family_fc"):
+                family_logits = self.family_fc(fused)
+                object_scores = self.object_fc(fused)
+                family_log_probs = F.log_softmax(family_logits, dim=1)
+                masked_scores = object_scores.unsqueeze(1).masked_fill(
+                    ~self.family_mask.unsqueeze(0), float("-inf")
+                )
+                family_object_norm = torch.logsumexp(masked_scores, dim=2)
+                # These are already log-probabilities, so CrossEntropyLoss/log_softmax
+                # and argmax keep working without changing train/eval code.
+                return family_log_probs[:, self.fam_of] + (
+                    object_scores - family_object_norm[:, self.fam_of]
+                )
+            return self.fusion_fc(fused)
         return self.fc(x).view(x.shape[0], -1)
 
     def extract_features(self, x):
