@@ -104,6 +104,12 @@ def main():
         pooled_ids.update(ids)
         rows.append(row(name, np.isin(y_true_a, ids), corr_a, corr_b))
     rows.append(row("pooled", np.isin(y_true_a, sorted(pooled_ids)), corr_a, corr_b))
+    pooled_mask, ok_a = confusion_free(labels, y_true_a, y_pred_a, verb_groups)
+    _, ok_b = confusion_free(labels, y_true_a, y_pred_b, verb_groups)
+    rows.append(row("pooled_confusion_event", pooled_mask, ok_a, ok_b))
+    pooled_mask, ok_a = cross_verb_free(labels, y_true_a, y_pred_a, verb_groups)
+    _, ok_b = cross_verb_free(labels, y_true_a, y_pred_b, verb_groups)
+    rows.append(row("pooled_cross_verb_event", pooled_mask, ok_a, ok_b))
 
     result = {"run_a": args.run_a, "run_b": args.run_b, "classes": str(classes_path), "rows": rows}
     for r in rows:
