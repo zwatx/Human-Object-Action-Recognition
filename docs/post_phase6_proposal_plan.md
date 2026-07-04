@@ -136,7 +136,7 @@ Bring the draft and generated artifacts up to the real project state.
 #### Specific content changes
 
 - replace "verb protection is future work" with the actual Phase 6 result
-- report the gate-1 miss honestly: `8.2%` vs `<= 8.0%`
+- report the gate-1 miss honestly: `8.3%` (mean 8.25) vs `<= 8.0%`
 - emphasize the trade: slightly higher same-verb confusion than Phase 4 fusion,
   but much lower cross-verb error and higher top-1
 - keep IKEA ASM as the statistically powered result

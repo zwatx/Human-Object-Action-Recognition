@@ -1,4 +1,4 @@
-# Phase 6 — Verb-protected (factorized) fusion: 3 of 4 gates pass; gate 1 misses by 0.2
+# Phase 6 — Verb-protected (factorized) fusion: 3 of 4 gates pass; gate 1 misses by 0.25
 
 *2026-07-03. Executed per `docs/phase6_plan.md` (gates pre-registered before
 training). IKEA ASM, 3 seeds, same data/optimizer as Phase 4.*
@@ -14,22 +14,22 @@ the baseline (14.8 ± 0.6 vs 16.0 ± 1.2; seed-0 paired event test p=0.80 —
 "restored", not "improved"), lifts pooled verb recall 67.6 → 69.9 →
 **76.3**, and adds +3.9 top-1 over concat fusion. Same-verb confusion is
 preserved on the seed-0 paired test (b=c=20, p=1.0) but the 3-seed mean,
-8.2 ± 0.8%, misses the pre-registered ≤ 8.0% point target — gate 1 is
-honestly a narrow MISS. Step 3 (temporal attention over crops) is **not
+8.3 ± 0.8% (8.25 unrounded), misses the pre-registered ≤ 8.0% point target —
+gate 1 is honestly a narrow MISS. Step 3 (temporal attention over crops) is **not
 triggered** — gate 2 resolved without it.
 
 ## Gate scorecard (3 seeds, mean ± population std; paired tests are seed-0)
 
 | gate | target | factorized result | verdict |
 |---|---|---|---|
-| 1 same-verb confusion | ≤ 8% pooled | 8.2 ± 0.8 (fusion 7.2 ± 0.6); seed-0 paired confusion-event vs fusion b=20/c=20, p=1.0 | **MISS by 0.2** on the pre-registered threshold; unchanged vs fusion on the seed-0 paired test |
+| 1 same-verb confusion | ≤ 8% pooled | 8.3 ± 0.8 (mean 8.25; fusion 7.2 ± 0.6); seed-0 paired confusion-event vs fusion b=20/c=20, p=1.0 | **MISS by 0.25** on the pre-registered threshold; unchanged vs fusion on the seed-0 paired test |
 | 2 cross-verb | ≤ 16%, or sig. < 19.5% | **14.8 ± 0.6**; seed-0 event McNemar vs fusion p=3.1e-5, vs baseline p=0.80 (restored, not improved) | pass |
 | 3 top-1 | ≥ 61–63% | **66.9 ± 1.4** (fusion 63.0 ± 2.0); beats fusion on every seed; seed-0 overall McNemar vs fusion p=0.013 | pass |
 | 4 shuffled control | must not reproduce the object-cue gain | confusion 20.9 ± 2.0 (does not reproduce; worse than baseline's 19.0, seed-0 event p=0.011). Top-1 53.6 ± 2.8 does sit above baseline 51.0 (pooled exact-label p=7e-4) — the regularization bump, as in Phase 5 B1 | pass (narrow claim: the object-cue mechanism does not survive shuffling) |
 
 Full metrics (Phase 4 baseline / Phase 4 fusion / Phase 6 factorized):
 top-1 51.0 / 63.0 / **66.9**; macro-F1 0.225 / 0.373 / **0.394**;
-same-verb confusion 19.0 / 7.2 / 8.2; cross-verb 16.0 / 19.5 / **14.8**;
+same-verb confusion 19.0 / 7.2 / 8.3; cross-verb 16.0 / 19.5 / **14.8**;
 pooled verb recall 67.6 / 69.9 / **76.3**.
 
 ## Mechanism (descriptive, transition table fusion → factorized)
@@ -92,6 +92,8 @@ indistinguishable from baseline (not improved past it) while top-1 gains
 +15.9 over the skeleton baseline and +3.9 over concat fusion (every
 seed). The verb-recall gain (67.6 → 76.3) is the strongest new
 mechanism-consistent number. Whether to fold Phase 6 into the WACV draft
-or hold it for the ICRA swing is Zachary's call with the advisor; the
-draft currently frames verb protection as future work and remains
-submittable as-is.
+or hold it for the ICRA swing is Zachary's call with the advisor.
+*[Update 2026-07-04: resolved — Phase 7 (`docs/phase7_results.md`) passed
+the pre-registered transfer check and draft v2 folds the factorized head in
+as the final model. Confusion figures in this doc were corrected from
+8.2 to 8.3 (mean 8.2516; the original rounding was wrong).]*

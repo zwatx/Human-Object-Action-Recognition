@@ -74,8 +74,8 @@ Phase 6's factorized / verb-protected fusion:
 - reduced pooled cross-verb errors from **19.5 to 14.8**
 - still failed the shuffled-control mechanism check in the right way
 
-The honest caveat is that same-verb confusion rose slightly from **7.2 to 8.2**,
-missing the pre-registered `<= 8.0%` gate by `0.2` points.
+The honest caveat is that same-verb confusion rose slightly from **7.2 to 8.3**
+(mean 8.25), missing the pre-registered `<= 8.0%` gate by `0.25` points.
 
 That is a real miss and should stay reported as such, but it is **not**
 evidence that the direction failed or needs to be replaced.
@@ -248,7 +248,7 @@ specifically demands them:
 - detectors / box annotation pipelines
 - new datasets
 - streaming model development
-- more seeds just to try to push the 8.2% gate under 8.0%
+- more seeds just to try to push the 8.3% gate under 8.0%
 - broader refactors unrelated to the paper
 
 ## Final assessment
