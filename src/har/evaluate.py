@@ -28,7 +28,7 @@ from sklearn.manifold import TSNE
 from sklearn.metrics import confusion_matrix, f1_score
 
 from .graph import Graph
-from .model import STGCN
+from .model import STGCN, load_class_families
 from .train import get_device, load_split
 
 VERB_GROUPS = {
@@ -46,8 +46,11 @@ def load_model(run, data, device):
     rgb_dim = cfg.get("rgb_dim", 0)
     if not rgb_dim and cfg.get("rgb_features"):  # older fusion runs
         rgb_dim = int(np.load(cfg["rgb_features"])["val"].shape[1])
+    families = load_class_families(cfg["data"]) if cfg.get("factorized_head") else None
     model = STGCN(len(classes), graph.A, in_channels=3,
-                  progress_head=cfg.get("progress_head", False), rgb_dim=rgb_dim).to(device)
+                  progress_head=cfg.get("progress_head", False),
+                  rgb_dim=rgb_dim,
+                  families=families).to(device)
     model.load_state_dict(torch.load(Path(run) / "best.pt", map_location=device))
     model.eval()
     return model, classes, cfg
@@ -364,7 +367,8 @@ def main():
             "per_state_accuracy": per_state,
         }
         print(f"progress mae {mae:.4f}  state_acc {state_acc:.4f}")
-    for k in ("seed", "data", "progress_head", "progress_weight", "balanced_sampler", "logit_adjust", "rgb_features"):
+    for k in ("seed", "data", "progress_head", "progress_weight", "balanced_sampler",
+              "logit_adjust", "rgb_features", "factorized_head"):
         if k in cfg:
             report[k] = cfg[k]
     if not args.quick and rgb_va is None:
