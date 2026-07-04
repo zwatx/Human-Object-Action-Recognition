@@ -147,7 +147,8 @@ def main():
 
     model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1],
                   progress_head=args.progress_head,
-                  rgb_dim=rgb_tr.shape[1] if rgb_tr is not None else 0).to(device)
+                  rgb_dim=rgb_tr.shape[1] if rgb_tr is not None else 0,
+                  families=families).to(device)
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
     crit = torch.nn.CrossEntropyLoss()
