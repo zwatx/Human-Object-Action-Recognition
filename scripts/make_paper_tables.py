@@ -24,9 +24,9 @@ MAIN_ROWS = [
     ("IKEA ASM (cross-env)", "+ factorized, shuffled ctrl", "outputs/phase6/factorized_shuffled_s{seed}"),
     ("IKEA ASM (cross-env)", "+ factorized head (final)", "outputs/phase6/factorized_dinov2_s{seed}"),
 ]
-FAMILY_PAIRS = [
-    ("InHARD (cross-subject)", "outputs/phase0/xsubject_s{seed}", "outputs/phase3/xsubject_dinov2_s{seed}"),
-    ("IKEA ASM (cross-env)", "outputs/phase4/baseline_s{seed}", "outputs/phase4/fusion_dinov2_s{seed}"),
+FAMILY_TRIPLES = [
+    ("InHARD (cross-subject)", "outputs/phase0/xsubject_s{seed}", "outputs/phase3/xsubject_dinov2_s{seed}", "outputs/phase7/factorized_dinov2_s{seed}"),
+    ("IKEA ASM (cross-env)", "outputs/phase4/baseline_s{seed}", "outputs/phase4/fusion_dinov2_s{seed}", "outputs/phase6/factorized_dinov2_s{seed}"),
 ]
 MCNEMAR_FILES = [
     ("InHARD (cross-subject)", "outputs/phase3/mcnemar_xsubject_dinov2_vs_baseline.json"),
@@ -76,21 +76,24 @@ def main_table(out):
 
 def family_table(out):
     out.append("## Table 2 — Per verb-family same-verb object confusion (3 seeds, mean ± population std)\n")
-    out.append("| dataset | family | n | baseline conf. | fusion conf. | baseline obj-acc \\| verb | fusion obj-acc \\| verb |")
-    out.append("|---|---|---|---|---|---|---|")
-    for dataset, base_pat, fus_pat in FAMILY_PAIRS:
-        base, fus = load_reports(base_pat), load_reports(fus_pat)
+    out.append("| dataset | family | n | baseline conf. | concat conf. | factorized conf. | baseline obj-acc \\| verb | concat obj-acc \\| verb | factorized obj-acc \\| verb |")
+    out.append("|---|---|---|---|---|---|---|---|---|")
+    for dataset, base_pat, fus_pat, fac_pat in FAMILY_TRIPLES:
+        base, fus, fac = load_reports(base_pat), load_reports(fus_pat), load_reports(fac_pat)
         families = [k for k in base[0]["object_identity"] if k != "pooled"]
         for fam in families:
             n = base[0]["object_identity"][fam]["n"]
             b = [r["object_identity"][fam] for r in base]
             f = [r["object_identity"][fam] for r in fus]
+            c = [r["object_identity"][fam] for r in fac]
             out.append(
                 f"| {dataset} | {fam} | {n} "
                 f"| {ms([x['object_confusion_rate'] for x in b])} "
                 f"| {ms([x['object_confusion_rate'] for x in f])} "
+                f"| {ms([x['object_confusion_rate'] for x in c])} "
                 f"| {ms([x['object_acc_given_verb'] for x in b])} "
-                f"| {ms([x['object_acc_given_verb'] for x in f])} |"
+                f"| {ms([x['object_acc_given_verb'] for x in f])} "
+                f"| {ms([x['object_acc_given_verb'] for x in c])} |"
             )
     out.append("")
 

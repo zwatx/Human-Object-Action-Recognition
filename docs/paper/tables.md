@@ -19,16 +19,16 @@
 
 ## Table 2 — Per verb-family same-verb object confusion (3 seeds, mean ± population std)
 
-| dataset | family | n | baseline conf. | fusion conf. | baseline obj-acc \| verb | fusion obj-acc \| verb |
-|---|---|---|---|---|---|---|
-| InHARD (cross-subject) | Take | 269 | 11.6 ± 1.5 | 6.2 ± 1.2 | 86.0 ± 2.1 | 92.1 ± 1.5 |
-| InHARD (cross-subject) | Put down | 258 | 1.6 ± 0.3 | 2.5 ± 0.7 | 98.0 ± 0.2 | 97.3 ± 0.8 |
-| IKEA ASM (cross-env) | pick up | 590 | 32.4 ± 4.8 | 12.3 ± 1.7 | 59.0 ± 2.6 | 83.1 ± 1.5 |
-| IKEA ASM (cross-env) | lay down | 32 | 5.2 ± 3.9 | 1.0 ± 1.5 | 19.4 ± 14.2 | 0.0 ± 0.0 |
-| IKEA ASM (cross-env) | push | 5 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
-| IKEA ASM (cross-env) | flip | 127 | 9.2 ± 2.1 | 0.8 ± 0.0 | 88.4 ± 1.8 | 99.0 ± 0.0 |
-| IKEA ASM (cross-env) | attach | 145 | 4.4 ± 0.9 | 0.0 ± 0.0 | 90.7 ± 0.4 | 100.0 ± 0.0 |
-| IKEA ASM (cross-env) | align | 325 | 6.9 ± 1.4 | 4.5 ± 1.0 | 88.5 ± 1.9 | 93.9 ± 1.3 |
+| dataset | family | n | baseline conf. | concat conf. | factorized conf. | baseline obj-acc \| verb | concat obj-acc \| verb | factorized obj-acc \| verb |
+|---|---|---|---|---|---|---|---|---|
+| InHARD (cross-subject) | Take | 269 | 11.6 ± 1.5 | 6.2 ± 1.2 | 7.9 ± 1.0 | 86.0 ± 2.1 | 92.1 ± 1.5 | 90.4 ± 1.1 |
+| InHARD (cross-subject) | Put down | 258 | 1.6 ± 0.3 | 2.5 ± 0.7 | 2.2 ± 0.4 | 98.0 ± 0.2 | 97.3 ± 0.8 | 97.4 ± 0.5 |
+| IKEA ASM (cross-env) | pick up | 590 | 32.4 ± 4.8 | 12.3 ± 1.7 | 14.0 ± 1.7 | 59.0 ± 2.6 | 83.1 ± 1.5 | 83.6 ± 2.3 |
+| IKEA ASM (cross-env) | lay down | 32 | 5.2 ± 3.9 | 1.0 ± 1.5 | 2.1 ± 1.5 | 19.4 ± 14.2 | 0.0 ± 0.0 | 50.0 ± 40.8 |
+| IKEA ASM (cross-env) | push | 5 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| IKEA ASM (cross-env) | flip | 127 | 9.2 ± 2.1 | 0.8 ± 0.0 | 2.1 ± 0.7 | 88.4 ± 1.8 | 99.0 ± 0.0 | 97.3 ± 1.0 |
+| IKEA ASM (cross-env) | attach | 145 | 4.4 ± 0.9 | 0.0 ± 0.0 | 0.0 ± 0.0 | 90.7 ± 0.4 | 100.0 ± 0.0 | 100.0 ± 0.0 |
+| IKEA ASM (cross-env) | align | 325 | 6.9 ± 1.4 | 4.5 ± 1.0 | 4.7 ± 0.4 | 88.5 ± 1.9 | 93.9 ± 1.3 | 93.8 ± 0.6 |
 
 ## Table 3 — Paired McNemar tests (seed-0 pairs, exact binomial)
 
