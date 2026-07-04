@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" font-family="Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="920" height="460" fill="#ffffff"/>
+  <style>
+    .h { font-size: 15px; font-weight: bold; }
+    .t { font-size: 12.5px; }
+    .s { font-size: 11px; fill: #555; }
+    .m { font-size: 12.5px; font-family: Menlo, monospace; }
+    .box { fill: #fff; stroke: #333; stroke-width: 1.2; rx: 6; }
+  </style>
+
+  <!-- ============ left: verb families ============ -->
+  <text x="20" y="28" class="h">1. Verb families (per dataset, verb_groups.json)</text>
+  <rect x="20" y="42" width="250" height="150" class="box"/>
+  <text x="32" y="64" class="t" font-weight="bold">pick up</text>
+  <text x="44" y="82" class="t">pick up leg</text>
+  <text x="44" y="98" class="t">pick up shelf</text>
+  <text x="44" y="114" class="t">pick up side panel</text>
+  <text x="44" y="130" class="s">… 8 object classes</text>
+  <text x="32" y="152" class="t" font-weight="bold">lay down · flip · attach · align · push</text>
+  <text x="32" y="170" class="s">same verb, different object — the classes a</text>
+  <text x="32" y="184" class="s">skeleton-only model cannot separate</text>
+
+  <!-- ============ middle: three outcomes ============ -->
+  <text x="20" y="238" class="h">2. Every pooled clip lands in exactly one bucket</text>
+  <rect x="20" y="316" width="180" height="52" class="box"/>
+  <text x="110" y="338" class="t" text-anchor="middle">true label:</text>
+  <text x="110" y="356" class="t" text-anchor="middle" font-weight="bold">pick up shelf</text>
+
+  <path d="M200 342 H240" stroke="#333" stroke-width="1.2" fill="none"/>
+  <path d="M240 342 C270 342 270 274 300 274" stroke="#0b7a53" stroke-width="1.4" fill="none"/>
+  <path d="M240 342 H300" stroke="#b23a30" stroke-width="1.4" fill="none"/>
+  <path d="M240 342 C270 342 270 410 300 410" stroke="#9a6a12" stroke-width="1.4" fill="none"/>
+
+  <rect x="300" y="250" width="280" height="48" rx="6" fill="#e9f6f0" stroke="#0b7a53" stroke-width="1.2"/>
+  <text x="312" y="270" class="t" font-weight="bold" fill="#0b7a53">correct</text>
+  <text x="312" y="287" class="t">pred = pick up shelf</text>
+
+  <rect x="300" y="318" width="280" height="48" rx="6" fill="#fbeeec" stroke="#b23a30" stroke-width="1.2"/>
+  <text x="312" y="338" class="t" font-weight="bold" fill="#b23a30">same-verb object confusion</text>
+  <text x="312" y="355" class="t">pred = pick up <tspan font-weight="bold">leg</tspan> — right verb, wrong object</text>
+
+  <rect x="300" y="386" width="280" height="48" rx="6" fill="#fbf4e2" stroke="#9a6a12" stroke-width="1.2"/>
+  <text x="312" y="406" class="t" font-weight="bold" fill="#9a6a12">cross-verb error</text>
+  <text x="312" y="423" class="t">pred = lay down shelf — another family</text>
+  <text x="300" y="452" class="s">predictions into classes outside every family form the remainder of the partition</text>
+
+  <!-- ============ right: definitions ============ -->
+  <text x="620" y="28" class="h">3. Pooled metrics</text>
+  <text x="620" y="48" class="s">over the n clips whose true label is in any family</text>
+  <rect x="620" y="60" width="280" height="188" class="box"/>
+  <text x="632" y="84" class="t" font-weight="bold">same-verb confusion rate</text>
+  <text x="632" y="101" class="m">= red / n</text>
+  <text x="632" y="126" class="t" font-weight="bold">verb recall</text>
+  <text x="632" y="143" class="m">= (green + red) / n</text>
+  <text x="632" y="168" class="t" font-weight="bold">object acc given verb</text>
+  <text x="632" y="185" class="m">= green / (green + red)</text>
+  <text x="632" y="210" class="t" font-weight="bold">cross-verb rate</text>
+  <text x="632" y="227" class="m">= amber / n</text>
+
+  <rect x="620" y="262" width="280" height="108" class="box" stroke-dasharray="4 3"/>
+  <text x="632" y="284" class="t" font-weight="bold">why pooled, not per-class</text>
+  <text x="632" y="302" class="s">smallest confusable classes have n ≤ 12 test</text>
+  <text x="632" y="316" class="s">clips: one flipped clip moves per-class accuracy</text>
+  <text x="632" y="330" class="s">by ≥ 8 points. Pooling gives n = 1,224 (IKEA</text>
+  <text x="632" y="344" class="s">ASM) / 527 (InHARD) and a paired per-clip</text>
+  <text x="632" y="358" class="s">event for McNemar.</text>
+
+</svg>
