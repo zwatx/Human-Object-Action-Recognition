@@ -61,23 +61,31 @@
   <text x="835" y="314" class="t" text-anchor="middle">→ 256-d, trainable</text>
 
   <!-- ===== fusion ===== -->
-  <path class="arrow" d="M708 90 C790 90 750 168 782 172"/>
-  <path class="arrow" d="M890 300 C930 300 900 200 838 182"/>
-  <rect x="740" y="150" width="100" height="48" class="train"/>
-  <text x="790" y="171" class="b" text-anchor="middle">concat 512</text>
-  <text x="790" y="188" class="t" text-anchor="middle">Linear → classes</text>
-  <path class="arrow" d="M840 174 H890"/>
-  <text x="898" y="170" class="t">13 (InHARD) /</text>
-  <text x="898" y="186" class="t">31 (IKEA) actions</text>
+  <path class="arrow" d="M708 90 C750 90 745 128 752 150"/>
+  <path class="arrow" d="M835 270 C835 235 800 218 778 198"/>
+  <rect x="730" y="152" width="90" height="44" class="train"/>
+  <text x="775" y="171" class="b" text-anchor="middle">concat</text>
+  <text x="775" y="188" class="t" text-anchor="middle">512-d fused</text>
+  <text x="630" y="200" class="s" text-anchor="middle">ablation (§5): replace the classifier</text>
+  <text x="630" y="214" class="s" text-anchor="middle">with a single Linear → classes</text>
+  <path class="arrow" d="M820 174 H850"/>
+  <rect x="850" y="130" width="156" height="90" class="train"/>
+  <text x="928" y="150" class="b" text-anchor="middle">factorized classifier</text>
+  <text x="928" y="168" class="t" text-anchor="middle">family head + object head</text>
+  <text x="928" y="186" class="t" text-anchor="middle">log p(family | x)</text>
+  <text x="928" y="202" class="t" text-anchor="middle">+ log p(object | family, x)</text>
+  <path class="arrow" d="M960 220 V248"/>
+  <text x="905" y="266" class="t">13 (InHARD) /</text>
+  <text x="905" y="282" class="t">31 (IKEA) actions</text>
 
   <!-- legend / absent -->
   <rect x="20" y="396" width="14" height="14" class="train"/>
-  <text x="40" y="408" class="t">trainable (ST-GCN + two linear layers)</text>
+  <text x="40" y="408" class="t">trainable (ST-GCN + projection + heads)</text>
   <rect x="300" y="396" width="14" height="14" class="frozen"/>
   <text x="320" y="408" class="t">frozen</text>
   <rect x="420" y="384" width="540" height="56" rx="6" fill="#fff6f4" stroke="#d1493f" stroke-width="1.2"/>
   <text x="432" y="404" class="b" fill="#b23a30">absent by design</text>
   <text x="432" y="424" class="t">no object detector · no boxes or masks · no camera calibration · no RGB fine-tuning</text>
 
-  <text x="20" y="40" class="s">Skeleton carries the verb; the frozen hand-crop embedding supplies the noun. Everything RGB-side is generic and training-free except two linear layers.</text>
+  <text x="20" y="40" class="s">Skeleton carries the verb; the frozen hand-crop embedding supplies the noun. Everything RGB-side is generic and training-free except the linear projection and classifier.</text>
 </svg>

@@ -174,7 +174,8 @@ event for paired tests.
 We report McNemar tests on seed-0 pairs (Table 3): exact-label
 correctness on pooled clips, the same-verb-confusion *event* itself, and —
 for the factorized-head comparisons — the *cross-verb event* (prediction
-leaving the true verb family), which is the test behind the restoration
+landing in another verb family; predictions into ungrouped classes count as
+the remainder, not as cross-verb), which is the test behind the restoration
 claims in §5. The tests answer different questions; only the confusion
 event tests the headline claim directly. All aggregate numbers are mean ± population std over 3
 seeds; A-vs-B claims require McNemar, per the small-n discipline
@@ -279,8 +280,8 @@ factorization can supply a part the hands are hiding.
 
 **Attach fails by leaving the family, and the panel shows why.** The attach
 family's exact-label accuracy is flat under fusion (0.559 → 0.552, p = 1.0)
-— but Table 2 shows its *same-verb* confusion is already near zero for both
-models: attach errors are cross-verb (align, spin, insert). Fig. 3
+— but Table 2 shows its *same-verb* confusion is already near zero under
+both fusion models: attach errors are cross-verb (align, spin, insert). Fig. 3
 makes the mechanism visible: in every sampled
 pick-up clip that fusion fixed, the part is plainly exposed at the hands;
 in every attach clip fusion still misses, the worker is bent over the part
@@ -352,11 +353,10 @@ provenance.
 2. `fig_method.svg` — **Fig. 2 caption:** *Two-stream architecture: pose
    for the verb, a frozen hand-region embedding for the noun. Blue =
    trainable, gray = frozen; the red box lists what is absent by design.
-   The final model replaces the single linear classifier with the
-   factorized family/object head of §3 (concat variant shown; it is the
-   ablation that isolates the cue in §5).* Full-width figure.
-   **TODO before submission:** update the SVG's classifier box to show the
-   factorized head, or keep the concat drawing and rely on this caption.
+   The classifier is the factorized family/object head of §3 —
+   log p(family | x) + log p(object | family, x); the cue-isolating concat
+   ablation of §5 replaces it with a single linear layer.* Full-width
+   figure.
 3. `fig_occlusion_panel.jpg` — **Fig. 3 caption:** *Top: six pick-up clips
    where the baseline confused the object and fusion is correct — the part
    is visible at the hands. Bottom: six attach clips fusion still gets
