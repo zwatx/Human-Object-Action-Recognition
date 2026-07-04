@@ -1,0 +1,39 @@
+{
+  "pick up": [
+    "pick up leg",
+    "pick up table top",
+    "pick up shelf",
+    "pick up side panel",
+    "pick up front panel",
+    "pick up back panel",
+    "pick up bottom panel",
+    "pick up pin"
+  ],
+  "lay down": [
+    "lay down leg",
+    "lay down table top",
+    "lay down shelf",
+    "lay down side panel",
+    "lay down front panel",
+    "lay down back panel",
+    "lay down bottom panel"
+  ],
+  "push": [
+    "push table top",
+    "push table"
+  ],
+  "flip": [
+    "flip table top",
+    "flip table",
+    "flip shelf"
+  ],
+  "attach": [
+    "attach shelf to table",
+    "attach drawer side panel",
+    "attach drawer back panel"
+  ],
+  "align": [
+    "align leg screw with table thread",
+    "align side panel holes with front panel dowels"
+  ]
+}

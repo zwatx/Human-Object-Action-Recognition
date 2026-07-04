@@ -1,0 +1,14 @@
+{
+  "Take": [
+    "Take screwdriver",
+    "Take measuring rod",
+    "Take component",
+    "Take subsystem"
+  ],
+  "Put down": [
+    "Put down screwdriver",
+    "Put down measuring rod",
+    "Put down component",
+    "Put down subsystem"
+  ]
+}

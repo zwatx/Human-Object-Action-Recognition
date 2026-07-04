@@ -5,6 +5,15 @@ after Phase 6. It is intentionally narrow: the goal is to convert the current
 research result into a clean, defensible submission without unnecessary new
 scope.*
 
+*Revised 2026-07-03 after review. Four amendments: (1) the InHARD replication
+is now pre-registered as Phase 7 with frozen verb families and falsifiable
+numeric gates (`docs/phase7_plan.md`) — the original success criteria were
+satisfiable by any outcome; (2) the Phase 5/6 commits moved ahead of paper
+edits (done); (3) the advisor scorecard note moved from Stage 3 to Stage 1;
+(4) the framing decision in Workstream 1 is provisional until Phase 7 lands,
+because Gate A depends on its outcome. Calendar backstops added against the
+WACV R2 deadline (2026-08-28).*
+
 ## Goal
 
 Convert the current Phase 0-6 work into a submission-ready paper and clean
@@ -45,21 +54,29 @@ Make an explicit decision on whether Phase 6 is the final method in the paper.
 Use **Phase 6 factorized fusion as the final method** unless advisor feedback
 strongly prefers the simpler Phase 4/5 story for narrative reasons.
 
+This decision is **provisional until Workstream 2 lands** — Gate A below makes
+the final call depend on the InHARD outcome, so it cannot truly be locked
+first. In the meantime: send the advisor the scorecard note
+(`docs/advisor_note_phase6.md`) immediately, and restrict draft edits to
+framing-invariant work (Phase 5 controls, reporting fixes, table plumbing).
+The abstract/method rewrite waits for Phase 7.
+
 #### Deliverable
 
 - one short written decision note
-- final paper claim agreed before further edits
+- advisor scorecard note sent in Stage 1, not at handoff
+- final paper claim locked when Phase 7 results land
 
-#### Why this is first
+#### Why this leads
 
-Without this decision, every later task is unstable:
+Without at least the provisional decision, every later task is unstable:
 
 - draft edits
 - table generation
 - figure updates
 - discussion wording
 
-### Workstream 2 — run the one last high-value experiment
+### Workstream 2 — run the one last high-value experiment (Phase 7)
 
 #### Objective
 
@@ -67,19 +84,23 @@ Check whether the Phase 6 factorized head also helps on InHARD xsubject.
 
 #### Scope
 
-Run:
+Fully specified in `docs/phase7_plan.md` (pre-registered 2026-07-03, before
+any training):
 
-- 3 seeds on InHARD xsubject with factorized fusion
+- verb families frozen mechanically from the Phase 0 evaluation groups
+  (`data/processed_xsubject/verb_groups.json`; metric invariance verified)
+- 3 seeds on InHARD xsubject with factorized fusion, identical recipe
 - aggregate results
 - paired McNemar vs baseline and Phase 3 DINOv2 fusion
+- no shuffled control on InHARD (scope decision registered in the plan)
 
 #### Success criteria
 
-At least one of the following happens:
-
-- the factorized head improves or preserves the InHARD Phase 3 result
-- the factorized head meaningfully reduces cross-verb behavior
-- the result is neutral but cleanly reportable
+The original criteria in this section were satisfiable by any outcome and
+were replaced. The binding criteria are the three numeric gates in
+`docs/phase7_plan.md` (confusion ≤ 5.5%, cross-verb ≤ 6.6% or significantly
+below fusion, top-1 ≥ 82.0% and not significantly below fusion), with a fixed
+decision mapping from gate outcomes to the paper framing.
 
 #### Why this matters
 
@@ -121,17 +142,21 @@ Bring the draft and generated artifacts up to the real project state.
 - keep IKEA ASM as the statistically powered result
 - keep InHARD as the HRC-domain transfer result
 
-### Workstream 4 — clean the repo into a reviewable milestone
+### Workstream 4 — keep the repo a reviewable milestone
 
 #### Objective
 
-Turn the current working tree into a focused, reviewable, reproducible set of
-changes.
+Keep the tree focused, reviewable, and reproducible as new work lands.
+
+*(Reordered on review: the Phase 5/6 backlog was committed 2026-07-03,
+**before** paper edits — verified work should not sit uncommitted while
+writing proceeds. This workstream is now continuous hygiene, not a final
+cleanup pass.)*
 
 #### Tasks
 
-- inspect the working tree carefully
-- group Phase 5/6 changes into reviewable commits
+- commit each milestone (Phase 7 plan, run docs, paper edits) as its own
+  reviewable unit
 - keep code, docs, and paper-generation changes logically separated where possible
 - preserve provenance between docs and saved artifacts
 
@@ -163,30 +188,33 @@ Do one final quality pass before treating the paper branch as submission-ready.
 
 ## Priority order
 
-1. Lock the paper framing decision.
-2. Run the InHARD factorized replication.
-3. Update the paper draft and generated tables.
-4. Clean and commit the repo.
-5. Do the final review pass.
+1. Commit the Phase 5/6 backlog *(done 2026-07-03)*.
+2. Send the advisor scorecard note; hold provisional-yes on the framing.
+3. Run the pre-registered Phase 7 InHARD replication.
+4. Lock the framing per the Phase 7 decision mapping; update draft and tables.
+5. Final review pass and advisor handoff.
 
-## Proposed timeline
+## Proposed timeline (WACV R2 deadline: 2026-08-28)
 
-### Stage 1 — immediate
+### Stage 1 — immediate (by 2026-07-10)
 
-- confirm Phase 6 fold-in decision
-- queue the InHARD factorized runs
+- Phase 5/6 commits *(done)*
+- advisor scorecard note sent
+- verb families frozen + gates registered *(done, `docs/phase7_plan.md`)*
+- Phase 7 runs executed and written up
 
-### Stage 2 — after the runs finish
+### Stage 2 — writing (by 2026-07-31)
 
-- write the InHARD Phase 6 note
+- write `docs/phase7_results.md`
+- lock the framing per the decision mapping
 - update table-generation logic
 - revise the paper draft around the final method
 
-### Stage 3 — packaging
+### Stage 3 — packaging (August, buffer before 08-28)
 
-- clean commits
 - final review
-- advisor handoff / venue decision
+- advisor review cycles / venue decision
+- polish only; no new experiments
 
 ## Decision gates
 
@@ -194,10 +222,15 @@ Do one final quality pass before treating the paper branch as submission-ready.
 
 Default answer: **yes**.
 
-Only reconsider if:
+Resolution is now mechanical: the Phase 7 decision mapping
+(`docs/phase7_plan.md`) fixes what each gate outcome means for the framing.
+Only reconsider outside that mapping if advisor feedback strongly prefers the
+simpler Phase 4/5 version.
 
-- the InHARD factorized result is actively damaging to the cross-dataset story
-- advisor feedback strongly prefers the simpler Phase 4/5 version
+Note there is a middle path between "fold in" and "drop": if Phase 7's gate 3
+fails, the paper reports factorized fusion on both datasets with concat fusion
+as the cross-dataset recipe and the factorized head as an IKEA-specific
+refinement — not a binary keep/drop.
 
 ### Gate B — do we expand scope beyond the current paper?
 

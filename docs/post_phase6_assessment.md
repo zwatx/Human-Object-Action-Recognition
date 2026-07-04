@@ -4,6 +4,12 @@
 Phase 0-6 docs, the current paper draft, the saved run summaries, and the
 working tree state.*
 
+*Revised 2026-07-03 after review: the InHARD replication has a real
+prerequisite (verb-family definition, see below), the Phase 5/6 commits were
+moved ahead of paper edits (done), the advisor touchpoint was moved to the
+front of the plan, and the replication now has pre-registered numeric gates in
+`docs/phase7_plan.md`.*
+
 ## Bottom line
 
 **The science is basically done for the current paper goal. The paper and repo
@@ -107,6 +113,14 @@ Why this matters:
 - Phase 6 is only established on IKEA ASM right now
 - this is a small, high-leverage experiment compared with starting a new line of work
 
+One correction from review: this run is cheap in compute but **not
+prerequisite-free**. The factorized head hard-requires a `verb_groups.json`
+in the data directory, and none existed for InHARD. Because the family
+definition is a researcher degree of freedom, it was derived mechanically from
+the pre-registered Phase 0 evaluation groups (`VERB_GROUPS` in
+`src/har/evaluate.py`) and frozen — with numeric gates — in
+`docs/phase7_plan.md` *before* any training run.
+
 If it helps on InHARD too, the final paper gets cleaner. If it does not, that
 is still reportable and does not invalidate the IKEA result.
 
@@ -118,7 +132,12 @@ The main decision now is not "what model next?" It is:
 
 - **Do we fold Phase 6 into the paper as the final method?**
 
-My recommendation is **yes**.
+My recommendation is **yes** — held as a *provisional* decision until the
+InHARD factorized check lands, since the proposal's own Gate A makes the final
+call depend on that outcome. Framing-invariant paper work can proceed in the
+meantime; the abstract/method rewrite locks after Phase 7. The advisor should
+see the Phase 6 scorecard note (`docs/advisor_note_phase6.md`) now, not at
+handoff time, so the framing is not rewritten twice.
 
 Reason:
 
@@ -130,14 +149,16 @@ Reason:
 ### Priority 2. Run the InHARD factorized check
 
 This is the one experiment still worth spending time on before shifting mostly
-to writing and packaging.
+to writing and packaging. It is now pre-registered as **Phase 7**
+(`docs/phase7_plan.md`) with frozen verb families and numeric gates, matching
+the discipline of every earlier phase.
 
 Desired output:
 
 - 3-seed InHARD xsubject factorized runs
 - aggregation
 - McNemar vs baseline and vs Phase 3 DINOv2 fusion
-- a short results note
+- a short results note (`docs/phase7_results.md`, gate scorecard first)
 
 ### Priority 3. Update the paper assets
 
@@ -149,12 +170,14 @@ Once the framing decision is made, the next major work is paper packaging:
 - update figures/captions if needed
 - make the method story consistent end to end
 
-### Priority 4. Clean and commit the repo
+### Priority 4. Keep the repo clean as work lands
 
-After the paper story is synced with the results:
+*(Reordered from the original draft: the Phase 5/6 backlog was committed on
+2026-07-03, before paper edits — weeks of verified work should not sit
+uncommitted while writing proceeds.)* Going forward:
 
-- inspect diff carefully
-- split work into reviewable commits
+- commit each milestone (plan docs, run artifacts' docs, paper edits) as its
+  own reviewable unit
 - keep docs/code/results provenance clean
 
 ## Where we can realistically end up
@@ -208,10 +231,12 @@ The danger now is not staying on the wrong path. The danger is:
 The recommended path is:
 
 1. Treat the project as **science-complete enough to ship**.
-2. Fold Phase 6 into the paper unless advisor feedback strongly prefers the
-   simpler Phase 4/5 story.
-3. Run one focused InHARD factorized check.
-4. Spend the bulk of remaining effort on writing, tables, figures, and repo cleanup.
+2. Commit the Phase 5/6 backlog first *(done 2026-07-03)*.
+3. Send the advisor the Phase 6 scorecard note now; hold the fold-in decision
+   as provisional-yes until Phase 7 lands.
+4. Run the pre-registered Phase 7 InHARD factorized check.
+5. Spend the bulk of remaining effort on writing, tables, figures, and repo
+   hygiene.
 
 ## Explicitly defer
 
