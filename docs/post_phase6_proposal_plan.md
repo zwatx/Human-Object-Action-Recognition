@@ -1,5 +1,12 @@
 # Proposal plan — from Phase 6 result to submission-ready paper
 
+> **Status 2026-07-04: Stages 1–2 complete ahead of schedule.** Phase 7 ran
+> and missed only gate 2 (`docs/phase7_results.md`); the pre-registered
+> decision mapping resolved Gate A to **fold Phase 6 in** (case 2), and the
+> draft, tables, and method figure are synced to the factorized final model.
+> Remaining work is Stage 3: advisor sign-off (`docs/advisor_note_phase6.md`),
+> final review cycles, and polish — no new experiments.
+
 *2026-07-03. This is a scoped proposal-style plan for the next stretch of work
 after Phase 6. It is intentionally narrow: the goal is to convert the current
 research result into a clean, defensible submission without unnecessary new

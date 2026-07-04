@@ -1,5 +1,12 @@
 # Post-Phase 6 assessment — are we done, what is left, and do we need a pivot?
 
+> **Status 2026-07-04: superseded.** This is a dated snapshot; its "not done
+> yet" items have since landed. Phase 7 ran and resolved Gate A per the
+> pre-registered mapping (`docs/phase7_results.md`: fold Phase 6 in, InHARD
+> reported as parity), and the paper draft, tables, and method figure are
+> synced to the factorized final model (draft v2, `docs/paper/`). Current
+> state lives in `docs/phase7_results.md` and `docs/paper/draft.md`.
+
 *2026-07-03. This note compiles the project-status assessment after reading the
 Phase 0-6 docs, the current paper draft, the saved run summaries, and the
 working tree state.*
