@@ -10,9 +10,12 @@
 |---|---|---|---|---|---|---|---|---|
 | InHARD (cross-subject) | ST-GCN baseline | 76.6 ± 1.5 | 66.1 ± 2.1 | 0.691 ± 0.018 | 79.6 ± 4.8 | 91.5 ± 1.3 | 6.7 ± 0.7 | 6.6 ± 1.5 |
 | InHARD (cross-subject) | + DINOv2 fusion | 83.3 ± 0.1 | 77.0 ± 1.4 | 0.783 ± 0.011 | 84.3 ± 2.2 | 94.8 ± 0.8 | 4.4 ± 0.7 | 7.7 ± 0.9 |
+| InHARD (cross-subject) | + factorized head (final) | 83.1 ± 1.0 | 76.0 ± 2.1 | 0.786 ± 0.025 | 83.6 ± 0.3 | 93.9 ± 0.8 | 5.1 ± 0.7 | 7.7 ± 1.5 |
 | IKEA ASM (cross-env) | ST-GCN baseline | 50.9 ± 2.4 | 23.2 ± 4.2 | 0.225 ± 0.038 | 67.6 ± 1.7 | 71.9 ± 2.1 | 19.0 ± 1.9 | 16.0 ± 1.2 |
 | IKEA ASM (cross-env) | + shuffled-RGB control | 52.4 ± 1.9 | 26.1 ± 0.2 | 0.245 ± 0.004 | 71.4 ± 1.8 | 70.6 ± 3.8 | 21.1 ± 3.0 | 13.7 ± 1.8 |
 | IKEA ASM (cross-env) | + DINOv2 fusion | 63.0 ± 2.0 | 35.6 ± 0.7 | 0.373 ± 0.007 | 69.9 ± 2.1 | 89.7 ± 0.5 | 7.2 ± 0.6 | 19.5 ± 2.2 |
+| IKEA ASM (cross-env) | + factorized, shuffled ctrl | 53.6 ± 2.8 | 26.8 ± 0.5 | 0.253 ± 0.006 | 72.4 ± 0.9 | 71.1 ± 3.2 | 20.9 ± 2.0 | 13.8 ± 1.3 |
+| IKEA ASM (cross-env) | + factorized head (final) | 66.9 ± 1.4 | 36.7 ± 1.3 | 0.394 ± 0.014 | 76.3 ± 0.1 | 89.2 ± 1.1 | 8.3 ± 0.8 | 14.8 ± 0.6 |
 
 ## Table 2 — Per verb-family same-verb object confusion (3 seeds, mean ± population std)
 
@@ -33,10 +36,25 @@
 |---|---|---|---|---|---|---|---|
 | InHARD (cross-subject) | exact label (pooled clips) | 527 | 65.7 | 80.1 | 38 | 114 | 5.1e-10 |
 | InHARD (cross-subject) | same-verb confusion event | 527 | 7.4 | 5.3 | 13 | 24 | 0.099 |
+| InHARD factorized vs baseline | exact label (pooled clips) | 527 | 65.7 | 79.1 | 39 | 110 | 5e-09 |
+| InHARD factorized vs baseline | same-verb confusion event | 527 | 7.4 | 4.7 | 9 | 23 | 0.02 |
+| InHARD factorized vs baseline | cross-verb event | 527 | 4.6 | 7.0 | 28 | 15 | 0.066 |
+| InHARD factorized vs fusion | exact label (pooled clips) | 527 | 80.1 | 79.1 | 45 | 40 | 0.66 |
+| InHARD factorized vs fusion | same-verb confusion event | 527 | 5.3 | 4.7 | 15 | 18 | 0.73 |
+| InHARD factorized vs fusion | cross-verb event | 527 | 8.7 | 7.0 | 14 | 23 | 0.19 |
 | IKEA ASM (cross-env) | exact label (pooled clips) | 1224 | 48.9 | 63.1 | 133 | 307 | 6.4e-17 |
 | IKEA ASM (cross-env) | same-verb confusion event | 1224 | 16.4 | 7.5 | 47 | 156 | 7.4e-15 |
 | IKEA ASM shuffled ctrl vs baseline | exact label (pooled clips) | 1224 | 48.9 | 52.6 | 116 | 162 | 0.0068 |
 | IKEA ASM shuffled ctrl vs baseline | same-verb confusion event | 1224 | 16.4 | 16.8 | 87 | 82 | 0.76 |
 | IKEA ASM fusion vs shuffled ctrl | exact label (pooled clips) | 1224 | 52.6 | 63.1 | 152 | 280 | 7.5e-10 |
 | IKEA ASM fusion vs shuffled ctrl | same-verb confusion event | 1224 | 16.8 | 7.5 | 47 | 161 | 8.4e-16 |
+| IKEA ASM factorized vs baseline | exact label (pooled clips) | 1224 | 48.9 | 68.7 | 82 | 325 | 2.6e-35 |
+| IKEA ASM factorized vs baseline | same-verb confusion event | 1224 | 16.4 | 7.5 | 47 | 156 | 7.4e-15 |
+| IKEA ASM factorized vs baseline | cross-verb event | 1224 | 15.4 | 15.0 | 123 | 128 | 0.8 |
+| IKEA ASM factorized vs fusion | exact label (pooled clips) | 1224 | 63.1 | 68.7 | 76 | 145 | 4e-06 |
+| IKEA ASM factorized vs fusion | same-verb confusion event | 1224 | 7.5 | 7.5 | 20 | 20 | 1 |
+| IKEA ASM factorized vs fusion | cross-verb event | 1224 | 19.8 | 15.0 | 66 | 124 | 3.1e-05 |
+| IKEA ASM factorized-shuffled vs baseline | exact label (pooled clips) | 1224 | 48.9 | 53.8 | 128 | 189 | 0.00073 |
+| IKEA ASM factorized-shuffled vs baseline | same-verb confusion event | 1224 | 16.4 | 19.5 | 124 | 86 | 0.011 |
+| IKEA ASM factorized-shuffled vs baseline | cross-verb event | 1224 | 15.4 | 14.1 | 89 | 105 | 0.28 |
 

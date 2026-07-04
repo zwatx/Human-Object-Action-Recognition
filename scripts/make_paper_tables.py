@@ -17,9 +17,12 @@ SEEDS = (0, 1, 2)
 MAIN_ROWS = [
     ("InHARD (cross-subject)", "ST-GCN baseline", "outputs/phase0/xsubject_s{seed}"),
     ("InHARD (cross-subject)", "+ DINOv2 fusion", "outputs/phase3/xsubject_dinov2_s{seed}"),
+    ("InHARD (cross-subject)", "+ factorized head (final)", "outputs/phase7/factorized_dinov2_s{seed}"),
     ("IKEA ASM (cross-env)", "ST-GCN baseline", "outputs/phase4/baseline_s{seed}"),
     ("IKEA ASM (cross-env)", "+ shuffled-RGB control", "outputs/phase5/shuffled_dinov2_s{seed}"),
     ("IKEA ASM (cross-env)", "+ DINOv2 fusion", "outputs/phase4/fusion_dinov2_s{seed}"),
+    ("IKEA ASM (cross-env)", "+ factorized, shuffled ctrl", "outputs/phase6/factorized_shuffled_s{seed}"),
+    ("IKEA ASM (cross-env)", "+ factorized head (final)", "outputs/phase6/factorized_dinov2_s{seed}"),
 ]
 FAMILY_PAIRS = [
     ("InHARD (cross-subject)", "outputs/phase0/xsubject_s{seed}", "outputs/phase3/xsubject_dinov2_s{seed}"),
@@ -27,9 +30,14 @@ FAMILY_PAIRS = [
 ]
 MCNEMAR_FILES = [
     ("InHARD (cross-subject)", "outputs/phase3/mcnemar_xsubject_dinov2_vs_baseline.json"),
+    ("InHARD factorized vs baseline", "outputs/phase7/mcnemar_factorized_vs_baseline.json"),
+    ("InHARD factorized vs fusion", "outputs/phase7/mcnemar_factorized_vs_fusion.json"),
     ("IKEA ASM (cross-env)", "outputs/phase4/mcnemar_fusion_vs_baseline.json"),
     ("IKEA ASM shuffled ctrl vs baseline", "outputs/phase5/mcnemar_shuffled_vs_baseline.json"),
     ("IKEA ASM fusion vs shuffled ctrl", "outputs/phase5/mcnemar_fusion_vs_shuffled.json"),
+    ("IKEA ASM factorized vs baseline", "outputs/phase6/mcnemar_factorized_vs_baseline.json"),
+    ("IKEA ASM factorized vs fusion", "outputs/phase6/mcnemar_factorized_vs_fusion.json"),
+    ("IKEA ASM factorized-shuffled vs baseline", "outputs/phase6/mcnemar_factorized_shuffled_vs_baseline.json"),
 ]
 
 
@@ -94,11 +102,14 @@ def mcnemar_table(out):
     for label, path in MCNEMAR_FILES:
         rows = {r["name"]: r for r in json.load(open(path))["rows"]}
         for name, test in (("pooled", "exact label (pooled clips)"),
-                           ("pooled_confusion_event", "same-verb confusion event")):
+                           ("pooled_confusion_event", "same-verb confusion event"),
+                           ("pooled_cross_verb_event", "cross-verb event")):
+            if name not in rows:  # cross-verb event exists only in Phase 6+ comparisons
+                continue
             r = rows[name]
             a_, b_ = (r["acc_a"], r["acc_b"])
-            if name == "pooled_confusion_event":  # report confusion rate, not its complement
-                a_, b_ = 1 - a_, 1 - b_
+            if name in ("pooled_confusion_event", "pooled_cross_verb_event"):
+                a_, b_ = 1 - a_, 1 - b_  # report event rate, not its complement
             out.append(
                 f"| {label} | {test} | {r['n']} | {100*a_:.1f} | {100*b_:.1f} "
                 f"| {r['b']} | {r['c']} | {r['p_value']:.2g} |"

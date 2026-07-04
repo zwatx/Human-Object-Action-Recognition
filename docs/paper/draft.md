@@ -1,8 +1,10 @@
 # Frozen Hand-Region Embeddings Reduce Object Confusion in Skeleton-Based Assembly Action Recognition
 
-*Draft v1 — 2026-07-03. Numbers in this draft are generated into
+*Draft v2 — 2026-07-04. Numbers in this draft are generated into
 [tables.md](tables.md) by `scripts/make_paper_tables.py`; do not edit them
-here without regenerating there.*
+here without regenerating there. v2 folds in the verb-protected (factorized)
+head as the final model, per the Phase 6/7 results and pre-registered
+decision mapping.*
 
 ## Abstract
 
@@ -14,18 +16,26 @@ this produces a characteristic failure we call *same-verb object
 confusion*. We show that a remarkably cheap addition — a frozen DINOv2
 embedding of a square crop around the hands, late-fused into an ST-GCN
 through a BatchNorm and two linear layers — more than halves this confusion
-on IKEA ASM (19.0 → 7.2%, n=1,224 pooled test clips, McNemar p ≈ 7e-15 on
-the per-clip confusion event) and reduces it by a third cross-subject on
-InHARD (6.7 → 4.4%; directionally consistent, but underpowered for the
-event-level test at n=527). The method uses no object detector, no box or
+under plain concat fusion, the ablation that isolates the cue: 19.0 → 7.2%
+on IKEA ASM (n=1,224 pooled test clips, McNemar p ≈ 7e-15 on the per-clip
+confusion event) and 6.7 → 4.4% cross-subject on InHARD (directionally
+consistent, but underpowered for the event-level test at n=527). The method uses no object detector, no box or
 mask supervision, no camera calibration, and no RGB fine-tuning; hand
 localization is the only dataset-specific component. A parameter-matched
 control trained on shuffled-segment embeddings retains none of the
 confusion reduction (p = 0.76 vs baseline), isolating that effect to the
-visual object cue itself. We characterize where the cue fails — fastening actions whose part
-is occluded by the hands, and verb-direction ambiguity that pose must still
-resolve — and argue this frozen-encoder point on the supervision–accuracy
-curve is the right default for HRC perception stacks.
+visual object cue itself. The cue names the part, not the verb: naive concat
+fusion leaks part evidence across verb boundaries (cross-verb errors
+16.0 → 19.5% on IKEA ASM). Factorizing the classifier over verb families —
+one sentence of architecture, no new supervision — closes the leak (14.8%,
+indistinguishable from baseline) and lifts top-1 to 66.9% (+3.9 over concat
+fusion), at the cost of one point of same-verb confusion (7.2 → 8.3%,
+still less than half the baseline's); on
+InHARD the factorized head transfers at parity. We characterize where the
+cue fails — fastening actions whose part is occluded by the hands, and
+verb-direction ambiguity that pose must still resolve — and argue this
+frozen-encoder point on the supervision–accuracy curve is the right default
+for HRC perception stacks.
 
 ## 1. Introduction
 
@@ -56,8 +66,9 @@ Contributions:
 1. **A method claim, not a model claim.** Frozen hand-region embeddings,
    late-fused with pose, reduce same-verb object confusion by −62% relative
    on IKEA ASM (the statistically powered result) and −34% on InHARD
-   (directionally consistent; underpowered at the event level) — with zero
-   object supervision and the
+   (directionally consistent; underpowered at the event level) under the
+   cue-isolating concat ablation, and −56% / −24% under the final
+   verb-protected model — with zero object supervision and the
    encoder never fine-tuned. Identical recipe on both datasets; only hand
    localization differs (dark-glove blobs on InHARD's overhead view, pose
    wrists on IKEA ASM).
@@ -71,6 +82,16 @@ Contributions:
    control (kills the added-capacity explanation), an RGB-only linear probe
    on unseen environments (kills the scene-shortcut explanation), and a
    qualitative occlusion analysis of where the cue cannot work.
+4. **A verb-protected head that keeps the gain without the leak.**
+   Factorizing the classifier over verb families —
+   log p(family | x) + log p(object | family, x), families being the same
+   verb groups the metric already defines — restores cross-verb errors to
+   baseline level on IKEA ASM (19.5 → 14.8%, p = 3.1e-5 vs concat fusion)
+   while adding +3.9 mean top-1 (66.9 ± 1.4, above concat fusion on every
+   seed). On InHARD, where
+   concat fusion's cross-verb leak was small to begin with, the factorized
+   head transfers at parity (83.1 ± 1.0 vs 83.3 ± 0.1) — it costs nothing
+   where there is no leak to close.
 
 ## 2. Related work and positioning
 
@@ -84,7 +105,8 @@ et al. (2023), who fuse detected object centers into PoseConv3D on IKEA
 ASM. Their backbone differs from ours and their skeleton baseline is
 stronger, so all comparisons are deltas, not absolutes: they report
 ≈ +10 mAcc with a trained Mask R-CNN detector and +17–19 with ground-truth
-masks; our +12.4 mAcc (Table 1) sits between
+masks; our +12.4 mAcc with concat fusion (+13.5 with the factorized head;
+Table 1) sits between
 their detector and GT-mask numbers while requiring *neither* — no detector,
 no boxes, no fine-tuning. The claim is not state of the art; it is the
 supervision-free point on the supervision–accuracy curve.
@@ -121,6 +143,16 @@ One trimmed segment → two streams (Fig. 2):
   embedding to 256-d; concatenate with the pose feature; one linear layer
   classifies. Two linear layers and a BatchNorm are the entire trainable
   addition.
+- **Verb-protected classifier (final model).** The concat variant above
+  isolates the cue for the controls in §5, but it lets part evidence buy
+  logit mass across verb boundaries (§6). The final model replaces the
+  single linear classifier with a factorized one: a family head over verb
+  families (the same verb groups the evaluation metric defines, ungrouped
+  classes as singletons) and an object head conditioned on the family;
+  the class log-probability is
+  log p(family | x) + log p(object | family, x). The protection is soft —
+  both heads see the fused feature — and the change is one classifier
+  layer; training, losses, and everything upstream are untouched.
 
 Nothing else: no detector, no boxes, no camera calibration, no RGB
 fine-tuning, no temporal attention over crops (deliberately — see §6).
@@ -139,10 +171,12 @@ every family (Fig. 1). Pooling
 families gives n=1,224 (IKEA ASM) / 527 (InHARD) and a per-clip binary
 event for paired tests.
 
-We report both McNemar tests on seed-0 pairs (Table 3): exact-label
-correctness on pooled clips, and the same-verb-confusion *event* itself.
-The two answer different questions; only the second tests the headline
-claim directly. All aggregate numbers are mean ± population std over 3
+We report McNemar tests on seed-0 pairs (Table 3): exact-label
+correctness on pooled clips, the same-verb-confusion *event* itself, and —
+for the factorized-head comparisons — the *cross-verb event* (prediction
+leaving the true verb family), which is the test behind the restoration
+claims in §5. The tests answer different questions; only the confusion
+event tests the headline claim directly. All aggregate numbers are mean ± population std over 3
 seeds; A-vs-B claims require McNemar, per the small-n discipline
 pre-registered in Phase 0.
 
@@ -155,7 +189,7 @@ vs 19.0 ± 1.9 over three seeds), while Table 1 averages seeds.
 
 **IKEA ASM (statistical proof).** Same-verb object confusion 19.0 ± 1.9 →
 7.2 ± 0.6%; the per-clip confusion-event McNemar has 156 clips leaving
-confusion vs 47 entering (p = 7.4e-15). Top-1 rises 51.0 → 63.0, mAcc
+confusion vs 47 entering (p = 7.4e-15). Top-1 rises 50.9 → 63.0, mAcc
 23.2 → 35.6 (+12.4; the Aganian detector-based precedent gains ~+10 with a
 trained detector). Object accuracy given the correct verb reaches
 89.7 ± 0.5%.
@@ -194,6 +228,31 @@ scene/background shortcut (a check, not a proof of absence), and fusion's
 89.7% object-acc-given-verb still clearly exceeds the probe's. The
 division of labor holds: pose for the verb, appearance for the noun.
 
+**Verb-protected fusion (final model).** The concat results above isolate
+the cue; the factorized head deploys it. On IKEA ASM it reverses fusion's
+cross-verb regression — 19.5 → 14.8 ± 0.6%, statistically indistinguishable
+from the baseline's 16.0 (p = 0.80) and decisively below concat fusion
+(p = 3.1e-5 on the cross-verb event) — while raising top-1 to 66.9 ± 1.4
+(above concat fusion on every seed; overall McNemar p = 0.013) and pooled
+verb recall to 76.3. The trade is honest: same-verb confusion gives back
+one point (7.2 → 8.3 ± 0.8), unchanged on the seed-0 paired event test
+(p = 1.0) but missing our pre-registered ≤ 8.0% target (3-seed mean
+8.25%) — we report the miss rather than adding seeds to chase it. The
+shuffled-segment control re-run under the factorized head still fails to
+reproduce the confusion reduction (20.9 ± 2.0%, *worse* than baseline;
+Table 1), so the family bottleneck does not manufacture the gain; §6
+traces the mechanism at the transition level.
+
+On InHARD — where concat fusion's cross-verb rise was small (6.6 → 7.7%) —
+the factorized head transfers at parity under a pre-registered replication:
+top-1 83.1 ± 1.0 (seed-0 vs fusion p = 0.61), confusion 5.1 ± 0.7, and
+cross-verb unchanged at 7.7 ± 1.5, missing the pre-registered restoration
+target. The verb-boundary repair is an IKEA-specific effect, present where
+the leak it closes exists. A small bonus: against the baseline, InHARD's
+event-level confusion test — underpowered for concat fusion (p = 0.099) —
+reaches significance under the factorized head (9 entering vs 23 leaving,
+p = 0.020), though the powered claims remain IKEA's.
+
 ## 6. Failure analysis
 
 **The cue names the part, not the verb (pre-registered caveat, diagnosed).**
@@ -204,13 +263,19 @@ contributes ~0.7 pooled points) but part evidence leaking into the *align*
 family, whose classes name the same parts — pick up → align errors rise
 5.1 → 17.3% and attach → align 9.4 → 21.1%. The verb-agnostic cue boosts
 every class naming the part in hand, whatever the verb. The same
-qualitative pattern appeared with CLIP on InHARD. The natural next lever
-is therefore verb-protected fusion — let the object cue inform the class
-only *within* the skeleton-supported verb family — and it is deliberately
-*not* built here: it would muddy the attribution that makes the current
-claim clean. Notably, fusion also *repairs* part of the verb boundary
-(attach clips predicted into ungrouped fastening classes drop 29.0 → 6.9%),
-so the protection must be soft, not a hard skeleton-only gate.
+qualitative pattern appeared with CLIP on InHARD. This diagnosis is what
+motivates the factorized head (§3): let the object cue inform the class
+only *within* the verb family. Notably, concat fusion also *repairs* part
+of the verb boundary (attach clips predicted into ungrouped fastening
+classes drop 29.0 → 6.9%), which is why the protection is soft — composed
+log-probabilities over a family head, not a hard skeleton-only gate — and
+the transition table confirms the bottleneck works as designed
+(pick up → align 17.3 → 6.9% under the factorized head). Two residuals
+are worth naming: clips forced back into the right family sometimes land
+on the wrong object (pick-up same-family confusion 12.3 → 14.0%, net
+strongly positive: exact-label 0.605 → 0.744, p = 1.1e-14), and the attach
+family is not rescued (0.552 → 0.531, p = 0.76) — no classifier
+factorization can supply a part the hands are hiding.
 
 **Attach fails by leaving the family, and the panel shows why.** The attach
 family's exact-label accuracy is flat under fusion (0.559 → 0.552, p = 1.0)
@@ -234,9 +299,11 @@ power, and the per-family table reports means over 3 seeds with n stated.
 Trimmed-segment classification only: our earlier streaming evaluation shows
 trimmed accuracy does not survive contact with continuous video without an
 explicit background class and shorter windows — untrimmed operation is
-future work, as is the verb-direction lever above and instance-level part
+future work, as is instance-level part
 identity (invisible at InHARD's resolution; occluded during fastening on
-IKEA ASM). Embedding latency (~9 ms/crop on Apple MPS, batched) has not yet
+IKEA ASM). The factorized head's one-point same-verb give-back on IKEA ASM
+is unexplained beyond the descriptive transition analysis; recovering it
+without reopening the cross-verb leak is an open lever. Embedding latency (~9 ms/crop on Apple MPS, batched) has not yet
 been integrated into the streaming harness, though it is far from the
 bottleneck. Two datasets with consistent effects is the claim; broader
 generalization (other domains, other encoders) is deliberately unexplored.
@@ -245,6 +312,9 @@ generalization (other domains, other encoders) is deliberately unexplored.
 
 Every number regenerates from saved artifacts: `scripts/run_phase4.sh`
 (IKEA pipeline end-to-end), `scripts/run_phase5_b1.sh` (shuffled control),
+`scripts/run_phase6.sh` (factorized head + its shuffled control, IKEA),
+`scripts/run_phase7.sh` (factorized replication, InHARD; gates
+pre-registered in-repo before training),
 `scripts/make_paper_tables.py` (all tables), `scripts/run_phase3.sh` +
 `scripts/run_phase0.sh` (InHARD). Reports carry per-clip predictions
 (`val_preds.npz`), so every statistical test is recomputable without
@@ -273,14 +343,20 @@ provenance.
    metric. Every test clip whose true label is in a verb family lands in
    one of three buckets; the paper's claim is the red bucket shrinking —
    19.0 → 7.2% on IKEA ASM (p ≈ 7e-15), 6.7 → 4.4% on InHARD
-   (directionally consistent, underpowered at n = 527) — without the amber
+   (directionally consistent, underpowered at n = 527), both under the
+   cue-isolating concat ablation (8.3% / 5.1% under the final
+   verb-protected model) — without the amber
    bucket's rise erasing it. Predictions into classes outside every family
    form the small remainder completing the partition.* (The figure itself
    is definition-only, so numbers cannot go stale.)
 2. `fig_method.svg` — **Fig. 2 caption:** *Two-stream architecture: pose
    for the verb, a frozen hand-region embedding for the noun. Blue =
-   trainable, gray = frozen; the red box lists what is absent by design.*
-   Full-width figure.
+   trainable, gray = frozen; the red box lists what is absent by design.
+   The final model replaces the single linear classifier with the
+   factorized family/object head of §3 (concat variant shown; it is the
+   ablation that isolates the cue in §5).* Full-width figure.
+   **TODO before submission:** update the SVG's classifier box to show the
+   factorized head, or keep the concat drawing and rely on this caption.
 3. `fig_occlusion_panel.jpg` — **Fig. 3 caption:** *Top: six pick-up clips
    where the baseline confused the object and fusion is correct — the part
    is visible at the hands. Bottom: six attach clips fusion still gets
