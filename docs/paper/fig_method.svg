@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 460" font-family="Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="1020" height="460" fill="#ffffff"/>
+  <style>
+    .t { font-size: 12.5px; }
+    .b { font-size: 13px; font-weight: bold; }
+    .s { font-size: 11px; fill: #555; }
+    .train { fill: #e8f0fc; stroke: #2f5fe0; stroke-width: 1.3; rx: 6; }
+    .frozen { fill: #f0f0f2; stroke: #777; stroke-width: 1.3; rx: 6; }
+    .plain { fill: #fff; stroke: #333; stroke-width: 1.2; rx: 6; }
+    .arrow { stroke: #333; stroke-width: 1.3; fill: none; marker-end: url(#ah); }
+  </style>
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#333"/>
+    </marker>
+  </defs>
+
+  <!-- input -->
+  <rect x="20" y="150" width="120" height="80" class="plain"/>
+  <text x="80" y="184" class="b" text-anchor="middle">trimmed clip</text>
+  <text x="80" y="202" class="t" text-anchor="middle">one action segment</text>
+
+  <!-- ===== skeleton stream (top) ===== -->
+  <path class="arrow" d="M140 170 C180 170 180 90 220 90"/>
+  <rect x="220" y="60" width="150" height="60" class="plain"/>
+  <text x="295" y="86" class="b" text-anchor="middle">skeleton sequence</text>
+  <text x="295" y="104" class="t" text-anchor="middle">T × J joints</text>
+
+  <path class="arrow" d="M370 90 H420"/>
+  <rect x="420" y="60" width="130" height="60" class="train"/>
+  <text x="485" y="86" class="b" text-anchor="middle">ST-GCN</text>
+  <text x="485" y="104" class="t" text-anchor="middle">trainable</text>
+
+  <path class="arrow" d="M550 90 H610"/>
+  <rect x="610" y="66" width="98" height="48" class="plain"/>
+  <text x="659" y="94" class="t" text-anchor="middle">pooled 256-d</text>
+
+  <!-- ===== RGB stream (bottom) ===== -->
+  <path class="arrow" d="M140 210 C180 210 180 290 220 290"/>
+  <rect x="220" y="260" width="150" height="90" class="plain"/>
+  <text x="295" y="282" class="b" text-anchor="middle">hand localization</text>
+  <text x="295" y="301" class="s" text-anchor="middle">InHARD: dark-glove blob ×</text>
+  <text x="295" y="315" class="s" text-anchor="middle">motion (overhead view)</text>
+  <text x="295" y="332" class="s" text-anchor="middle">IKEA ASM: pose wrists</text>
+  <text x="295" y="368" class="s" text-anchor="middle" font-style="italic">the only dataset-specific piece</text>
+
+  <path class="arrow" d="M370 300 H420"/>
+  <rect x="420" y="270" width="130" height="60" class="plain"/>
+  <text x="485" y="296" class="b" text-anchor="middle">K = 8 crops</text>
+  <text x="485" y="314" class="t" text-anchor="middle">square, around hands</text>
+
+  <path class="arrow" d="M550 300 H600"/>
+  <rect x="600" y="262" width="140" height="76" class="frozen"/>
+  <text x="670" y="288" class="b" text-anchor="middle">DINOv2 ViT-B</text>
+  <text x="670" y="306" class="t" text-anchor="middle">frozen, never fine-tuned</text>
+  <text x="670" y="324" class="t" text-anchor="middle">768-d, mean over K</text>
+
+  <path class="arrow" d="M740 300 H780"/>
+  <rect x="780" y="270" width="110" height="60" class="train"/>
+  <text x="835" y="296" class="b" text-anchor="middle">BN + Linear</text>
+  <text x="835" y="314" class="t" text-anchor="middle">→ 256-d, trainable</text>
+
+  <!-- ===== fusion ===== -->
+  <path class="arrow" d="M708 90 C790 90 750 168 782 172"/>
+  <path class="arrow" d="M890 300 C930 300 900 200 838 182"/>
+  <rect x="740" y="150" width="100" height="48" class="train"/>
+  <text x="790" y="171" class="b" text-anchor="middle">concat 512</text>
+  <text x="790" y="188" class="t" text-anchor="middle">Linear → classes</text>
+  <path class="arrow" d="M840 174 H890"/>
+  <text x="898" y="170" class="t">13 (InHARD) /</text>
+  <text x="898" y="186" class="t">31 (IKEA) actions</text>
+
+  <!-- legend / absent -->
+  <rect x="20" y="396" width="14" height="14" class="train"/>
+  <text x="40" y="408" class="t">trainable (ST-GCN + two linear layers)</text>
+  <rect x="300" y="396" width="14" height="14" class="frozen"/>
+  <text x="320" y="408" class="t">frozen</text>
+  <rect x="420" y="384" width="540" height="56" rx="6" fill="#fff6f4" stroke="#d1493f" stroke-width="1.2"/>
+  <text x="432" y="404" class="b" fill="#b23a30">absent by design</text>
+  <text x="432" y="424" class="t">no object detector · no boxes or masks · no camera calibration · no RGB fine-tuning</text>
+
+  <text x="20" y="40" class="s">Skeleton carries the verb; the frozen hand-crop embedding supplies the noun. Everything RGB-side is generic and training-free except two linear layers.</text>
+</svg>
