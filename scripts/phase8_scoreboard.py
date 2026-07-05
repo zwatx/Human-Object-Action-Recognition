@@ -410,3 +410,40 @@ def print_summary(scoreboard):
         print(f"{i}. {row['dataset']} {row['bucket']}: rate {pct(row['rate'])}%, "
               f"max_avg_gain {row['max_avg_gain_pts']:.1f} pts")
 
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out", default="outputs/phase8", help="output directory")
+    args = ap.parse_args()
+
+    warnings = []
+    datasets = {name: build_dataset(cfg, warnings) for name, cfg in DATASETS.items()}
+    scoreboard = {
+        "meta": {
+            "seeds": list(SEEDS),
+            "run_dirs": {name: {stage: [str(run_path(pattern, seed)) for seed in SEEDS]
+                                for stage, pattern in cfg["stages"].items()}
+                         for name, cfg in DATASETS.items()},
+            "tiny_class_threshold": TINY,
+            "occlusion_families": {name: list(cfg["occlusion_families"])
+                                   for name, cfg in DATASETS.items()},
+            "latency_note": "Latency is measured by a separate script and merged later.",
+            "provenance_warnings": warnings,
+        },
+        "datasets": datasets,
+    }
+    scoreboard["two_eval_average_top1"] = two_eval(datasets)
+    scoreboard["ranked_fixable_buckets"] = ranked(datasets)
+
+    if warnings:
+        raise SystemExit(f"{len(warnings)} provenance mismatch(es) between val_preds.npz "
+                         "and report.json; refusing to write scoreboard artifacts")
+
+    out = Path(args.out)
+    dump_json(out / "scoreboard.json", scoreboard)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "scoreboard.md").write_text(markdown(scoreboard))
+    print_summary(scoreboard)
+    print(f"wrote {out / 'scoreboard.json'}")
+    print(f"wrote {out / 'scoreboard.md'}")
+
