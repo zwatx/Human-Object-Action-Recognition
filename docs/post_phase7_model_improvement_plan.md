@@ -433,3 +433,79 @@ video with background and boundaries?
 - This phase is not required to improve the trimmed top-1 average.
 - Run it when deployability matters more than another trimmed-clip point.
 
+## Exploratory branches (opt-in, never headline)
+
+These change the task definition or the compute envelope, so they live outside
+the phase ladder. Opening one is a deliberate decision recorded in this plan,
+and their results are reported as separate operating modes.
+
+### Branch S — Sequence-context inference
+
+Assembly is grammatical: after picking up a leg, "attach leg" is far more
+likely than "attach shelf". A transition prior or lightweight HMM over
+consecutive segments within a video uses only label order — no new
+supervision. IKEA's ordering structure is strong, so the ceiling may be
+substantial. But it converts independent trimmed-clip inference into
+sequence-aware inference: it is a *separate operating mode*, never mixed into
+headline trimmed-clip numbers, and pairs naturally with the Phase 15 harness.
+
+### Branch V — Frozen video-encoder hand clips
+
+A frozen V-JEPA 2 or VideoMAE embedding of a short hand-region *clip* (versus
+per-frame DINOv2) captures hand-object interaction dynamics — the thing that
+separates align from attach when the part looks identical. Still frozen,
+still detector-free, but materially heavier per segment. Open only if the
+Phase 8 error budget shows a large interaction-dynamics bucket that crop
+geometry/timing (Phase 10) fails to close.
+
+## Promotion rules
+
+A candidate can replace the current final model only if it satisfies all of:
+
+1. Runs on both main evaluations unless explicitly marked dataset-specific
+   (a dataset-specific promotion must leave the other dataset's numbers
+   unchanged or not significantly worse).
+2. Reports 3-seed mean ± population std.
+3. Includes paired seed-0 McNemar vs the current best promoted model on all
+   three events: exact-label, `pooled_confusion_event`, and
+   `pooled_cross_verb_event`.
+4. Improves the two-eval top-1 average or gives a clearly valuable
+   speed/calibration tradeoff.
+5. Does not hide object-confusion regressions.
+6. If the candidate changes the RGB pathway (features, crops, pooling, head),
+   the shuffled-RGB control is re-run and the gain must still collapse —
+   the capacity/regularization explanation must stay dead.
+7. Headline improvement claims are additionally reported against the frozen
+   Phase 7 reference baseline.
+8. Selection followed the sweep discipline: chosen on seed 0, confirmed on
+   seeds 1–2, promoted on the 3-seed mean.
+
+## Recommended order
+
+1. Phase 8: measurement, error budget, feasibility checks.
+2. Phase 9: cheap sweeps (recipe + features). DINOv3 and the recipe retune are
+   cheap enough to run regardless of what Phase 8 finds.
+3. Then branch on the Phase 8 error budget:
+   - If IKEA errors are dominated by verb-family mistakes → Phase 12 (pose
+     quality) before Phases 10/11.
+   - If same-family object errors dominate → Phases 10 and 11 first.
+4. Phase 13: skeleton-stream upgrades (after Phase 12 where possible).
+5. Phase 14: conditional inference/calibration.
+6. Phase 15: continuous-stream harness.
+
+The measurement phase plus the cheap sweeps and the first accuracy branch are
+the best path to improving the current 75.0% average. The later phases improve
+deployability and ceiling, but they should not crowd out the cheaper
+object-stream, head-refinement, and pose-quality work.
+
+## Explicit non-goals for this plan
+
+- No advisor or conference planning.
+- No paper-framing decisions.
+- No object detector route unless a separate strong-supervision branch is
+  opened deliberately.
+- No sequence-context results in headline trimmed-clip numbers (Branch S is a
+  separate operating mode).
+- No broad repo refactor.
+- No new dataset as a prerequisite for the next model-improvement pass.
+- No extra seeds just to smooth an inconvenient result.
