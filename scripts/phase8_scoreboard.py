@@ -125,3 +125,45 @@ def preds(run):
     with np.load(run / "val_preds.npz") as z:
         return z["y_true"].copy(), z["y_pred"].copy()
 
+
+def same_metrics(a, b, tol=1e-9):
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(same_metrics(a[k], b[k], tol) for k in a)
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(float(a) - float(b)) < tol
+    return a == b
+
+
+def check_object_identity(run, rep, labels, groups, warnings):
+    y_true, y_pred = preds(run)
+    got = object_identity_metrics(y_true, y_pred, labels, groups=groups)
+    if not same_metrics(rep["object_identity"], got):
+        msg = f"WARNING: object_identity mismatch for {run}"
+        print(msg)
+        warnings.append(msg)
+
+
+def exact_acc(run, ids):
+    y_true, y_pred = preds(run)
+    mask = np.isin(y_true, ids)
+    return int(mask.sum()), float((y_true[mask] == y_pred[mask]).mean()) if mask.any() else 0.0
+
+
+def build_headline(cfg, labels, groups, warnings):
+    out = {}
+    for stage, pattern in cfg["stages"].items():
+        reps = []
+        for seed in SEEDS:
+            r = report(run_path(pattern, seed))
+            check_object_identity(run_path(pattern, seed), r, labels, groups, warnings)
+            reps.append(r)
+        pooled = [r["object_identity"]["pooled"] for r in reps]
+        out[stage] = {
+            "top1": mean_std([r["val_accuracy"] for r in reps]),
+            "macro_f1": mean_std([r["macro_f1"] for r in reps]),
+            "pooled_verb_recall": mean_std([p["verb_recall"] for p in pooled]),
+            "pooled_object_acc_given_verb": mean_std([p["object_acc_given_verb"] for p in pooled]),
+            "pooled_object_confusion_rate": mean_std([p["object_confusion_rate"] for p in pooled]),
+            "pooled_cross_verb_rate": mean_std([p["cross_verb_rate"] for p in pooled]),
+        }
+    return out
