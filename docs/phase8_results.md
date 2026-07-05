@@ -13,3 +13,38 @@ published `report.json` values exactly for all 18 runs (3 stages x 3 seeds x
 2 datasets) — zero provenance warnings. Headlines reproduce the Phase 6/7
 records: InHARD 83.1 ± 1.0, IKEA 66.9 ± 1.4, two-eval average 75.0
 (per-seed 75.2 / 75.3 / 74.5).
+
+## Error budget — the headline finding
+
+Ranked fixable buckets (rate = share of all val clips, seed-mean; ceiling =
+two-eval average top-1 points if the bucket were fully fixed):
+
+| rank | dataset | bucket | rate | ceiling (avg pts) |
+|---:|---|---|---:|---:|
+| 1 | IKEA | ungrouped-class errors | 11.7% | 5.8 |
+| 2 | IKEA | cross-family | 9.9% | 4.9 |
+| 3 | InHARD | ungrouped-class errors | 7.6% | 3.8 |
+| 4 | IKEA | grouped → ungrouped pred | 6.0% | 3.0 |
+| 5 | IKEA | same-family wrong object | 5.5% | 2.8 |
+| 6 | InHARD | grouped → ungrouped pred | 3.8% | 1.9 |
+| 7 | InHARD | cross-family | 3.3% | 1.7 |
+| 8 | InHARD | same-family wrong object | 2.2% | 1.1 |
+
+**The object stream's remaining headroom is the smallest IKEA bucket.**
+Same-family wrong-object — the bucket Phases 10/11 chase — caps out at 2.8
+average points on IKEA (1.1 on InHARD). The dominant error mass is
+verb/classification-side: on IKEA, ungrouped-class errors + cross-family +
+grouped→ungrouped total a 13.7-point ceiling.
+
+Supporting detail from the transition tables (factorized, seed-mean):
+
+- IKEA family-boundary failures are recognition failures, not object
+  failures: attach → align 19.8%, attach → pick up 19.1%, flip → pick up
+  18.6%, lay down → pick up 42.7% (n=32).
+- IKEA tiny-class overlay: 11.2% of all errors come from the 13 classes with
+  <50 train segments; 8 of them sit at 0.0% accuracy across all seeds
+  (`lay down *`, `push *`, `flip shelf`, `pick up front panel`).
+- Occlusion overlay (attach family): 10.6% of IKEA errors.
+- InHARD's single worst class is `Consult sheets` at 36.3% accuracy — a
+  non-manipulation class; the RGB hand-crop cue cannot help it. InHARD's
+  buckets are all small; parity there is the realistic goal.
