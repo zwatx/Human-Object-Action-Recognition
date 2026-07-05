@@ -68,3 +68,19 @@ accuracy headroom: 66.9 vs 83.1.
 - Before starting any phase that could replace the final model, confirm
   whether an external freeze date applies; promotions after a freeze target
   the next milestone, not in-flight documents.
+
+### Sweep discipline
+
+Phases 9–13 contain many candidate configurations evaluated on the same val
+sets used for reporting; there is no held-out test set anywhere in this
+project. To limit selection overfitting:
+
+- Candidate lists in this plan are *closed* lists. Adding a candidate requires
+  editing this plan first, not improvising mid-sweep.
+- Sweep and select on seed 0 only; run seeds 1–2 only for the selected
+  candidate before it touches a decision gate.
+- Promotion requires winning on the 3-seed mean, never on the best seed
+  (the mirror image of the "no extra seeds to smooth a result" rule).
+- Do not switch the default feature configuration mid-stream: Phase 9's
+  efficiency winner, if any, becomes the default only after Phase 11, so the
+  accuracy phases never train on a moving substrate.
