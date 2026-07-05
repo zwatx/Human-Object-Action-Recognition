@@ -152,3 +152,43 @@ def ikea_crop_latency(n_segments=5, seg_frames=60):
     return {"ms_per_segment": statistics.median(times),
             "n_segments": n_segments, "segment_frames": seg_frames,
             "note": "ffmpeg select-filter decode dominates; local avi"}
+
+
+def main():
+    for p in (INHARD_VIDEO, IKEA_VIDEO, IKEA_POSE):
+        if not p.exists():
+            raise SystemExit(f"missing input for latency measurement: {p}")
+    result = {"conditions": "M3 Max, MPS unless named cpu; medians over reps",
+              "k_crops": K}
+    print("classifier ...")
+    result["classifier"] = classifier_latency()
+    print("embedding ...")
+    result["embedding"] = embedding_latency()
+    print("inhard crop extraction ...")
+    result["crop_extraction"] = {"inhard_P06_R01": inhard_crop_latency()}
+    print("ikea crop extraction ...")
+    result["crop_extraction"]["ikea_local_scan"] = ikea_crop_latency()
+
+    e2e = {}
+    for name in DATASETS:
+        crop_ms = result["crop_extraction"][
+            "inhard_P06_R01" if name.startswith("inhard") else "ikea_local_scan"
+        ]["ms_per_segment"]
+        emb_ms = result["embedding"]["mps_batch8_ms_per_segment"]
+        cls_ms = result["classifier"][name]["mps_batch1_ms_per_clip"]
+        e2e[name] = {
+            "crop_ms": crop_ms, "embed_ms": emb_ms, "classify_ms": cls_ms,
+            "total_ms_per_segment": crop_ms + emb_ms + cls_ms,
+            "note": "sum of stage medians, batch-1 streaming shape",
+        }
+    result["end_to_end_stream"] = e2e
+
+    out = Path("outputs/phase8")
+    out.mkdir(parents=True, exist_ok=True)
+    json.dump(result, open(out / "latency.json", "w"), indent=2)
+    print(json.dumps(result, indent=2))
+    print("wrote", out / "latency.json")
+
+
+if __name__ == "__main__":
+    main()
