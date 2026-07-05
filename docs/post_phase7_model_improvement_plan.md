@@ -367,3 +367,69 @@ confounded by keypoint noise.
 - Promote only if the average top-1 gain is at least 1.5 points or the IKEA
   gain is large enough to justify the added complexity.
 - Otherwise keep it as a backbone control.
+
+## Phase 14 — Conditional inference, calibration, and abstention
+
+### Question
+
+Can the system be faster and safer by using RGB only when it matters?
+
+### Candidates
+
+1. Skeleton-first routing:
+   - run pose model first
+   - invoke RGB/factorized fusion only for low-confidence predictions or
+     confusable verb families
+2. Confidence calibration:
+   - temperature scaling
+   - expected calibration error
+   - reliability diagrams
+3. Abstention/reject policy:
+   - reject low-confidence object decisions
+   - separate "needs more observation" outcome for HRC use
+4. Cost-sensitive metrics:
+   - high penalty for wrong object within the same verb
+   - high penalty for cross-family action changes
+
+### Success criteria
+
+- Maintain average top-1 within 0.5 points of the full final model.
+- Reduce average RGB embedding calls materially on easy segments.
+- Improve calibration or selective-risk curves.
+
+### Decision gate
+
+- If conditional inference saves meaningful latency without accuracy loss,
+  promote it as the deployment policy.
+- If it complicates the system without a real speed win, keep full fusion.
+
+## Phase 15 — Continuous-stream harness
+
+### Question
+
+Does the trimmed-segment model remain useful when actions arrive in continuous
+video with background and boundaries?
+
+### Work
+
+1. Build a continuous evaluation harness before changing the model:
+   - sliding windows
+   - background/no-action class
+   - onset latency
+   - false-positive rate
+   - action-boundary tolerance
+2. Evaluate the current final model as-is.
+3. Add smoothing or simple temporal post-processing only after baseline
+   continuous metrics exist.
+
+### Success criteria
+
+- Honest continuous-video baseline.
+- Clear gap between trimmed accuracy and streaming behavior.
+- No claims based on prefix-masked trimmed clips alone.
+
+### Decision gate
+
+- This phase is not required to improve the trimmed top-1 average.
+- Run it when deployability matters more than another trimmed-clip point.
+
