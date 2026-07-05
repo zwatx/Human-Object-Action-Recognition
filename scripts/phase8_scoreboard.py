@@ -167,3 +167,58 @@ def build_headline(cfg, labels, groups, warnings):
             "pooled_cross_verb_rate": mean_std([p["cross_verb_rate"] for p in pooled]),
         }
     return out
+
+
+def per_family(cfg, labels, groups_ids):
+    grouped = {class_id for ids in groups_ids.values() for class_id in ids}
+    ungrouped = [i for i in range(len(labels)) if i not in grouped]
+    rows = []
+    for family, ids in list(groups_ids.items()) + [("ungrouped", ungrouped)]:
+        row = {"family": family, "n": None, "stages": {}}
+        for stage, pattern in cfg["stages"].items():
+            exact = [exact_acc(run_path(pattern, seed), ids) for seed in SEEDS]
+            row["n"] = int(exact[0][0])
+            row["stages"][stage] = {"family_exact_acc": mean_std([x[1] for x in exact])}
+            if family != "ungrouped":
+                metrics = [report(run_path(pattern, seed))["object_identity"][family] for seed in SEEDS]
+                row["stages"][stage].update({
+                    "verb_recall": mean_std([m["verb_recall"] for m in metrics]),
+                    "object_confusion_rate": mean_std([m["object_confusion_rate"] for m in metrics]),
+                })
+        rows.append(row)
+    return rows
+
+
+def transition_seed(run, groups_ids):
+    y_true, y_pred = preds(run)
+    fam = family_of(groups_ids)
+    out = {}
+    for family, ids in groups_ids.items():
+        keys = ["correct", "same_family_wrong_object", "ungrouped_pred"]
+        keys += [f"-> {other}" for other in groups_ids if other != family]
+        counts = defaultdict(int)
+        mask = np.isin(y_true, ids)
+        for true_id, pred_id in zip(y_true[mask], y_pred[mask]):
+            true_id, pred_id = int(true_id), int(pred_id)
+            pred_family = fam.get(pred_id)
+            if pred_family == family:
+                key = "correct" if pred_id == true_id else "same_family_wrong_object"
+            elif pred_family is None:
+                key = "ungrouped_pred"
+            else:
+                key = f"-> {pred_family}"
+            counts[key] += 1
+        n = int(mask.sum())
+        out[family] = {"n": n, "rates": {key: float(counts[key] / n) if n else 0.0 for key in keys}}
+    return out
+
+
+def transitions(pattern, groups_ids):
+    seeds = [transition_seed(run_path(pattern, seed), groups_ids) for seed in SEEDS]
+    out = {}
+    for family in groups_ids:
+        keys = sorted({key for seed in seeds for key in seed[family]["rates"]})
+        out[family] = {"n": int(seeds[0][family]["n"]),
+                       "rates": {key: mean_std([s[family]["rates"].get(key, 0.0) for s in seeds])
+                                 for key in keys}}
+    return out
