@@ -100,3 +100,25 @@ def embedding_latency():
         "mps_batch64_ms_per_crop": timed(lambda: encode(imgs), dev) / 64,
         "note": "includes HF processor preprocessing; jpg decode excluded",
     }
+
+
+def inhard_crop_latency(n_segments=5, seg_dur=2.0):
+    """Decode overhead view, localize glove, save K jpegs — per segment."""
+    info = inhard_rgb.ffprobe(INHARD_VIDEO)
+    crop = inhard_rgb.view_crop(int(info["width"]), int(info["height"]), "overhead")
+    times = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i in range(n_segments):
+            t0 = 60.0 + i * 45.0
+            t_start = time.perf_counter()
+            frames = inhard_rgb.decode_view_segment(INHARD_VIDEO, crop, t0, t0 + seg_dur)
+            ids = np.linspace(0, len(frames) - 1, num=min(K, len(frames)), dtype=int)
+            for j, fid in enumerate(ids):
+                c = inhard_rgb.glove_center(frames, int(fid)) or inhard_rgb.HAND_FALLBACK
+                patch = inhard_rgb.square_crop(frames[int(fid)], *c)
+                Image.fromarray(patch).save(Path(tmp) / f"s{i}_f{j}.jpg", quality=85)
+            times.append((time.perf_counter() - t_start) * 1e3)
+    return {"ms_per_segment": statistics.median(times),
+            "n_segments": n_segments, "segment_seconds": seg_dur,
+            "note": "ffmpeg seek+decode dominates; local mp4, overhead view only"}
+
