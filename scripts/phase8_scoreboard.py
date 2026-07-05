@@ -358,3 +358,55 @@ def markdown(scoreboard):
                              f"| {pct_ms(s['verb_recall']) if 'verb_recall' in s else ''} "
                              f"| {pct_ms(s['object_confusion_rate']) if 'object_confusion_rate' in s else ''} "
                              f"| {pct_ms(s['family_exact_acc'])} |")
+        lines += ["", "### Error Budget", "",
+                  "| bucket | rate | share of errors | max avg gain pts |",
+                  "|---|---:|---:|---:|"]
+        for bucket, row in data["error_budget"]["partition"].items():
+            share = pct_ms(row["share_of_errors"]) if "share_of_errors" in row else ""
+            lines.append(f"| {bucket} | {pct_ms(row['rate'])} | {share} "
+                         f"| {row['max_avg_gain_pts']:.1f} |")
+        lines += ["", "Overlays:", ""]
+        for key, row in data["error_budget"]["overlays"].items():
+            if key == "tiny_class":
+                classes = ", ".join(f"{x['label']} ({x['n_train']})" for x in row["classes"]) or "none"
+                lines.append(f"- tiny_class: {pct_ms(row['rate'])} of clips, "
+                             f"{pct_ms(row['share_of_errors'])} of errors; classes: {classes}")
+            else:
+                lines.append(f"- {key}: {pct_ms(row['rate'])} of clips, "
+                             f"{pct_ms(row['share_of_errors'])} of errors")
+        lines += ["", "### Worst Factorized Classes", "",
+                  "| label | train | val | acc | F1 | tiny |",
+                  "|---|---:|---:|---:|---:|---|"]
+        for row in data["per_class"][:10]:
+            lines.append(f"| {row['label']} | {row['n_train']} | {row['n_val']} "
+                         f"| {pct_ms(row['accuracy'])} | {metric_ms(row['f1'])} | {row['tiny']} |")
+        lines.append("")
+    two = scoreboard["two_eval_average_top1"]
+    lines += ["## Two-eval Average", ""]
+    lines += [f"- {stage}: {pct(row['top1'])}" for stage, row in two["stages"].items()]
+    lines += ["- factorized per seed: " + " / ".join(pct(x) for x in two["factorized_per_seed_top1"]["values"]),
+              "", "## Ranked Fixable Buckets", "",
+              "| rank | dataset | bucket | rate | max avg gain pts |",
+              "|---:|---|---|---:|---:|"]
+    for i, row in enumerate(scoreboard["ranked_fixable_buckets"], 1):
+        lines.append(f"| {i} | {row['dataset']} | {row['bucket']} | {pct(row['rate'])} "
+                     f"| {row['max_avg_gain_pts']:.1f} |")
+    return "\n".join(lines) + "\n"
+
+
+def print_summary(scoreboard):
+    print("Phase 8 factorized headlines")
+    for dataset, data in scoreboard["datasets"].items():
+        h = data["headline"]["factorized"]
+        print(f"{dataset}: top-1 {pct_ms(h['top1'])}, macro_f1 {h['macro_f1']['mean']:.3f}, "
+              f"same-family confusion {pct_ms(h['pooled_object_confusion_rate'])}, "
+              f"cross-family {pct_ms(h['pooled_cross_verb_rate'])}")
+    two = scoreboard["two_eval_average_top1"]
+    print(f"factorized two-eval average top-1: {pct(two['stages']['factorized']['top1'])}")
+    ikea = scoreboard["datasets"]["ikea_crossenv"]["headline"]["factorized"]["top1"]["values"]
+    print("ikea_crossenv factorized per-seed top-1: " + " / ".join(f"{x:.3f}" for x in ikea))
+    print("Ranked fixable buckets")
+    for i, row in enumerate(scoreboard["ranked_fixable_buckets"], 1):
+        print(f"{i}. {row['dataset']} {row['bucket']}: rate {pct(row['rate'])}%, "
+              f"max_avg_gain {row['max_avg_gain_pts']:.1f} pts")
+
