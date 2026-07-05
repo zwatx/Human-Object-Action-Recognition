@@ -122,3 +122,33 @@ def inhard_crop_latency(n_segments=5, seg_dur=2.0):
             "n_segments": n_segments, "segment_seconds": seg_dur,
             "note": "ffmpeg seek+decode dominates; local mp4, overhead view only"}
 
+
+def ikea_crop_latency(n_segments=5, seg_frames=60):
+    """ffmpeg frame select + wrist crop + K jpegs — per segment."""
+    pose = np.load(IKEA_POSE)
+    times = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i in range(n_segments):
+            # fresh subdir per segment: extract_frames globs fixed b*_*.jpg
+            # patterns and would pick up the previous segment's files
+            seg_tmp = Path(tmp) / f"seg{i}"
+            seg_tmp.mkdir()
+            start = 200 + i * 400
+            end = start + seg_frames
+            t_start = time.perf_counter()
+            ids = ikea_rgb.sample_frame_ids(start, end, K)
+            frames = ikea_rgb.extract_frames(IKEA_VIDEO, ids, seg_tmp)
+            seg_center, _ = ikea_rgb.segment_wrist_center(pose, start, end)
+            for j, fid in enumerate(ids):
+                src = frames.get(int(fid))
+                if src is None:
+                    continue
+                img = Image.open(src)
+                box = ikea_rgb.crop_box(pose, int(fid), seg_center)
+                patch = img.crop(box).resize((ikea_rgb.CROP_OUT, ikea_rgb.CROP_OUT),
+                                             Image.BILINEAR)
+                patch.save(Path(tmp) / f"s{i}_f{j}.jpg", quality=85)
+            times.append((time.perf_counter() - t_start) * 1e3)
+    return {"ms_per_segment": statistics.median(times),
+            "n_segments": n_segments, "segment_frames": seg_frames,
+            "note": "ffmpeg select-filter decode dominates; local avi"}
