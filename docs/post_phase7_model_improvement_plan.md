@@ -23,3 +23,24 @@ Unweighted top-1 average across the two main evaluations:
 
 `(83.1 + 66.9) / 2 = 75.0%`
 
+## North star
+
+Raise the two-evaluation top-1 average while preserving the reason the model is
+interesting: cheap skeleton + frozen hand-region appearance, no object detector,
+no boxes or masks, no RGB fine-tuning, and honest object-confusion reporting.
+
+### Target bands
+
+| band | requirement |
+|---|---|
+| Minimum useful improvement | average top-1 ≥ 76.5%, with no major object-confusion regression |
+| Strong improvement | average top-1 ≥ 78.0%, with same-verb confusion still below half the IKEA baseline |
+| Stretch | average top-1 ≥ 80.0%, or ≥ 78.0% with a large speed/latency win |
+
+Macro-F1 floor for every band: neither dataset's macro-F1 may drop more than
+one population std below its Phase 7 value (InHARD 0.786 ± 0.025,
+IKEA 0.394 ± 0.014). The top-1 target must not be reached by feeding head
+classes at the expense of tiny ones.
+
+The average can improve through InHARD, IKEA, or both, but IKEA is the larger
+accuracy headroom: 66.9 vs 83.1.
