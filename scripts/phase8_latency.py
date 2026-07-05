@@ -61,3 +61,24 @@ def timed(fn, device, warmup=3, reps=20):
             torch.mps.synchronize()
         times.append((time.perf_counter() - t0) * 1e3)
     return statistics.median(times)
+
+
+def classifier_latency():
+    out = {}
+    mps = get_device()
+    for name, (data, run) in DATASETS.items():
+        model, _, cfg = load_model(run, data, mps)
+        Xva, _ = load_split(data, "val")
+        rgb = torch.from_numpy(np.load(cfg["rgb_features"])["val"])
+        entry = {}
+        with torch.no_grad():
+            for dev in (mps, torch.device("cpu")):
+                m = model.to(dev)
+                x1, r1 = Xva[:1].to(dev), rgb[:1].to(dev)
+                entry[f"{dev.type}_batch1_ms_per_clip"] = timed(lambda: m(x1, r1), dev, reps=50)
+                if dev.type == "mps":
+                    x64, r64 = Xva[:64].to(dev), rgb[:64].to(dev)
+                    entry["mps_batch64_ms_per_clip"] = timed(lambda: m(x64, r64), dev) / 64
+        model.to(mps)
+        out[name] = entry
+    return out
