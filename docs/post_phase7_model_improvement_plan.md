@@ -287,3 +287,48 @@ inside each family?
   dataset-specific and do not replace the shared final model.
 - If it improves the two-eval average and preserves the Phase 6/7 object story,
   promote it.
+
+## Phase 12 — Pose quality and skeleton pretraining (IKEA-focused)
+
+### Question
+
+Is the IKEA skeleton stream limited by pose-estimation quality rather than by
+model capacity?
+
+### Why this phase exists
+
+IKEA's skeleton-only baseline is 51.0 vs InHARD's 76.6, and IKEA's poses come
+from Keypoint-RCNN — a 2019-era estimator with visibly noisy keypoints. The
+factorized head routes every decision through family confidence, so
+verb-stream gains compound through the whole model. This may be the single
+largest IKEA lever in the plan, and it is a data swap, not an architecture
+change.
+
+### Candidates
+
+1. Re-extract IKEA poses with a modern 2D estimator: ViTPose (pure-PyTorch
+   port in `transformers`, MPS-friendly) or RTMPose (ONNX runtime). Same
+   ST-GCN recipe.
+2. Isolation control: first retrain with new poses + the *old* crops and
+   features, so the pose effect is measured alone. IKEA crops are extracted
+   from pose wrists, so new poses move crop centers; regenerating crops is a
+   second, separately-measured step (system effect), run only if step 1 pays.
+3. Revisit keypoint-confidence handling once the new poses exist (the input
+   channel already exists; a better estimator changes its distribution).
+4. Skeleton pretraining: initialize the IKEA ST-GCN from NTU-60 2D-pose
+   pretraining (COCO-17 layout matches). Gated on the Phase 8 disk/download
+   feasibility check.
+
+### Success criteria
+
+- IKEA verb recall and family accuracy up; top-1 up.
+- Object-accuracy-given-verb not down (the RGB cue must not be drowned out).
+- InHARD is untouched by this phase; its numbers must not change.
+
+### Decision gate
+
+- The pose swap is dataset-specific by construction (InHARD's BVH mocap needs
+  no replacement); promotion here means the IKEA side of the final model
+  updates, under the standard paired tests.
+- If new poses do not move verb recall, the IKEA bottleneck is elsewhere —
+  record that and let Phases 10/11/13 carry the IKEA effort.
