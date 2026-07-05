@@ -447,3 +447,6 @@ def main():
     print(f"wrote {out / 'scoreboard.json'}")
     print(f"wrote {out / 'scoreboard.md'}")
 
+
+if __name__ == "__main__":
+    main()
