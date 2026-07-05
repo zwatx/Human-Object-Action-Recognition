@@ -325,3 +325,36 @@ def two_eval(datasets):
                              for data in datasets.values()])) for i in range(len(SEEDS))]
     out["factorized_per_seed_top1"] = mean_std(paired)
     return out
+
+
+def ranked(datasets):
+    rows = []
+    for dataset, data in datasets.items():
+        for bucket, row in data["error_budget"]["partition"].items():
+            if bucket != "correct":
+                rows.append({"dataset": dataset, "bucket": bucket, "rate": row["rate"]["mean"],
+                             "max_avg_gain_pts": row["max_avg_gain_pts"]})
+    return sorted(rows, key=lambda x: (-x["max_avg_gain_pts"], x["dataset"], x["bucket"]))
+
+
+def markdown(scoreboard):
+    lines = ["# Phase 8 Scoreboard", "",
+             "*Generated from saved `report.json` and `val_preds.npz` files.*", ""]
+    for dataset, data in scoreboard["datasets"].items():
+        lines += [f"## {dataset}", "",
+                  "| stage | top-1 | macro-F1 | verb recall | obj-acc given verb | same-family confusion | cross-family |",
+                  "|---|---:|---:|---:|---:|---:|---:|"]
+        for stage, h in data["headline"].items():
+            lines.append(f"| {stage} | {pct_ms(h['top1'])} | {metric_ms(h['macro_f1'])} "
+                         f"| {pct_ms(h['pooled_verb_recall'])} | {pct_ms(h['pooled_object_acc_given_verb'])} "
+                         f"| {pct_ms(h['pooled_object_confusion_rate'])} | {pct_ms(h['pooled_cross_verb_rate'])} |")
+        lines += ["", "### Per-family", "",
+                  "| family | n | stage | verb recall | same-family confusion | exact acc |",
+                  "|---|---:|---|---:|---:|---:|"]
+        for row in data["per_family"]:
+            for stage in ("baseline", "fusion", "factorized"):
+                s = row["stages"][stage]
+                lines.append(f"| {row['family']} | {row['n']} | {stage} "
+                             f"| {pct_ms(s['verb_recall']) if 'verb_recall' in s else ''} "
+                             f"| {pct_ms(s['object_confusion_rate']) if 'object_confusion_rate' in s else ''} "
+                             f"| {pct_ms(s['family_exact_acc'])} |")
