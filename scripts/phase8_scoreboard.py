@@ -279,3 +279,49 @@ def error_budget(pattern, groups_ids, train_counts, labels, occlusion_families):
         }
     out["overlays"]["tiny_class"]["classes"] = sorted(tiny, key=lambda x: (x["n_train"], x["label"]))
     return out
+
+
+def per_class(pattern, labels, train_counts, val_counts):
+    reps = [{row["label"]: row for row in report(run_path(pattern, seed))["per_class"]} for seed in SEEDS]
+    rows = []
+    for label in labels:
+        rows.append({
+            "label": label,
+            "n_train": int(train_counts[label]),
+            "n_val": int(val_counts[label]),
+            "accuracy": mean_std([r[label]["accuracy"] for r in reps]),
+            "f1": mean_std([r[label]["f1"] for r in reps]),
+            "tiny": bool(train_counts[label] < TINY),
+        })
+    return sorted(rows, key=lambda row: (row["accuracy"]["mean"], row["label"]))
+
+
+def build_dataset(cfg, warnings):
+    data_dir = Path(cfg["data"])
+    labels = dataset_labels(data_dir)
+    groups = load_json(data_dir / "verb_groups.json")
+    groups_ids = group_ids(groups, labels)
+    train_counts = meta_counts(data_dir, "train", labels)
+    val_counts = meta_counts(data_dir, "val", labels)
+    factorized = cfg["stages"]["factorized"]
+    return {
+        "data_dir": str(data_dir),
+        "occlusion_families": list(cfg["occlusion_families"]),
+        "headline": build_headline(cfg, labels, groups, warnings),
+        "per_family": per_family(cfg, labels, groups_ids),
+        "transitions": transitions(factorized, groups_ids),
+        "error_budget": error_budget(factorized, groups_ids, train_counts, labels, cfg["occlusion_families"]),
+        "per_class": per_class(factorized, labels, train_counts, val_counts),
+    }
+
+
+def two_eval(datasets):
+    out = {"stages": {}}
+    for stage in ("baseline", "fusion", "factorized"):
+        means = {name: data["headline"][stage]["top1"]["mean"] for name, data in datasets.items()}
+        out["stages"][stage] = {"top1": float(np.mean(list(means.values()))),
+                                "dataset_top1_means": means}
+    paired = [float(np.mean([data["headline"]["factorized"]["top1"]["values"][i]
+                             for data in datasets.values()])) for i in range(len(SEEDS))]
+    out["factorized_per_seed_top1"] = mean_std(paired)
+    return out
