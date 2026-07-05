@@ -133,3 +133,61 @@ The current model may be limited by different things on each dataset. InHARD
 has little headroom and a Put-down regression; IKEA has large top-1 headroom
 and known cross-verb/object tradeoffs. The next work should attack the largest
 fixable bucket, not the most fashionable architecture.
+
+## Phase 9 — Cheap sweeps: training recipe, features, and efficiency
+
+### Question
+
+How much accuracy and speed is available without touching the architecture?
+
+### Candidates — group A: training recipe (near-free accuracy)
+
+1. Hyperparameter retune under the factorized head: LR, weight decay, epochs,
+   schedule/warmup. The current hyperparameters were tuned for the concat
+   model; the factorized head inherited them untouched.
+2. Weight EMA.
+3. Skeleton augmentation suite, per dataset: random rotation/scaling, joint
+   jitter, temporal random crop, coordinate dropout. (InHARD is 3D BVH;
+   IKEA is 2D + confidence — augmentations must respect each format.)
+4. Test-time augmentation: logit averaging over multiple temporal windows per
+   segment. Mirroring only if class semantics are left/right symmetric on the
+   dataset in question. TTA's latency cost is priced by the Phase 8 harness
+   and reported alongside any gain.
+5. Segment-duration scalar concatenated at the fusion layer (cheap,
+   individually ablated — drop it if it does not clearly pay).
+
+### Candidates — group B: features and efficiency
+
+6. DINOv3 swap (sweep *up*): same pipeline, one model-name change. Cheapest
+   experiment in the plan; run early.
+7. DINOv2 small vs base (sweep *down*), if available locally.
+8. Crop count sweep: `K = 1, 2, 4, 8`. Note the coupling with Phase 10:
+   the best K under mean pooling may not be the best K under a learned
+   aggregator, so Phase 10's winner re-checks K.
+9. Embedding compression:
+   - float16 cached embeddings
+   - PCA 768 → 384 / 256 / 128 / 64, fit on the train split only, per
+     dataset (fitting on all embeddings would leak across the
+     cross-subject/cross-env boundary)
+   - optional L2 re-normalization after compression
+10. Segment-level feature caching format:
+    - size on disk
+    - load time
+    - training/evaluation throughput
+
+### Success criteria
+
+- Group A: a retuned recipe that improves the 3-seed average top-1 goes
+  through the promotion rules like any other candidate.
+- Group B: identify a cheaper configuration within 0.5 top-1 points of the
+  current final model on each dataset, or prove the current feature setup is
+  worth its cost. If DINOv3 improves accuracy at similar cost, it is an
+  accuracy candidate, not an efficiency one, and follows the promotion rules.
+- Record end-to-end latency and storage tradeoffs.
+
+### Decision gate
+
+- If a cheaper setup preserves average top-1 within 0.5 points and reduces
+  embedding/storage cost materially, mark it as the efficiency default — but
+  per the sweep discipline, the switch happens only after Phase 11.
+- If accuracy drops more than 1 point, keep the current features and move on.
