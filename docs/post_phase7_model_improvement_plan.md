@@ -244,3 +244,46 @@ lift top-1 without reopening the cross-verb leak?
   story coherent.
 - If attention helps only tiny classes with unstable variance, keep it as an
   exploratory result rather than a new final method.
+
+## Phase 11 — Factorized-head refinements
+
+### Question
+
+Can we keep the verb-boundary protection while making object decisions sharper
+inside each family?
+
+### Candidates
+
+1. Add explicit auxiliary losses:
+   - family classification loss
+   - object-within-family loss
+   - exact-label loss retained as the main objective
+2. Separate object heads per family instead of one global object head.
+3. Family-aware label smoothing:
+   - smooth within family less than across family
+   - or penalize cross-family probability mass more directly
+4. Small regularizer on cross-family leakage.
+5. Calibration-aware decision rule:
+   - family first when family confidence is high
+   - fallback to full class distribution when family confidence is low
+6. IKEA-only imbalance re-test: logit adjustment / balanced sampling /
+   class-balanced loss. Phase 1's "balancing does not help" verdict was
+   InHARD-specific (13 classes, mild imbalance); IKEA has 31 classes, severe
+   imbalance, and macro-F1 0.394. Success here is tiny-class recall and
+   macro-F1 up without top-1 or confusion damage.
+
+### Success criteria
+
+- Primary gate (paired): seed-0 McNemar vs the comparison model — exact-label
+  improved on IKEA, `pooled_cross_verb_event` not significantly worse, and
+  InHARD exact-label not significantly worse.
+- Descriptive: improve IKEA top-1 beyond 66.9; recover some of the 7.2 → 8.3
+  same-verb give-back from Phase 6; InHARD top-1 staying near 83.1 ± 1.0
+  (the old "≥ 82.0" floor is retained as a sanity band, not a pass/fail).
+
+### Decision gate
+
+- If the head refinement improves IKEA but hurts InHARD, treat it as
+  dataset-specific and do not replace the shared final model.
+- If it improves the two-eval average and preserves the Phase 6/7 object story,
+  promote it.
