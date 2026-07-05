@@ -191,3 +191,56 @@ How much accuracy and speed is available without touching the architecture?
   embedding/storage cost materially, mark it as the efficiency default — but
   per the sweep discipline, the switch happens only after Phase 11.
 - If accuracy drops more than 1 point, keep the current features and move on.
+
+## Phase 10 — Better crop aggregation and hand representation
+
+### Question
+
+Can the object stream recover the factorized head's same-verb give-back and
+lift top-1 without reopening the cross-verb leak?
+
+### Candidates
+
+1. Preserve left and right hand streams separately instead of averaging all
+   crops immediately. (Gated on the Phase 8 feasibility check: InHARD's
+   blob-detection crops may not carry hand identity; if not, this candidate
+   is IKEA-only.)
+2. Mean + max pooling over crop embeddings.
+3. Tiny learned attention over the K crop embeddings.
+4. Visibility/quality-weighted pooling:
+   - crop exists / crop confidence
+   - crop area or hand-localization quality
+   - temporal distance from segment center
+5. Multi-crop summary features:
+   - first / middle / last crop embeddings
+   - delta between early and late hand-region appearance
+6. Crop geometry sweep: crop box scale (tight vs added context), input
+   resolution (224 vs 448), and a tight + wider-context crop pair. This
+   attacks two named error buckets directly: Take component (small parts
+   invisible pre-grasp in tight low-res crops) and IKEA attach (hands occlude
+   the part at contact).
+7. Crop timing selection: bias crop sampling toward the pre-contact approach
+   phase using wrist velocity from the pose stream, instead of uniform
+   sampling — for occlusion-limited classes the part is only visible before
+   the hands close on it.
+
+### Success criteria
+
+- Primary gate (paired): seed-0 McNemar vs the comparison model shows
+  exact-label improvement, and `pooled_confusion_event` /
+  `pooled_cross_verb_event` are not significantly worse.
+- Descriptive bands (secondary, not pass/fail on their own): IKEA same-verb
+  confusion stays in the neighborhood of 8.3 ± 0.8; IKEA cross-verb stays at
+  or below 14.8 ± 0.6, or any regression is explicitly traded against a
+  larger top-1 gain.
+- Full promotion as the new final model requires ≥ 1.0 point average top-1
+  improvement. A smaller but McNemar-significant gain with no latency cost
+  and no confusion regression may still be *adopted* as a free win without
+  claiming the promotion band.
+
+### Decision gate
+
+- Promote only if it improves average top-1 and keeps the object-confusion
+  story coherent.
+- If attention helps only tiny classes with unstable variance, keep it as an
+  exploratory result rather than a new final method.
