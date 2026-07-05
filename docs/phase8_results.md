@@ -82,3 +82,38 @@ object confusion. Per the plan's recommended-order rule:
 - **Local video for latency:** `data/InHARD/Online/RGB/P06_R01.mp4` and one
   IKEA scan (`Lack_TV_Bench/0025..._13_48`, with cached pose) are on disk;
   crop-extraction latency was measured on them directly.
+
+## Per-stage latency (M3 Max, medians; conditions named per number)
+
+| stage | condition | InHARD | IKEA |
+|---|---|---:|---:|
+| crop extraction (K=8) | ffmpeg on local file, per segment | 240 ms | 682 ms |
+| DINOv2 embedding | MPS batch-8 (one segment) | 58 ms | 58 ms |
+| DINOv2 embedding | MPS batch-1, per crop | 11.5 ms | 11.5 ms |
+| DINOv2 embedding | MPS batch-64 offline, per crop | 6.9 ms | 6.9 ms |
+| classifier forward | MPS batch-1 | 3.8 ms | 3.6 ms |
+| classifier forward | MPS batch-64 offline, per clip | 1.3 ms | 0.6 ms |
+| classifier forward | CPU batch-1 | 19.2 ms | 12.0 ms |
+| end-to-end streaming | sum of stage medians, batch-1 | 302 ms | 744 ms |
+
+Caveats: the crop stage is offline-pipeline shaped (ffmpeg seek/decode of an
+on-disk file; IKEA's frame-select filter rescans the file, hence 682 ms). A
+live camera pipeline holds frames in memory, so its crop cost would be the
+localization + jpeg part only. Embedding excludes jpg decode, includes HF
+preprocessing.
+
+Implications: the classifier is free; all speed levers live in crop
+extraction and embedding. Phase 9's K sweep directly scales the 58 ms
+embedding cost; Phase 14's skeleton-first routing would skip crop+embed
+entirely on easy segments (~98% of the streaming budget *under this
+offline-file harness*; a live in-memory pipeline pays only localization +
+jpeg for crops, so its skippable share would be smaller).
+
+## Scoreboard notes
+
+- `scoreboard.md` also carries per-family three-stage movement tables and
+  the 10 worst classes per dataset; the full per-class table is in the json.
+- Scoreboard implemented by gpt-5.5 via codex exec (spec + validation gates
+  supplied; output verified against published numbers, one cosmetic
+  share-of-errors fix applied after review). Latency harness run directly on
+  MPS (codex sandbox is CPU-only).
