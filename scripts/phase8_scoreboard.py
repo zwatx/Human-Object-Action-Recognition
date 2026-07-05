@@ -80,3 +80,48 @@ def pct_ms(row):
 
 def metric_ms(row):
     return f"{row['mean']:.3f} +/- {row['std']:.3f}"
+
+
+def dataset_labels(data_dir):
+    return [c["label"] for c in load_json(data_dir / "classes.json")]
+
+
+def group_ids(groups, labels):
+    label_to_id = {label: i for i, label in enumerate(labels)}
+    return {name: [label_to_id[label] for label in members if label in label_to_id]
+            for name, members in groups.items()}
+
+
+def family_of(groups_ids):
+    out = {}
+    for family, ids in groups_ids.items():
+        for class_id in ids:
+            out[class_id] = family
+    return out
+
+
+def meta_action(row, label_set):
+    action = row.get("action")
+    if action in label_set:
+        return action
+    if row.get("meta_label") in label_set:
+        return row["meta_label"]
+    if isinstance(action, str) and "] " in action and action.split("] ", 1)[1] in label_set:
+        return action.split("] ", 1)[1]
+    raise ValueError(f"metadata action does not match a class label: {action!r}")
+
+
+def meta_counts(data_dir, split, labels):
+    label_set = set(labels)
+    counts = Counter(meta_action(row, label_set) for row in load_json(data_dir / f"{split}_meta.json"))
+    return {label: int(counts.get(label, 0)) for label in labels}
+
+
+def report(run):
+    return load_json(run / "report.json")
+
+
+def preds(run):
+    with np.load(run / "val_preds.npz") as z:
+        return z["y_true"].copy(), z["y_pred"].copy()
+
