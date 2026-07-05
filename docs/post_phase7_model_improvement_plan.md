@@ -84,3 +84,52 @@ project. To limit selection overfitting:
 - Do not switch the default feature configuration mid-stream: Phase 9's
   efficiency winner, if any, becomes the default only after Phase 11, so the
   accuracy phases never train on a moving substrate.
+
+## Phase 8 — Measurement, bottlenecks, and error budget
+
+### Question
+
+Where is the next percentage point most likely to come from, and what does it
+cost in latency?
+
+### Work
+
+1. Build a single scoreboard over the current final model:
+   - per-dataset and averaged top-1
+   - macro-F1
+   - object-confusion metrics
+   - per-family exact-label movement
+   - confusion transitions
+   - per-stage latency
+2. Add an error budget for IKEA and InHARD:
+   - same-family wrong object
+   - wrong verb family
+   - ungrouped/remainder errors
+   - tiny-class failures
+   - occlusion-limited failures
+3. Produce a ranked list of fixable error buckets.
+4. Feasibility checks that later phases depend on:
+   - Does the InHARD crop pipeline preserve left/right hand identity?
+     (Phase 10 candidate 1 is InHARD-feasible only if yes; IKEA crops come
+     from pose wrists so identity exists there.)
+   - Disk and download cost for NTU-60 2D-pose pretraining (Phase 12).
+   - Are any InHARD/IKEA videos still on local disk for re-measuring crop
+     extraction latency, or must that stage be timed on a fetched sample?
+
+Latency is measured on the M3 Max under MPS in two conditions: batch-1
+streaming (deployment-shaped) and batched offline (training/eval-shaped).
+Reported numbers name the condition.
+
+### Success criteria
+
+- One generated scoreboard file.
+- One short Phase 8 results note.
+- Clear recommendation for which branch should run first: crop/object stream,
+  factorized head, skeleton/pose stream, or inference policy.
+
+### Why first
+
+The current model may be limited by different things on each dataset. InHARD
+has little headroom and a Put-down regression; IKEA has large top-1 headroom
+and known cross-verb/object tradeoffs. The next work should attack the largest
+fixable bucket, not the most fashionable architecture.
