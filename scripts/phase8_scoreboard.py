@@ -222,3 +222,60 @@ def transitions(pattern, groups_ids):
                        "rates": {key: mean_std([s[family]["rates"].get(key, 0.0) for s in seeds])
                                  for key in keys}}
     return out
+
+
+def budget_seed(run, groups_ids, train_counts, labels, occlusion_families):
+    y_true, y_pred = preds(run)
+    fam = family_of(groups_ids)
+    occlusion_families = set(occlusion_families)
+    tiny_ids = {i for i, label in enumerate(labels) if train_counts[label] < TINY}
+    counts, overlays = Counter(), Counter()
+    for true_id, pred_id in zip(y_true, y_pred):
+        true_id, pred_id = int(true_id), int(pred_id)
+        true_family, pred_family = fam.get(true_id), fam.get(pred_id)
+        correct = true_id == pred_id
+        if correct:
+            counts["correct"] += 1
+        elif true_family is None:
+            counts["ungrouped_true_error"] += 1
+        elif pred_family == true_family:
+            counts["same_family_wrong_object"] += 1
+        elif pred_family is None:
+            counts["grouped_to_ungrouped"] += 1
+        else:
+            counts["cross_family"] += 1
+        overlays["tiny_class"] += int((not correct) and true_id in tiny_ids)
+        overlays["occlusion_limited"] += int((not correct) and true_family in occlusion_families)
+    n = len(y_true)
+    rates = {bucket: float(counts[bucket] / n) for bucket in ERROR_BUCKETS}
+    if abs(sum(rates.values()) - 1.0) > 1e-9:
+        raise AssertionError(f"error budget does not sum to 1.0 for {run}")
+    errors = n - counts["correct"]
+    shares = {bucket: float(counts[bucket] / errors) if errors else 0.0 for bucket in ERROR_BUCKETS}
+    overlay_rates = {key: float(overlays[key] / n) for key in ("tiny_class", "occlusion_limited")}
+    overlay_shares = {key: float(overlays[key] / errors) if errors else 0.0
+                      for key in ("tiny_class", "occlusion_limited")}
+    return rates, shares, overlay_rates, overlay_shares
+
+
+def error_budget(pattern, groups_ids, train_counts, labels, occlusion_families):
+    seeds = [budget_seed(run_path(pattern, seed), groups_ids, train_counts, labels, occlusion_families)
+             for seed in SEEDS]
+    tiny = [{"label": label, "n_train": int(train_counts[label])}
+            for label in labels if train_counts[label] < TINY]
+    out = {"partition": {}, "overlays": {}}
+    for bucket in ERROR_BUCKETS:
+        rate = mean_std([s[0][bucket] for s in seeds])
+        out["partition"][bucket] = {
+            "rate": rate,
+            "max_avg_gain_pts": float(rate["mean"] * 100 / 2) if bucket != "correct" else 0.0,
+        }
+        if bucket != "correct":  # share-of-errors is meaningless for the correct row
+            out["partition"][bucket]["share_of_errors"] = mean_std([s[1][bucket] for s in seeds])
+    for key in ("tiny_class", "occlusion_limited"):
+        out["overlays"][key] = {
+            "rate": mean_std([s[2][key] for s in seeds]),
+            "share_of_errors": mean_std([s[3][key] for s in seeds]),
+        }
+    out["overlays"]["tiny_class"]["classes"] = sorted(tiny, key=lambda x: (x["n_train"], x["label"]))
+    return out
