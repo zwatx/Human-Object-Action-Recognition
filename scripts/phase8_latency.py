@@ -82,3 +82,21 @@ def classifier_latency():
         model.to(mps)
         out[name] = entry
     return out
+
+
+def embedding_latency():
+    device = get_device()
+    encode = load_encoder("dinov2", device)
+    crop_dir = Path("data/rgb_crops/P06_R01")
+    files = sorted(crop_dir.glob("row*_f*.jpg"))[:64]
+    if len(files) < 64:
+        raise SystemExit(f"need 64 crop jpegs in {crop_dir} for batch-64 timing, "
+                         f"found {len(files)}")
+    imgs = [Image.open(f).convert("RGB") for f in files]
+    dev = device
+    return {
+        "mps_batch1_ms_per_crop": timed(lambda: encode(imgs[:1]), dev),
+        "mps_batch8_ms_per_segment": timed(lambda: encode(imgs[:8]), dev),
+        "mps_batch64_ms_per_crop": timed(lambda: encode(imgs), dev) / 64,
+        "note": "includes HF processor preprocessing; jpg decode excluded",
+    }
