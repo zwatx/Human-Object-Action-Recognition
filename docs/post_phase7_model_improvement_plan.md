@@ -332,3 +332,38 @@ change.
   updates, under the standard paired tests.
 - If new poses do not move verb recall, the IKEA bottleneck is elsewhere —
   record that and let Phases 10/11/13 carry the IKEA effort.
+
+## Phase 13 — Skeleton-stream upgrades
+
+### Question
+
+Can a stronger pose stream improve family/verb recognition while the RGB stream
+continues to supply object identity?
+
+### Candidates
+
+1. Add bone and velocity streams to the existing ST-GCN recipe. On IKEA,
+   confidence-gate the velocity stream: differentiating noisy keypoints
+   amplifies jitter, so expect stream-level results to diverge between the
+   clean BVH skeletons and estimated 2D poses.
+2. Try a lightweight adaptive graph variant.
+3. Try CTR-GCN-style topology refinement only if the implementation stays
+   contained and MPS-friendly.
+4. Compare against the existing factorized fusion using identical RGB features.
+
+Run this phase after Phase 12 where possible: architecture comparisons should
+use the best available pose input, or CTR-GCN-vs-ST-GCN conclusions will be
+confounded by keypoint noise.
+
+### Success criteria
+
+- Improve verb recall and top-1, especially on IKEA.
+- Do not reduce object-accuracy-given-verb in a way that suggests the RGB cue
+  is being drowned out.
+- Keep training and inference practical on the current hardware.
+
+### Decision gate
+
+- Promote only if the average top-1 gain is at least 1.5 points or the IKEA
+  gain is large enough to justify the added complexity.
+- Otherwise keep it as a backbone control.
