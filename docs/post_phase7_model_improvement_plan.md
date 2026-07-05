@@ -44,3 +44,27 @@ classes at the expense of tiny ones.
 
 The average can improve through InHARD, IKEA, or both, but IKEA is the larger
 accuracy headroom: 66.9 vs 83.1.
+
+## Guardrails
+
+- Keep the Phase 6/7 factorized model frozen as the *reference baseline*:
+  every headline improvement claim is reported against it.
+- Promotion decisions are paired against the *current best promoted model*
+  (the model the candidate would replace). Once a candidate promotes, later
+  phases compare against it, and headline claims are additionally reported
+  against the frozen Phase 7 reference so gains are never double-counted.
+- Keep 3-seed reporting for any candidate that might replace the final model.
+- Use seed-0 paired McNemar tests for claims against the comparison model:
+  exact-label accuracy, `pooled_confusion_event`, and `pooled_cross_verb_event`.
+- Report top-1, macro-F1, pooled verb recall, same-verb confusion, cross-verb,
+  and object-accuracy-given-verb together; do not optimize top-1 alone.
+- Track speed as a first-class metric: crop extraction, embedding time,
+  model inference, and end-to-end per-segment latency.
+- Do not add object detectors, boxes, masks, or RGB fine-tuning unless a later
+  phase explicitly opens a separate "stronger supervision" branch. A 2D pose
+  estimator swap is *not* an object detector and stays inside the method's
+  constraints.
+- Prefer small controlled changes over backbone churn.
+- Before starting any phase that could replace the final model, confirm
+  whether an external freeze date applies; promotions after a freeze target
+  the next milestone, not in-flight documents.
