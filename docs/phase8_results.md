@@ -48,3 +48,37 @@ Supporting detail from the transition tables (factorized, seed-mean):
 - InHARD's single worst class is `Consult sheets` at 36.3% accuracy — a
   non-manipulation class; the RGB hand-crop cue cannot help it. InHARD's
   buckets are all small; parity there is the realistic goal.
+
+## Recommendation (plan branching rule)
+
+IKEA errors are dominated by verb-family/ungrouped mistakes, not same-family
+object confusion. Per the plan's recommended-order rule:
+
+1. **Phase 9 first, as planned** (cheap sweeps run regardless). The
+   tiny-class overlay (11.2% of IKEA errors) gives the augmentation
+   candidates a concrete target.
+2. **Then Phase 12 (pose quality) before Phases 10/11.** The verb stream is
+   the bottleneck on IKEA, and the factorized head routes every decision
+   through family confidence.
+3. Phase 11's IKEA imbalance re-test (candidate 6) is strengthened by the
+   tiny-class evidence; run it in its planned slot.
+4. Phases 10's crop work targets a 2.8-point ceiling on IKEA — still worth
+   running (crop geometry/timing also feed the occlusion overlay), but it is
+   not the first lever anymore.
+
+## Feasibility checks
+
+- **Left/right hand identity (Phase 10 candidate 1):** not available in
+  either current crop pipeline. InHARD's `glove_center` returns a single
+  center (midpoint when two glove blobs are close, else the strongest blob) —
+  no identity, heuristic-only at best. IKEA crops average both wrists into
+  one center, but the cached pose has true L/R wrist labels (COCO joints
+  9/10), so per-hand crops are feasible via crop regeneration. Verdict:
+  IKEA-first, and the candidate costs a crop-regeneration pass on any
+  dataset it runs on.
+- **NTU-60 2D pose pretraining (Phase 12 candidate 4):** feasible.
+  `ntu60_2d.pkl` (OpenMMLab/pyskl HRNet COCO-17 skeletons) is 705 MB;
+  114 GB free locally.
+- **Local video for latency:** `data/InHARD/Online/RGB/P06_R01.mp4` and one
+  IKEA scan (`Lack_TV_Bench/0025..._13_48`, with cached pose) are on disk;
+  crop-extraction latency was measured on them directly.
