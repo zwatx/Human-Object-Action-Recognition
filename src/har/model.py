@@ -117,8 +117,9 @@ class STGCN(nn.Module):
                 nn.ReLU(inplace=True),
                 nn.Dropout(dropout),
             )
+            fused_dim = 512 + duration_dim
             if families is None:
-                self.fusion_fc = nn.Linear(512, num_classes)
+                self.fusion_fc = nn.Linear(fused_dim, num_classes)
             else:
                 self._validate_families(num_classes, families)
                 fam_of = torch.empty(num_classes, dtype=torch.long)
@@ -128,8 +129,8 @@ class STGCN(nn.Module):
                     family_mask[fam_idx, ids] = True
                 self.register_buffer("fam_of", fam_of)
                 self.register_buffer("family_mask", family_mask)
-                self.family_fc = nn.Linear(512, len(families))
-                self.object_fc = nn.Linear(512, num_classes)
+                self.family_fc = nn.Linear(fused_dim, len(families))
+                self.object_fc = nn.Linear(fused_dim, num_classes)
         else:
             self.fc = nn.Conv2d(256, num_classes, kernel_size=1)
         if self.progress_head:
