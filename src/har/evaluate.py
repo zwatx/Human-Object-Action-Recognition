@@ -66,11 +66,34 @@ def batched_forward(model, X, device, bs=64, features=False, rgb=None, dur=None)
             if features:
                 o = model.extract_features(xb)
             elif rgb is not None:
-                o = model(xb, rgb[i : i + bs].to(device))
+                args = [xb, rgb[i : i + bs].to(device)]
+                if dur is not None:
+                    args.append(dur[i : i + bs].to(device))
+                o = model(*args)
             else:
                 o = model(xb)
             outs.append(o.cpu())
     return torch.cat(outs)
+
+
+def tta_logits(model, X, device, rgb=None, dur=None):
+    """Average class probabilities over temporal windows of the skeleton
+    tensor; the per-segment RGB embedding (and duration) are held fixed, so
+    this is skeleton-stream-only TTA (extra classifier forwards only)."""
+    N, C, T, V = X.shape
+    n90 = max(4, int(round(0.9 * T)))
+    windows = [(0, T), (0, n90), (T - n90, T),
+               (max(0, (T - n90) // 2), max(0, (T - n90) // 2) + n90)]
+    probs = None
+    for a, b in windows:
+        xw = X[:, :, a:b, :]
+        if b - a != T:
+            w = xw.permute(0, 1, 3, 2).reshape(N, C * V, b - a)
+            w = F.interpolate(w, size=T, mode="linear", align_corners=True)
+            xw = w.reshape(N, C, V, T).permute(0, 1, 3, 2).contiguous()
+        p = torch.softmax(batched_forward(model, xw, device, rgb=rgb, dur=dur), dim=1)
+        probs = p if probs is None else probs + p
+    return torch.log((probs / len(windows)).clamp_min(1e-12))
 
 
 def batched_forward_progress(model, X, device, bs=64):
