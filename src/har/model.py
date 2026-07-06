@@ -161,13 +161,17 @@ class STGCN(nn.Module):
             x = block(x, self.A * imp)
         return x
 
-    def forward(self, x, rgb=None):
-        # x: (N, C, T, V); rgb: (N, rgb_dim) frozen embedding when rgb_dim > 0
+    def forward(self, x, rgb=None, dur=None):
+        # x: (N, C, T, V); rgb: (N, rgb_dim) frozen embedding when rgb_dim > 0;
+        # dur: (N, duration_dim) z-scored segment duration when duration_dim > 0
         x = self._features(x)
         x = torch.nn.functional.adaptive_avg_pool2d(x, 1)
         if self.rgb_dim:
             z = self.rgb_proj(rgb)
-            fused = torch.cat([x.view(x.shape[0], -1), z], dim=1)
+            parts = [x.view(x.shape[0], -1), z]
+            if self.duration_dim:
+                parts.append(dur)
+            fused = torch.cat(parts, dim=1)
             if hasattr(self, "family_fc"):
                 family_logits = self.family_fc(fused)
                 object_scores = self.object_fc(fused)
