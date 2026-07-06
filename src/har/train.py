@@ -34,6 +34,27 @@ def load_split(data_dir, split, with_progress=False):
     return X, y, torch.from_numpy(z["prog"]), torch.from_numpy(z["prog_mask"])
 
 
+def load_durations(data_dir, split):
+    meta = json.load(open(Path(data_dir) / f"{split}_meta.json"))
+    return torch.tensor([row["duration"] for row in meta], dtype=torch.float32)
+
+
+class ModelEMA:
+    """Exponential moving average of model weights (Phase 9 candidate 2)."""
+
+    def __init__(self, model, decay):
+        self.decay = decay
+        self.shadow = {k: v.detach().clone() for k, v in model.state_dict().items()}
+
+    @torch.no_grad()
+    def update(self, model):
+        for k, v in model.state_dict().items():
+            if v.dtype.is_floating_point:
+                self.shadow[k].mul_(self.decay).add_(v, alpha=1.0 - self.decay)
+            else:
+                self.shadow[k].copy_(v)
+
+
 def masked_mse(pred, target, mask):
     se = (pred - target).pow(2) * mask
     denom = mask.sum().clamp(min=1.0)
