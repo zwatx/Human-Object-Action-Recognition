@@ -140,6 +140,16 @@ fixable bucket, not the most fashionable architecture.
 
 How much accuracy and speed is available without touching the architecture?
 
+### Candidate 0 — tiny-class label/data audit (pre-sweep, added post-Phase 8)
+
+Before augmentation or rebalancing work targets the IKEA tiny classes, audit
+the 13 classes with <50 train segments (metadata stats, crop/frame
+inspection). Classes judged `degenerate` (label noise, broken segments) are
+excluded as *targets* for tiny-class improvement claims — never excluded from
+evaluation. Rationale: 8 of these classes sit at 0.0% accuracy across all
+seeds; if their labels are unreliable, "fixable" is mis-stated for ~11% of
+IKEA's error mass.
+
 ### Candidates — group A: training recipe (near-free accuracy)
 
 1. Hyperparameter retune under the factorized head: LR, weight decay, epochs,
