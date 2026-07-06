@@ -213,10 +213,27 @@ def main():
     model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1],
                   progress_head=args.progress_head,
                   rgb_dim=rgb_tr.shape[1] if rgb_tr is not None else 0,
+                  duration_dim=1 if dur_tr is not None else 0,
                   families=families).to(device)
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
-    crit = torch.nn.CrossEntropyLoss()
+    if args.warmup_epochs > 0:
+        sched = torch.optim.lr_scheduler.SequentialLR(opt, [
+            torch.optim.lr_scheduler.LinearLR(opt, start_factor=0.1, total_iters=args.warmup_epochs),
+            torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs - args.warmup_epochs),
+        ], milestones=[args.warmup_epochs])
+    else:
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
+    if args.class_balanced_loss:
+        beta = args.class_balanced_loss
+        eff = 1.0 - torch.pow(torch.tensor(beta), counts.clamp(min=1.0))
+        cb_w = (1.0 - beta) / eff
+        cb_w = cb_w / cb_w.mean()
+        crit = torch.nn.CrossEntropyLoss(weight=cb_w.to(device))
+    else:
+        crit = torch.nn.CrossEntropyLoss()
+    ema = ModelEMA(model, args.ema) if args.ema else None
+    # separate stream so augmentation draws don't perturb the sampler RNG
+    aug_gen = torch.Generator().manual_seed(args.seed + 1)
     # Logit adjustment adds tau*log(prior) to the logits inside the loss only; the
     # model's raw logits stay calibrated for evaluation (no inference-time change).
     log_prior = (counts / counts.sum()).clamp(min=1e-12).log().to(device) if args.logit_adjust else None
