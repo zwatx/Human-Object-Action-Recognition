@@ -311,15 +311,16 @@ def build_dataset(cfg, warnings):
     groups_ids = group_ids(groups, labels)
     train_counts = meta_counts(data_dir, "train", labels)
     val_counts = meta_counts(data_dir, "val", labels)
-    factorized = cfg["stages"]["factorized"]
+    final = cfg["stages"][cfg["final_stage"]]
     return {
         "data_dir": str(data_dir),
         "occlusion_families": list(cfg["occlusion_families"]),
+        "final_stage": cfg["final_stage"],
         "headline": build_headline(cfg, labels, groups, warnings),
         "per_family": per_family(cfg, labels, groups_ids),
-        "transitions": transitions(factorized, groups_ids),
-        "error_budget": error_budget(factorized, groups_ids, train_counts, labels, cfg["occlusion_families"]),
-        "per_class": per_class(factorized, labels, train_counts, val_counts),
+        "transitions": transitions(final, groups_ids),
+        "error_budget": error_budget(final, groups_ids, train_counts, labels, cfg["occlusion_families"]),
+        "per_class": per_class(final, labels, train_counts, val_counts),
     }
 
 
