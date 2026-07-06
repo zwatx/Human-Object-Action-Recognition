@@ -254,7 +254,9 @@ def main():
                 prog_se_sum += prog_se.item()
                 prog_mask_sum += prog_denom.item()
             else:
-                *xs, y = (t.to(device) for t in batch)  # (X, y) or (X, rgb, y)
+                *xs, y = (t.to(device) for t in batch)  # (X, y), (X, rgb, y) or (X, rgb, dur, y)
+                if args.augment:
+                    xs[0] = augment(xs[0], args.augment, args.augment_format, aug_gen)
                 logits = model(*xs)
                 loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
             loss.backward()
