@@ -50,8 +50,10 @@ DATASETS = {
             # Phase 11 cand. 7 promotion (docs/phase11_results.md): the
             # lr-0.1 combo runs live under their original phase9 sweep name
             "recipe_c7": "outputs/phase9/ikea_c1_s{seed}",
+            # Phase 13 S3 promotion (docs/phase13_results.md)
+            "streams_s3": "outputs/phase13/ikea_s3_s{seed}",
         },
-        "final_stage": "recipe_c7",
+        "final_stage": "streams_s3",
         "occlusion_families": ["attach"],
     },
 }
