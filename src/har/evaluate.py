@@ -30,6 +30,7 @@ from sklearn.metrics import confusion_matrix, f1_score
 
 from .graph import Graph
 from .model import STGCN, load_class_families
+from .streams import build_streams, parse_spec
 from .train import get_device, load_durations, load_split
 
 VERB_GROUPS = {
@@ -38,21 +39,32 @@ VERB_GROUPS = {
 }
 
 
+def resolve_parents_path(cfg, data):
+    """Training records its resolved --parents-json; prefer it so eval
+    rebuilds the same graph and derived streams (train/eval symmetry)."""
+    return Path(cfg.get("parents_json") or Path(data) / "parents.json")
+
+
 def load_model(run, data, device):
-    parents = json.load(open(Path(data) / "parents.json"))
-    graph = Graph(parents["parents"], center=parents.get("center", 0))
-    classes = json.load(open(Path(data) / "classes.json"))
     cfg_path = Path(run) / "config.json"
     cfg = json.load(open(cfg_path)) if cfg_path.exists() else {}
+    parents = json.load(open(resolve_parents_path(cfg, data)))
+    graph = Graph(parents["parents"], center=parents.get("center", 0))
+    classes = json.load(open(Path(data) / "classes.json"))
     rgb_dim = cfg.get("rgb_dim", 0)
     if not rgb_dim and cfg.get("rgb_features"):  # older fusion runs
         rgb_dim = int(np.load(cfg["rgb_features"])["val"].shape[1])
     families = load_class_families(cfg["data"]) if cfg.get("factorized_head") else None
-    model = STGCN(len(classes), graph.A, in_channels=3,
+    in_channels = 3
+    if cfg.get("skeleton_streams"):
+        per = 2 if cfg["stream_format"] == "2dconf" else 3
+        in_channels += per * (len(parse_spec(cfg["skeleton_streams"])) - 1)
+    model = STGCN(len(classes), graph.A, in_channels=in_channels,
                   progress_head=cfg.get("progress_head", False),
                   rgb_dim=rgb_dim,
                   duration_dim=1 if cfg.get("duration_feature") else 0,
-                  families=families).to(device)
+                  families=families,
+                  adaptive_graph=cfg.get("adaptive_graph", False)).to(device)
     model.load_state_dict(torch.load(Path(run) / "best.pt", map_location=device))
     model.eval()
     return model, classes, cfg
@@ -342,6 +354,13 @@ def main():
     model, classes, cfg = load_model(args.run, args.data, device)
     labels = [c["label"] for c in classes]
     Xva, yva = load_split(args.data, "val")
+    if cfg.get("skeleton_streams"):
+        if args.tta:
+            # TTA windows/interpolates the input; derive-then-window is not
+            # equivalent to window-then-derive for the velocity stream
+            raise SystemExit("--tta is not supported with --skeleton-streams")
+        parents = json.load(open(resolve_parents_path(cfg, args.data)))["parents"]
+        Xva = build_streams(Xva, cfg["skeleton_streams"], cfg["stream_format"], parents)
     meta = json.load(open(Path(args.data) / "val_meta.json"))
     groups_path = Path(args.data) / "verb_groups.json"
     verb_groups = json.load(open(groups_path)) if groups_path.exists() else None
@@ -415,9 +434,14 @@ def main():
         feats = batched_forward(model, Xva, device, features=True).numpy()
         plot_tsne(feats, y_true, labels, fig_dir)
         latency = measure_latency(model, Xva, fig_dir)
-        online = simulate_online_delay(model, Xva, yva, meta, device, fig_dir)
         report["latency"] = latency
-        report["online_delay"] = online
+        if cfg.get("skeleton_streams"):
+            # prefix-padding a derived tensor leaves stale velocity at the
+            # boundary; skip rather than plot a wrong curve
+            print("skipping online_delay: not defined on derived-stream inputs")
+        else:
+            online = simulate_online_delay(model, Xva, yva, meta, device, fig_dir)
+            report["online_delay"] = online
     json.dump(report, open(Path(args.run) / f"report{suffix}.json", "w"), indent=2)
     print("wrote figures to", fig_dir)
     if "latency" in report:

@@ -235,10 +235,17 @@ def main():
     out = Path(args.out) if args.out else Path(args.run) / "stream"
     out.mkdir(parents=True, exist_ok=True)
     device = get_device()
-    model, classes, _ = load_model(args.run, args.data, device)
+    model, classes, cfg = load_model(args.run, args.data, device)
     labels = [c["label"] for c in classes]
     class_map = {int(c["meta_num"]): int(c["id"]) for c in classes}
     parents = json.load(open(Path(args.data) / "parents.json"))
+    stream_spec = cfg.get("skeleton_streams")
+    if stream_spec:
+        # window-then-derive: streams are rebuilt per window so velocity is
+        # consistent with how trimmed training clips were derived
+        from .evaluate import resolve_parents_path
+        from .streams import build_streams
+        stream_parents = json.load(open(resolve_parents_path(cfg, args.data)))["parents"]
     df = pd.read_csv(next(Path(args.data_root).glob("**/InHARD.csv")))
     recordings = recording_list(args.split)
     if args.max_recordings:
@@ -259,6 +266,9 @@ def main():
         pos, step = load_recording_positions(bvh_path, parents["keep_indices"])
         gt, segments = build_timeline(df[df["File"] == rec], len(pos), step, class_map)
         windows, ends = make_windows(pos, args.window, args.stride)
+        if stream_spec and len(windows):
+            windows = build_streams(torch.from_numpy(windows), stream_spec,
+                                    cfg["stream_format"], stream_parents).numpy()
         conf, pred_updates = predict_windows(model, windows, device)
         for i, tau in enumerate(args.thresholds):
             pred_tau = pred_updates.copy()
