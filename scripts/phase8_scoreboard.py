@@ -52,8 +52,11 @@ DATASETS = {
             "recipe_c7": "outputs/phase9/ikea_c1_s{seed}",
             # Phase 13 S3 promotion (docs/phase13_results.md)
             "streams_s3": "outputs/phase13/ikea_s3_s{seed}",
+            # Step D addendum promotion (docs/phase9_results.md): DINOv3
+            # features under the S3 streams config
+            "dinov3_s3": "outputs/phase9/ikea_dinov3_s3_s{seed}",
         },
-        "final_stage": "streams_s3",
+        "final_stage": "dinov3_s3",
         "occlusion_families": ["attach"],
     },
 }

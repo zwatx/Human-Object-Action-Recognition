@@ -116,10 +116,12 @@ applies to every phase in this project equally.
   revision.
 - **EMA, skeleton augmentation (both formats), and TTA all lose** at these
   training scales. Closed out.
-- **DINOv3 (Step D): blocked.** `facebook/dinov3-vitb16-pretrain-lvd1689m`
-  is license-gated; no HF token locally (401 on file download). Unblock:
-  accept the license on the HF model page, `hf auth login`, add the entry to
-  `har.embed MODELS`, rerun Step D. No unofficial mirror substituted.
+- **DINOv3 (Step D): blocked at the time of this note.**
+  `facebook/dinov3-vitb16-pretrain-lvd1689m` is license-gated; no HF token
+  locally (401 on file download). Unblock: accept the license on the HF
+  model page, `hf auth login`, add the entry to `har.embed MODELS`, rerun
+  Step D. No unofficial mirror substituted. *Resolved 2026-07-05/06 — see
+  the Step D addendum below.*
 
 ## Consequences
 
@@ -130,3 +132,53 @@ applies to every phase in this project equally.
 - The audit's clean-scarce classes stayed at 0.0 through a +4-pt recipe gain
   (lay down / push families: b=c=0 in the McNemar table) — more evidence
   that only new data or verb-side (Phase 12) gains can move them.
+
+## Step D addendum (2026-07-05/06) — DINOv3 unblocked and PROMOTED (IKEA)
+
+*User accepted the gated license (`hf auth` user zwatx). `dinov3` added to
+`har.embed MODELS`; embeddings extracted from the existing crops for all 38
+InHARD recordings and 370 IKEA scans; `align` reported 0 missing samples on
+both datasets. Comparison model: the Phase 13 S3 promotion (IKEA
+78.95 ± 0.38); IKEA candidate = same S3 config with `rgb_dinov3.npz`.
+Runs: `outputs/phase9/ikea_dinov3_s3_s{0,1,2}`, `inhard_dinov3_s0`,
+`ikea_dinov3_shuffled_s0`.*
+
+**PROMOTED (IKEA only): DINOv3 features under the S3 streams config.
+IKEA 78.95 → 80.79 ± 0.51. Two-eval average 81.0 → 81.9** (vs the frozen
+Phase 7 reference: 75.0 → 81.9; IKEA 66.9 → 80.79). The gain is
+object-stream-shaped, matching the post-S3 error budget: 3-seed
+object-acc-given-verb 0.903 → 0.925, same-verb confusion 8.4 → 6.4,
+cross-verb flat (9.75 → 9.75), verb recall 0.866 → 0.857 (disclosed: a
+−0.9-pt dip, not a gated metric, and the exact-label McNemar absorbs it).
+
+Gates (rules 1–8, no waivers):
+
+- Seed-0 select (81.22), seeds 1–2 confirm (81.06 / 80.08), promoted on the
+  mean; every candidate seed beats every S3 seed (max 79.48).
+- Seed-0 McNemar vs S3 s0 (`outputs/phase9/mcnemar_dinov3_vs_s3.json`):
+  exact-label b=80 c=125 **p = 0.002** (improved); pooled_confusion_event
+  b=23 c=47 **p = 0.0056 — significantly improved**, the first candidate in
+  the project to significantly *reduce* object-confusion events;
+  pooled_cross_verb_event p = 0.92 (flat).
+- macro-F1 0.473 ± 0.012 vs floor 0.380: passed.
+- **Shuffled-RGB control re-run (rule 6, RGB pathway changed):**
+  `ikea_dinov3_shuffled_s0` = 67.74 vs 81.22 real — the gain collapses by
+  13.5 points; the capacity/regularization explanation stays dead.
+- Cost: dinov3 (ViT-B/16) embeds at 1.11× dinov2 (ViT-B/14) per crop
+  (CPU batch-32: 164.3 vs 147.9 ms/crop); embedding dim unchanged (768),
+  so training/inference cost is otherwise identical.
+- Per-family caveats (seed 0), disclosed: flip regresses 0.843 → 0.780
+  (p = 0.077, n.s. but the largest adverse family move), align 0.902 → 0.892
+  (p = 0.69), and the tiny lay-down family trades verb recall up for
+  object-given-verb down (0.667 → 0.375 on 32 clips, object confusion
+  0.031 → 0.156) — the exact-label gains concentrate in pick up and attach.
+  The pooled confusion event is still significantly *better* (p = 0.0056);
+  these are within-noise family redistributions on the val set, noted so the
+  next error-budget pass starts honest.
+- IKEA-only (rule 1): **InHARD seed-0 loses** (83.11 vs 83.94, macro-F1
+  0.792 vs 0.800, same-verb 6.3 vs 4.7, cross-verb 9.9 vs 7.0) — recorded
+  as a negative control, InHARD keeps phase7 factorized + dinov2.
+  Consistent with every post-Phase-7 InHARD lever failing.
+- Current best promoted model after this addendum: InHARD = phase7
+  factorized (dinov2); **IKEA = S3 streams + DINOv3**
+  (`outputs/phase9/ikea_dinov3_s3_s*`), scoreboard stage `dinov3_s3`.
