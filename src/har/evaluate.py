@@ -330,9 +330,13 @@ def main():
     ap.add_argument("--data", default="data/processed")
     ap.add_argument("--run", default="outputs/run1")
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--tta", action="store_true",
+                    help="temporal-window TTA; writes report_tta.json / "
+                         "val_preds_tta.npz so the base report is preserved")
     args = ap.parse_args()
     device = get_device()
-    fig_dir = Path(args.run) / "figures"
+    suffix = "_tta" if args.tta else ""
+    fig_dir = Path(args.run) / ("figures" + suffix)
     fig_dir.mkdir(parents=True, exist_ok=True)
 
     model, classes, cfg = load_model(args.run, args.data, device)
