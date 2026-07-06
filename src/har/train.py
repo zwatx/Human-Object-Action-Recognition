@@ -167,9 +167,22 @@ def main():
             families = load_class_families(args.data)
         except FileNotFoundError as exc:
             raise SystemExit(str(exc))
+    dur_tr = dur_va = None
+    dur_stats = {}
+    if args.duration_feature:
+        dur_tr = load_durations(args.data, "train")
+        dur_va = load_durations(args.data, "val")
+        assert len(dur_tr) == len(Xtr) and len(dur_va) == len(Xva), \
+            "duration metadata not aligned with split"
+        d_mean, d_std = dur_tr.mean().item(), max(dur_tr.std().item(), 1e-6)
+        dur_tr = ((dur_tr - d_mean) / d_std).unsqueeze(1)
+        dur_va = ((dur_va - d_mean) / d_std).unsqueeze(1)
+        # stats recorded so evaluation can z-score val durations identically
+        dur_stats = {"duration_mean": d_mean, "duration_std": d_std}
     # rgb_dim recorded so checkpoints stay loadable without the feature npz
     with open(out / "config.json", "w") as f:
-        json.dump({**vars(args), "rgb_dim": 0 if rgb_tr is None else rgb_tr.shape[1]}, f, indent=2)
+        json.dump({**vars(args), "rgb_dim": 0 if rgb_tr is None else rgb_tr.shape[1],
+                   **dur_stats}, f, indent=2)
 
     parents = json.load(open(args.parents_json))
     graph = Graph(parents["parents"], center=parents.get("center", 0))
