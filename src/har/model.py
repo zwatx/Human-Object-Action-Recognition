@@ -73,9 +73,13 @@ class STGCNBlock(nn.Module):
 
 class STGCN(nn.Module):
     def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True,
-                 progress_head=False, rgb_dim=0, duration_dim=0, families=None):
+                 progress_head=False, rgb_dim=0, duration_dim=0, families=None,
+                 adaptive_graph=False):
         super().__init__()
         self.register_buffer("A", torch.tensor(A))
+        # Phase 13 candidate 2: learned global additive offset on the adjacency
+        # stack (AGCN-style), zero-init so training starts from the fixed graph.
+        self.A_offset = nn.Parameter(torch.zeros(A.shape)) if adaptive_graph else None
         self.progress_head = progress_head
         self.rgb_dim = rgb_dim
         self.duration_dim = duration_dim
@@ -157,8 +161,9 @@ class STGCN(nn.Module):
         x = x.permute(0, 3, 1, 2).reshape(N, V * C, T)
         x = self.data_bn(x)
         x = x.view(N, V, C, T).permute(0, 2, 3, 1).contiguous()
+        A = self.A if self.A_offset is None else self.A + self.A_offset
         for block, imp in zip(self.blocks, self.edge_imp):
-            x = block(x, self.A * imp)
+            x = block(x, A * imp)
         return x
 
     def forward(self, x, rgb=None, dur=None):

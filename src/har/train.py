@@ -15,6 +15,7 @@ from torch.utils.data import DataLoader, TensorDataset, WeightedRandomSampler
 from .augment import LEVELS, augment
 from .graph import Graph
 from .model import STGCN, load_class_families
+from .streams import build_streams
 
 
 def get_device():
@@ -115,6 +116,14 @@ def main():
                     help="append the z-scored segment duration at the fusion layer")
     ap.add_argument("--class-balanced-loss", type=float, default=0.0,
                     help="beta for class-balanced CE (Cui et al. 2019); 0 disables")
+    # Phase 13 candidates 1/5 and 2 (docs/post_phase9_execution_plan.md Step 2)
+    ap.add_argument("--skeleton-streams", default=None,
+                    help="derived input streams, comma list starting with 'joint'"
+                         " (e.g. joint,bone,vel); channels concatenate at the input")
+    ap.add_argument("--stream-format", choices=("3d", "2dconf"), default=None,
+                    help="skeleton format for --skeleton-streams")
+    ap.add_argument("--adaptive-graph", action="store_true",
+                    help="learn a global additive offset on the adjacency stack")
     args = ap.parse_args()
     if args.factorized_head and not args.rgb_features:
         raise SystemExit("--factorized-head requires --rgb-features")
@@ -135,6 +144,13 @@ def main():
         raise SystemExit("--duration-feature requires --rgb-features (fusion layer)")
     if args.class_balanced_loss and (args.balanced_sampler or args.logit_adjust):
         raise SystemExit("--class-balanced-loss conflicts with --balanced-sampler/--logit-adjust")
+    if args.skeleton_streams and not args.stream_format:
+        raise SystemExit("--skeleton-streams requires --stream-format")
+    if args.skeleton_streams and args.augment:
+        # augmentation ranges assume the raw (x, y[, z/conf]) channel layout
+        raise SystemExit("--skeleton-streams and --augment are not supported together")
+    if args.skeleton_streams and args.progress_head:
+        raise SystemExit("--skeleton-streams and --progress-head are not supported together")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     if args.parents_json is None:
@@ -152,6 +168,10 @@ def main():
         Xtr, ytr = load_split(args.data, "train")
         Xva, yva = load_split(args.data, "val")
     num_classes = int(max(ytr.max(), yva.max())) + 1
+    if args.skeleton_streams:
+        stream_parents = json.load(open(args.parents_json))["parents"]
+        Xtr = build_streams(Xtr, args.skeleton_streams, args.stream_format, stream_parents)
+        Xva = build_streams(Xva, args.skeleton_streams, args.stream_format, stream_parents)
     print(f"train {tuple(Xtr.shape)}  val {tuple(Xva.shape)}  classes {num_classes}")
 
     rgb_tr = rgb_va = None
@@ -214,7 +234,8 @@ def main():
                   progress_head=args.progress_head,
                   rgb_dim=rgb_tr.shape[1] if rgb_tr is not None else 0,
                   duration_dim=1 if dur_tr is not None else 0,
-                  families=families).to(device)
+                  families=families,
+                  adaptive_graph=args.adaptive_graph).to(device)
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
     if args.warmup_epochs > 0:
         sched = torch.optim.lr_scheduler.SequentialLR(opt, [
