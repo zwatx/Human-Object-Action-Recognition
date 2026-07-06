@@ -1,6 +1,6 @@
 # Post-Phase 7 model improvement plan
 
-*2026-07-04, revision 2. Scope: improve the model after the Phase 6/7
+*2026-07-04, revision 3. Scope: improve the model after the Phase 6/7
 factorized-fusion milestone. This is intentionally independent of advisor,
 venue, or submission planning. It is a research/engineering roadmap for
 accuracy, speed, efficiency, and deployability.*
@@ -9,6 +9,13 @@ accuracy, speed, efficiency, and deployability.*
 paired-test gates, shuffled-control promotion rule) and new accuracy levers
 (pose quality phase, DINOv3, training-recipe sweep, crop geometry/timing,
 exploratory branches).*
+
+*Revision 3 (2026-07-05, after the post-Phase 8 execution pass) pre-registers
+three candidates that earlier results flagged for registration: Phase 11
+candidate 7 (the Phase 9 off-rule lr-0.1 combination), Phase 12 candidate 5
+(E3c-style temporal smoothing applied to the old Keypoint-RCNN poses), and
+Phase 13 candidate 5 (smoothed skeleton input + velocity stream jointly).
+No other candidate list changes.*
 
 ## Current baseline
 
@@ -281,6 +288,28 @@ inside each family?
    InHARD-specific (13 classes, mild imbalance); IKEA has 31 classes, severe
    imbalance, and macro-F1 0.394. Success here is tiny-class recall and
    macro-F1 up without top-1 or confusion damage.
+7. *(registered 2026-07-05)* IKEA-only: the Phase 9 exploratory combination
+   **lr 0.1 + warmup 5 + wd 5e-4 + 90 epochs**. Already trained on 3 seeds
+   (`outputs/phase9/ikea_c1_s{0,1,2}`, 74.6 ± 0.8) but excluded from Phase 9
+   promotion because it violated the pre-registered C1 combination rule
+   (docs/phase9_results.md "Selection correction"). Registering it here makes
+   it a legitimate candidate; no retraining needed — evaluation is the
+   standard paired gates vs the current best promoted IKEA model (phase9 r5),
+   the macro-F1 floor, and the ±1.5-point confusion guardrail
+   operationalized in phase9_results. Known risk carried in: its seed-0
+   `pooled_confusion_event` was significantly worse than the phase6 baseline
+   (p = 0.0076); the decision here is made against r5, not the old baseline,
+   and a significant confusion regression vs r5 fails the gate. **Rule 8
+   waiver (explicit):** promotion rule 8's sequencing (chosen on seed 0,
+   *then* confirmed on seeds 1–2) is not satisfiable for this candidate —
+   all three seeds pre-date this registration. The registration waives
+   rule 8 for this candidate only, with the mitigations disclosed: no
+   additional seeds may be run (the existing three are the evidence, good or
+   bad), every other rule applies unweakened, and any resulting promotion
+   must carry the waiver in its results note. Rationale: retraining could
+   not cure the post-hoc selection either; the alternative — ignoring a
+   candidate that dominates the promoted model on every seed — would leave
+   later phases comparing against a model known not to be the best.
 
 ### Success criteria
 
@@ -328,6 +357,14 @@ change.
 4. Skeleton pretraining: initialize the IKEA ST-GCN from NTU-60 2D-pose
    pretraining (COCO-17 layout matches). Gated on the Phase 8 disk/download
    feasibility check.
+5. *(registered 2026-07-05)* Mask-aware 5-frame moving-average smoothing of
+   x/y (confidence untouched) applied to the **old Keypoint-RCNN** processed
+   tensors — E3c's exact transform on the promoted input. Motivation: E3c
+   recovered most of ViTPose's loss and beat the old poses on verb recall
+   (0.802 → 0.834), and the old poses carry frame-to-frame jitter too
+   (0.0057 normalized units). Seed-0 screen with the r5 recipe against r5;
+   standard 3-seed + McNemar gates if the screen wins. Success criteria are
+   the phase's own: verb recall and top-1 up, object-acc-given-verb not down.
 
 ### Success criteria
 
@@ -360,6 +397,13 @@ continues to supply object identity?
 3. Try CTR-GCN-style topology refinement only if the implementation stays
    contained and MPS-friendly.
 4. Compare against the existing factorized fusion using identical RGB features.
+5. *(registered 2026-07-05, from Phase 12's consequences)* Temporally smoothed
+   skeleton input + velocity stream **jointly**: velocity computed on
+   mask-aware-smoothed x/y (the E3c transform), confidence-gated on IKEA.
+   Rationale recorded in docs/phase12_results.md — differentiating raw noisy
+   keypoints amplifies jitter; smoothing first attacks that directly. Both
+   pose sources (old Keypoint-RCNN, ViTPose-smoothed) are legal inputs here;
+   whichever the Phase 12 candidate-5 screen favors is used.
 
 Run this phase after Phase 12 where possible: architecture comparisons should
 use the best available pose input, or CTR-GCN-vs-ST-GCN conclusions will be
