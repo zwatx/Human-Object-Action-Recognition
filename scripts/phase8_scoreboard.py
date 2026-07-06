@@ -36,6 +36,8 @@ DATASETS = {
             "fusion": "outputs/phase3/xsubject_dinov2_s{seed}",
             "factorized": "outputs/phase7/factorized_dinov2_s{seed}",
         },
+        # which stage is the current final (promoted) model for this dataset
+        "final_stage": "factorized",
         "occlusion_families": [],
     },
     "ikea_crossenv": {
@@ -44,7 +46,9 @@ DATASETS = {
             "baseline": "outputs/phase4/baseline_s{seed}",
             "fusion": "outputs/phase4/fusion_dinov2_s{seed}",
             "factorized": "outputs/phase6/factorized_dinov2_s{seed}",
+            "recipe_r5": "outputs/phase9/ikea_r5_s{seed}",
         },
+        "final_stage": "recipe_r5",
         "occlusion_families": ["attach"],
     },
 }
