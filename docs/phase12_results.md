@@ -77,3 +77,33 @@ The two pre-registered follow-ups isolate the pieces:
 - The E1/E2 machinery and caches are permanent assets: any future pose
   candidate (RTMPose, a temporally-smoothed detector, per-hand crops from
   better wrists) starts from a solved extraction problem.
+
+## Candidate 5 — smoothing the old Keypoint-RCNN poses (registered rev 3)
+
+*2026-07-05 addendum. Plan: plan rev 3 Phase 12 cand. 5 +
+docs/post_phase9_execution_plan.md Step 1b. Run:
+`outputs/phase12/rcnn_smooth_c7_s0`. Comparison: the newly promoted
+Phase 11 cand. 7 (s0 = 75.66) on the same recipe; data =
+`data/ikea_asm/processed_rcnn_smooth` built by the verified
+`scripts/smooth_processed_xy.py` (E3c's transform, reproduced to 1 float32
+ulp on the ViTPose reference pair).*
+
+**Screen fails — no seeds 1–2, no promotion.** Seed-0: top-1 75.22 (−0.44),
+pooled verb recall 0.8415 (flat vs 0.8431), object-acc-given-verb 0.8961
+(+0.002), same-verb 0.0874, cross-verb 0.1250 (worse, 0.1144). The
+registered criterion (top-1 up AND verb recall up AND object-acc-given-verb
+not down) fails on both accuracy legs.
+
+Reading: E3c's smoothing gain was specific to ViTPose's high-frequency
+noise (jitter 0.0082); the old poses are already temporally smoother
+(0.0057), and smoothing them further costs signal. Together with E3/E3b/E3c
+this closes the "cheap input-side temporal fix" family: the remaining
+temporal-headroom evidence points at the *model* side (Phase 13 velocity
+streams), not the input side.
+
+Consequence for Phase 13 S4 (cand. 5): between the two legal smoothed
+substrates, `processed_rcnn_smooth` is the one measured under the current
+recipe (75.22 vs an unmeasured vitpose-smooth under c7, whose r5-recipe
+showing was worse); S4 therefore uses `processed_rcnn_smooth`, and its
+motivation narrows to "does velocity benefit from a smoothed substrate even
+though the substrate alone loses half a point".
