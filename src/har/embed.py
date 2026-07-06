@@ -34,6 +34,8 @@ from .train import get_device
 MODELS = {
     "clip": "openai/clip-vit-base-patch16",
     "dinov2": "facebook/dinov2-base",
+    # Phase 9 group B candidate 6 (sweep up); gated license, accepted 2026-07-05
+    "dinov3": "facebook/dinov3-vitb16-pretrain-lvd1689m",
 }
 
 
