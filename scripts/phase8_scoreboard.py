@@ -1,7 +1,11 @@
 """Build the Phase 8 scoreboard and error budget from saved predictions.
 
 Usage: PYTHONPATH=src .venv/bin/python scripts/phase8_scoreboard.py \
-    --out outputs/phase8
+    --out outputs/scoreboard_current
+
+The historical Phase 8 snapshot lives in outputs/phase8 (IKEA final stage =
+phase6 factorized); do not regenerate it with the current config, which
+anchors IKEA to the promoted phase9 recipe_r5 runs.
 """
 
 import argparse
