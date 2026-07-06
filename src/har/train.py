@@ -102,15 +102,39 @@ def main():
     ap.add_argument("--rgb-features", default=None,
                     help="npz with train/val embedding arrays aligned to the split")
     ap.add_argument("--factorized-head", action="store_true")
+    # Phase 9 group A recipe levers (docs/post_phase8_execution_plan.md Step B)
+    ap.add_argument("--warmup-epochs", type=int, default=0,
+                    help="linear LR warmup epochs before the cosine schedule")
+    ap.add_argument("--ema", type=float, default=0.0,
+                    help="weight-EMA decay (e.g. 0.999); val/best.pt use EMA weights")
+    ap.add_argument("--augment", choices=sorted(LEVELS), default=None,
+                    help="on-the-fly skeleton augmentation level")
+    ap.add_argument("--augment-format", choices=("3d", "2dconf"), default=None,
+                    help="skeleton format for --augment (3d: InHARD BVH; 2dconf: IKEA)")
+    ap.add_argument("--duration-feature", action="store_true",
+                    help="append the z-scored segment duration at the fusion layer")
+    ap.add_argument("--class-balanced-loss", type=float, default=0.0,
+                    help="beta for class-balanced CE (Cui et al. 2019); 0 disables")
     args = ap.parse_args()
     if args.factorized_head and not args.rgb_features:
         raise SystemExit("--factorized-head requires --rgb-features")
     if args.factorized_head and args.progress_head:
         raise SystemExit("--factorized-head and --progress-head are not supported together")
-    if args.factorized_head and args.logit_adjust != 0.0:
-        raise SystemExit("--factorized-head and --logit-adjust are not supported together")
+    # NOTE: --factorized-head + --logit-adjust is now allowed (Phase 11.6). The
+    # factorized head returns log-probabilities, and logit adjustment adds a
+    # per-class constant inside the loss, which is exactly equivalent there.
     if args.rgb_features and args.progress_head:
         raise SystemExit("--rgb-features and --progress-head are not supported together")
+    if args.augment and not args.augment_format:
+        raise SystemExit("--augment requires --augment-format")
+    if args.warmup_epochs and args.warmup_epochs >= args.epochs:
+        raise SystemExit("--warmup-epochs must be smaller than --epochs")
+    if args.augment and args.progress_head:
+        raise SystemExit("--augment and --progress-head are not supported together")
+    if args.duration_feature and not args.rgb_features:
+        raise SystemExit("--duration-feature requires --rgb-features (fusion layer)")
+    if args.class_balanced_loss and (args.balanced_sampler or args.logit_adjust):
+        raise SystemExit("--class-balanced-loss conflicts with --balanced-sampler/--logit-adjust")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     if args.parents_json is None:
