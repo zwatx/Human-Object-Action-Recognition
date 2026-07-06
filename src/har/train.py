@@ -261,10 +261,16 @@ def main():
                 loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
             loss.backward()
             opt.step()
+            if ema is not None:
+                ema.update(model)
             loss_sum += loss.item() * y.numel()
             correct += (logits.argmax(1) == y).sum().item()
             total += y.numel()
         sched.step()
+        if ema is not None:
+            # validate (and checkpoint) the EMA weights; restore raw weights after
+            raw_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+            model.load_state_dict(ema.shadow)
         val_acc, val_loss, _, _ = evaluate(model, val_loader, device)
         row = {
             "epoch": epoch,
@@ -281,6 +287,8 @@ def main():
         if val_acc > best_acc:
             best_acc = val_acc
             torch.save(model.state_dict(), out / "best.pt")
+        if ema is not None:
+            model.load_state_dict(raw_state)
         print(
             f"epoch {epoch:3d}  train_loss {row['train_loss']:.3f} acc {row['train_acc']:.3f}"
             f"  val_loss {val_loss:.3f} acc {val_acc:.3f}  best {best_acc:.3f}  {row['sec']:.1f}s"
