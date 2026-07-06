@@ -24,12 +24,13 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import torch.nn.functional as F
 from sklearn.manifold import TSNE
 from sklearn.metrics import confusion_matrix, f1_score
 
 from .graph import Graph
 from .model import STGCN, load_class_families
-from .train import get_device, load_split
+from .train import get_device, load_durations, load_split
 
 VERB_GROUPS = {
     "Take": ["Take screwdriver", "Take measuring rod", "Take component", "Take subsystem"],
@@ -50,13 +51,14 @@ def load_model(run, data, device):
     model = STGCN(len(classes), graph.A, in_channels=3,
                   progress_head=cfg.get("progress_head", False),
                   rgb_dim=rgb_dim,
+                  duration_dim=1 if cfg.get("duration_feature") else 0,
                   families=families).to(device)
     model.load_state_dict(torch.load(Path(run) / "best.pt", map_location=device))
     model.eval()
     return model, classes, cfg
 
 
-def batched_forward(model, X, device, bs=64, features=False, rgb=None):
+def batched_forward(model, X, device, bs=64, features=False, rgb=None, dur=None):
     outs = []
     with torch.no_grad():
         for i in range(0, len(X), bs):
