@@ -203,7 +203,11 @@ def main():
         train_loader = DataLoader(train_ds, batch_size=args.batch_size, sampler=sampler)
     else:
         train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, generator=gen)
-    val_ds = TensorDataset(Xva, rgb_va, yva) if rgb_va is not None else TensorDataset(Xva, yva)
+    if rgb_va is not None:
+        xs_va = [Xva, rgb_va] + ([dur_va] if dur_va is not None else [])
+        val_ds = TensorDataset(*xs_va, yva)
+    else:
+        val_ds = TensorDataset(Xva, yva)
     val_loader = DataLoader(val_ds, batch_size=args.batch_size)
 
     model = STGCN(num_classes, graph.A, in_channels=Xtr.shape[1],
