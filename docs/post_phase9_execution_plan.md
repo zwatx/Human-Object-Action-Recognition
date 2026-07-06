@@ -1,5 +1,34 @@
 # Post-Phase 9 execution plan — quick candidates, Phase 13, efficiency, Phase 10
 
+*STATUS (2026-07-06): executed end-to-end. Step 1a: **PROMOTED** Phase 11
+cand. 7 (IKEA 71.1 → 74.6, rule-8 waiver disclosed). Step 1b: screen failed,
+negative result recorded (docs/phase12_results.md cand. 5). Step 2:
+**PROMOTED** Phase 13 S3 bone+velocity streams (IKEA 74.6 → 78.95; InHARD
+negative control; G1/adaptive lost, CTR-GCN gate stays closed). Step D
+resumed on user unblock: **PROMOTED** DINOv3 under the S3 config (IKEA
+78.95 → 80.79, shuffled-RGB control collapsed to 67.7; InHARD negative).
+Step 3: fp16 features pass (+0.33, efficiency default); all PCA dims fail;
+ViT-S skipped per precondition. **Final: IKEA 80.79 ± 0.51, InHARD
+83.1 ± 1.0 (unchanged), two-eval average 81.9** (Phase 7 reference: 75.0).
+Scoreboard stage `dinov3_s3`. Step 4 decision below. Every promotion and
+negative result passed adversarial codex review (4 first-round rejections,
+all resolved). NTU-60 pretraining remains registered-unscoped.*
+
+*Step 4 decision (gate 4, recorded 2026-07-06): **no Phase 10 training in
+this pass.** The error budget Phase 10 was premised on has been eaten from
+both sides: same-family-wrong-object fell 2.9 → 2.1 avg-pts ceiling
+(DINOv3), cross-family 4.0 → 3.3 (S3), and realistic capture of the
+aggregation candidates is well under 1 avg pt. Geometry/timing (cands 6–7)
+is **deferred indefinitely** — its raw-RGB data cost is far above its
+ceiling; consequence: the 63 GB Drive zip is no longer required by any
+scoped work (the quota-aware fetch pipeline remains the documented
+fallback if a future pass re-opens it). The three candidate next cycles,
+left to an explicit user decision: (a) Phase 10 aggregation from cached
+crops via a one-time per-crop extract (object-side, ≤~1 pt expected),
+(b) NTU-60 ST-GCN pretraining under S3 (verb-side, registered Phase 12
+cand. 4), (c) Branch S sequence-context prior (largest ceiling, separate
+operating mode, pairs with Phase 15).*
+
 *2026-07-05. Executes the next accuracy/efficiency pass under plan rev 3
 (docs/post_phase7_model_improvement_plan.md). Baselines: current best promoted
 model (InHARD = phase7 factorized 83.1 ± 1.0; IKEA = phase9 r5 71.1 ± 1.3;

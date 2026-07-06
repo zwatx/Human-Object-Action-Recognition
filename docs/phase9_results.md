@@ -182,3 +182,52 @@ Gates (rules 1–8, no waivers):
 - Current best promoted model after this addendum: InHARD = phase7
   factorized (dinov2); **IKEA = S3 streams + DINOv3**
   (`outputs/phase9/ikea_dinov3_s3_s*`), scoreboard stage `dinov3_s3`.
+
+## Group B addendum (2026-07-06) — efficiency sweep
+
+*Plan: group B candidates 7–10 + docs/post_phase9_execution_plan.md Step 3.
+Variants built by `scripts/make_efficiency_features.py` on the promoted
+substrate (IKEA = dinov3, InHARD = dinov2); IKEA runs use the promoted S3
+config, seed 0. Runs: `outputs/phase9/ikea_eff_*_s0`, `inhard_eff_fp16q_s0`.*
+
+| variant (IKEA s0; baseline 81.22) | top-1 | macro-F1 | same-verb | cross-verb |
+|---|---:|---:|---:|---:|
+| fp16-quantized features | **81.55** | 0.486 | 0.068 | 0.088 |
+| PCA-384 | 71.83 | 0.385 | 0.076 | 0.136 |
+| PCA-256 | 76.42 | 0.427 | 0.076 | 0.122 |
+| PCA-128 | 78.77 | 0.446 | 0.063 | 0.116 |
+
+- **fp16 passes the ≤0.5-pt criterion on both datasets**: IKEA +0.33
+  (81.55 vs 81.22), InHARD +0.16 (84.10 vs 83.94 seed-0,
+  `outputs/phase9/inhard_eff_fp16q_s0`, its own recipe + dinov2 substrate).
+  The `*_fp16q.npz` files used in these runs store float32 by design (they
+  isolate the quantization accuracy cost); true-float16 caches were then
+  written and verified (`*_f16store.npz`: cast back to float32 they equal
+  the fp16q tensors bitwise, so the accuracy results transfer exactly), at
+  a measured **1.86×** on-disk saving vs the compressed fp32 originals
+  (16.4 → 8.8 MB IKEA, 13.7 → 7.4 MB InHARD). Marked the efficiency
+  default per the plan's decision gate; consuming the f16 files needs a
+  one-line cast at load, not yet wired into `har.train`. *Storage* is the
+  only axis this moves — compute is unchanged. (Process notes: one review
+  round caught this section claiming the pass while the InHARD leg was
+  still mid-training, another caught "exact 2× saving" asserted without a
+  true-fp16 artifact; both claims were withdrawn and are now backed by
+  final artifacts.)
+- **PCA fails at every dimension**, non-monotonically (384 loses 9.4 pts,
+  128 loses 2.5): under the promoted lr-0.1 recipe, PCA-rotated features
+  destabilize training rather than degrade gracefully. Recorded as observed;
+  no recipe re-tuning chased (closed list — a PCA-specific recipe would be a
+  new candidate requiring registration, and nothing bottlenecks on the
+  768-d width today).
+- **ViT-S (candidate 7): skipped per its own precondition** — the plan
+  scoped it "if available locally"; only ViT-B weights are cached.
+- Candidate 8 (crop count K) and Phase 10 aggregation share a missing
+  prerequisite: per-crop embeddings are not cached (`har.embed` mean-pools
+  at extract time). Feasibility recorded — a one-time `--per-crop` extract
+  mode over the cached crops (≥6 frames/segment on disk) unlocks both —
+  and deferred to the Phase 10 scope decision.
+- Honest framing: at 16 MB per feature cache, storage was never a real
+  constraint; the fp16 result matters as a documented free default, and the
+  PCA result matters as a negative (the embedding does not compress
+  linearly without cost). Cache-format timing (candidate 10) is moot at
+  these sizes and was not separately benchmarked.
