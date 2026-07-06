@@ -368,7 +368,7 @@ def markdown(scoreboard):
                   "| family | n | stage | verb recall | same-family confusion | exact acc |",
                   "|---|---:|---|---:|---:|---:|"]
         for row in data["per_family"]:
-            for stage in ("baseline", "fusion", "factorized"):
+            for stage in row["stages"]:
                 s = row["stages"][stage]
                 lines.append(f"| {row['family']} | {row['n']} | {stage} "
                              f"| {pct_ms(s['verb_recall']) if 'verb_recall' in s else ''} "
@@ -390,7 +390,7 @@ def markdown(scoreboard):
             else:
                 lines.append(f"- {key}: {pct_ms(row['rate'])} of clips, "
                              f"{pct_ms(row['share_of_errors'])} of errors")
-        lines += ["", "### Worst Factorized Classes", "",
+        lines += ["", "### Worst Final-Model Classes", "",
                   "| label | train | val | acc | F1 | tiny |",
                   "|---|---:|---:|---:|---:|---|"]
         for row in data["per_class"][:10]:
@@ -400,7 +400,7 @@ def markdown(scoreboard):
     two = scoreboard["two_eval_average_top1"]
     lines += ["## Two-eval Average", ""]
     lines += [f"- {stage}: {pct(row['top1'])}" for stage, row in two["stages"].items()]
-    lines += ["- factorized per seed: " + " / ".join(pct(x) for x in two["factorized_per_seed_top1"]["values"]),
+    lines += ["- final per seed: " + " / ".join(pct(x) for x in two["final_per_seed_top1"]["values"]),
               "", "## Ranked Fixable Buckets", "",
               "| rank | dataset | bucket | rate | max avg gain pts |",
               "|---:|---|---|---:|---:|"]
