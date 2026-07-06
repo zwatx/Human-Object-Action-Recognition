@@ -47,8 +47,11 @@ DATASETS = {
             "fusion": "outputs/phase4/fusion_dinov2_s{seed}",
             "factorized": "outputs/phase6/factorized_dinov2_s{seed}",
             "recipe_r5": "outputs/phase9/ikea_r5_s{seed}",
+            # Phase 11 cand. 7 promotion (docs/phase11_results.md): the
+            # lr-0.1 combo runs live under their original phase9 sweep name
+            "recipe_c7": "outputs/phase9/ikea_c1_s{seed}",
         },
-        "final_stage": "recipe_r5",
+        "final_stage": "recipe_c7",
         "occlusion_families": ["attach"],
     },
 }
