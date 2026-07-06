@@ -411,16 +411,18 @@ def markdown(scoreboard):
 
 
 def print_summary(scoreboard):
-    print("Phase 8 factorized headlines")
+    print("Final-model headlines")
     for dataset, data in scoreboard["datasets"].items():
-        h = data["headline"]["factorized"]
-        print(f"{dataset}: top-1 {pct_ms(h['top1'])}, macro_f1 {h['macro_f1']['mean']:.3f}, "
+        h = data["headline"][data["final_stage"]]
+        print(f"{dataset} ({data['final_stage']}): top-1 {pct_ms(h['top1'])}, "
+              f"macro_f1 {h['macro_f1']['mean']:.3f}, "
               f"same-family confusion {pct_ms(h['pooled_object_confusion_rate'])}, "
               f"cross-family {pct_ms(h['pooled_cross_verb_rate'])}")
     two = scoreboard["two_eval_average_top1"]
-    print(f"factorized two-eval average top-1: {pct(two['stages']['factorized']['top1'])}")
-    ikea = scoreboard["datasets"]["ikea_crossenv"]["headline"]["factorized"]["top1"]["values"]
-    print("ikea_crossenv factorized per-seed top-1: " + " / ".join(f"{x:.3f}" for x in ikea))
+    print(f"final two-eval average top-1: {pct(two['stages']['final']['top1'])}")
+    ikea_data = scoreboard["datasets"]["ikea_crossenv"]
+    ikea = ikea_data["headline"][ikea_data["final_stage"]]["top1"]["values"]
+    print("ikea_crossenv final per-seed top-1: " + " / ".join(f"{x:.3f}" for x in ikea))
     print("Ranked fixable buckets")
     for i, row in enumerate(scoreboard["ranked_fixable_buckets"], 1):
         print(f"{i}. {row['dataset']} {row['bucket']}: rate {pct(row['rate'])}%, "
@@ -429,7 +431,8 @@ def print_summary(scoreboard):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", default="outputs/phase8", help="output directory")
+    ap.add_argument("--out", default="outputs/scoreboard_current",
+                    help="output directory (outputs/phase8 is the frozen Phase 8 snapshot)")
     args = ap.parse_args()
 
     warnings = []
