@@ -192,7 +192,9 @@ def main():
     if args.progress_head:
         train_ds = TensorDataset(Xtr, ytr, prog_tr, prog_mask_tr)
     elif rgb_tr is not None:
-        train_ds = TensorDataset(Xtr, rgb_tr, ytr)
+        # tensor order matches STGCN.forward(x, rgb, dur)
+        xs_tr = [Xtr, rgb_tr] + ([dur_tr] if dur_tr is not None else [])
+        train_ds = TensorDataset(*xs_tr, ytr)
     else:
         train_ds = TensorDataset(Xtr, ytr)
     if args.balanced_sampler:
