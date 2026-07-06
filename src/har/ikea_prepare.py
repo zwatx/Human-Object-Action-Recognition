@@ -301,10 +301,16 @@ def main():
         scan_keys = scan_keys[:args.limit]
 
     print(f"{len(scan_keys)} scans selected")
-    with ZipFile(args.zip) as zf:
-        grouped = group_pose_files(zf, scan_keys)
-        print(f"grouped dev3 pose files for {len(grouped)}/{len(scan_keys)} selected scans")
-        stats = build_pose_caches(zf, Path(args.cache), scan_keys, grouped)
+    if all(cache_path(Path(args.cache), key).exists() for key in scan_keys):
+        # every per-scan cache is already built (e.g. Phase 12's ViTPose
+        # caches) — the raw pose zip is not needed and may be absent
+        print("all pose caches present; skipping pose zip")
+        stats = Counter()
+    else:
+        with ZipFile(args.zip) as zf:
+            grouped = group_pose_files(zf, scan_keys)
+            print(f"grouped dev3 pose files for {len(grouped)}/{len(scan_keys)} selected scans")
+            stats = build_pose_caches(zf, Path(args.cache), scan_keys, grouped)
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
