@@ -73,15 +73,18 @@ class STGCNBlock(nn.Module):
 
 class STGCN(nn.Module):
     def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True,
-                 progress_head=False, rgb_dim=0, families=None):
+                 progress_head=False, rgb_dim=0, duration_dim=0, families=None):
         super().__init__()
         self.register_buffer("A", torch.tensor(A))
         self.progress_head = progress_head
         self.rgb_dim = rgb_dim
+        self.duration_dim = duration_dim
         if rgb_dim and progress_head:
             raise ValueError("rgb fusion + progress head not supported together")
         if families is not None and not rgb_dim:
             raise ValueError("factorized head requires rgb fusion")
+        if duration_dim and not rgb_dim:
+            raise ValueError("duration feature requires rgb fusion")
         k, V, _ = A.shape
         self.data_bn = nn.BatchNorm1d(in_channels * V)
         cfg = [
