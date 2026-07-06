@@ -12,6 +12,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, TensorDataset, WeightedRandomSampler
 
+from .augment import LEVELS, augment
 from .graph import Graph
 from .model import STGCN, load_class_families
 
