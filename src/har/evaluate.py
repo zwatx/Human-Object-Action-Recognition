@@ -403,9 +403,12 @@ def main():
         }
         print(f"progress mae {mae:.4f}  state_acc {state_acc:.4f}")
     for k in ("seed", "data", "progress_head", "progress_weight", "balanced_sampler",
-              "logit_adjust", "rgb_features", "factorized_head"):
+              "logit_adjust", "rgb_features", "factorized_head", "warmup_epochs",
+              "ema", "augment", "duration_feature", "class_balanced_loss"):
         if k in cfg:
             report[k] = cfg[k]
+    if args.tta:
+        report["tta"] = True
     if not args.quick and rgb_va is None:
         # these analyses run the skeleton-only pathway and would misrepresent
         # a fusion model (t-SNE of pre-fusion features, rgb-less forward)
@@ -415,7 +418,7 @@ def main():
         online = simulate_online_delay(model, Xva, yva, meta, device, fig_dir)
         report["latency"] = latency
         report["online_delay"] = online
-    json.dump(report, open(Path(args.run) / "report.json", "w"), indent=2)
+    json.dump(report, open(Path(args.run) / f"report{suffix}.json", "w"), indent=2)
     print("wrote figures to", fig_dir)
     if "latency" in report:
         print("latency (per clip):", {k: round(v["per_clip_ms"], 1) for k, v in report["latency"].items()})
