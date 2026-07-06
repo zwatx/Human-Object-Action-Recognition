@@ -330,9 +330,16 @@ def two_eval(datasets):
         means = {name: data["headline"][stage]["top1"]["mean"] for name, data in datasets.items()}
         out["stages"][stage] = {"top1": float(np.mean(list(means.values()))),
                                 "dataset_top1_means": means}
-    paired = [float(np.mean([data["headline"]["factorized"]["top1"]["values"][i]
+    # "final" mixes each dataset's promoted stage (they may differ)
+    finals = {name: data["headline"][data["final_stage"]]["top1"]["mean"]
+              for name, data in datasets.items()}
+    out["stages"]["final"] = {"top1": float(np.mean(list(finals.values()))),
+                              "dataset_top1_means": finals,
+                              "dataset_final_stages": {name: data["final_stage"]
+                                                       for name, data in datasets.items()}}
+    paired = [float(np.mean([data["headline"][data["final_stage"]]["top1"]["values"][i]
                              for data in datasets.values()])) for i in range(len(SEEDS))]
-    out["factorized_per_seed_top1"] = mean_std(paired)
+    out["final_per_seed_top1"] = mean_std(paired)
     return out
 
 
