@@ -349,17 +349,23 @@ def main():
     rgb_va = None
     if cfg.get("rgb_features"):
         rgb_va = torch.from_numpy(np.load(cfg["rgb_features"])["val"])
+    dur_va = None
+    if cfg.get("duration_feature"):
+        dur_va = load_durations(args.data, "val")
+        dur_va = ((dur_va - cfg["duration_mean"]) / cfg["duration_std"]).unsqueeze(1)
 
     if cfg.get("progress_head", False):
         Xva, yva, prog_va, prog_mask_va = load_split(args.data, "val", with_progress=True)
         logits, prog_pred = batched_forward_progress(model, Xva, device)
         prog_true = prog_va.numpy()
         prog_mask = prog_mask_va.numpy()
+    elif args.tta:
+        logits = tta_logits(model, Xva, device, rgb=rgb_va, dur=dur_va)
     else:
-        logits = batched_forward(model, Xva, device, rgb=rgb_va)
+        logits = batched_forward(model, Xva, device, rgb=rgb_va, dur=dur_va)
     y_pred = logits.argmax(1).numpy()
     y_true = yva.numpy()
-    np.savez(Path(args.run) / "val_preds.npz", y_true=y_true, y_pred=y_pred, logits=logits.numpy())
+    np.savez(Path(args.run) / f"val_preds{suffix}.npz", y_true=y_true, y_pred=y_pred, logits=logits.numpy())
     counts = np.bincount(y_true, minlength=len(labels))
     overall_acc = float((y_pred == y_true).mean())
     macro_f1 = float(f1_score(y_true, y_pred, average="macro"))
