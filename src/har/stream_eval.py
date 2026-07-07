@@ -660,7 +660,14 @@ def main():
     out = Path(args.out) if args.out else Path(args.run) / "stream"
     out.mkdir(parents=True, exist_ok=True)
     device = get_device()
-    model, classes, cfg = load_model(args.run, args.data, device)
+    model, classes, cfg = load_model(args.run, data_dir, device)
+    # T1 streaming variants carry an explicit trained background class (last
+    # id, label "background"): its predictions map to background (-1) and it
+    # is excluded from the action-class metrics.
+    bg_class = next((int(c["id"]) for c in classes if c["label"] == "background"), None)
+    if bg_class is not None:
+        assert bg_class == len(classes) - 1, "background must be the last class id"
+        classes = [c for c in classes if int(c["id"]) != bg_class]
     labels = [c["label"] for c in classes]
     class_map = {int(c["meta_num"]): int(c["id"]) for c in classes}
     parents = json.load(open(Path(args.data) / "parents.json"))
