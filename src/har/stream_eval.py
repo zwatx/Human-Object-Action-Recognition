@@ -36,6 +36,16 @@ from .ikea_prepare import normalize_clip, sample_clip
 from .prepare_data import OUT_FPS, S_TRAIN, S_VAL, T_OUT, XSUBJECT_VAL, segment_to_tensor
 from .train import get_device
 
+IKEA_FPS = 24.0
+IKEA_FRAMES = 64  # trimmed contract: whole segment resampled to 64 samples
+F1_OVERLAPS = (0.10, 0.25, 0.50)
+TRAIN_SUBSET_INHARD = 4
+TRAIN_SUBSET_IKEA = 16
+
+
+# ---------------------------------------------------------------------------
+# InHARD dataset
+# ---------------------------------------------------------------------------
 
 def recording_list(split):
     if split == "official":
