@@ -669,8 +669,20 @@ def main():
         assert bg_class == len(classes) - 1, "background must be the last class id"
         classes = [c for c in classes if int(c["id"]) != bg_class]
     labels = [c["label"] for c in classes]
-    class_map = {int(c["meta_num"]): int(c["id"]) for c in classes}
-    parents = json.load(open(Path(args.data) / "parents.json"))
+    family_of = load_family_map(data_dir, classes)
+
+    if cfg.get("rgb_dim") and not args.rgb_oracle:
+        raise SystemExit(
+            "run was trained with RGB fusion; streaming it needs per-window features. "
+            "Pass --rgb-oracle for the cached-feature upper bound (phase15 plan, Stage B "
+            "covers live crops)."
+        )
+    feat_arr, feat_meta = (None, None)
+    if args.rgb_oracle:
+        if not cfg.get("rgb_features"):
+            raise SystemExit("--rgb-oracle requires a fusion run (rgb_features in config)")
+        feat_arr, feat_meta = load_oracle_features(cfg, data_dir, split)
+
     stream_spec = cfg.get("skeleton_streams")
     if stream_spec:
         # window-then-derive: streams are rebuilt per window so velocity is
