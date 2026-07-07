@@ -132,20 +132,21 @@ Findings:
   F1@50 up to 0.143 in C2+C5) but suppresses rare classes (macro-F1 down)
   — its background-emission heuristic floods low-confidence rare-class
   windows. Revisit C5 after T1: with a trained background output the
-  decoder no longer needs that heuristic (harness currently refuses the
-  combination explicitly).
+  decoder no longer needs that heuristic, and Step 4 measures that variant
+  directly.
 - C3 smoothing and C4 hysteresis are dead on both datasets — errors are
   not update-level jitter, consistent with the decomposition.
 
-## Step 4 — T1 background-class training (in progress)
+## Step 4 — T1 background-class training: ADOPTED (largest single lever)
 
 scripts/phase15_t1_prepare.py builds window-sampled streaming training data
 (IKEA: W=72, stride 24, >=50% overlap labeling, background = last class;
 28,807 train / 13,287 val windows, bg fraction 0.19/0.17,
-data/ikea_asm/processed_t1). Skeleton-only S3, cand.7 recipe, seed 0 →
-outputs/phase15/ikea_t1_skel_s3_s0. The harness maps a trained
-"background" class to background and excludes it from action metrics.
-Compare vs A2 (skeleton-only, 21.9 frame acc / 0.82 bg FP at tau .5).
+data/ikea_asm/processed_t1). Skeleton-only S3, cand.7 recipe, seed 0,
+window-level val 65.1% → outputs/phase15/ikea_t1_skel_s3_s0. The harness
+maps the trained "background" class to background and excludes it from
+action metrics. T2 (window jitter) is subsumed: T1's training windows are
+already sampled off-boundary by construction.
 
 ## Review (gpt-5.5 codex, read-only)
 
