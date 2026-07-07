@@ -148,6 +148,16 @@ maps the trained "background" class to background and excludes it from
 action metrics. T2 (window jitter) is subsumed: T1's training windows are
 already sampled off-boundary by construction.
 
+Val at each config's train-selected tau (IKEA, skeleton-only unless noted):
+
+| config | frame acc | macro-F1 | F1@50 | edit | bg FP |
+|---|---|---|---|---|---|
+| A2 trimmed-trained (tau .5) | 21.9 | 0.094 | 0.022 | 21.1 | 0.82 |
+| oracle-RGB C2 fusion (tau .5), for scale | 38.5 | 0.184 | 0.094 | 39.7 | 0.79 |
+| **T1 (tau 0) — ADOPTED** | **56.4** | **0.160** | **0.189** | 40.7 | **0.56** |
+| T1 + C2 window2=128 | 55.2 | 0.145 | 0.209 | 38.9 | 0.54 |
+| T1 + C5 trained-bg decode (tau .5) | 54.8 | 0.136 | 0.242 | 42.0 | 0.53 |
+
 ## Review (gpt-5.5 codex, read-only)
 
 Four findings, all addressed and all runs regenerated:
