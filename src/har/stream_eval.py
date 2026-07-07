@@ -850,7 +850,21 @@ def main():
             timeline = prediction_timeline(len(gt), ends, pred_tau)
             per_tau_gt[i].append(gt)
             per_tau_pred[i].append(timeline)
-            stats = onset_stats(segments, ends, pred_tau, args.stride, args.sustain)
+            pred_segs = timeline_to_segments(timeline)
+            for k in F1_OVERLAPS:
+                tp, fp_, fn = f1_overlap_counts(gt_segs, pred_segs, k)
+                agg = per_tau_f1[i][k]
+                agg[0] += tp
+                agg[1] += fp_
+                agg[2] += fn
+            per_tau_edit[i].append(edit_score(gt_segs, pred_segs))
+            dec = decompose_errors(gt, timeline, bmask, family_of)
+            if per_tau_decomp[i] is None:
+                per_tau_decomp[i] = dec
+            else:
+                for k in dec:
+                    per_tau_decomp[i][k] += dec[k]
+            stats = onset_stats(segments, ends, pred_tau, stride, args.sustain, fps)
             agg = per_tau_segments[i]
             agg["segments"] += stats["segments"]
             agg["detected"] += stats["detected"]
