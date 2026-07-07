@@ -703,6 +703,82 @@ def main():
     if args.max_recordings:
         recordings = recordings[: args.max_recordings]
 
+    def apply_streams(windows):
+        if stream_spec and len(windows):
+            return build_streams(
+                torch.from_numpy(windows), stream_spec, cfg["stream_format"], stream_parents
+            ).numpy()
+        return windows
+
+    # ---- G1 sanity mode: exact GT segment windows ----
+    if args.segment_aligned:
+        correct, total = 0, 0
+        for rec in recordings:
+            if ikea:
+                pose_p = ikea_pose_path(args.pose_cache, rec)
+                if not pose_p.exists():
+                    continue
+                pose = np.load(pose_p)
+                if len(pose) == 0:
+                    print(f"  {rec}: empty pose cache, skipping")
+                    continue
+                gt, segments = ikea_timeline(database[rec]["annotation"], len(pose), label_to_id)
+                clips = [ikea_segment_clip(pose, s) for s in segments]
+            else:
+                bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
+                if bvh_path is None:
+                    continue
+                pos, pos_raw, step = load_recording_positions(bvh_path, parents["keep_indices"])
+                if len(pos) == 0:
+                    print(f"  {rec}: empty recording, skipping")
+                    continue
+                gt, segments = inhard_timeline(df[df["File"] == rec], len(pos), step, class_map)
+                clips = [inhard_segment_clip(pos_raw, s, step) for s in segments]
+                # drop segments training itself excluded (<4 raw samples)
+                segments = [s for s, c in zip(segments, clips) if c is not None]
+                clips = [c for c in clips if c is not None]
+            if not segments:
+                continue
+            X = apply_streams(np.stack(clips).astype(np.float32))
+            rgb = None
+            if feat_arr is not None:
+                spans = oracle_segment_features(segments, feat_meta, rec, args.dataset)
+                idx_by_span = {(s, e): i for s, e, i in spans}
+                rgb = np.zeros((len(segments), feat_arr.shape[1]), dtype=np.float32)
+                for k, seg in enumerate(segments):
+                    i = idx_by_span.get((seg["start"], seg["end"]))
+                    if i is not None:
+                        rgb[k] = feat_arr[i]
+            pred = predict_windows(model, X, device, rgb=rgb).argmax(axis=1)
+            y = np.array([s["class_id"] for s in segments])
+            correct += int((pred == y).sum())
+            total += len(y)
+        acc = correct / total if total else 0.0
+        report = {
+            "mode": "segment_aligned",
+            "run": args.run,
+            "dataset": args.dataset,
+            "split": split,
+            "rgb_oracle": bool(feat_arr is not None),
+            "segments": total,
+            "accuracy": acc,
+        }
+        json.dump(report, open(out / "segment_aligned_report.json", "w"), indent=2)
+        print(f"segment-aligned accuracy {acc:.4f} ({correct}/{total})")
+        print("wrote", out / "segment_aligned_report.json")
+        return
+
+    trans = None
+    if args.transitions and bg_class is not None:
+        raise SystemExit("C5 decode + trained-background model not supported yet "
+                         "(the decoder adds its own background state)")
+    if args.transitions:
+        tj = json.load(open(args.transitions))
+        if tj["num_classes"] != len(classes) or tj["stride"] != stride:
+            raise SystemExit("transitions json was fit for a different class set or stride")
+        trans = np.array(tj["matrix"], dtype=np.float64)
+
+    # ---- streaming mode ----
     per_tau_gt = [[] for _ in args.thresholds]
     per_tau_pred = [[] for _ in args.thresholds]
     per_tau_segments = [
