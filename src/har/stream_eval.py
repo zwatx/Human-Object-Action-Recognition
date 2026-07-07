@@ -689,9 +689,17 @@ def main():
         # consistent with how trimmed training clips were derived
         from .evaluate import resolve_parents_path
         from .streams import build_streams
-        stream_parents = json.load(open(resolve_parents_path(cfg, args.data)))["parents"]
-    df = pd.read_csv(next(Path(args.data_root).glob("**/InHARD.csv")))
-    recordings = recording_list(args.split)
+        stream_parents = json.load(open(resolve_parents_path(cfg, data_dir)))["parents"]
+
+    if ikea:
+        database = json.load(open(args.segments))["database"]
+        label_to_id = {c["label"]: int(c["id"]) for c in classes}
+        recordings = ikea_scan_list(database, split)
+    else:
+        parents = json.load(open(Path(data_dir) / "parents.json"))
+        class_map = {int(c["meta_num"]): int(c["id"]) for c in classes}
+        df = pd.read_csv(next(Path(args.data_root).glob("**/InHARD.csv")))
+        recordings = inhard_recording_list(split)
     if args.max_recordings:
         recordings = recordings[: args.max_recordings]
 
