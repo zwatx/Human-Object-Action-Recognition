@@ -70,7 +70,8 @@ def load_recording_positions(path, keep_indices):
 def inhard_timeline(rows, length, step, class_map):
     gt = np.full(length, -1, dtype=np.int64)
     segments = []
-    for _, row in rows.iterrows():
+    unmapped = 0
+    for csv_row, row in rows.iterrows():
         cls = class_map.get(int(row["Meta_action_class_number"]))
         if cls is None:
             continue
