@@ -580,9 +580,16 @@ def main():
     ap.add_argument("--data", default=None, help="processed data dir (default per dataset)")
     ap.add_argument("--run", required=True)
     ap.add_argument("--data-root", default="data/InHARD")
-    ap.add_argument("--split", choices=["official", "xsubject"], default="xsubject")
-    ap.add_argument("--window", type=int, default=120)
-    ap.add_argument("--stride", type=int, default=15)
+    ap.add_argument("--segments", default="data/ikea_asm/action_annotations/gt_segments.json")
+    ap.add_argument("--pose-cache", default="data/ikea_asm/pose_dev3")
+    ap.add_argument(
+        "--split",
+        choices=["official", "xsubject", "testing", "train_subset"],
+        default=None,
+        help="default: xsubject (inhard) / testing (ikea); train_subset = tau tuning",
+    )
+    ap.add_argument("--window", type=int, default=None, help="default 120 (inhard) / 72 (ikea)")
+    ap.add_argument("--stride", type=int, default=None, help="default 15 (inhard) / 12 (ikea)")
     ap.add_argument("--sustain", type=int, default=2)
     ap.add_argument("--thresholds", nargs="+", type=float, default=[0.0, 0.5, 0.7, 0.9])
     ap.add_argument("--max-recordings", type=int, default=0)
