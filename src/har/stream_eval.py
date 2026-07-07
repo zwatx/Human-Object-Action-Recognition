@@ -503,25 +503,18 @@ def aggregate_frame_metrics(gt_all, pred_all, num_classes):
     }
 
 
-def summarize_threshold(gt_parts, pred_parts, segment_stats, num_classes):
-    if gt_parts:
-        metrics = aggregate_metrics(np.concatenate(gt_parts), np.concatenate(pred_parts), num_classes)
-    else:
-        metrics = {"frame_accuracy": 0.0, "frame_macro_f1": 0.0}
-    lat = segment_stats["latencies_sec"]
-    frac = segment_stats["latency_fracs"]
-    metrics.update(
-        {
-            "segments": segment_stats["segments"],
-            "detected_segments": segment_stats["detected"],
-            "detection_rate": segment_stats["detection_rate"],
-            "skipped_short_segments": segment_stats["skipped_short_segments"],
-            "latency_sec_median": float(np.median(lat)) if lat else None,
-            "latency_sec_mean": float(np.mean(lat)) if lat else None,
-            "latency_fraction_median": float(np.median(frac)) if frac else None,
-        }
-    )
-    return metrics
+def load_family_map(data_dir, classes):
+    vg_path = Path(data_dir) / "verb_groups.json"
+    if not vg_path.exists():
+        return {}
+    groups = json.load(open(vg_path))
+    label_to_id = {c["label"]: int(c["id"]) for c in classes}
+    family_of = {}
+    for family, labels in groups.items():
+        for label in labels:
+            if label in label_to_id:
+                family_of[label_to_id[label]] = family
+    return family_of
 
 
 def plot_timeline(path, gt, pred, labels):
