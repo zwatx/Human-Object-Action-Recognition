@@ -32,7 +32,8 @@ from matplotlib.colors import ListedColormap
 
 from . import bvh
 from .evaluate import load_model
-from .prepare_data import OUT_FPS, S_TRAIN, S_VAL, XSUBJECT_VAL
+from .ikea_prepare import normalize_clip, sample_clip
+from .prepare_data import OUT_FPS, S_TRAIN, S_VAL, T_OUT, XSUBJECT_VAL, segment_to_tensor
 from .train import get_device
 
 
