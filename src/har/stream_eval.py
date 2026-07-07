@@ -790,6 +790,7 @@ def main():
     per_tau_edit = [[] for _ in args.thresholds]
     per_tau_decomp = [None for _ in args.thresholds]
     first_timeline = None
+    n_used = 0
 
     for rec in recordings:
         bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
