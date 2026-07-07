@@ -302,16 +302,21 @@ def fit_transitions(sequences, num_classes, alpha=1.0):
     return counts / counts.sum(axis=1, keepdims=True)
 
 
-def forward_decode(probs, trans):
+def forward_decode(probs, trans, has_bg_output=False):
     """C5: causal forward filtering over classes + background.
 
-    Emissions: the model has no background output, so background emission is
+    Emissions: if the model has a trained background output (T1 variants,
+    last column), probs are used directly; otherwise background emission is
     the confidence gap 1 - max(p) (declared heuristic, docs/phase15_results).
     Returns posterior (N, C+1); no future frames are used.
     """
-    n_cls = probs.shape[1]
-    emit = np.concatenate([probs, (1.0 - probs.max(axis=1, keepdims=True))], axis=1)
-    emit /= emit.sum(axis=1, keepdims=True)
+    if has_bg_output:
+        n_cls = probs.shape[1] - 1
+        emit = probs.astype(np.float64)
+    else:
+        n_cls = probs.shape[1]
+        emit = np.concatenate([probs, (1.0 - probs.max(axis=1, keepdims=True))], axis=1)
+    emit = emit / emit.sum(axis=1, keepdims=True)
     post = np.zeros_like(emit)
     alpha = np.full(n_cls + 1, 1.0 / (n_cls + 1))
     for i in range(len(emit)):
@@ -769,9 +774,6 @@ def main():
         return
 
     trans = None
-    if args.transitions and bg_class is not None:
-        raise SystemExit("C5 decode + trained-background model not supported yet "
-                         "(the decoder adds its own background state)")
     if args.transitions:
         tj = json.load(open(args.transitions))
         if tj["num_classes"] != len(classes) or tj["stride"] != stride:
@@ -831,7 +833,7 @@ def main():
         if args.smooth:
             probs = smooth_probs(probs, args.smooth, args.smooth_param)
         if trans is not None and len(probs):
-            post = forward_decode(probs, trans)
+            post = forward_decode(probs, trans, has_bg_output=bg_class is not None)
             pred_updates = post[:, : len(classes)].argmax(axis=1)
             conf = post[np.arange(len(post)), pred_updates]
         elif len(probs):
