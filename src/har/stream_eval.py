@@ -906,9 +906,10 @@ def main():
     plot_latency_cdf(out / "latency_cdf.png", args.thresholds, rows)
     plot_metrics_vs_threshold(out / "metrics_vs_threshold.png", args.thresholds, rows)
 
-    report_rows = []
-    for row in rows:
-        report_rows.append({k: v for k, v in row.items() if k not in {"latencies_sec", "latency_fracs"}})
+    report_rows = [
+        {k: v for k, v in row.items() if k not in {"latencies_sec", "latency_fracs"}}
+        for row in rows
+    ]
     report = {
         "run": args.run,
         "data": args.data,
