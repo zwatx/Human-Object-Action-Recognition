@@ -67,7 +67,7 @@ def load_recording_positions(path, keep_indices):
     return pos_raw[::step], pos_raw, step
 
 
-def build_timeline(rows, length, step, class_map):
+def inhard_timeline(rows, length, step, class_map):
     gt = np.full(length, -1, dtype=np.int64)
     segments = []
     for _, row in rows.iterrows():
