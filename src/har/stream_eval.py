@@ -883,8 +883,21 @@ def main():
             len(classes),
         )
         row["threshold"] = tau
-        row["latencies_sec"] = seg["latencies_sec"]
-        row["latency_fracs"] = seg["latency_fracs"]
+        row["edit_score"] = float(np.mean(per_tau_edit[i])) if per_tau_edit[i] else 0.0
+        for k in F1_OVERLAPS:
+            tp, fp_, fn = per_tau_f1[i][k]
+            row[f"f1_{int(k * 100)}"] = float(2 * tp / (2 * tp + fp_ + fn)) if (tp + fp_ + fn) else 0.0
+        row["segments"] = seg["segments"]
+        row["detected_segments"] = seg["detected"]
+        row["detection_rate"] = float(seg["detected"] / seg["segments"]) if seg["segments"] else 0.0
+        row["skipped_short_segments"] = seg["skipped_short_segments"]
+        lat, frac = seg["latencies_sec"], seg["latency_fracs"]
+        row["latency_sec_median"] = float(np.median(lat)) if lat else None
+        row["latency_sec_mean"] = float(np.mean(lat)) if lat else None
+        row["latency_fraction_median"] = float(np.median(frac)) if frac else None
+        row["error_decomposition"] = per_tau_decomp[i]
+        row["latencies_sec"] = lat
+        row["latency_fracs"] = frac
         rows.append(row)
 
     if first_timeline is not None:
