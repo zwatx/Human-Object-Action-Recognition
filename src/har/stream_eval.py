@@ -93,6 +93,11 @@ def inhard_timeline(rows, length, step, class_map):
                 "bvh_end": int(row["Action_end_bvh_frame"]),
             }
         )
+    if unmapped:
+        raise SystemExit(
+            f"{unmapped} annotation rows have Meta_action_class_number absent from "
+            "classes.json — classes drifted from the CSV; refusing to silently drop them"
+        )
     return gt, segments
 
 
