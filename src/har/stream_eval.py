@@ -576,7 +576,8 @@ def plot_metrics_vs_threshold(out_path, thresholds, rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default="data/processed_xsubject")
+    ap.add_argument("--dataset", choices=["inhard", "ikea"], default="inhard")
+    ap.add_argument("--data", default=None, help="processed data dir (default per dataset)")
     ap.add_argument("--run", required=True)
     ap.add_argument("--data-root", default="data/InHARD")
     ap.add_argument("--split", choices=["official", "xsubject"], default="xsubject")
