@@ -782,7 +782,8 @@ def main():
     per_tau_gt = [[] for _ in args.thresholds]
     per_tau_pred = [[] for _ in args.thresholds]
     per_tau_segments = [
-        {"segments": 0, "detected": 0, "skipped_short_segments": 0, "latencies_sec": [], "latency_fracs": []}
+        {"segments": 0, "detected": 0, "skipped_short_segments": 0,
+         "latencies_sec": [], "latency_fracs": []}
         for _ in args.thresholds
     ]
     first_timeline = None
