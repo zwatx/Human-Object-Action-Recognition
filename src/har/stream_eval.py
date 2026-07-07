@@ -63,8 +63,8 @@ def load_recording_positions(path, keep_indices):
     to step-1 raw frames (~25 ms)."""
     mocap = bvh.load(str(path))
     step = max(1, round((1.0 / mocap.frame_time) / OUT_FPS))
-    pos = mocap.world_positions()[:, keep_indices, :][::step]
-    return pos.astype(np.float32), step
+    pos_raw = mocap.world_positions()[:, keep_indices, :].astype(np.float32)
+    return pos_raw[::step], pos_raw, step
 
 
 def build_timeline(rows, length, step, class_map):
