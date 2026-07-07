@@ -120,8 +120,142 @@ def inhard_windows(pos, window, stride):
     return np.stack(windows).astype(np.float32), ends
 
 
-def predict_windows(model, X, device, batch_size=64):
-    probs, pred = [], []
+def inhard_segment_clip(pos_raw, seg, step):
+    """Exact training contract: per-segment raw slice pos_all[s:e:step]
+    (prepare_data), then segment_to_tensor. Returns None for segments
+    training itself skipped (<4 samples)."""
+    s, e = seg["bvh_start"], seg["bvh_end"]
+    if e <= s or e > len(pos_raw):
+        return None
+    raw = pos_raw[s:e:step]
+    if raw.shape[0] < 4:
+        return None
+    clip, _, _ = segment_to_tensor(raw.copy(), t_out=T_OUT)
+    return clip
+
+
+# ---------------------------------------------------------------------------
+# IKEA ASM dataset
+# ---------------------------------------------------------------------------
+
+def ikea_scan_list(database, split):
+    subset = "training" if split == "train_subset" else "testing"
+    scans = sorted(k for k, v in database.items() if v["subset"] == subset)
+    if split == "train_subset":
+        scans = scans[:TRAIN_SUBSET_IKEA]
+    return scans
+
+
+def ikea_pose_path(cache_dir, scan_key):
+    return Path(cache_dir) / f"{scan_key.replace('/', '__')}.npy"
+
+
+def ikea_timeline(annotations, length, label_to_id):
+    gt = np.full(length, -1, dtype=np.int64)
+    segments = []
+    for ann in annotations:
+        label = ann["label"]
+        start, end = int(ann["segment"][0]), int(ann["segment"][1])
+        start = min(max(start, 0), length - 1)
+        end = min(max(end, start), length - 1)
+        if label in ("NA", "other"):
+            continue  # background; gt stays -1
+        cls = label_to_id[label]
+        gt[start : end + 1] = cls
+        segments.append(
+            {
+                "class_id": cls,
+                "start": start,
+                "end": end,
+                "duration_frames": end - start + 1,
+                "label": label,
+            }
+        )
+    return gt, segments
+
+
+def ikea_windows(pose, window, stride):
+    T = len(pose)
+    ends = np.arange(stride, T, stride, dtype=int)
+    windows = []
+    for end in ends:
+        start = max(0, end - window + 1)
+        windows.append(normalize_clip(sample_clip(pose, start, end, IKEA_FRAMES)))
+    if not windows:
+        return np.empty((0, 3, IKEA_FRAMES, pose.shape[1]), dtype=np.float32), ends
+    return np.stack(windows).astype(np.float32), ends
+
+
+def ikea_segment_clip(pose, seg):
+    return normalize_clip(sample_clip(pose, seg["start"], seg["end"], IKEA_FRAMES))
+
+
+# ---------------------------------------------------------------------------
+# Oracle RGB features (upper bound: crop timing from ground-truth segments)
+# ---------------------------------------------------------------------------
+
+def load_oracle_features(cfg, data_dir, split):
+    feats = np.load(cfg["rgb_features"])
+    part = "train" if split == "train_subset" else "val"
+    meta = json.load(open(Path(data_dir) / f"{part}_meta.json"))
+    return feats[part], meta
+
+
+def oracle_segment_features(rec_segments, meta, rec_id, dataset):
+    """Map each GT segment of a recording to its cached feature row.
+
+    Returns list of (start, end, feature_index) in timeline frames. InHARD
+    meta rows key features by CSV row; IKEA meta rows carry start/end frames.
+    """
+    out = []
+    if dataset == "inhard":
+        row_to_idx = {m["row"]: i for i, m in enumerate(meta) if m["file"] == rec_id}
+        for seg in rec_segments:
+            idx = row_to_idx.get(seg["csv_row"])
+            if idx is not None:
+                out.append((seg["start"], seg["end"], idx))
+    else:
+        span_to_idx = {
+            (m["start_frame"], m["end_frame"]): i
+            for i, m in enumerate(meta)
+            if m["file"] == rec_id
+        }
+        for seg in rec_segments:
+            idx = span_to_idx.get((seg["start"], seg["end"]))
+            if idx is not None:
+                out.append((seg["start"], seg["end"], idx))
+    return sorted(out)
+
+
+def oracle_window_features(spans, feat_arr, ends, window):
+    """Per-window feature: max-overlap GT segment, else most recent past
+    segment, else zeros (scan start before any action)."""
+    dim = feat_arr.shape[1]
+    out = np.zeros((len(ends), dim), dtype=np.float32)
+    for i, end in enumerate(ends):
+        w_start = max(0, end - window + 1)
+        best, best_ov = None, 0
+        recent = None
+        for s, e, idx in spans:
+            ov = min(e, end) - max(s, w_start) + 1
+            if ov > best_ov:
+                best, best_ov = idx, ov
+            if e <= end:
+                recent = idx
+        pick = best if best is not None else recent
+        if pick is not None:
+            out[i] = feat_arr[pick]
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Prediction
+# ---------------------------------------------------------------------------
+
+def predict_windows(model, X, device, rgb=None, batch_size=64):
+    """Full per-window class probabilities (N, C) so post-processing
+    (voting, smoothing, decoding) can compose."""
+    out = []
     with torch.no_grad():
         for i in range(0, len(X), batch_size):
             xb = torch.from_numpy(X[i : i + batch_size]).to(device)
