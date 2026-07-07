@@ -74,6 +74,7 @@ def inhard_timeline(rows, length, step, class_map):
     for csv_row, row in rows.iterrows():
         cls = class_map.get(int(row["Meta_action_class_number"]))
         if cls is None:
+            unmapped += 1
             continue
         start = int(np.floor(int(row["Action_start_bvh_frame"]) / step))
         end = int(np.ceil(int(row["Action_end_bvh_frame"]) / step)) - 1
