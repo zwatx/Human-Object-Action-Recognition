@@ -491,6 +491,7 @@ def aggregate_frame_metrics(gt_all, pred_all, num_classes):
     bg = num_classes
     y_true = np.where(gt_all < 0, bg, gt_all)
     y_pred = np.where(pred_all < 0, bg, pred_all)
+    gt_bg = gt_all < 0
     return {
         "frame_accuracy": float((y_true == y_pred).mean()) if len(y_true) else 0.0,
         "frame_macro_f1": float(f1_score(y_true, y_pred, labels=np.arange(num_classes + 1), average="macro")) if len(y_true) else 0.0,
