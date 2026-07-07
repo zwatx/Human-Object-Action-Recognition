@@ -259,13 +259,89 @@ def predict_windows(model, X, device, rgb=None, batch_size=64):
     with torch.no_grad():
         for i in range(0, len(X), batch_size):
             xb = torch.from_numpy(X[i : i + batch_size]).to(device)
-            logits = model(xb)
-            pr = logits.softmax(dim=1)
-            probs.append(pr.max(dim=1).values.cpu().numpy())
-            pred.append(pr.argmax(dim=1).cpu().numpy())
-    if not probs:
-        return np.empty(0, dtype=np.float32), np.empty(0, dtype=np.int64)
-    return np.concatenate(probs), np.concatenate(pred)
+            if rgb is not None:
+                rb = torch.from_numpy(rgb[i : i + batch_size]).to(device)
+                logits = model(xb, rgb=rb)
+            else:
+                logits = model(xb)
+            out.append(logits.softmax(dim=1).cpu().numpy())
+    if not out:
+        return np.empty((0, 0), dtype=np.float32)
+    return np.concatenate(out)
+
+
+# ---------------------------------------------------------------------------
+# Post-processing candidates (phase15 plan, Step 3 — all strictly causal)
+# ---------------------------------------------------------------------------
+
+def smooth_probs(probs, mode, param):
+    """C3: causal probability smoothing over the update axis."""
+    if mode == "ema":
+        out = probs.copy()
+        for i in range(1, len(out)):
+            out[i] = param * out[i] + (1.0 - param) * out[i - 1]
+        return out
+    if mode == "median":
+        k = int(param)
+        out = probs.copy()
+        for i in range(len(out)):
+            out[i] = np.median(probs[max(0, i - k + 1) : i + 1], axis=0)
+        return out
+    return probs
+
+
+def fit_transitions(sequences, num_classes, alpha=1.0):
+    """C5: bigram transition counts over stride-level label sequences
+    (background = state num_classes), add-alpha smoothed, row-normalized."""
+    n = num_classes + 1
+    counts = np.full((n, n), alpha, dtype=np.float64)
+    for seq in sequences:
+        s = np.where(seq < 0, num_classes, seq)
+        for a, b in zip(s[:-1], s[1:]):
+            counts[a, b] += 1.0
+    return counts / counts.sum(axis=1, keepdims=True)
+
+
+def forward_decode(probs, trans):
+    """C5: causal forward filtering over classes + background.
+
+    Emissions: the model has no background output, so background emission is
+    the confidence gap 1 - max(p) (declared heuristic, docs/phase15_results).
+    Returns posterior (N, C+1); no future frames are used.
+    """
+    n_cls = probs.shape[1]
+    emit = np.concatenate([probs, (1.0 - probs.max(axis=1, keepdims=True))], axis=1)
+    emit /= emit.sum(axis=1, keepdims=True)
+    post = np.zeros_like(emit)
+    alpha = np.full(n_cls + 1, 1.0 / (n_cls + 1))
+    for i in range(len(emit)):
+        alpha = (alpha @ trans) * emit[i]
+        s = alpha.sum()
+        if s <= 0:
+            alpha = np.full(n_cls + 1, 1.0 / (n_cls + 1))
+        else:
+            alpha /= s
+        post[i] = alpha
+    return post
+
+
+def threshold_predictions(conf, pred, tau, tau_lo=None):
+    """Plain threshold, or C4 hysteresis: enter a class at tau, keep the
+    SAME class down to tau_lo, drop to background otherwise."""
+    out = pred.copy()
+    if tau_lo is None:
+        out[conf < tau] = -1
+        return out
+    cur = -1
+    for i in range(len(pred)):
+        if conf[i] >= tau:
+            cur = pred[i]
+        elif cur >= 0 and pred[i] == cur and conf[i] >= tau_lo:
+            pass  # sustain current class in the hysteresis band
+        else:
+            cur = -1
+        out[i] = cur
+    return out
 
 
 def prediction_timeline(length, ends, pred):
