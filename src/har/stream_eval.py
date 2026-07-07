@@ -395,7 +395,99 @@ def onset_stats(segments, ends, pred_updates, stride, sustain, fps):
     }
 
 
-def aggregate_metrics(gt_all, pred_all, num_classes):
+def timeline_to_segments(timeline):
+    """Merge consecutive equal labels; drop background (-1)."""
+    segs = []
+    start = 0
+    for t in range(1, len(timeline) + 1):
+        if t == len(timeline) or timeline[t] != timeline[start]:
+            if timeline[start] >= 0:
+                segs.append((int(timeline[start]), start, t - 1))
+            start = t
+    return segs
+
+
+def edit_score(gt_segs, pred_segs):
+    """Normalized Levenshtein on label order (background excluded), in [0,100]."""
+    a = [s[0] for s in gt_segs]
+    b = [s[0] for s in pred_segs]
+    if not a and not b:
+        return 100.0
+    m, n = len(a), len(b)
+    dist = np.arange(n + 1, dtype=np.int64)
+    for i in range(1, m + 1):
+        prev_diag = dist[0]
+        dist[0] = i
+        for j in range(1, n + 1):
+            cur = dist[j]
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+            dist[j] = min(dist[j] + 1, dist[j - 1] + 1, prev_diag + cost)
+            prev_diag = cur
+    return 100.0 * (1.0 - dist[n] / max(m, n))
+
+
+def f1_overlap_counts(gt_segs, pred_segs, iou_thresh):
+    """Segmental F1@k counts (MS-TCN convention, background excluded)."""
+    tp, fp = 0, 0
+    hit = [False] * len(gt_segs)
+    for label, ps, pe in pred_segs:
+        best_iou, best_i = 0.0, -1
+        for i, (gl, gs, ge) in enumerate(gt_segs):
+            if gl != label:
+                continue
+            inter = min(pe, ge) - max(ps, gs) + 1
+            if inter <= 0:
+                continue
+            union = max(pe, ge) - min(ps, gs) + 1
+            iou = inter / union
+            if iou > best_iou:
+                best_iou, best_i = iou, i
+        if best_i >= 0 and best_iou >= iou_thresh and not hit[best_i]:
+            tp += 1
+            hit[best_i] = True
+        else:
+            fp += 1
+    fn = len(gt_segs) - sum(hit)
+    return tp, fp, fn
+
+
+def boundary_mask(gt, tol_frames):
+    """Frames within tol of any GT label change (incl. action<->background)."""
+    mask = np.zeros(len(gt), dtype=bool)
+    change = np.nonzero(np.diff(gt) != 0)[0]
+    for c in change:
+        mask[max(0, c - tol_frames + 1) : min(len(gt), c + tol_frames + 1)] = True
+    return mask
+
+
+def decompose_errors(gt, pred, bmask, family_of):
+    """Counts of wrong frames by registered category (phase15 plan)."""
+    wrong = gt != pred
+    d = {
+        "frames": int(len(gt)),
+        "wrong": int(wrong.sum()),
+        "bg_fp": int((wrong & (gt < 0)).sum()),
+        "missed": int((wrong & (gt >= 0) & (pred < 0)).sum()),
+        "boundary": 0,
+        "interior_same_family": 0,
+        "interior_cross_family": 0,
+        "interior_ungrouped": 0,
+    }
+    both = wrong & (gt >= 0) & (pred >= 0)
+    d["boundary"] = int((both & bmask).sum())
+    interior = both & ~bmask
+    for g, p in zip(gt[interior], pred[interior]):
+        fg, fp_ = family_of.get(int(g)), family_of.get(int(p))
+        if fg is None or fp_ is None:
+            d["interior_ungrouped"] += 1
+        elif fg == fp_:
+            d["interior_same_family"] += 1
+        else:
+            d["interior_cross_family"] += 1
+    return d
+
+
+def aggregate_frame_metrics(gt_all, pred_all, num_classes):
     bg = num_classes
     y_true = np.where(gt_all < 0, bg, gt_all)
     y_pred = np.where(pred_all < 0, bg, pred_all)
