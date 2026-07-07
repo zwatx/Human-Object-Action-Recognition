@@ -101,7 +101,7 @@ def inhard_timeline(rows, length, step, class_map):
     return gt, segments
 
 
-def make_windows(pos, window, stride):
+def inhard_windows(pos, window, stride):
     T = len(pos)
     ends = np.arange(stride, T, stride, dtype=int)
     windows = []
