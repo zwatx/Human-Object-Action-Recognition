@@ -931,7 +931,7 @@ def main():
     }
     json.dump(report, open(out / "stream_report.json", "w"), indent=2)
 
-    print(f"stream eval recordings {len(recordings)}")
+    print(f"stream eval {args.dataset} recordings {n_used} window {window} stride {stride}")
     for row in report_rows:
         latency_med = "n/a" if row["latency_sec_median"] is None else f"{row['latency_sec_median']:.3f}s"
         print(
