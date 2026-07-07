@@ -919,7 +919,14 @@ def main():
         "stride": stride,
         "sustain": args.sustain,
         "thresholds": args.thresholds,
-        "recordings": recordings,
+        "boundary_tol_sec": args.boundary_tol_sec,
+        "rgb_oracle": bool(feat_arr is not None),
+        "window2": args.window2,
+        "smooth": args.smooth,
+        "smooth_param": args.smooth_param if args.smooth else None,
+        "transitions": args.transitions,
+        "tau_lo": args.tau_lo,
+        "recordings": n_used,
         "metrics": report_rows,
     }
     json.dump(report, open(out / "stream_report.json", "w"), indent=2)
