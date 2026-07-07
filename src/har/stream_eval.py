@@ -872,7 +872,7 @@ def main():
             agg["latencies_sec"].extend(stats["latencies_sec"])
             agg["latency_fracs"].extend(stats["latency_fracs"])
             if first_timeline is None and i == len(args.thresholds) // 2:
-                first_timeline = (rec, gt, timeline)
+                first_timeline = (rec.replace("/", "__"), gt, timeline)
 
     rows = []
     for i, tau in enumerate(args.thresholds):
