@@ -47,7 +47,7 @@ TRAIN_SUBSET_IKEA = 16
 # InHARD dataset
 # ---------------------------------------------------------------------------
 
-def recording_list(split):
+def inhard_recording_list(split):
     if split == "official":
         return list(S_VAL)
     return [f for f in S_TRAIN + S_VAL if f[:3] in XSUBJECT_VAL]
