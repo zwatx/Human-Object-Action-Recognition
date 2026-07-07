@@ -88,6 +88,9 @@ def inhard_timeline(rows, length, step, class_map):
                 "end": end,
                 "duration_frames": end - start + 1,
                 "label": row["Meta_action_label"],
+                "csv_row": int(csv_row),
+                "bvh_start": int(row["Action_start_bvh_frame"]),
+                "bvh_end": int(row["Action_end_bvh_frame"]),
             }
         )
     return gt, segments
