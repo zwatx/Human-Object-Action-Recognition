@@ -570,6 +570,10 @@ def plot_metrics_vs_threshold(out_path, thresholds, rows):
     plt.close(fig)
 
 
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/processed_xsubject")
