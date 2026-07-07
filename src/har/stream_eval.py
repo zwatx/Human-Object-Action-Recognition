@@ -56,6 +56,11 @@ def inhard_recording_list(split):
 
 
 def load_recording_positions(path, keep_indices):
+    """Returns (pos30, pos_raw, step): globally decimated ~30 Hz positions for
+    the streaming timeline, plus raw 120 Hz positions so segment-aligned mode
+    can reproduce the exact per-segment sampling phase training used
+    (pos_all[s:e:step]); global decimation phase-shifts most segments by up
+    to step-1 raw frames (~25 ms)."""
     mocap = bvh.load(str(path))
     step = max(1, round((1.0 / mocap.frame_time) / OUT_FPS))
     pos = mocap.world_positions()[:, keep_indices, :][::step]
