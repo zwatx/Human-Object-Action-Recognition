@@ -530,7 +530,7 @@ def plot_timeline(path, gt, pred, labels):
     ax.imshow(data, aspect="auto", cmap=cmap, interpolation="nearest", vmin=0, vmax=n - 1)
     ax.set_yticks([0, 1])
     ax.set_yticklabels(["GT", "pred"])
-    ax.set_xlabel("30 Hz frame")
+    ax.set_xlabel("frame")
     ax.set_title(path.stem)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
