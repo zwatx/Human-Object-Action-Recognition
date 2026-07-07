@@ -158,6 +158,22 @@ Val at each config's train-selected tau (IKEA, skeleton-only unless noted):
 | T1 + C2 window2=128 | 55.2 | 0.145 | 0.209 | 38.9 | 0.54 |
 | T1 + C5 trained-bg decode (tau .5) | 54.8 | 0.136 | 0.242 | 42.0 | 0.53 |
 
+- **T1 = +34.5 frame-acc pts over the same architecture trained on trimmed
+  clips (21.9 → 56.4), with bg FP 0.82 → 0.56 and F1@50 x8.6** — and it is
+  an HONEST number: skeleton-only, no oracle RGB, no future frames. It also
+  beats the oracle-RGB fusion config on frame acc and F1@50. The Step-2
+  decomposition called this: background handling was the dominant error,
+  and no inference-side patch matched training it in.
+- C5 rejected again even with the trained background emission (F1@50 .242
+  but macro-F1 .160 → .136; the bigram prior itself favors frequent
+  classes, not just the old heuristic). Consistent verdict: grammar priors
+  trade rare-class coverage for structure — usable only if a use case
+  values F1@50 over class coverage.
+- T1's macro-F1 (.160) still trails oracle fusion (.184): rare classes are
+  where RGB helps. **Next registered candidate: T1-fusion** (train T1 with
+  per-window oracle features; honest version arrives with Stage B), plus
+  the InHARD T1 twin (needs BVH window sampling in the prep script).
+
 ## Review (gpt-5.5 codex, read-only)
 
 Four findings, all addressed and all runs regenerated:
