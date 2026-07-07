@@ -877,8 +877,11 @@ def main():
     rows = []
     for i, tau in enumerate(args.thresholds):
         seg = per_tau_segments[i]
-        seg["detection_rate"] = float(seg["detected"] / seg["segments"]) if seg["segments"] else 0.0
-        row = summarize_threshold(per_tau_gt[i], per_tau_pred[i], seg, len(classes))
+        row = aggregate_frame_metrics(
+            np.concatenate(per_tau_gt[i]) if per_tau_gt[i] else np.empty(0, dtype=np.int64),
+            np.concatenate(per_tau_pred[i]) if per_tau_pred[i] else np.empty(0, dtype=np.int64),
+            len(classes),
+        )
         row["threshold"] = tau
         row["latencies_sec"] = seg["latencies_sec"]
         row["latency_fracs"] = seg["latency_fracs"]
