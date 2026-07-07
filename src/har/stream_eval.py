@@ -517,6 +517,10 @@ def load_family_map(data_dir, classes):
     return family_of
 
 
+# ---------------------------------------------------------------------------
+# Plots
+# ---------------------------------------------------------------------------
+
 def plot_timeline(path, gt, pred, labels):
     n = len(labels) + 1
     colors = ["#bdbdbd"] + list(plt.get_cmap("tab20").colors[: max(n - 1, 1)])
