@@ -912,10 +912,11 @@ def main():
     ]
     report = {
         "run": args.run,
-        "data": args.data,
-        "split": args.split,
-        "window": args.window,
-        "stride": args.stride,
+        "dataset": args.dataset,
+        "data": data_dir,
+        "split": split,
+        "window": window,
+        "stride": stride,
         "sustain": args.sustain,
         "thresholds": args.thresholds,
         "recordings": recordings,
