@@ -78,6 +78,15 @@ down — long segments dominate frame mass). Caveat: tau was selected on the
 default-window tuning subset, not re-selected per window. → C2 two-scale
 voting (72+128 on IKEA) is the registered next inference-side candidate.
 
+## Final adopted streaming configs (seed-0, end of pass)
+
+- **IKEA: T1 background-class skeleton-S3 model, W=72, tau=0 — frame acc
+  56.4, macro-F1 0.160, F1@50 0.189, bg FP 0.56** (honest, deployable,
+  skeleton-only; median onset 2.1 s).
+- **InHARD: promoted fusion model, W=60, tau=0.7 — frame acc 43.9,
+  macro-F1 0.263, F1@50 0.153** (oracle-RGB; honest version needs Stage B
+  or an InHARD T1).
+
 ## Decisions
 
 - G1 passed → harness trusted; committed as the Phase 15 measurement tool.
