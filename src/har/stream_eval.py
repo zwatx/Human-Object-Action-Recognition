@@ -616,6 +616,47 @@ def main():
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
+    ikea = args.dataset == "ikea"
+    data_dir = args.data or ("data/ikea_asm/processed" if ikea else "data/processed_xsubject")
+    split = args.split or ("testing" if ikea else "xsubject")
+    window = args.window or (72 if ikea else 120)
+    stride = args.stride or (12 if ikea else 15)
+    fps = IKEA_FPS if ikea else OUT_FPS
+    tol_frames = max(1, int(round(args.boundary_tol_sec * fps)))
+
+    # ---- C5 transition fitting: annotations only, no model ----
+    if args.fit_transitions:
+        classes = json.load(open(Path(data_dir) / "classes.json"))
+        sequences = []
+        if ikea:
+            database = json.load(open(args.segments))["database"]
+            label_to_id = {c["label"]: int(c["id"]) for c in classes}
+            for key in sorted(k for k, v in database.items() if v["subset"] == "training"):
+                anns = database[key]["annotation"]
+                length = max(int(a["segment"][1]) for a in anns) + 1
+                gt, _ = ikea_timeline(anns, length, label_to_id)
+                sequences.append(gt[stride::stride])
+        else:
+            class_map = {int(c["meta_num"]): int(c["id"]) for c in classes}
+            df = pd.read_csv(next(Path(args.data_root).glob("**/InHARD.csv")))
+            step = 4  # InHARD BVH is uniformly 120 Hz -> 30 Hz timeline
+            train_recs = [f for f in S_TRAIN if f[:3] not in XSUBJECT_VAL] if split != "official" else list(S_TRAIN)
+            for rec in train_recs:
+                rows = df[df["File"] == rec]
+                if not len(rows):
+                    continue
+                length = int(np.ceil(rows["Action_end_bvh_frame"].max() / step))
+                gt, _ = inhard_timeline(rows, length, step, class_map)
+                sequences.append(gt[stride::stride])
+        trans = fit_transitions(sequences, len(classes))
+        json.dump(
+            {"dataset": args.dataset, "stride": stride, "num_classes": len(classes),
+             "matrix": trans.tolist()},
+            open(args.fit_transitions, "w"),
+        )
+        print(f"wrote {args.fit_transitions} from {len(sequences)} train sequences")
+        return
+
     out = Path(args.out) if args.out else Path(args.run) / "stream"
     out.mkdir(parents=True, exist_ok=True)
     device = get_device()
