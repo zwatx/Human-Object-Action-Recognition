@@ -786,6 +786,9 @@ def main():
          "latencies_sec": [], "latency_fracs": []}
         for _ in args.thresholds
     ]
+    per_tau_f1 = [{k: [0, 0, 0] for k in F1_OVERLAPS} for _ in args.thresholds]
+    per_tau_edit = [[] for _ in args.thresholds]
+    per_tau_decomp = [None for _ in args.thresholds]
     first_timeline = None
 
     for rec in recordings:
