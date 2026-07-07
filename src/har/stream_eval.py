@@ -846,9 +846,8 @@ def main():
         gt_segs = timeline_to_segments(gt)
 
         for i, tau in enumerate(args.thresholds):
-            pred_tau = pred_updates.copy()
-            pred_tau[conf < tau] = -1
-            timeline = prediction_timeline(len(pos), ends, pred_tau)
+            pred_tau = threshold_predictions(conf, pred_updates, tau, args.tau_lo)
+            timeline = prediction_timeline(len(gt), ends, pred_tau)
             per_tau_gt[i].append(gt)
             per_tau_pred[i].append(timeline)
             stats = onset_stats(segments, ends, pred_tau, args.stride, args.sustain)
