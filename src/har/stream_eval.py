@@ -560,6 +560,7 @@ def plot_metrics_vs_threshold(out_path, thresholds, rows):
     ax.plot(thresholds, [r["frame_accuracy"] for r in rows], "o-", label="frame acc")
     ax.plot(thresholds, [r["frame_macro_f1"] for r in rows], "o-", label="macro-F1")
     ax.plot(thresholds, [r["detection_rate"] for r in rows], "o-", label="detection rate")
+    ax.plot(thresholds, [r["f1_50"] for r in rows], "o-", label="F1@50")
     ax.set_xlabel("background threshold")
     ax.set_ylim(0, 1)
     ax.grid(alpha=0.3)
