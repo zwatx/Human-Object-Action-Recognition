@@ -50,6 +50,8 @@ TRAIN_SUBSET_IKEA = 16
 def inhard_recording_list(split):
     if split == "official":
         return list(S_VAL)
+    if split == "train_subset":
+        return [f for f in S_TRAIN if f[:3] not in XSUBJECT_VAL][:TRAIN_SUBSET_INHARD]
     return [f for f in S_TRAIN + S_VAL if f[:3] in XSUBJECT_VAL]
 
 
