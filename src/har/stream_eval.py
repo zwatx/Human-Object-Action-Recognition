@@ -378,8 +378,10 @@ def onset_stats(segments, ends, pred_updates, stride, sustain, fps):
                 detected += 1
                 seg_pred = True
                 if seg["duration_frames"] >= min_len:
-                    latency = end - seg["start"]
-                    latencies.append(latency / OUT_FPS)
+                    # detection is only confirmed at the sustain-completing
+                    # window ends[j], not the first agreeing window
+                    latency = ends[j] - seg["start"]
+                    latencies.append(latency / fps)
                     latency_fracs.append(latency / max(seg["duration_frames"], 1))
                 break
         if not seg_pred:
