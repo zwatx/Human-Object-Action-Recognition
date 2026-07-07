@@ -389,7 +389,6 @@ def onset_stats(segments, ends, pred_updates, stride, sustain, fps):
     return {
         "segments": len(segments),
         "detected": detected,
-        "detection_rate": float(detected / len(segments)) if segments else 0.0,
         "skipped_short_segments": skipped_short,
         "latencies_sec": latencies,
         "latency_fracs": latency_fracs,
