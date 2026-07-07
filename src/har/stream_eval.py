@@ -354,7 +354,11 @@ def prediction_timeline(length, ends, pred):
     return out
 
 
-def onset_stats(segments, ends, pred_updates, stride, sustain):
+# ---------------------------------------------------------------------------
+# Metrics
+# ---------------------------------------------------------------------------
+
+def onset_stats(segments, ends, pred_updates, stride, sustain, fps):
     detected = 0
     skipped_short = 0
     latencies = []
