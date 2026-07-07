@@ -494,7 +494,12 @@ def aggregate_frame_metrics(gt_all, pred_all, num_classes):
     gt_bg = gt_all < 0
     return {
         "frame_accuracy": float((y_true == y_pred).mean()) if len(y_true) else 0.0,
-        "frame_macro_f1": float(f1_score(y_true, y_pred, labels=np.arange(num_classes + 1), average="macro")) if len(y_true) else 0.0,
+        "frame_macro_f1": float(
+            f1_score(y_true, y_pred, labels=np.arange(num_classes + 1), average="macro")
+        )
+        if len(y_true)
+        else 0.0,
+        "bg_fp_rate": float((pred_all[gt_bg] >= 0).mean()) if gt_bg.any() else 0.0,
     }
 
 
