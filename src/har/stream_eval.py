@@ -793,16 +793,58 @@ def main():
     n_used = 0
 
     for rec in recordings:
-        bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
-        if bvh_path is None:
-            continue
-        pos, step = load_recording_positions(bvh_path, parents["keep_indices"])
-        gt, segments = build_timeline(df[df["File"] == rec], len(pos), step, class_map)
-        windows, ends = make_windows(pos, args.window, args.stride)
-        if stream_spec and len(windows):
-            windows = build_streams(torch.from_numpy(windows), stream_spec,
-                                    cfg["stream_format"], stream_parents).numpy()
-        conf, pred_updates = predict_windows(model, windows, device)
+        if ikea:
+            pose_p = ikea_pose_path(args.pose_cache, rec)
+            if not pose_p.exists():
+                print(f"  {rec}: pose cache missing, skipping")
+                continue
+            pose = np.load(pose_p)
+            if len(pose) == 0:
+                print(f"  {rec}: empty pose cache, skipping")
+                continue
+            gt, segments = ikea_timeline(database[rec]["annotation"], len(pose), label_to_id)
+            windows, ends = ikea_windows(pose, window, stride)
+        else:
+            bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
+            if bvh_path is None:
+                continue
+            pos, _, step = load_recording_positions(bvh_path, parents["keep_indices"])
+            if len(pos) == 0:
+                print(f"  {rec}: empty recording, skipping")
+                continue
+            gt, segments = inhard_timeline(df[df["File"] == rec], len(pos), step, class_map)
+            windows, ends = inhard_windows(pos, window, stride)
+        n_used += 1
+        windows = apply_streams(windows)
+        rgb = None
+        if feat_arr is not None:
+            spans = oracle_segment_features(segments, feat_meta, rec, args.dataset)
+            rgb = oracle_window_features(spans, feat_arr, ends, window)
+        probs = predict_windows(model, windows, device, rgb=rgb)
+        if args.window2:
+            if ikea:
+                windows2, _ = ikea_windows(pose, args.window2, stride)
+            else:
+                windows2, _ = inhard_windows(pos, args.window2, stride)
+            probs2 = predict_windows(model, apply_streams(windows2), device, rgb=rgb)
+            probs = (probs + probs2) / 2.0
+        if args.smooth:
+            probs = smooth_probs(probs, args.smooth, args.smooth_param)
+        if trans is not None and len(probs):
+            post = forward_decode(probs, trans)
+            pred_updates = post[:, : len(classes)].argmax(axis=1)
+            conf = post[np.arange(len(post)), pred_updates]
+        elif len(probs):
+            pred_updates = probs.argmax(axis=1)
+            conf = probs.max(axis=1)
+            if bg_class is not None:
+                pred_updates = np.where(pred_updates == bg_class, -1, pred_updates)
+        else:
+            pred_updates = np.empty(0, dtype=np.int64)
+            conf = np.empty(0, dtype=np.float32)
+        bmask = boundary_mask(gt, tol_frames)
+        gt_segs = timeline_to_segments(gt)
+
         for i, tau in enumerate(args.thresholds):
             pred_tau = pred_updates.copy()
             pred_tau[conf < tau] = -1
