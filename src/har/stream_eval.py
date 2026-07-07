@@ -1,6 +1,19 @@
-"""Continuous-stream evaluation for InHARD recordings.
+"""Continuous-stream evaluation for InHARD recordings and IKEA ASM scans.
 
-Usage: python -m har.stream_eval --data data/processed_xsubject --run outputs/run1 --data-root data/InHARD
+Phase 15 harness (docs/phase15_execution_plan.md). Sliding windows over full
+recordings, background = frames with no action annotation (plus IKEA NA/other
+segments). Metrics per confidence threshold tau: frame accuracy/macro-F1
+(background included), segmental edit score and F1@{10,25,50} (background
+excluded), background false-positive rate, detection rate + onset latency,
+and an error decomposition (bg FP / missed / boundary smear / interior
+same-family vs cross-family).
+
+Usage:
+  python -m har.stream_eval --run outputs/phase0/xsubject_s0
+  python -m har.stream_eval --dataset ikea --data data/ikea_asm/processed \
+      --run outputs/phase15/ikea_skel_s3_s0
+  python -m har.stream_eval --dataset ikea --data data/ikea_asm/processed \
+      --run outputs/phase9/ikea_dinov3_s3_s0 --rgb-oracle
 """
 
 import argparse
