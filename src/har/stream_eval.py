@@ -592,6 +592,26 @@ def main():
     ap.add_argument("--stride", type=int, default=None, help="default 15 (inhard) / 12 (ikea)")
     ap.add_argument("--sustain", type=int, default=2)
     ap.add_argument("--thresholds", nargs="+", type=float, default=[0.0, 0.5, 0.7, 0.9])
+    ap.add_argument("--boundary-tol-sec", type=float, default=0.5)
+    ap.add_argument("--window2", type=int, default=None,
+                    help="C2: second window scale, mean-prob voting with --window")
+    ap.add_argument("--smooth", choices=["ema", "median"], default=None,
+                    help="C3: causal probability smoothing")
+    ap.add_argument("--smooth-param", type=float, default=0.7,
+                    help="EMA alpha or median length")
+    ap.add_argument("--transitions", default=None,
+                    help="C5: transitions json (from --fit-transitions) -> causal forward decode")
+    ap.add_argument("--fit-transitions", default=None, metavar="OUT_JSON",
+                    help="fit the C5 bigram transition matrix from TRAIN-split "
+                         "annotations at stride granularity, write json, exit")
+    ap.add_argument("--tau-lo", type=float, default=None,
+                    help="C4: hysteresis exit threshold (entry = each --thresholds tau)")
+    ap.add_argument("--rgb-oracle", action="store_true",
+                    help="fusion runs: per-window RGB from cached GT-segment features "
+                         "(oracle crop timing upper bound)")
+    ap.add_argument("--segment-aligned", action="store_true",
+                    help="G1 sanity: one window per GT segment with exact boundaries; "
+                         "must recover ~trimmed accuracy")
     ap.add_argument("--max-recordings", type=int, default=0)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
