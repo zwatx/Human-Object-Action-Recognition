@@ -935,7 +935,9 @@ def main():
     for row in report_rows:
         latency_med = "n/a" if row["latency_sec_median"] is None else f"{row['latency_sec_median']:.3f}s"
         print(
-            f"tau {row['threshold']:.2f} acc {row['frame_accuracy']:.4f} macro-F1 {row['frame_macro_f1']:.4f}"
+            f"tau {row['threshold']:.2f} acc {row['frame_accuracy']:.4f}"
+            f" macro-F1 {row['frame_macro_f1']:.4f} F1@50 {row['f1_50']:.4f}"
+            f" edit {row['edit_score']:.1f} bgFP {row['bg_fp_rate']:.4f}"
             f" detect {row['detection_rate']:.4f} latency_med {latency_med}"
         )
     print("wrote", out / "stream_report.json")
