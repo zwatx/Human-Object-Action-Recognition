@@ -89,8 +89,10 @@ Honest track (skeleton-only, deployable as-is, no oracle):
 
 Oracle-RGB track (upper bound until Stage B provides live crops):
 
-- **InHARD: promoted fusion model, W=60, tau=0.7 — frame acc 43.9,
-  macro-F1 0.263, F1@50 0.153**.
+- **IKEA: T1-fusion W=72 tau=0 — frame acc 61.2, macro-F1 0.221,
+  F1@50 0.265.**
+- **InHARD: promoted fusion W=60 tau=0.7 — frame acc 43.9, macro-F1 0.263,
+  F1@50 0.153** (InHARD T1-fusion not yet trained).
 
 ## Decisions
 
