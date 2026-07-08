@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 from har.ikea_prepare import normalize_clip, sample_clip
-from har.stream_eval import ikea_pose_path, ikea_timeline
+from har.stream_eval import ikea_pose_path, ikea_timeline, oracle_window_features
 
 BG_LABEL = "background"
 
@@ -46,8 +46,8 @@ def meta_row(rec, start, end, label, fps):
             "duration": float((end - start + 1) / fps)}
 
 
-def build_ikea_split(database, scans, cache, label_to_id, args, bg_id):
-    X, y, meta = [], [], []
+def build_ikea_split(database, scans, cache, label_to_id, args, bg_id, rgb_lookup):
+    X, y, meta, feats = [], [], [], []
     for scan in scans:
         pose_p = ikea_pose_path(cache, scan)
         if not pose_p.exists():
@@ -64,7 +64,31 @@ def build_ikea_split(database, scans, cache, label_to_id, args, bg_id):
             X.append(normalize_clip(sample_clip(pose, start, end, 64)))
             y.append(bg_id if label is None else label)
             meta.append(meta_row(scan, start, end, label, 24.0))
-    return np.stack(X).astype(np.float32), np.array(y, dtype=np.int64), meta
+        if rgb_lookup is not None:
+            spans, feat_arr = rgb_lookup(scan)
+            feats.append(oracle_window_features(spans, feat_arr, ends, args.window))
+    rgb = np.concatenate(feats) if feats else None
+    return np.stack(X).astype(np.float32), np.array(y, dtype=np.int64), meta, rgb
+
+
+def make_ikea_rgb_lookup(source_dir, rgb_source):
+    """scan -> (spans, feature array) using the TRIMMED meta/features caches,
+    mirroring the harness oracle assignment."""
+    feats = np.load(rgb_source)
+    by_scan = {"train": {}, "val": {}}
+    for part in ("train", "val"):
+        for i, m in enumerate(json.load(open(Path(source_dir) / f"{part}_meta.json"))):
+            by_scan[part].setdefault(m["file"], []).append(
+                (int(m["start_frame"]), int(m["end_frame"]), i)
+            )
+
+    def lookup(scan):
+        for part in ("train", "val"):
+            if scan in by_scan[part]:
+                return sorted(by_scan[part][scan]), feats[part]
+        return [], feats["train"]
+
+    return lookup
 
 
 def main():
@@ -76,6 +100,8 @@ def main():
     ap.add_argument("--window", type=int, default=72)
     ap.add_argument("--stride", type=int, default=24)
     ap.add_argument("--min-overlap", type=float, default=0.5)
+    ap.add_argument("--rgb-source", default=None,
+                    help="trimmed features npz -> oracle per-window rgb_dinov3.npz")
     args = ap.parse_args()
 
     src = Path(args.source)
@@ -85,16 +111,25 @@ def main():
     label_to_id = {c["label"]: int(c["id"]) for c in classes}
     bg_id = len(classes)
     database = json.load(open(args.segments))["database"]
+    rgb_lookup = make_ikea_rgb_lookup(src, args.rgb_source) if args.rgb_source else None
+    rgb_out = {}
 
     for split, subset in (("train", "training"), ("val", "testing")):
         scans = sorted(k for k, v in database.items() if v["subset"] == subset)
-        X, y, meta = build_ikea_split(
-            database, scans, args.cache, label_to_id, args, bg_id,
+        X, y, meta, rgb = build_ikea_split(
+            database, scans, args.cache, label_to_id, args, bg_id, rgb_lookup,
         )
         np.savez_compressed(out / f"{split}.npz", X=X, y=y)
         json.dump(meta, open(out / f"{split}_meta.json", "w"))
+        if rgb is not None:
+            assert len(rgb) == len(y)
+            rgb_out[split] = rgb
         bg_frac = float((y == bg_id).mean())
         print(f"{split}: X={X.shape} bg fraction {bg_frac:.3f}")
+
+    if rgb_out:
+        np.savez_compressed(out / "rgb_dinov3.npz", **rgb_out)
+        print("wrote oracle rgb features", out / "rgb_dinov3.npz")
 
     json.dump(classes + [{"id": bg_id, "label": BG_LABEL}],
               open(out / "classes.json", "w"), indent=2)
