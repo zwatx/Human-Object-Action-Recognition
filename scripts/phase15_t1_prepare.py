@@ -187,11 +187,13 @@ def main():
             json.dump(meta, open(out / f"{split}_meta.json", "w"))
             print(f"{split}: X={X.shape} bg fraction {(y == bg_id).mean():.3f}")
 
-    json.dump(classes + [{"id": bg_id, "label": BG_LABEL}],
+    json.dump(classes + [{"id": bg_id, "label": BG_LABEL,
+                          **({"meta_num": -1} if not ikea else {})}],
               open(out / "classes.json", "w"), indent=2)
     for name in ("parents.json", "verb_groups.json"):
-        shutil.copy(src / name, out / name)
-    json.dump(vars(args), open(out / "t1_config.json", "w"), indent=2)
+        if (src / name).exists():
+            shutil.copy(src / name, out / name)
+    json.dump({k: v for k, v in vars(args).items()}, open(out / "t1_config.json", "w"), indent=2)
     print("wrote", out)
 
 
