@@ -194,10 +194,10 @@ def ikea_segment_clip(pose, seg):
 # Oracle RGB features (upper bound: crop timing from ground-truth segments)
 # ---------------------------------------------------------------------------
 
-def load_oracle_features(cfg, data_dir, split):
-    feats = np.load(cfg["rgb_features"])
+def load_oracle_features(feats_path, meta_dir, split):
+    feats = np.load(feats_path)
     part = "train" if split == "train_subset" else "val"
-    meta = json.load(open(Path(data_dir) / f"{part}_meta.json"))
+    meta = json.load(open(Path(meta_dir) / f"{part}_meta.json"))
     return feats[part], meta
 
 
@@ -614,6 +614,11 @@ def main():
     ap.add_argument("--rgb-oracle", action="store_true",
                     help="fusion runs: per-window RGB from cached GT-segment features "
                          "(oracle crop timing upper bound)")
+    ap.add_argument("--oracle-data", default=None,
+                    help="dir with the SEGMENT-level meta for oracle assignment "
+                         "(T1-fusion runs: the trimmed processed dir)")
+    ap.add_argument("--oracle-features", default=None,
+                    help="features npz for --rgb-oracle (default: run config's)")
     ap.add_argument("--segment-aligned", action="store_true",
                     help="G1 sanity: one window per GT segment with exact boundaries; "
                          "must recover ~trimmed accuracy")
@@ -684,9 +689,10 @@ def main():
         )
     feat_arr, feat_meta = (None, None)
     if args.rgb_oracle:
-        if not cfg.get("rgb_features"):
+        feats_path = args.oracle_features or cfg.get("rgb_features")
+        if not feats_path:
             raise SystemExit("--rgb-oracle requires a fusion run (rgb_features in config)")
-        feat_arr, feat_meta = load_oracle_features(cfg, data_dir, split)
+        feat_arr, feat_meta = load_oracle_features(feats_path, args.oracle_data or data_dir, split)
 
     stream_spec = cfg.get("skeleton_streams")
     if stream_spec:
