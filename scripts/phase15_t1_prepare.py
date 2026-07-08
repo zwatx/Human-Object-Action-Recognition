@@ -39,6 +39,13 @@ def window_label(gt, start, end, min_overlap):
     return None  # background
 
 
+def meta_row(rec, start, end, label, fps):
+    return {"file": rec, "row": -1, "subject": "", "expert": False,
+            "action": BG_LABEL if label is None else "",
+            "start_frame": int(start), "end_frame": int(end),
+            "duration": float((end - start + 1) / fps)}
+
+
 def build_split(database, scans, cache, label_to_id, window, stride, min_overlap, bg_id):
     X, y, meta = [], [], []
     for scan in scans:
@@ -54,12 +61,8 @@ def build_split(database, scans, cache, label_to_id, window, stride, min_overlap
             start = max(0, end - window + 1)
             label = window_label(gt, start, end, min_overlap)
             X.append(normalize_clip(sample_clip(pose, start, end, 64)))
-            cls = bg_id if label is None else label
-            y.append(cls)
-            meta.append({"file": scan, "row": -1, "subject": "", "expert": False,
-                         "action": BG_LABEL if label is None else "",
-                         "start_frame": start, "end_frame": end,
-                         "duration": float((end - start + 1) / 24.0)})
+            y.append(bg_id if label is None else label)
+            meta.append(meta_row(scan, start, end, label, 24.0))
     return np.stack(X).astype(np.float32), np.array(y, dtype=np.int64), meta
 
 
