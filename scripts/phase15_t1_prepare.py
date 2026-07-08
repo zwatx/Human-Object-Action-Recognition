@@ -93,18 +93,25 @@ def make_ikea_rgb_lookup(source_dir, rgb_source):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--dataset", choices=["ikea", "inhard"], default="ikea")
     ap.add_argument("--segments", default="data/ikea_asm/action_annotations/gt_segments.json")
-    ap.add_argument("--source", default="data/ikea_asm/processed")
+    ap.add_argument("--source", default=None,
+                    help="trimmed processed dir (default per dataset)")
     ap.add_argument("--cache", default="data/ikea_asm/pose_dev3")
-    ap.add_argument("--out", default="data/ikea_asm/processed_t1")
-    ap.add_argument("--window", type=int, default=72)
-    ap.add_argument("--stride", type=int, default=24)
+    ap.add_argument("--data-root", default="data/InHARD")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--window", type=int, default=None, help="default 72 ikea / 60 inhard")
+    ap.add_argument("--stride", type=int, default=None, help="default 24 ikea / 30 inhard")
     ap.add_argument("--min-overlap", type=float, default=0.5)
     ap.add_argument("--rgb-source", default=None,
-                    help="trimmed features npz -> oracle per-window rgb_dinov3.npz")
+                    help="IKEA only: trimmed features npz -> oracle per-window "
+                         "rgb_dinov3.npz for T1-fusion training")
     args = ap.parse_args()
 
-    src = Path(args.source)
+    ikea = args.dataset == "ikea"
+    src = Path(args.source or ("data/ikea_asm/processed" if ikea else "data/processed_xsubject"))
+    args.window = args.window or (72 if ikea else 60)
+    args.stride = args.stride or (24 if ikea else 30)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     classes = json.load(open(src / "classes.json"))
