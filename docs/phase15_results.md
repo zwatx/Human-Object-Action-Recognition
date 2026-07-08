@@ -177,9 +177,7 @@ Val at each config's train-selected tau (IKEA, skeleton-only unless noted):
   trade rare-class coverage for structure — usable only if a use case
   values F1@50 over class coverage.
 - T1's macro-F1 (.160) still trails oracle fusion (.184): rare classes are
-  where RGB helps. **Next registered candidate: T1-fusion** (train T1 with
-  per-window oracle features; honest version arrives with Stage B), plus
-  the InHARD T1 twin (needs BVH window sampling in the prep script).
+  where RGB helps → T1-fusion, below.
 
 ## Review (gpt-5.5 codex, read-only)
 
