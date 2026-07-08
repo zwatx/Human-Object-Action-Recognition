@@ -80,12 +80,15 @@ voting (72+128 on IKEA) is the registered next inference-side candidate.
 
 ## Final adopted streaming configs (seed-0, end of pass)
 
+Honest track (skeleton-only, deployable as-is, no oracle):
+
 - **IKEA: T1 background-class skeleton-S3 model, W=72, tau=0 — frame acc
-  56.4, macro-F1 0.160, F1@50 0.189, bg FP 0.56** (honest, deployable,
-  skeleton-only; median onset 2.1 s).
+  56.4, macro-F1 0.160, F1@50 0.189, bg FP 0.56** (median onset 2.1 s).
+
+Oracle-RGB track (upper bound until Stage B provides live crops):
+
 - **InHARD: promoted fusion model, W=60, tau=0.7 — frame acc 43.9,
-  macro-F1 0.263, F1@50 0.153** (oracle-RGB; honest version needs Stage B
-  or an InHARD T1).
+  macro-F1 0.263, F1@50 0.153**.
 
 ## Decisions
 
