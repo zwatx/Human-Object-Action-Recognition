@@ -46,7 +46,7 @@ def meta_row(rec, start, end, label, fps):
             "duration": float((end - start + 1) / fps)}
 
 
-def build_split(database, scans, cache, label_to_id, window, stride, min_overlap, bg_id):
+def build_ikea_split(database, scans, cache, label_to_id, args, bg_id):
     X, y, meta = [], [], []
     for scan in scans:
         pose_p = ikea_pose_path(cache, scan)
@@ -57,9 +57,10 @@ def build_split(database, scans, cache, label_to_id, window, stride, min_overlap
         if len(pose) == 0:
             continue
         gt, _ = ikea_timeline(database[scan]["annotation"], len(pose), label_to_id)
-        for end in range(stride, len(pose), stride):
-            start = max(0, end - window + 1)
-            label = window_label(gt, start, end, min_overlap)
+        ends = np.arange(args.stride, len(pose), args.stride)
+        for end in ends:
+            start = max(0, end - args.window + 1)
+            label = window_label(gt, start, end, args.min_overlap)
             X.append(normalize_clip(sample_clip(pose, start, end, 64)))
             y.append(bg_id if label is None else label)
             meta.append(meta_row(scan, start, end, label, 24.0))
@@ -87,9 +88,8 @@ def main():
 
     for split, subset in (("train", "training"), ("val", "testing")):
         scans = sorted(k for k, v in database.items() if v["subset"] == subset)
-        X, y, meta = build_split(
-            database, scans, args.cache, label_to_id,
-            args.window, args.stride, args.min_overlap, bg_id,
+        X, y, meta = build_ikea_split(
+            database, scans, args.cache, label_to_id, args, bg_id,
         )
         np.savez_compressed(out / f"{split}.npz", X=X, y=y)
         json.dump(meta, open(out / f"{split}_meta.json", "w"))
