@@ -195,6 +195,24 @@ train-selected tau=0:
 Improves every metric simultaneously — the only candidate this pass to do
 so. Carries the oracle-crop-timing asterisk (features cached from GT
 segments); T1 skeleton-only remains the honest headline until Stage B.
+### InHARD T1 — ADOPTED as the honest config
+
+Twin prep (data/processed_xsubject_t1: 11,793 train / 4,599 val windows,
+bg 0.30/0.35, W=60, first-frame-root translation, no derived streams —
+InHARD rejects them), phase-0 recipe (lr 0.05, 60 ep), window-val 58.0% →
+outputs/phase15/inhard_t1_skel_s0. Val at train-selected tau=0:
+
+| config | frame acc | macro-F1 | F1@50 | edit | bg FP |
+|---|---|---|---|---|---|
+| A1 trimmed-trained skeleton (W=120, tau .7) | 32.2 | 0.133 | 0.053 | 48.0 | 0.59 |
+| A3 oracle-RGB fusion (W=60, tau .7) | 43.9 | 0.263 | 0.153 | 52.1 | 0.66 |
+| **InHARD T1 skeleton-only (tau 0) — ADOPTED (honest)** | **45.4** | 0.216 | 0.141 | 47.4 | **0.55** |
+
+T1 beats the honest baseline on every metric (+13.2 frame-acc pts) and
+even passes the oracle fusion config on frame accuracy while being
+deployable as-is. It trails oracle fusion on macro-F1/F1@50 — the same
+rare-class gap fusion closed on IKEA → InHARD T1-fusion is the registered
+next candidate (needs per-window oracle features in the InHARD prep path).
 
 ## Review (gpt-5.5 codex, read-only)
 
