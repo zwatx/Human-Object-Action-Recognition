@@ -1,13 +1,21 @@
-"""Phase 15 T1: window-sampled IKEA training data with a background class.
+"""Phase 15 T1: window-sampled streaming training data with a background class.
 
-Builds sliding-window clips (same window/resample contract as the streaming
-harness) from full train scans; a window is labeled with the action class
-covering >= --min-overlap of its span, else background (new last class).
-Streaming-variant training data only — the trimmed datasets are untouched.
+Builds sliding-window clips (same window contract as the streaming harness)
+from full recordings; a window is labeled with the action class covering
+>= --min-overlap of its span, else background (new last class). Streaming-
+variant training data only — the trimmed datasets are untouched.
+
+IKEA (default): pose-cache windows, W=72 resampled to 64, 24 fps.
+  Optional --rgb-source adds oracle per-window features (max-overlap GT
+  segment feature from the trimmed cache, else most recent past, else
+  zeros) for T1-fusion training.
+InHARD (--dataset inhard): BVH 30 Hz windows, W=60 raw frames, first-frame
+  root translation — exactly what the streaming harness feeds at eval.
 
 Usage:
-  PYTHONPATH=src python scripts/phase15_t1_prepare.py \
-      --out data/ikea_asm/processed_t1
+  PYTHONPATH=src python scripts/phase15_t1_prepare.py --out data/ikea_asm/processed_t1
+  PYTHONPATH=src python scripts/phase15_t1_prepare.py --dataset inhard \
+      --out data/processed_xsubject_t1
 """
 
 import argparse
