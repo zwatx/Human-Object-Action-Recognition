@@ -179,6 +179,23 @@ Val at each config's train-selected tau (IKEA, skeleton-only unless noted):
 - T1's macro-F1 (.160) still trails oracle fusion (.184): rare classes are
   where RGB helps → T1-fusion, below.
 
+### T1-fusion (IKEA) — ADOPTED as the oracle-RGB config
+
+Same T1 windows + oracle per-window DINOv3 features at TRAINING time too
+(scripts/phase15_t1_prepare.py --rgb-source; assignment mirrors the eval
+oracle: max-overlap GT segment, else most recent past, else zeros), cand.7
+recipe + S3, window-val 71.8% → outputs/phase15/ikea_t1_fusion_s0. Val at
+train-selected tau=0:
+
+| config | frame acc | macro-F1 | F1@50 | edit | bg FP |
+|---|---|---|---|---|---|
+| T1 skeleton-only (tau 0) | 56.4 | 0.160 | 0.189 | 40.7 | 0.56 |
+| **T1-fusion oracle-RGB (tau 0) — ADOPTED** | **61.2** | **0.221** | **0.265** | **56.3** | 0.54 |
+
+Improves every metric simultaneously — the only candidate this pass to do
+so. Carries the oracle-crop-timing asterisk (features cached from GT
+segments); T1 skeleton-only remains the honest headline until Stage B.
+
 ## Review (gpt-5.5 codex, read-only)
 
 Four findings, all addressed and all runs regenerated:
