@@ -149,28 +149,43 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     classes = json.load(open(src / "classes.json"))
-    label_to_id = {c["label"]: int(c["id"]) for c in classes}
     bg_id = len(classes)
-    database = json.load(open(args.segments))["database"]
-    rgb_lookup = make_ikea_rgb_lookup(src, args.rgb_source) if args.rgb_source else None
+
     rgb_out = {}
-
-    for split, subset in (("train", "training"), ("val", "testing")):
-        scans = sorted(k for k, v in database.items() if v["subset"] == subset)
-        X, y, meta, rgb = build_ikea_split(
-            database, scans, args.cache, label_to_id, args, bg_id, rgb_lookup,
-        )
-        np.savez_compressed(out / f"{split}.npz", X=X, y=y)
-        json.dump(meta, open(out / f"{split}_meta.json", "w"))
-        if rgb is not None:
-            assert len(rgb) == len(y)
-            rgb_out[split] = rgb
-        bg_frac = float((y == bg_id).mean())
-        print(f"{split}: X={X.shape} bg fraction {bg_frac:.3f}")
-
-    if rgb_out:
-        np.savez_compressed(out / "rgb_dinov3.npz", **rgb_out)
-        print("wrote oracle rgb features", out / "rgb_dinov3.npz")
+    if ikea:
+        label_to_id = {c["label"]: int(c["id"]) for c in classes}
+        database = json.load(open(args.segments))["database"]
+        rgb_lookup = make_ikea_rgb_lookup(src, args.rgb_source) if args.rgb_source else None
+        for split, subset in (("train", "training"), ("val", "testing")):
+            scans = sorted(k for k, v in database.items() if v["subset"] == subset)
+            X, y, meta, rgb = build_ikea_split(
+                database, scans, args.cache, label_to_id, args, bg_id, rgb_lookup)
+            np.savez_compressed(out / f"{split}.npz", X=X, y=y)
+            json.dump(meta, open(out / f"{split}_meta.json", "w"))
+            if rgb is not None:
+                assert len(rgb) == len(y)
+                rgb_out[split] = rgb
+            print(f"{split}: X={X.shape} bg fraction {(y == bg_id).mean():.3f}")
+        if rgb_out:
+            np.savez_compressed(out / "rgb_dinov3.npz", **rgb_out)
+            print("wrote oracle rgb features", out / "rgb_dinov3.npz")
+    else:
+        if args.rgb_source:
+            raise SystemExit("--rgb-source is IKEA-only")
+        class_map = {int(c["meta_num"]): int(c["id"]) for c in classes}
+        parents = json.load(open(src / "parents.json"))
+        df = pd.read_csv(next(Path(args.data_root).glob("**/InHARD.csv")))
+        all_recs = S_TRAIN + S_VAL
+        splits = {
+            "train": [r for r in all_recs if r[:3] not in XSUBJECT_VAL],
+            "val": [r for r in all_recs if r[:3] in XSUBJECT_VAL],
+        }
+        for split, recs in splits.items():
+            X, y, meta, _ = build_inhard_split(
+                df, recs, parents["keep_indices"], class_map, args, bg_id)
+            np.savez_compressed(out / f"{split}.npz", X=X, y=y)
+            json.dump(meta, open(out / f"{split}_meta.json", "w"))
+            print(f"{split}: X={X.shape} bg fraction {(y == bg_id).mean():.3f}")
 
     json.dump(classes + [{"id": bg_id, "label": BG_LABEL}],
               open(out / "classes.json", "w"), indent=2)
