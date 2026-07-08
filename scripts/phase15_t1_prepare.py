@@ -26,7 +26,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from har import bvh
 from har.ikea_prepare import normalize_clip, sample_clip
 from har.prepare_data import S_TRAIN, S_VAL, XSUBJECT_VAL
 from har.stream_eval import (
