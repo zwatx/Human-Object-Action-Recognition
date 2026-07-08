@@ -24,9 +24,18 @@ import shutil
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
+from har import bvh
 from har.ikea_prepare import normalize_clip, sample_clip
-from har.stream_eval import ikea_pose_path, ikea_timeline, oracle_window_features
+from har.prepare_data import S_TRAIN, S_VAL, XSUBJECT_VAL
+from har.stream_eval import (
+    ikea_pose_path,
+    ikea_timeline,
+    inhard_timeline,
+    load_recording_positions,
+    oracle_window_features,
+)
 
 BG_LABEL = "background"
 
@@ -69,6 +78,31 @@ def build_ikea_split(database, scans, cache, label_to_id, args, bg_id, rgb_looku
             feats.append(oracle_window_features(spans, feat_arr, ends, args.window))
     rgb = np.concatenate(feats) if feats else None
     return np.stack(X).astype(np.float32), np.array(y, dtype=np.int64), meta, rgb
+
+
+def build_inhard_split(df, recs, keep_indices, class_map, args, bg_id):
+    X, y, meta = [], [], []
+    for rec in recs:
+        bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
+        if bvh_path is None:
+            print(f"  {rec}: BVH not found, skipping")
+            continue
+        pos, _, step = load_recording_positions(bvh_path, keep_indices)
+        if len(pos) == 0:
+            continue
+        gt, _ = inhard_timeline(df[df["File"] == rec], len(pos), step, class_map)
+        for end in range(args.stride, len(pos), args.stride):
+            start = max(0, end - args.window + 1)
+            clip = pos[start : end + 1].copy()
+            if start == 0 and len(clip) < args.window:  # recording head: pad like harness
+                clip = np.concatenate([np.repeat(clip[:1], args.window - len(clip), 0), clip])
+            clip -= clip[0:1, 0:1, :]
+            label = window_label(gt, start, end, args.min_overlap)
+            X.append(clip.transpose(2, 0, 1))
+            y.append(bg_id if label is None else label)
+            meta.append(meta_row(rec, start, end, label, 30.0))
+        print(f"  {rec}: done")
+    return np.stack(X).astype(np.float32), np.array(y, dtype=np.int64), meta, None
 
 
 def make_ikea_rgb_lookup(source_dir, rgb_source):
