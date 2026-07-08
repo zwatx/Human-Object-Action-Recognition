@@ -82,8 +82,10 @@ voting (72+128 on IKEA) is the registered next inference-side candidate.
 
 Honest track (skeleton-only, deployable as-is, no oracle):
 
-- **IKEA: T1 background-class skeleton-S3 model, W=72, tau=0 — frame acc
-  56.4, macro-F1 0.160, F1@50 0.189, bg FP 0.56** (median onset 2.1 s).
+- **IKEA: T1 W=72 tau=0 — frame acc 56.4, macro-F1 0.160, F1@50 0.189**
+  (was 21.9 with the trimmed-trained model; median onset 2.1 s).
+- **InHARD: T1 W=60 tau=0 — frame acc 45.4, macro-F1 0.216, F1@50 0.141**
+  (was 32.2; median onset 1.5 s).
 
 Oracle-RGB track (upper bound until Stage B provides live crops):
 
