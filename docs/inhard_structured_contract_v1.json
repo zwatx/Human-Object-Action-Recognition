@@ -3698,3 +3698,103 @@
         "scored": false,
         "support": "derived",
         "value": "bolt_b835"
+      },
+      "operation_id": "OP070",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Bolt B835"
+        }
+      ],
+      "source_label": "[OP070] Catch Bolt B835",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 4,
+          "label": "Picking in front",
+          "meta_num": 6,
+          "rows": 28
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "disk_di2t"
+      },
+      "operation_id": "OP070",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Disk DI2T"
+        }
+      ],
+      "source_label": "[OP070] Catch Disk DI2T",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 5,
+          "label": "Picking left",
+          "meta_num": 7,
+          "rows": 29
+        },
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 2
+        }
+      ],
+      "meta_mapping": "ambiguous",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "nut_ecr8"
+      },
+      "operation_id": "OP070",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Nut ECR8"
+        }
+      ],
+      "source_label": "[OP070] Catch Nut ECR8",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
