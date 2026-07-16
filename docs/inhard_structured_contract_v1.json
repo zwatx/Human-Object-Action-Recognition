@@ -1698,3 +1698,103 @@
     },
     {
       "meta_annotations": [
+        {
+          "id": 9,
+          "label": "Put down component",
+          "meta_num": 11,
+          "rows": 92
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "component"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "component"
+        }
+      ],
+      "source_label": "[OP030] Put down component",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "put_down"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 3,
+          "label": "Put down screwdriver",
+          "meta_num": 5,
+          "rows": 61
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "screwdriver"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "screwdriver"
+        }
+      ],
+      "source_label": "[OP030] Put down screwdriver",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "put_down"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 3,
+          "label": "Put down screwdriver",
+          "meta_num": 5,
+          "rows": 2
+        },
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 69
+        }
+      ],
+      "meta_mapping": "ambiguous",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
