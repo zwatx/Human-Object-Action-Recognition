@@ -279,3 +279,107 @@ def figure_02_stgcn() -> None:
     ax.text(0.65, 0.22, "T = temporal", fontsize=13, fontweight="bold", color=PURPLE)
     ax.text(0.755, 0.22, "movement over time", fontsize=11, color=MUTED)
     save(fig, "02_stgcn_backbone")
+
+
+def figure_03_s3() -> None:
+    fig, ax = canvas(
+        "S3 gives one ST-GCN three views of motion",
+        "Joint, bone, and velocity channels are stacked before the model—not run as three models.",
+    )
+    draw_skeleton(ax, 0.15, 0.51, 0.9, color=BLUE, reach=0.3)
+    ax.text(0.15, 0.25, "one skeleton clip", ha="center", fontsize=12, fontweight="bold")
+
+    centers = [(0.34, 0.69), (0.34, 0.49), (0.34, 0.29)]
+    labels = [("JOINTS", "where each joint is"), ("BONES", "directions between joints"),
+              ("VELOCITY", "how joints move")]
+    colors = [(BLUE, BLUE_PALE), (PURPLE, PURPLE_PALE), (ORANGE, ORANGE_PALE)]
+    for (cx, cy), (title, sub), (edge, fill) in zip(centers, labels, colors):
+        arrow(ax, (0.22, 0.51), (cx - 0.095, cy), color=edge, rad=(cy - 0.49) * -0.6)
+        node(ax, cx, cy, 0.19, 0.135, title, sub, fill=fill, edge=edge, title_size=14, subtitle_size=9)
+    for px, py in [(0.31, 0.70), (0.34, 0.70), (0.37, 0.70)]:
+        ax.add_patch(Circle((px, py + 0.025), 0.007, facecolor=BLUE, edgecolor="none"))
+    ax.plot([0.31, 0.34, 0.37], [0.515, 0.555, 0.515], color=PURPLE, lw=2)
+    arrow(ax, (0.30, 0.27), (0.38, 0.32), color=ORANGE, lw=1.8)
+
+    for _, cy in centers:
+        arrow(ax, (0.44, cy), (0.56, 0.49), color=INK, rad=(cy - 0.49) * 0.45)
+    node(ax, 0.64, 0.49, 0.16, 0.17, "STACK\nCHANNELS", fill=YELLOW_PALE, edge=YELLOW, title_size=14)
+    arrow(ax, (0.73, 0.49), (0.79, 0.49), color=INK)
+    node(ax, 0.83, 0.49, 0.13, 0.17, "ONE\nST-GCN", fill=BLUE_PALE, edge=BLUE, title_size=14)
+    arrow(ax, (0.90, 0.49), (0.93, 0.49), color=GREEN)
+    ax.text(0.97, 0.49, "richer\nmotion", ha="right", va="center", fontsize=12,
+            fontweight="bold", color=GREEN)
+
+    ax.text(0.64, 0.16, "IKEA: 74.6%  to  79.0%", ha="center", fontsize=15, fontweight="bold", color=GREEN)
+    ax.text(0.64, 0.115, "S3 helped the noisier IKEA pose stream; it did not improve InHARD mocap.",
+            ha="center", fontsize=11.5, color=MUTED)
+    save(fig, "03_s3_three_motion_views")
+
+
+def figure_04_dinov2() -> None:
+    fig, ax = canvas(
+        "DINOv2 looks near the hands to answer “which part?”",
+        "The visual model stays frozen; only a small projection is trained with the action model.",
+    )
+    ax.text(0.09, 0.65, "video", fontsize=12, fontweight="bold", color=ORANGE)
+    draw_crop_strip(ax, 0.09, 0.48, 1.25)
+    ax.text(0.19, 0.43, "8 crops across the action", ha="center", fontsize=11, color=MUTED)
+    ax.text(0.36, 0.53, "×8", ha="center", va="center", fontsize=12, fontweight="bold", color=ORANGE)
+    arrow(ax, (0.31, 0.53), (0.40, 0.53), color=ORANGE)
+
+    node(ax, 0.50, 0.53, 0.19, 0.23, "DINOv2", "pretrained visual model", fill=ORANGE_PALE,
+         edge=ORANGE, dashed=True, title_size=20)
+    ax.text(0.50, 0.62, "FROZEN", ha="center", fontsize=10, fontweight="bold", color=ORANGE)
+    arrow(ax, (0.60, 0.53), (0.68, 0.53), color=ORANGE)
+    bubble(ax, 0.75, 0.53, 0.12, 0.14, "AVERAGE\nTHE 8", fill=YELLOW_PALE, edge=YELLOW, size=11)
+    arrow(ax, (0.81, 0.53), (0.87, 0.53), color=GREEN)
+    bubble(ax, 0.92, 0.53, 0.14, 0.18, "OBJECT\nFEATURE", fill=GREEN_PALE, edge=GREEN, size=13)
+    ax.text(0.92, 0.37, "SHELF", ha="center", fontsize=17, fontweight="bold", color=GREEN)
+
+    ax.text(0.50, 0.19, "no object detector", ha="center", fontsize=13, fontweight="bold")
+    ax.text(0.50, 0.145, "no box or mask labels   •   no DINOv2 fine-tuning", ha="center",
+            fontsize=11.5, color=MUTED)
+    save(fig, "04_dinov2_hand_crops")
+
+
+def figure_05_complete_model() -> None:
+    fig, ax = canvas(
+        "The paper model combines motion and appearance",
+        "The branches merge features, then the classifier uses that same fused feature.",
+    )
+    node(ax, 0.075, 0.51, 0.11, 0.17, "ONE ACTION\nCLIP", fill=YELLOW_PALE, edge=YELLOW, title_size=12)
+
+    arrow(ax, (0.13, 0.55), (0.19, 0.69), color=BLUE, rad=-0.1)
+    ax.text(0.20, 0.75, "SKELETON", fontsize=10, fontweight="bold", color=BLUE)
+    node(ax, 0.25, 0.67, 0.13, 0.12, "JOINT\nSEQUENCE", fill=BLUE_PALE,
+         edge=BLUE, title_size=11.5)
+    arrow(ax, (0.32, 0.67), (0.36, 0.67), color=BLUE)
+    node(ax, 0.41, 0.67, 0.09, 0.12, "ST-GCN", fill=BLUE_PALE, edge=BLUE, title_size=12)
+    arrow(ax, (0.46, 0.67), (0.52, 0.67), color=BLUE)
+    bubble(ax, 0.58, 0.67, 0.12, 0.15, "MOTION\nFEATURE", fill=BLUE_PALE, edge=BLUE, size=10.5)
+
+    arrow(ax, (0.13, 0.47), (0.19, 0.33), color=ORANGE, rad=0.1)
+    ax.text(0.20, 0.24, "VIDEO", fontsize=10, fontweight="bold", color=ORANGE)
+    node(ax, 0.25, 0.35, 0.13, 0.12, "HAND CROPS", fill=ORANGE_PALE, edge=ORANGE, title_size=11)
+    arrow(ax, (0.32, 0.35), (0.36, 0.35), color=ORANGE)
+    node(ax, 0.41, 0.35, 0.09, 0.12, "DINOv2", "frozen", fill=ORANGE_PALE, edge=ORANGE,
+         dashed=True, title_size=12, subtitle_size=8)
+    arrow(ax, (0.46, 0.35), (0.52, 0.35), color=ORANGE)
+    bubble(ax, 0.58, 0.35, 0.12, 0.15, "OBJECT\nFEATURE", fill=ORANGE_PALE, edge=ORANGE, size=10.5)
+
+    arrow(ax, (0.64, 0.64), (0.66, 0.53), color=BLUE, rad=0.08)
+    arrow(ax, (0.64, 0.38), (0.66, 0.49), color=ORANGE, rad=-0.08)
+    merge = Polygon([(0.71, 0.60), (0.77, 0.51), (0.71, 0.42), (0.65, 0.51)],
+                    closed=True, facecolor=GREEN_PALE, edgecolor=GREEN, lw=2.4)
+    ax.add_patch(sketched(merge))
+    ax.text(0.71, 0.51, "MERGE\nFEATURES", ha="center", va="center", fontsize=10, fontweight="bold")
+    arrow(ax, (0.77, 0.51), (0.775, 0.51), color=GREEN)
+    node(ax, 0.835, 0.51, 0.12, 0.20, "VERB-PROTECTED\nCLASSIFIER",
+         "same fused feature", fill=GREEN_PALE, edge=GREEN, title_size=9.5, subtitle_size=7.8)
+    arrow(ax, (0.895, 0.51), (0.90, 0.51), color=GREEN)
+    node(ax, 0.945, 0.51, 0.08, 0.17, "PICK UP\nSHELF", fill=GREEN_PALE,
+         edge=GREEN, title_size=10.5)
+
+    ax.text(0.835, 0.31, "motion family  +  object within it", ha="center", fontsize=10,
+            fontweight="bold", color=GREEN)
+    save(fig, "05_complete_feature_fusion")
