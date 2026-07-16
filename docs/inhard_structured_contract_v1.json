@@ -2198,3 +2198,103 @@
         }
       ],
       "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
+      },
+      "operation_id": "OP040",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "BRIT1 and BRIT2 on FIXL"
+        }
+      ],
+      "source_label": "[OP040] Place BRIT1 and BRIT2 on FIXL",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "place"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 28
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
+      },
+      "operation_id": "OP040",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "FIXA2 on P360-2"
+        }
+      ],
+      "source_label": "[OP040] Place FIXA2 on P360-2",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "place"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 32
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
+      },
+      "operation_id": "OP040",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "FIXL on P360-2"
+        }
+      ],
+      "source_label": "[OP040] Place FIXL on P360-2",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
