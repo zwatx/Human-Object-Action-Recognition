@@ -498,3 +498,103 @@
         {
           "support": "direct",
           "text": "measuring rod"
+        }
+      ],
+      "source_label": "[OP010] Take measuring rod",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "take"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 2,
+          "label": "Take screwdriver",
+          "meta_num": 4,
+          "rows": 43
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "screwdriver"
+      },
+      "operation_id": "OP010",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "screwdriver"
+        }
+      ],
+      "source_label": "[OP010] Take screwdriver",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "take"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 1,
+          "label": "Turn sheets",
+          "meta_num": 3,
+          "rows": 14
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "sheets"
+      },
+      "operation_id": "OP010",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "sheets"
+        }
+      ],
+      "source_label": "[OP010] Turn sheets",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "turn"
+      }
+    },
+    {
+      "meta_annotations": [
