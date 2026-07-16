@@ -1,0 +1,41 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from har.evidence import EvidenceError
+from validate_repository import validate_experiment_index, validate_phase21_manifest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class RepositoryValidationTest(unittest.TestCase):
+    def setUp(self):
+        self.index = json.loads((ROOT / "docs/experiment_index.json").read_text())
+        self.phase21 = json.loads((ROOT / "docs/phase21_results_manifest.json").read_text())
+
+    def test_repository_experiment_index_is_portable(self):
+        result = validate_experiment_index(ROOT, self.index)
+        self.assertEqual(result["experiments"], 4)
+        self.assertGreaterEqual(result["portable_files"], 7)
+
+    def test_index_path_escape_is_rejected(self):
+        changed = copy.deepcopy(self.index)
+        changed["experiments"][0]["inputs"][0] = "../outside.json"
+        with self.assertRaisesRegex(EvidenceError, "escapes repository root"):
+            validate_experiment_index(ROOT, changed)
+
+    def test_phase21_negative_decision_recomputes_gate_counts(self):
+        result = validate_phase21_manifest(self.phase21)
+        self.assertGreater(result["failed"], 0)
+
+    def test_phase21_gate_count_drift_is_rejected(self):
+        changed = copy.deepcopy(self.phase21)
+        changed["gate_checks"]["passed"] += 1
+        with self.assertRaisesRegex(EvidenceError, "counts drifted"):
+            validate_phase21_manifest(changed)
+
+
+if __name__ == "__main__":
+    unittest.main()

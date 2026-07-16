@@ -14,12 +14,13 @@ the frozen subject-disjoint selection split:
 |---:|---:|---:|---:|
 | 0.6197 | 0.4332 | 65.219 | 0.4912 |
 
-Phase 16 is the only registered experiment still in flight: its exact seed-2
-continuation is checkpointed and must finish before any replacement reference is
-claimed. The later temporal-pooling, temporal-RGB, long-tail, CTR-GCN, BlockGC,
-MAMP, subject-adversarial, and localized-RGB branches all completed their registered
-development gates without earning promotion. Protected-final subjects remain
-unopened.
+Phase 16 completed all three seeds and passed every registered temporal promotion
+row. Its preselected age-boundary refinement is the historical xsubject streaming
+reference at 0.3601 F1@50, 0.3398 macro-F1, and 53.55 edit across three seeds. The
+later temporal-pooling, temporal-RGB, long-tail, CTR-GCN, BlockGC, MAMP,
+subject-adversarial, and localized-RGB branches all completed their development
+gates without earning promotion. New experiments use the protected subject roles;
+the Phase 16 result remains explicitly identified as a frozen historical contract.
 
 ## Dataset
 
@@ -61,7 +62,7 @@ their named `check_phase*_gate.py` scripts.
 |---|---|---|
 | Trimmed paper results | frozen | `docs/paper/results_manifest.json` |
 | Phase 15 streaming baseline and background training | complete | `docs/phase15_results.md` |
-| Phase 16 causal temporal segmentation | active; seed 2 incomplete | `docs/phase16_results.md` |
+| Phase 16 causal temporal segmentation | complete; temporal family promoted | `docs/phase16_results_manifest.json` |
 | Accuracy-recovery architecture campaign | complete negative result | `.plans/2026-07-14_har_accuracy_recovery_final_closeout_review.html` |
 | Phase 21 localized RGB | complete negative result | `docs/phase21_results_manifest.json` |
 | Current implementation roadmap | active | `.plans/2026-07-15_har_pipeline_consolidation_and_next_evidence_gate.html` |
@@ -76,8 +77,8 @@ python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 PYTHONPATH=src:scripts .venv/bin/python -m unittest discover \
   -s tests -p 'test_*.py' -v
-PYTHONPATH=src:scripts .venv/bin/python scripts/check_paper_results.py
-PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase15_gate.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/validate_repository.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/smoke_pipeline.py
 ```
 
 Datasets, checkpoints, feature arrays, and video archives are intentionally not
@@ -85,6 +86,14 @@ bundled. Repository-portable manifests contain compact metrics, provenance, and
 hashes needed to reproduce published decisions. Large local artifacts remain under
 ignored `data/` and `outputs/` paths unless a compact report is deliberately
 force-added to a manifest-backed evidence package.
+
+`docs/experiment_index.json` is the compact pipeline index. It records each active
+or completed experiment's status, commands, inputs, outputs, reference metrics,
+portable evidence, and gate decision. `scripts/validate_repository.py` checks that
+index, recomputes the Phase 16 and Phase 21 manifest decisions, validates every
+paper result mapping, and reproduces the compact Phase 15 gate from tracked files.
+The synthetic smoke exercises the real prepare, train, evaluate, environment,
+one-shot claim, receipt, path-confinement, and hash-validation contracts on CPU.
 
 ### Baseline modeling choices
 - **21 major body joints** selected from the 59-joint BVH (finger joints dropped for the

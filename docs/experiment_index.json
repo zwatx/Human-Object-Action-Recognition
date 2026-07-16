@@ -1,0 +1,121 @@
+{
+  "artifact_version": 1,
+  "experiments": [
+    {
+      "id": "phase15_streaming_background",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase15_gate.py"
+      ],
+      "inputs": [
+        "outputs/phase15/s0_inhard_t1_s15_s0/stream_report.json",
+        "outputs/phase15/s0_inhard_t1_s15_s1/stream_report.json",
+        "outputs/phase15/s0_inhard_t1_s15_s2/stream_report.json",
+        "outputs/phase15/s1_inhard_t1_s15_live_fusion_s0/stream_report.json",
+        "outputs/phase15/s1_inhard_t1_s15_live_fusion_s1/stream_report.json",
+        "outputs/phase15/s1_inhard_t1_s15_live_fusion_s2/stream_report.json",
+        "outputs/phase15/t1_inhard_base/stream_report.json",
+        "outputs/phase15/t1_inhard_base_s1/stream_report.json",
+        "outputs/phase15/t1_inhard_base_s2/stream_report.json"
+      ],
+      "outputs": [
+        "docs/phase15_results.md"
+      ],
+      "portable_evidence": [
+        "docs/phase15_results.md",
+        "outputs/phase15/t1_inhard_base/stream_report.json"
+      ],
+      "reference_metrics": {
+        "t1_frame_accuracy": 0.4570401695414368,
+        "t1_frame_macro_f1": 0.22656681928677233,
+        "t1_f1_50": 0.13581735788584967
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "retain_phase15_t1"
+      }
+    },
+    {
+      "id": "phase16_causal_temporal_segmentation",
+      "status": "complete_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase16_manifest.py",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase16_gate.py --seeds 0 1 2"
+      ],
+      "inputs": [
+        "data/processed_xsubject_phase16",
+        "outputs/phase16/endpoint_s{seed}/best.pt"
+      ],
+      "outputs": [
+        "outputs/phase16/temporal_stream_s{seed}/stream_predictions.npz",
+        "outputs/ssnet/stream_s{seed}_gated_fusion/stream_report.json"
+      ],
+      "portable_evidence": [
+        "docs/phase16_results.md",
+        "docs/phase16_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "age_boundary_f1_50": 0.3601313649351161,
+        "age_boundary_frame_macro_f1": 0.3398064637967735,
+        "age_boundary_edit_score": 53.55179765550249,
+        "age_boundary_latency_sec_median": 0.9111111111111111
+      },
+      "gate": {
+        "status": "passed",
+        "decision": "promote_temporal_family_retain_age_boundary_reference"
+      }
+    },
+    {
+      "id": "phase21_isolated_local_rgb",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase21_local_rgb_gate.py --run-root outputs/phase21/n3/runs --evaluation-root outputs/phase21/n3/evaluations --out outputs/phase21/n3_gate.json"
+      ],
+      "inputs": [
+        "data/phase21_local_rgb",
+        "data/phase16_embeddings_development"
+      ],
+      "outputs": [
+        "outputs/phase21/n3_gate.json"
+      ],
+      "portable_evidence": [
+        "docs/phase21_results.md",
+        "docs/phase21_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "ordered_grid_position_f1_50": 0.2248966087675765,
+        "ordered_cls_f1_50": 0.2585647266145933,
+        "history_shuffle_f1_50": 0.20068365401758165
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "stop_rgb_branch_no_fusion"
+      }
+    },
+    {
+      "id": "phase22_adaptive_cadence",
+      "status": "planned",
+      "commands": [
+        "pending R3 implementation"
+      ],
+      "inputs": [
+        "docs/phase16_results_manifest.json"
+      ],
+      "outputs": [
+        "docs/phase22_results_manifest.json"
+      ],
+      "portable_evidence": [
+        ".plans/2026-07-15_har_pipeline_consolidation_and_next_evidence_gate.html"
+      ],
+      "reference_metrics": {
+        "stride15_f1_50": 0.3464,
+        "stride15_short_recall": 0.051,
+        "stride15_latency_sec_median": 0.93
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "pending"
+      }
+    }
+  ]
+}

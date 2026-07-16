@@ -7,15 +7,14 @@ inputs recorded in the output JSON.
 
 from __future__ import annotations
 
-import hashlib
 import json
-import os
 from pathlib import Path
 from typing import Any, Iterable
 
 import numpy as np
 
 from .causal_seg import boundary_aware_decode, endpoint_targets, window_context_buckets
+from .evidence import atomic_write_json, sha256_file
 from .stream_eval import (
     aggregate_frame_metrics,
     edit_score,
@@ -32,27 +31,6 @@ WINDOW_BUCKETS = (
     "background_plus_action",
     "multiple_action",
 )
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def atomic_write_json(path: Path, value: dict[str, Any]) -> None:
-    """Write JSON beside its destination and replace it atomically."""
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    try:
-        temporary.write_text(json.dumps(value, indent=2) + "\n")
-        os.replace(temporary, path)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
 
 
 def _f1(counts: Iterable[int]) -> float:
