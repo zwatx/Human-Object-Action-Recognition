@@ -298,3 +298,103 @@
         {
           "support": "ambiguous",
           "text": "LARD on Profile P360-1"
+        }
+      ],
+      "source_label": "[OP010] Place LARD on Profile P360-1",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "place"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 9,
+          "label": "Put down component",
+          "meta_num": 11,
+          "rows": 29
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "component"
+      },
+      "operation_id": "OP010",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "component"
+        }
+      ],
+      "source_label": "[OP010] Put down component",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "put_down"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 7,
+          "label": "Put down measuring rod",
+          "meta_num": 9,
+          "rows": 27
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "measuring_rod"
+      },
+      "operation_id": "OP010",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "measuring rod"
+        }
+      ],
+      "source_label": "[OP010] Put down measuring rod",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "put_down"
+      }
+    },
+    {
+      "meta_annotations": [
