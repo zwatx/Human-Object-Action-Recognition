@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from check_phase16_manifest import validate_manifest as validate_phase16_manifest
+from check_phase23_gate import validate_manifest as validate_phase23_manifest
 from har.evidence import EvidenceError, confined_path
 
 
@@ -156,11 +157,13 @@ def main() -> None:
     phase16 = json.loads((root / "docs/phase16_results_manifest.json").read_text())
     phase21 = json.loads((root / "docs/phase21_results_manifest.json").read_text())
     phase22 = json.loads((root / "docs/phase22_results_manifest.json").read_text())
+    phase23 = json.loads((root / "docs/phase23_results_manifest.json").read_text())
     result = {
         "experiment_index": validate_experiment_index(root, index),
         "phase16": validate_phase16_manifest(phase16),
         "phase21": validate_phase21_manifest(phase21),
         "phase22": validate_phase22_manifest(phase22),
+        "phase23": validate_phase23_manifest(phase23),
     }
     run_portable_checker(root, "check_paper_results.py")
     run_portable_checker(root, "check_phase15_gate.py")

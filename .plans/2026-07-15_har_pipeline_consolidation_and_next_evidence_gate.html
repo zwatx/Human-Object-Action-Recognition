@@ -10,12 +10,12 @@
 <meta name="thelab:title" content="HAR Pipeline — Consolidate, Complete, and Open the Next Evidence Gate">
 <meta name="thelab:plan" content="har-pipeline-consolidate-complete-and-open-the-next-evidence-gate">
 <meta name="thelab:kind" content="plan">
-<meta name="thelab:status" content="active">
+<meta name="thelab:status" content="done">
 <meta name="thelab:tags" content="har,pipeline,reproducibility,streaming,roadmap">
 <!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
      auto-close when the plan is marked done (`lab done … --commit`). -->
 <meta name="thelab:addresses" content="">
-<meta name="thelab:version" content="1">
+<meta name="thelab:version" content="2">
 <meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/har-pipeline-consolidate-complete-and-open-the-next-evidence-gate">
 <title>HAR Pipeline — Consolidate, Complete, and Open the Next Evidence Gate</title>
 <style>
@@ -85,8 +85,8 @@
   <section class="plan-links">
     <div class="tbl-scroll"><table class="data">
       <tr><td>Project</td><td>HAR</td></tr>
-      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
-      <tr><td>Status</td><td><span class="status st-active">active</span> · 2026-07-15</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v2</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-16</td></tr>
     </table></div>
   </section>
 
@@ -182,8 +182,8 @@ git diff --check
 git diff --cached --check</pre>
   <p>The current snapshot passes all five checks: 331 tests, 33 paper source files and 250 mapped numeric cells, the frozen Phase 15 non-promotion gate, and both whitespace checks.</p>
 
-  <h2>Decision needed</h2>
-  <p>Approve R0–R3 as the next implementation sequence. R4 should remain conditional until the current work is clean, Phase 16 is closed, and the adaptive-cadence result is known; choosing a specific video encoder before that would add cost without changing the immediate work.</p>
+  <h2>Closeout</h2>
+  <p>R0–R4 are complete. Phase 16 passed its three-seed gate and remains the settled temporal family with age-boundary fusion as the reference. The adaptive-cadence candidate stopped after missing its F1@50 and edit gates, and the bounded R3D-18 full-scene representation stopped after failing all four fit/calibration performance gates. P02/P05/P06/P07 remained protected throughout.</p>
 
   <script>
   (() => {

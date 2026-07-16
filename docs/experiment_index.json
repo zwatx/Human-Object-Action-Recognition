@@ -124,6 +124,38 @@
         "status": "failed",
         "decision": "stop_adaptive_cadence"
       }
+    },
+    {
+      "id": "phase23_video_representation_screen",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase23_cache_video.py --recordings P10_R02 P10_R03 P11_R02 P12_R01 P12_R02 P11_R01 P13_R02 P14_R01 P14_R02 --fetch-missing --device mps",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase23_video_probe.py --video-cache data/phase23_r3d18_fullscene --local-rgb data/phase21_local_rgb --embeddings data/phase18_embeddings_dev_s0 --out outputs/phase23/screen_s0 --seed 0 --device mps",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase23_gate.py"
+      ],
+      "inputs": [
+        "data/phase21_local_rgb",
+        "data/phase18_embeddings_dev_s0",
+        "data/phase23_r3d18_fullscene"
+      ],
+      "outputs": [
+        "outputs/phase23/screen_s0/gate.json",
+        "docs/phase23_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase23_results.md",
+        "docs/phase23_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "r3d18_fullscene_f1_50": 0.09494640122511486,
+        "r3d18_fullscene_frame_macro_f1": 0.1907066875743317,
+        "ordered_cls_f1_50": 0.12364760432766615,
+        "history_shuffle_f1_50": 0.1038961038961039
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "stop_video_representation"
+      }
     }
   ]
 }

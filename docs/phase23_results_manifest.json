@@ -1,0 +1,74 @@
+{
+  "artifact_version": 1,
+  "experiment": "phase23_video_representation_screen",
+  "status": "complete_negative_result",
+  "decision": "stop_video_representation",
+  "protocol": {
+    "fit_subjects": ["P10", "P11", "P12"],
+    "calibration_subjects": ["P13", "P14"],
+    "selection_subjects_opened": [],
+    "protected_final_subjects_opened": [],
+    "recordings": 9,
+    "fit_updates": 5112,
+    "calibration_updates": 2090,
+    "total_updates": 7202,
+    "scope": "bounded_one_archive_block_feasibility_screen"
+  },
+  "representation": {
+    "encoder": "torchvision_r3d_18_kinetics400_v1",
+    "encoder_checkpoint_sha256": "b3b3357ead25631ec9c57362ff2128a92d0427e01e2cd184951a44380c3f2e9d",
+    "view": "full_overhead_quadrant",
+    "clip_frames": 8,
+    "decode_fps": 6.0,
+    "probe": "fit_only_linear_probe_over_fixed_13_update_summary",
+    "epochs": 30,
+    "seed": 0,
+    "causal_extraction_contract": "each update uses eight strictly trailing 6 Hz full-overhead frames; every decoded frame interval ends no later than the update time"
+  },
+  "metrics": {
+    "ordered_cls": {
+      "frame_macro_f1": 0.2064644005496723,
+      "f1_50": 0.12364760432766615,
+      "edit_score": 42.737897672108204
+    },
+    "history_shuffle": {
+      "frame_macro_f1": 0.17572565038696175,
+      "f1_50": 0.1038961038961039,
+      "edit_score": 39.99130709657026
+    },
+    "r3d18_fullscene": {
+      "frame_macro_f1": 0.1907066875743317,
+      "f1_50": 0.09494640122511486,
+      "edit_score": 35.79214916854179
+    }
+  },
+  "subject_f1_50": {
+    "P13": {
+      "candidate": 0.14516129032258066,
+      "ordered_cls": 0.17194570135746606
+    },
+    "P14": {
+      "candidate": 0.06419753086419754,
+      "ordered_cls": 0.09859154929577464
+    }
+  },
+  "gate_checks": {
+    "macro_f1_vs_ordered_cls_at_least_plus_0_020": false,
+    "f1_50_vs_ordered_cls_at_least_plus_0_020": false,
+    "improves_both_calibration_subjects": false,
+    "f1_50_vs_history_shuffle_at_least_plus_0_030": false,
+    "causal_extraction_contract_documented": true,
+    "passed": 1,
+    "failed": 4,
+    "total": 5
+  },
+  "selection_evaluation_authorized": false,
+  "fusion_authorized": false,
+  "input_sha256": {
+    "cache_config": "071fccb0ae7014545b1a0aa72a6c3875e300fcde51418e74d5107b70d9d6ee00",
+    "screen_config": "00d07775b81c4bbd7b73c34e58fbf600166e1f18bc11bb8c6329e01bf09c6e79",
+    "screen_claim": "008b3800160769e0f84deacc85b0c68dd91b31acfcd755136547f8a40bcc5094",
+    "gate": "658f8f77e1b057243804cb3eec653a83ee3951c18739c537b2f7418878dfce06",
+    "screen_receipt": "79cdd9142852539bc25a8e6f5324c93cc29d678a6a9cf57fcaaad2b9e1f7cdcf"
+  }
+}
