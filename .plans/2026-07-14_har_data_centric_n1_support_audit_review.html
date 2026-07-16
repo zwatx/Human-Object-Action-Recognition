@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="HAR Data-Centric N1 Support Audit Review">
+<meta name="thelab:plan" content="har-data-centric-n1-support-audit-review">
+<meta name="thelab:kind" content="review">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,accuracy,data-centric,annotations,review">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-data-centric-n1-support-audit-review">
+<title>HAR Data-Centric N1 Support Audit Review</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR Data-Centric N1 Support Audit Review</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>har</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-14</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">N1 is approved: the new audit independently reconciles every development annotation and prepared target, produces a deterministic 117-row manual-review queue, and verifies observed file access against the protected-final boundary.</p>
+
+  <div class="callout"><strong>Verdict: approve.</strong> The support gate passes, the three frozen confusion families remain eligible, and N2 may begin without changing labels. The audit describes review candidates; it does not declare the annotations clean.</div>
+
+  <h2>Implemented</h2>
+  <ul>
+    <li><code>src/har/annotation_audit.py</code> reconstructs every development timeline, endpoint class, and boundary target; reports role/class/subject/recording support and temporal exposure; reconciles source CSV and UTF-16 ANVIL tracks; and writes canonical JSON/CSV.</li>
+    <li><code>scripts/audit_annotation_support.py</code> is a thin CLI that emits <code>outputs/phase21/annotation_audit.json</code> and <code>annotation_review_queue.csv</code>, then fails closed when the registered gate drifts.</li>
+    <li><code>tests/test_annotation_audit.py</code> covers timeline arithmetic, ANVIL parsing, canonical/manual-review serialization, corrupt source linkage, exact repository counts, observed array/media access, final-subject exclusion, and target-family eligibility.</li>
+  </ul>
+
+  <h2>Evidence</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Development scope</td><td>29 recordings, 23,603 updates, and 3,589 segments: fit 22 / 18,156 / 2,751; calibration 3 / 2,090 / 365; selection 4 / 3,357 / 473.</td></tr>
+      <tr><td>Prepared targets</td><td>All endpoint labels and boundary targets reproduce <code>train.npz</code> exactly.</td></tr>
+      <tr><td>Source linkage</td><td>Every prepared <code>csv_row</code> is unique and complete and matches its recording, mapped class, label, raw BVH bounds, decimated bounds, and duration.</td></tr>
+      <tr><td>Source reconciliation</td><td>CSV, prepared, ANVIL Action, and ANVIL Meta counts are all 3,589; Action and Meta text mismatches are zero.</td></tr>
+      <tr><td>Review queue</td><td>117 unique rows: 71 stride-unobservable, 30 minority fine-label/meta mappings, 16 Action/Meta timing differences, and two raw-overlap participants, with overlapping reason codes.</td></tr>
+      <tr><td>Downsampling</td><td>1,073 adjacent prepared collisions, 1,007 across different classes; reported separately from the single raw BVH overlap.</td></tr>
+      <tr><td>Eligible targets</td><td>The numeric support rule admits classes 1, 2, 3, 4, 5, 8, 9, and 10. The frozen experimental families remain 2/3, 4/5, and 8/9.</td></tr>
+      <tr><td>Determinism</td><td>Repeated artifacts are byte-identical: JSON SHA-256 <code>efe057d2de5f79b1542942ec9c2d6e23c33fda734bad8fc5351022b264249d2f</code>; CSV <code>0beb674c3584f9d061e9233932c663abc8b654d3a48baa02ddc6155152c63a3c</code>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Review findings addressed</h2>
+  <p>The first independent review requested changes because sequence-index and train-array agreement could share one preparation error, and the original leakage test trusted self-reported booleans. The final version anchors every segment to its source CSV row and instruments actual <code>np.load</code>/<code>Path.open</code> calls. The reviewer approved the corrected implementation with no remaining blocker.</p>
+
+  <h2>Verification</h2>
+  <pre class="code">PYTHONPATH=src:scripts .venv/bin/python -m py_compile \
+  src/har/annotation_audit.py scripts/audit_annotation_support.py \
+  tests/test_annotation_audit.py
+PYTHONPATH=src:scripts .venv/bin/python -m unittest tests.test_annotation_audit
+# 5 tests passed
+PYTHONPATH=src:scripts .venv/bin/python -m unittest discover -s tests
+# 294 tests passed</pre>
+  <p>The real CLI gate passed, the full suite passed, and an immediate rerun reproduced both artifact hashes. Observed array reads were exactly <code>train.npz</code> plus the 29 development stream files; no protected-final NPZ, ANVIL, BVH, or MP4 path was opened.</p>
+
+  <h2>Next checkpoint</h2>
+  <p>N2 will add the past-only hand-adjacent DINOv2 patch-grid cache and run a one-recording benchmark before authorizing all 29 development recordings. Estimate: 5–8 hours for implementation and tests, then 1.5–4 hours for fetch/extraction depending on network and MPS throughput.</p>
+</article>
+</main>
+</body>
+</html>

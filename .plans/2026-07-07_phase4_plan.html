@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove) -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="Phase 4 — Validate object-fusion on IKEA ASM">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="phase4,fusion,ikea-asm">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/phase-4-validate-object-fusion-on-ikea-asm">
+<title>Phase 4 — Validate object-fusion on IKEA ASM</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Phase 4 — Validate object-fusion on IKEA ASM</h1>
+
+  <!-- Plan links: local source + hosted URL. The CLI fills the Hosted row on publish. -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Local</td><td>.plans/2026-07-07_phase4_plan.html</td></tr>
+      <tr><td>Hosted</td><td id="thelab-hosted"><a href="https://thelab.wilsonzach.com/project/har/plan/phase-4-validate-object-fusion-on-ikea-asm">https://thelab.wilsonzach.com/project/har/plan/phase-4-validate-object-fusion-on-ikea-asm</a></td></tr>
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-07</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Re-test the Phase 3 object-fusion method on IKEA ASM — a dataset with real statistical power and object annotations — to turn a demonstrated effect into the flagship, citable claim, with InHARD reframed as HRC-domain transfer.</p>
+
+  <p>Pre-registered 2026-07-02, before any IKEA ASM model was trained. Follows <code>docs/next_steps_research_plan.html</code> Phase 4 and the corrected metric of <code>docs/phase3_metric_fix_proposal.md</code>.</p>
+
+  <h2>Goal</h2>
+  <p>Phase 3 showed frozen DINOv2 hand-crop embeddings late-fused into ST-GCN reduce same-verb object confusion, but only on InHARD, where per-class n is too small for instance-level claims. Phase 4 re-tests the <em>method</em> on IKEA ASM (8,413 annotated segments, 371 scans, object annotations), which has the power InHARD lacks.</p>
+
+  <div class="callout"><strong>The claim is the within-pipeline delta.</strong> Baseline-vs-fusion measured on our own ST-GCN, with McNemar significance on the pooled same-verb clips. Comparisons to Aganian et al. are contextual only (different backbone, we exclude NA/other).</div>
+
+  <h2>Dataset facts (verified 2026-07-02)</h2>
+  <ul>
+    <li>Public Google Drive, no registration; CC BY-NC 4.0. Fetched via <code>gdown</code>.</li>
+    <li>On disk under <code>data/ikea_asm/</code>: annotations (333 KB), camera params (1 MB), utility/indexing (676 MB), pose (6.6 GB).</li>
+    <li>RGB top view (camera <code>dev3</code>) is a single 63 GB zip of 1920×1080 ~24 fps AVIs — does not fit on disk. Plan: HTTP range-read individual per-scan AVIs from the zip central directory (random-access, simpler than the Phase 2 7z trick), crop → embed → delete, never holding more than a few GB. Fallback if Drive rejects range requests: stream-download the zip once, process per scan during the stream.</li>
+    <li>Pose: 2D COCO-17 keypoints (Keypoint R-CNN pseudo-GT, all frames, best-detected-person). 3D pose exists but is low quality (VIBE PA-mPJPE 153 mm) — not used.</li>
+    <li>Actions: 33 labels = 31 real classes + <code>NA</code> + <code>other</code>. Official cross-environment split: 254 train / 117 test scans (subset field in <code>gt_segments.json</code>). Median segment 54 frames (~2.3 s).</li>
+  </ul>
+
+  <h2>Task definition</h2>
+  <p>Trimmed-clip action classification on the official cross-environment split, matching the object-cue precedent (Aganian et al. 2023, arXiv 2306.05844): each annotated segment → one label. <code>NA</code> and <code>other</code> segments are excluded from training and evaluation (33 → 31 classes). Primary metric <strong>mAcc (macro-recall)</strong> + top-1, matching that paper.</p>
+
+  <h2>Pooled same-verb object-identity metric (pre-registered)</h2>
+  <p>Corrected Phase 3 definition (same-verb aggregation, cross-verb tracked separately) over verb families with ≥2 objects:</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Verb family</th><th>Classes</th><th>Test n</th></tr></thead>
+    <tbody>
+      <tr><td>pick up</td><td>back/bottom/front panel, leg, pin, shelf, side panel, table top</td><td>~590</td></tr>
+      <tr><td>align</td><td>leg, side panel</td><td>~325</td></tr>
+      <tr><td>attach</td><td>back panel, side panel, shelf</td><td>~145</td></tr>
+      <tr><td>flip</td><td>shelf, table, table top</td><td>~127</td></tr>
+      <tr><td>lay down</td><td>7 objects</td><td>~32 (report, don't claim)</td></tr>
+      <tr><td>push</td><td>table, table top</td><td>~5 (report, don't claim)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Pooled test n ≈ 1,220 — roughly 2.3× the InHARD pooled n, with the pick-up family alone bigger than all of InHARD's pooled val set.</p>
+
+  <h2>Models (all MPS, ≥3 seeds each)</h2>
+  <ol>
+    <li><strong>Skeleton baseline</strong>: our ST-GCN on 2D COCO-17 pose, channels (x, y, confidence), fixed-length window resampled per segment. New COCO-17 graph; everything else identical to the InHARD pipeline.</li>
+    <li><strong>Fusion</strong>: + frozen DINOv2-B embedding of hand-region crops from the top view, K frames per segment, late-fused exactly as Phase 3 (BN→Linear→256, concat with pooled skeleton 256, Linear→classes). Hand localization uses wrist keypoints from the released pose (replaces InHARD's dark-glove hack; same crop size ~176 px scaled).</li>
+    <li><strong>Controls/diagnostics</strong>: RGB-only linear probe (leakage/shortcut check); optionally GT-part-box crops later as an upper bound (segmentation zip, size unverified — deferred, not needed for the primary claim).</li>
+  </ol>
+
+  <h2>Pre-registered hypotheses</h2>
+  <ul>
+    <li><strong>H1 (primary)</strong>: fusion improves pooled same-verb object-identity accuracy and reduces the corrected same-verb object-confusion rate vs the skeleton baseline, McNemar p &lt; 0.05 on the pooled clips (seed-0 pair, Phase 0 rule).</li>
+    <li><strong>H2</strong>: fusion improves 31-class mAcc by ≥ +5 points. Context: the early-fusion object-center precedent gains ~+10 mAcc with a <em>detector</em> and +17–19 with GT masks (PoseConv3D backbone). Our cue is detector-free (wrist crops + frozen embeddings), so +5 is the pre-registered success bar; near +10 matches the precedent without box supervision.</li>
+    <li><strong>H3 (honest-reporting)</strong>: cross-verb rate is reported alongside; if fusion shifts errors into verb swaps (as CLIP did on InHARD), say so.</li>
+  </ul>
+
+  <h2>Decision rules</h2>
+  <ul>
+    <li>Success = H1 significant on the pick-up family and pooled overall.</li>
+    <li>If fusion gains evaporate here (unlike InHARD), investigate hand-crop quality (wrist keypoint noise, table occlusion) before touching the architecture; the precedent's detector gap (56.5→44.4 mAcc GT→predicted) says localization quality is the likely failure mode.</li>
+    <li>Aganian et al. comparisons are contextual only — the within-pipeline baseline-vs-fusion delta with McNemar is the claim.</li>
+  </ul>
+
+  <h2>Steps</h2>
+  <ol>
+    <li><s>Fetch annotations/pose/calibration</s> (done 2026-07-02).</li>
+    <li><code>har.ikea</code> data prep: trimmed clips → tensors + meta (scan, segment, frame range) for train/test; COCO-17 graph in <code>graph.py</code>.</li>
+    <li>Skeleton baseline, 3 seeds, evaluate with pooled metric (verb families from IKEA class names).</li>
+    <li>RGB pipeline: range-fetch top-view AVIs per scan → wrist crops (K=8, QC contact sheets) → DINOv2 embeddings aligned by segment key → delete video. ~134k crops ≈ 20 min embedding on MPS.</li>
+    <li>Fusion runs, 3 seeds; McNemar; RGB-only probe.</li>
+    <li><code>docs/phase4_results.md</code> + InHARD transfer framing.</li>
+  </ol>
+  <p>Est. compute: ~8,400 clips ≈ 1.75× InHARD → ~40 s/epoch, ~40 min/run, 6 primary runs ≈ 4–5 h on MPS (overnight-safe with <code>caffeinate</code>).</p>
+</article>
+</main>
+</body>
+</html>

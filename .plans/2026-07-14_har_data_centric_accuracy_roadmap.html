@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="HAR Data-Centric Accuracy Roadmap">
+<meta name="thelab:plan" content="har-data-centric-accuracy-roadmap">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,accuracy,data-centric,rgb,annotations">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/har-data-centric-accuracy-roadmap">
+<title>HAR Data-Centric Accuracy Roadmap</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR Data-Centric Accuracy Roadmap</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>har</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-15</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Shift the accuracy campaign from decoder and topology experiments to two measurable data questions: whether the labels provide enough subject-disjoint support for the confusing actions, and whether causal hand-adjacent video evidence can resolve errors that skeleton motion cannot.</p>
+
+  <div class="callout"><strong>Decision.</strong> Keep the causal skeleton TCN frozen as the control. First publish a development-only support and temporal-exposure audit. Then build an update-aligned hand-adjacent RGB cache from the existing InHARD video stream, train one small visual expert under fixed controls, and fuse it only if the isolated expert proves genuine temporal and spatial signal. The P02/P05/P06/P07 final split remains sealed throughout development.</div>
+
+  <h2>Why the roadmap changed</h2>
+  <p>The completed architecture campaign found no promotable skeleton replacement. The best clean-development skeleton TCN remains at 0.6197 frame accuracy, 0.4332 macro-F1, 65.219 edit, and 0.4912 F1@50. Temporal pooling, temporal RGB over generic 768-D updates, long-tail adjustment, CTR-GCN, BlockGC, MAMP, and subject adversarial training all failed their registered gates. Repeating them with broader sweeps would tune against the same representation bottleneck.</p>
+  <p>The repository already contains enough provenance for a bounded follow-up: development-only live RGB caches for all 29 fit/calibration/selection recordings, 28,712 segment crops from 3,589 development segments, explicit timestamps and crop reliability flags, a working range-fetch pipeline, and a frozen 8/2/2/4 subject protocol. The 29 development MP4s are not durable locally and must be refetched. Existing crops use ground-truth segment spans, while the live cache retains only one mean-pooled 768-D vector per update, so neither can directly test whether manipulated-object context and within-update hand motion disambiguate the confusing classes.</p>
+
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Evidence</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td>Protected protocol</td><td>Fit P01/P03/P04/P08–P12, calibrate P13/P14, select P15/P16, and leave P02/P05/P06/P07 unopened. Every new cache stores this contract and source hashes.</td></tr>
+      <tr><td>RGB availability</td><td>All 29 development recordings have aligned causal metadata and generic features: 22 fit recordings / 18,156 updates, 3 calibration / 2,090, and 4 selection / 3,357. Spatial re-extraction requires range-refetching those development videos; the three local protected-final MP4s stay unopened.</td></tr>
+      <tr><td>Prior RGB result</td><td>Temporal ordering was real, but generic RGB fusion added only 0.0051 F1@50 against a 0.010 gate. The next test must change spatial evidence, not build a larger fusion network.</td></tr>
+      <tr><td>Research signal</td><td><a href="https://openaccess.thecvf.com/content/WACV2024/html/Shiota_Egocentric_Action_Recognition_by_Capturing_Hand-Object_Contact_and_Object_State_WACV_2024_paper.html">HOCL/OSL</a>, <a href="https://openaccess.thecvf.com/content/ICCV2023/html/Zhang_Helping_Hands_An_Object-Aware_Ego-Centric_Video_Recognition_Model_ICCV_2023_paper.html">Helping Hands</a>, and <a href="https://openaccess.thecvf.com/content/CVPR2023/html/Wen_Hierarchical_Temporal_Transformer_for_3D_Hand_Pose_Estimation_and_Action_CVPR_2023_paper.html">HTT</a> support local hand/object evidence and separate short/long temporal scales. This roadmap tests the smallest version compatible with the local data budget.</td></tr>
+      <tr><td>Boundary uncertainty</td><td><a href="https://openaccess.thecvf.com/content/WACV2024/html/Hirsch_Random_Walks_for_Temporal_Action_Segmentation_With_Timestamp_Supervision_WACV_2024_paper.html">Hirsch et al.</a> explicitly model uncertain regions around action boundaries. The audit will quantify near-boundary exposure rather than treating every update as equally reliable.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Frozen experiment contract</h2>
+  <ul>
+    <li><strong>Primary metric:</strong> subject-disjoint selection F1@50, paired against the frozen skeleton TCN. Mandatory guardrails are macro-F1, edit, frame accuracy, background false positives, short-action recall, onset latency, and per-recording sign consistency.</li>
+    <li><strong>Development roles:</strong> train models on fit subjects only, fit temperatures or fusion weights on calibration subjects only, and make branch decisions on selection subjects only. Annotation summaries report roles separately so selection support cannot silently influence training choices.</li>
+    <li><strong>Causality:</strong> every visual frame used for update <code>t</code> must have timestamp ≤ <code>t</code>. Appending future frames may not alter cached features or predictions at <code>t</code>.</li>
+    <li><strong>Eligible targets:</strong> require at least 40 fit segments spanning at least four fit subjects and at least 20 selection segments. The N0 inventory freezes classes 2/3, 4/5, and 8/9 as the only target confusion families: take/put-down screwdriver, picking front/left, and take/put-down component.</li>
+    <li><strong>Fixed run:</strong> use seeds 0 and 1, 60 epochs, the existing optimizer/batch recipe, calibration macro-F1 for checkpoint choice, and no selection-driven crop, architecture, epoch, or hyperparameter choice.</li>
+    <li><strong>Controls:</strong> use one fixed 176×176 causal hand-adjacent crop. Compare the existing ordered-CLS control, the ordered 2-frame/3×3 candidate, its endpoint-preserving history shuffle, a fixed permutation of the nine relative cells, and an across-update shuffle of absolute crop-center coordinates. These controls test temporal order, relative layout, and absolute workspace position separately.</li>
+    <li><strong>Promotion:</strong> across seeds 0 and 1, localized ordered RGB must improve mean selection F1@50 by at least +0.010 versus both ordered CLS and history shuffle; macro-F1 may regress by at most 0.005 and edit by at most 1.0; both selection subjects and at least three of four selection recordings must be non-negative; and mean recall must improve by at least 0.020 in at least two of the three frozen confusion families.</li>
+  </ul>
+
+  <h2>Execution stages and review stops</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Stage</th><th>Implementation</th><th>Review gate</th><th>Estimate</th></tr></thead>
+    <tbody>
+      <tr><td>N0 — inventory and contract</td><td>Verify local media, crop/cache provenance, protocol roles, existing negative results, and the exact no-final-access rule. Publish this roadmap and an independent scope review.</td><td>No missing development recording; no path requires protected arrays; stages have falsifiable gates and bounded files.</td><td>30–45 minutes</td></tr>
+      <tr><td>N1 — support/exposure audit</td><td>Add a deterministic CLI that reconciles development-only prepared metadata with the source CSV and ANVIL tracks. Report segment/update support by class, subject, role, duration, near-boundary exposure, transition pairs, trailing-window mixtures, cadence-unobservable segments, and a manual-review queue; never auto-relabel.</td><td>Schema and arithmetic tests pass; 29 recordings / 23,603 updates / 3,589 segments reconcile; every endpoint and boundary target is reproduced; current anomaly counts are deterministic; audit never opens <code>val.npz</code> or final stream arrays. Continue with only the frozen classes that satisfy the numeric support rule.</td><td>2–3 hours</td></tr>
+      <tr><td>N2 — causal localized RGB cache</td><td>Refetch only the 29 development videos and reuse the live update timebase, but replace the noncausal bidirectional motion localizer with a past-only implementation. Keep the two trailing frames separate and pool frozen DINOv2 patch tokens into a 3×3 grid per frame. Store per-frame timestamps, normalized absolute crop centers, center deltas, localization-valid/source flags, processor/model provenance, and canonical array digests.</td><td>100% row alignment on 23,603 development updates; every localization/encoding frame ≤ its update; truncated-prefix features match full-run prefixes; availability ≥98%, valid fresh localization ≥95%, fallback/reuse ≤5%; exact skeleton fallback; visual QC uses development subjects only.</td><td>5–8 hours implementation/tests, plus 1.5–4 hours fetch/extraction and a one-recording MPS benchmark</td></tr>
+      <tr><td>N3 — isolated visual expert</td><td>Train the fixed small causal TCN on exactly the five registered arms: ordered CLS, ordered 2-frame/3×3+absolute-position candidate, history shuffle, fixed relative-cell permutation, and absolute-center shuffle. All arms use the same fixed crop, parameters where applicable, seeds, budget, and partitions.</td><td>The ordered candidate must clear every numeric promotion rule. Call any gain object-specific only if a later object-masking experiment supports that claim. If it fails, stop; do not tune fusion.</td><td>4–7 hours</td></tr>
+      <tr><td>N4 — calibrated residual fusion</td><td>Freeze both experts and preserve skeleton boundary logits bit-for-bit. Temperature-scale each expert and choose one non-negative scalar class-residual weight by calibration NLL; availability gates the residual to zero, so missing RGB reproduces skeleton output exactly. Evaluate this single frozen rule once on selection.</td><td>Fused F1@50 ≥ skeleton +0.010 across both seeds, macro/edit guardrails hold, both selection subjects are non-negative, and missing-RGB/skeleton-boundary equivalence tests pass. Otherwise retain the skeleton control.</td><td>2–4 hours</td></tr>
+      <tr><td>N5 — integration closeout</td><td>Run the full focused test suite, inspect the complete diff, publish the evidence ledger and independent final review, and either freeze one complete recipe or document the negative result. Do not open final unless a recipe cleared every gate and the user explicitly authorizes the one-shot evaluation.</td><td>All checks pass, artifacts are reproducible, no protected access occurred, and the final decision is evidence-backed.</td><td>1–2 hours</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>N1 audit output contract</h2>
+  <p>The support and temporal-exposure audit is the first implementation because it can falsify the visual plan cheaply. It detects thin support, target-grid blind spots, timing disagreements, and review candidates; it does not establish semantic annotation ambiguity without video adjudication. A class with one fit subject or only boundary-adjacent examples cannot support a meaningful learned visual expert, while a direction/tool confusion with several independent fit subjects and selection occurrences is a valid target.</p>
+  <ul>
+    <li><strong>Segment support:</strong> count, total frames, median and quartile duration, subjects, recordings, and role-specific coverage for each class.</li>
+    <li><strong>Endpoint support:</strong> stable-interior, near-start, near-end, background→action, action→background, and action→action update counts using the registered 45-frame trailing window and 15-frame stride.</li>
+    <li><strong>Trailing-window mixture:</strong> number of distinct authoritative labels inside each trailing window, previous/current label pair, proportion of the window occupied by the endpoint label, and transition-pair support.</li>
+    <li><strong>Decision flags:</strong> insufficient fit subjects, missing calibration/selection evidence, mostly-short segments, mostly-boundary endpoints, and large role shifts. Flags are descriptive and never rewrite labels automatically.</li>
+    <li><strong>Source reconciliation:</strong> compare CSV and ANVIL Action/Meta-Action counts, text, and timing; distinguish raw overlaps from one-frame downsampling collisions; flag minority fine-label/meta-class mappings as review candidates, not errors.</li>
+  </ul>
+
+  <div class="callout"><strong>N0 support baseline.</strong> The development corpus has 2,751 fit, 365 calibration, and 473 selection action segments. Every role contains all 13 action classes in aggregate, but fit endpoint support ranges from 111 for class 7 to 5,597 for class 10. Of 3,589 actions, 433 are shorter than one second and 71—68 class 9, 3 class 8—never intersect the stride-15 endpoint grid. The initial review queue has 117 unique rows: 71 cadence-unobservable segments, 30 minority fine-label/meta mappings, 16 Action/Meta timing differences, and two rows in one raw overlap, with overlapping reason codes. N1 must reproduce these counts from source data.</div>
+
+  <h2>Scope boundaries</h2>
+  <ul>
+    <li>Do not relabel data, synthesize annotations, or use selection statistics to choose training losses during N1. Any proposed annotation change requires a separate human review with video evidence.</li>
+    <li>Do not add a trainable detector or fine-tune a large video backbone in N2. Frozen extraction keeps the experiment proportional to 16 subjects and makes the spatial controls affordable.</li>
+    <li>Do not combine hand, object, skeleton, task-graph, and duration priors in one model. N3 isolates spatial and temporal visual evidence; N4 adds exactly one calibrated fusion mechanism.</li>
+    <li>Do not open <code>val.npz</code>, final stream arrays, or final RGB media during roadmap execution. File names and protocol metadata may be validated, but final content remains untouched.</li>
+  </ul>
+
+  <h2>Risks and mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Segment-sampled crops leak the annotated interval</td><td>N2 uses the live causal timebase and frames available at each update. Existing segment crops are inventory/QC evidence only, not model inputs.</td></tr>
+      <tr><td>Existing localizer uses future motion</td><td>N2 implements a separate past-only localizer and requires both timestamp assertions and a real truncated-prefix extraction test before any full cache run.</td></tr>
+      <tr><td>The fixed crop misses active context</td><td>Publish valid/fallback coverage by role and target class. Do not tune crop geometry on selection; a failed spatial gate ends the branch.</td></tr>
+      <tr><td>RGB memorizes subject or workspace</td><td>Subject-disjoint roles, the absolute-center shuffle, relative-cell permutation, and endpoint-preserving history shuffle must separate action evidence from static context.</td></tr>
+      <tr><td>Small classes create unstable gates</td><td>Report per-recording paired deltas and bootstrap intervals, require two seeds, and treat the audit as a support decision rather than a license for broad hyperparameter search.</td></tr>
+      <tr><td>Extraction cost expands without evidence</td><td>Run a two-recording fit-only smoke cache first, then one representative recording per development role, then the full development cache only after alignment and QC review.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification commands</h2>
+  <pre class="code">PYTHONPATH=src:scripts .venv/bin/python -m py_compile \
+  src/har/annotation_audit.py scripts/audit_annotation_support.py
+PYTHONPATH=src:scripts .venv/bin/python -m unittest tests.test_annotation_audit
+PYTHONPATH=src:scripts .venv/bin/python scripts/audit_annotation_support.py \
+  --data data/processed_xsubject_phase16 \
+  --data-root data/InHARD \
+  --out outputs/phase21/annotation_audit.json \
+  --review-queue outputs/phase21/annotation_review_queue.csv
+PYTHONPATH=src:scripts .venv/bin/python -m unittest \
+  tests.test_local_rgb_cache tests.test_local_rgb_model
+PYTHONPATH=src:scripts .venv/bin/python -m unittest discover -s tests</pre>
+  <p>Each checkpoint also gets a standalone The Lab review containing the real commands, artifacts, metrics, reviewer verdict, deviations from this contract, and the next-stage estimate. A failed gate ends that branch; it does not trigger a hidden sweep.</p>
+</article>
+</main>
+</body>
+</html>

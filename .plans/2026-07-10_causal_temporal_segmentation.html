@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="Causal Temporal Segmentation for Variable-Duration Actions">
+<meta name="thelab:plan" content="causal-temporal-segmentation-for-variable-duration-actions">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="active">
+<meta name="thelab:tags" content="streaming,segmentation,boundaries">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="3">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/causal-temporal-segmentation-for-variable-duration-actions">
+<title>Causal Temporal Segmentation for Variable-Duration Actions</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Causal Temporal Segmentation for Variable-Duration Actions</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>har</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v3</td></tr>
+      <tr><td>Status</td><td><span class="status st-active">active</span> · 2026-07-10</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Replace one-label-per-window classification with causal, per-update temporal segmentation so a buffer may contain two actions without forcing them into one contradictory target.</p>
+
+  <h2>Context</h2>
+  <p>The current InHARD streaming path applies one class to a fixed trailing window. That is structurally awkward for variable-duration actions: a short action may occupy only a small fraction of the buffer, while a transition can place the end of action A and the start of action B in the same input. Changing the window length moves the ambiguity rather than removing it.</p>
+  <p>The completed Phase 15 result motivates, but does not prove, the temporal hypothesis. Live-trained fusion improved frame accuracy and macro-F1 but did not clear the F1@50 promotion gate; the older error decomposition assigned about 18% of wrong frames to boundaries, behind background false positives and misses. Boundary localization is therefore the leading <em>untested</em> hypothesis, to be audited on the final T1/S1 predictions before implementation.</p>
+
+  <div class="callout"><strong>Scope boundary.</strong> The owner authorized this post-freeze branch on 2026-07-10. It is registered as Phase 16 / T2 in the experiment ledger, but it does not reopen or modify the completed submission package.</div>
+
+  <h2>Recommendation</h2>
+  <p>Use a short local pose/RGB encoder at the existing 0.5-second update cadence, then classify every update with a small stateful causal temporal head. Add a second head for action boundaries. The local buffer provides current evidence; temporal memory handles long actions; the boundary head separates adjacent actions.</p>
+
+  <div class="fig-scroll">
+    <svg viewBox="0 0 780 190" role="img" aria-label="Causal temporal segmentation architecture">
+      <rect width="780" height="190" fill="#0a0a0a"/>
+      <g fill="#0d0d0d" stroke="#333" stroke-width="1.5">
+        <rect x="24" y="58" width="128" height="72" rx="6"/>
+        <rect x="184" y="58" width="132" height="72" rx="6"/>
+        <rect x="348" y="58" width="148" height="72" rx="6"/>
+        <rect x="528" y="24" width="220" height="56" rx="6"/>
+        <rect x="528" y="108" width="220" height="56" rx="6"/>
+      </g>
+      <g stroke="#4e9bfa" stroke-width="2" fill="none">
+        <path d="M152 94H184"/>
+        <path d="M316 94H348"/>
+        <path d="M496 94H512V52H528"/>
+        <path d="M512 94V136H528"/>
+      </g>
+      <g fill="#ededed" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" text-anchor="middle">
+        <text x="88" y="84">45-frame</text><text x="88" y="105">causal buffer</text>
+        <text x="250" y="84">local ST-GCN</text><text x="250" y="105">embedding</text>
+        <text x="422" y="84">causal TCN</text><text x="422" y="105">6 s memory</text>
+        <text x="638" y="48">current action + background</text><text x="638" y="66">at this update</text>
+        <text x="638" y="132">onset / offset probability</text><text x="638" y="150">for boundary-aware decoding</text>
+      </g>
+    </svg>
+  </div>
+
+  <h3>Why this is better than changing window sizes</h3>
+  <ul>
+    <li><strong>Two actions may coexist in the input.</strong> The target is the action active at each output timestamp, not a single label assigned to every frame in the buffer.</li>
+    <li><strong>Short and long context are separated.</strong> A 1.5-second local receptive field captures current motion; a stateful head carries 6 seconds of history without repeatedly reclassifying a long mixed window.</li>
+    <li><strong>Boundaries become supervised.</strong> F1@50 and edit score depend on segment shape, so onset/offset errors receive a direct learning signal.</li>
+    <li><strong>Causality remains explicit.</strong> Every feature and prediction uses only frames at or before the current update.</li>
+  </ul>
+
+  <h3>Recommended first configuration</h3>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Element</th><th>Frozen choice</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Update cadence</td><td>15 frames at 30 Hz (0.5 s)</td><td>Matches the validated streaming harness and avoids changing two variables at once.</td></tr>
+      <tr><td>Local buffer</td><td>45 frames (1.5 s)</td><td>Frozen before training; short enough to reduce mixed-action contamination while retaining recognizable motion.</td></tr>
+      <tr><td>Temporal memory</td><td>12 update embeddings (6 s)</td><td>Frozen before training; covers long actions through state rather than a single long classification window.</td></tr>
+      <tr><td>Temporal head</td><td>3-layer, 128-channel causal TCN; kernel 3; dilations 1/2/3</td><td>The exact receptive field is 12 prior updates, matching the frozen state buffer and warm-up. MPS compatibility is a required smoke test, not an assumption.</td></tr>
+      <tr><td>Outputs</td><td>14-way action/background + boundary logit</td><td>Dense action state and transitions are separately measurable.</td></tr>
+      <tr><td>Initial modality</td><td>Skeleton only</td><td>Tests the temporal hypothesis without reopening RGB extraction or feature-distribution questions.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Implementation steps</h2>
+  <ol>
+    <li><strong>Audit the final errors and action durations.</strong> Recompute the T1/S1 error decomposition from the frozen predictions and report background, miss, boundary, and interior errors. Measure the duration distribution and count actions that contain no stride-15 update. Keep the frozen 0.5-second cadence; treat sub-cadence actions as a measured limitation and report them separately rather than changing the experiment after the audit.</li>
+    <li><strong>Build endpoint causal targets from continuous recordings.</strong> At each update, store the action active at that exact timestamp and background when no action is active. Mark the transition-interval target positive when an annotated transition occurred since the previous update. Preserve the recording split and exact BVH clock contract; retain the existing ±0.5-second tolerance for boundary evaluation as a scoring tolerance, not a training-target width.</li>
+    <li><strong>Add the endpoint-labeled control as a separate ablation.</strong> Reuse the current ST-GCN and frozen 45-frame causal buffer, but supervise only the current update label. This independently measures how much ambiguity came from correcting the target before temporal memory is added.</li>
+    <li><strong>Expose and freeze local embeddings.</strong> Train the endpoint control first, freeze its ST-GCN weights, and cache its existing 256-dimensional pooled embedding per update. Do not add or fine-tune another backbone during the temporal-head experiment.</li>
+    <li><strong>Add the causal TCN.</strong> Use three 128-channel residual layers with kernel 3, dilations 1/2/3, ReLU, and dropout 0.2. Emit one class distribution and one boundary logit per update. Retain the 12 raw input embeddings needed by the exact receptive field. Train on 36-update chunks with a real 12-update causal warm-up prefix excluded from loss and a 24-update supervised body. Carry state across inference chunks; never use future embeddings or bidirectional padding.</li>
+    <li><strong>Add boundary supervision.</strong> Optimize class cross-entropy plus binary boundary cross-entropy, using the training split's negative-to-positive boundary ratio as the positive weight. Do not add a temporal smoothness loss in the first pass.</li>
+    <li><strong>Use a frozen boundary-aware causal decoder.</strong> Require two consecutive updates before an ordinary label switch, allow boundary probability ≥ 0.5 to release immediately, and use a one-update refractory period. Hold the existing sustain-confirmed latency definition fixed. Do not use duration priors in the first pass.</li>
+    <li><strong>Use a two-seed continuation filter, then confirm.</strong> Run seeds 0–1 before deciding whether seed 2 is justified. The two-seed checkpoint is only a cost-control filter; only the final three-seed gate is evidence. Every registered row must pass at the continuation checkpoint. If the frozen configuration loses, stop—no window, memory, depth, or decoder sweep and no replacement candidate.</li>
+  </ol>
+
+  <h2>Training contract</h2>
+  <ul>
+    <li>Train on continuous 36-update recording chunks, not independently trimmed action clips; exclude the real 12-update warm-up prefix from loss and supervise the following 24 updates.</li>
+    <li>Label each output timestamp with the action currently active; a chunk may therefore contain multiple labels.</li>
+    <li>Sample transition-containing chunks at twice the weight of other chunks, while retaining background-only and long interior chunks.</li>
+    <li>Use AdamW for the temporal head only: learning rate 0.001, weight decay 0.0001, batch size 32, 60 epochs, and select the checkpoint with the lowest validation sum of class and weighted boundary losses.</li>
+    <li>Atomically save exact model, optimizer, scheduler, sampler, augmentation, Torch, NumPy, and MPS RNG state after every endpoint-control epoch. Resume only from that complete state contract; quarantine and restart any older partial run that cannot be resumed exactly.</li>
+    <li>Use the current train/validation recording split and training-only duration/bigram statistics.</li>
+    <li>Synchronize any later RGB input using the validated contract-v3 causal timestamps; skeleton-only must establish the temporal gain first.</li>
+  </ul>
+
+  <h2>Decision gates</h2>
+  <p>At tau 0, use the existing T1 as the sole promotion baseline: T1 trained with stride 30 and deployed/evaluated with stride 15. For the two-seed filter, compare the candidate seeds 0–1 mean with the corresponding T1 seeds 0–1 mean; for promotion, compare three-seed means. Every row below must pass against T1 independently. Also report the S0 stride-parity control—trained, deployed, and evaluated with stride 15—as a diagnostic comparison, but do not use S0 to weaken or override the T1 verdict.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Metric</th><th>Two-seed continuation (seeds 0–1 mean)</th><th>Final three-seed promotion</th></tr></thead>
+    <tbody>
+      <tr><td>F1@50 (primary)</td><td>≥ +0.015 absolute</td><td>≥ +0.020 absolute</td></tr>
+      <tr><td>Edit score</td><td>≥ +2 points</td><td>≥ +3 points</td></tr>
+      <tr><td>Frame macro-F1</td><td>≥ +0.005 absolute</td><td>≥ +0.010 absolute</td></tr>
+      <tr><td>Frame accuracy</td><td>no loss &gt; 0.5 point</td><td>no loss &gt; 0.5 point</td></tr>
+      <tr><td>Median onset latency</td><td>no regression</td><td>no regression</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><strong>Interpretation rule.</strong> A frame-accuracy gain without F1@50 and edit improvement is not a win. The purpose is to produce coherent action segments, not simply relabel more individual frames correctly.</div>
+
+  <h2>Risks &amp; mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Boundary labels are noisy at annotation resolution</td><td>medium</td><td>Train on the transition interval target, retain the existing ±0.5-second evaluation tolerance, and report boundary timing error rather than exact-frame accuracy.</td></tr>
+      <tr><td>Short buffer loses evidence for slow actions</td><td>medium</td><td>Carry long context in the causal TCN; do not lengthen the local classification target again.</td></tr>
+      <tr><td>Temporal head over-smooths short actions</td><td>medium</td><td>Disable smoothing loss near true boundaries and evaluate recall by action-duration bucket.</td></tr>
+      <tr><td>Boundary head fires repeatedly</td><td>medium</td><td>Use training-only minimum-duration statistics and a short causal refractory period.</td></tr>
+      <tr><td>Model improves frames but not segments</td><td>high</td><td>Make F1@50 and edit the promotion gates; stop after the two-seed continuation check if they do not improve.</td></tr>
+      <tr><td>Scope expands into another backbone/RGB sweep</td><td>medium</td><td>Freeze the first pass to the existing ST-GCN, 45-frame buffer, 12-update memory, 3-layer TCN, and skeleton input. A loss opens no replacement; RGB is a later ablation only after temporal success.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification</h2>
+  <ul>
+    <li>Consecutive updates straddling a synthetic A → B boundary receive A then B; no update is assigned a label unsupported by its timestamp, even when both actions appear inside its input buffer.</li>
+    <li>Changing any future frame leaves all earlier logits and boundary probabilities byte-identical.</li>
+    <li>Chunked inference with state carried across chunks matches full-recording inference at every timestamp. Independently sampled training chunks match after their 12-update warm-up prefix, which is excluded from loss and evaluation.</li>
+    <li>Every evaluation report records window length, stride, causal memory length, boundary tolerance, recording count, and source artifact version.</li>
+    <li>Reuse the current frame accuracy, macro-F1, segmental F1@10/25/50, edit, background false-positive, sustain-confirmed onset-latency, and 0.5-second boundary-tolerance definitions. Add boundary event F1 with one-to-one matching at ±1 update and sustain-confirmed recall for duration buckets &lt;1 s, 1–2 s, 2–4 s, and ≥4 s.</li>
+    <li>Run the endpoint-labeled control before the TCN so the gain from target correction is separated from the gain from temporal memory.</li>
+  </ul>
+
+  <h2>Fixed follow-ups</h2>
+  <ul>
+    <li><strong>Boundary-head follow-up:</strong> the frozen first pass uses one transition logit because adjacent labeled actions share a boundary; consider separate onset and offset logits only as a later ablation after promotion.</li>
+    <li><strong>RGB follow-up:</strong> add contract-v3 live RGB only if skeleton-only temporal segmentation clears the final three-seed promotion gate.</li>
+  </ul>
+</article>
+</main>
+</body>
+</html>

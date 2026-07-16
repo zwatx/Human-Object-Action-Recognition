@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove) -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="Phase 6 — Verb-protected fusion (pre-registered)">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="phase6,fusion,verb-gating">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/phase-6-verb-protected-fusion-pre-registered">
+<title>Phase 6 — Verb-protected fusion (pre-registered)</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Phase 6 — Verb-protected fusion (pre-registered)</h1>
+
+  <!-- Plan links: local source + hosted URL. The CLI fills the Hosted row on publish. -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Local</td><td>.plans/2026-07-07_phase6_plan.html</td></tr>
+      <tr><td>Hosted</td><td id="thelab-hosted"><a href="https://thelab.wilsonzach.com/project/har/plan/phase-6-verb-protected-fusion-pre-registered">https://thelab.wilsonzach.com/project/har/plan/phase-6-verb-protected-fusion-pre-registered</a></td></tr>
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-07</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Pre-registered plan (2026-07-03) to attack the Phase 5 H3 caveat — cross-verb errors rise 16.0 → 19.5% under fusion on IKEA ASM — with verb-protected / factorized fusion, so RGB can supply the noun without perturbing the skeleton's verb boundary.</p>
+
+  <h2>Context</h2>
+  <p>Direction set by Zachary after Phase 5. The failure is not that RGB lacks expressivity; it is that the object cue is allowed to perturb the verb boundary. The fix operationalizes the paper's own thesis — skeleton carries the verb, appearance supplies the noun — so the architecture should let RGB influence only the noun. This is explicitly <strong>not</strong> temporal attention and <strong>not</strong> a bigger backbone.</p>
+  <p>Venue framing: WACV 2027 Round 2 (deadline 2026-08-28 AoE) is the default target and does not require Phase 6. Phase 6 is the "swing up to ICRA 2027" lever (deadline 2026-09-15 PT).</p>
+
+  <h2>Pre-registered gates</h2>
+  <p>Evaluated on IKEA ASM, 3 seeds, vs Phase 4 fusion.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>#</th><th>Gate</th><th>Threshold</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Same-verb confusion stays near fusion</td><td>≤ 8% pooled</td></tr>
+      <tr><td>2</td><td>Cross-verb returns toward baseline</td><td>≤ 16%, or at minimum significantly below 19.5% (McNemar on the cross-verb event, seed-0 pair)</td></tr>
+      <tr><td>3</td><td>Top-1 does not collapse</td><td>≥ 61–63%</td></tr>
+      <tr><td>4</td><td>Shuffled-RGB control still fails</td><td>result must remain object-cue-driven</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Implementation order</h2>
+  <ol>
+    <li><strong>Diagnostics first (no training).</strong> Per-family transition table from saved <code>val_preds.npz</code>: for each true family, where do errors go — same-family wrong object, each other family, or ungrouped classes (<code>cross_verb_rate</code> counts only other-family predictions; ungrouped destinations are the unreported remainder). Locate where the +3.5-point cross-verb increase lives (expected: pick up ↔ lay down).</li>
+    <li><strong>Factorized / verb-gated fusion.</strong> Skeleton stream predicts the verb family; RGB contributes only to object-within-family; combine into action logits. Smallest variant first (e.g. block the RGB pathway's gradient/logit contribution across families) before anything elaborate.</li>
+    <li><strong>Temporal attention over the K=8 crops ONLY IF</strong> gating passes gates 1/3/4 but leaves direction errors (gate 2) unresolved. Frame embeddings may be mostly static object appearance; attention is not guaranteed to see direction.</li>
+  </ol>
+
+  <h2>Step 1 results (2026-07-03)</h2>
+  <p>Source: <code>outputs/phase6/cross_verb_transitions.json</code>. The +3.5-pt cross-verb rise does <strong>not</strong> live in pick up ↔ lay down direction swaps (minor: +0.7 pooled pts, n=32). It is <strong>part-evidence leaking into the align family</strong>. Mechanism: align classes name the same parts ("align side panel holes…"), and the verb-agnostic object cue boosts every class naming the part in hand.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Transition</th><th>Baseline → fusion</th><th>Pooled Δ</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>pick up → align</td><td>5.1 → 17.3%</td><td>+5.9</td><td>dominant term</td></tr>
+      <tr><td>attach → align</td><td>9.4 → 21.1%</td><td>+1.4</td><td></td></tr>
+      <tr><td>align own cross-verb</td><td>—</td><td>−3.8</td><td>partly offsetting</td></tr>
+      <tr><td>pick up ↔ lay down</td><td>—</td><td>+0.7</td><td>minor, n=32 (not the cause)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><strong>Design consequence:</strong> the gate must specifically stop part evidence from crossing the family boundary (the align leak), not model temporal direction — so step 3 (temporal attention) looks even less necessary than assumed.</div>
+
+  <p>But fusion also <strong>fixes</strong> family errors, so do <strong>not</strong> hard-gate the family decision to the skeleton alone: attach's ungrouped-class errors drop 29.0 → 6.9% and pooled verb recall rises 67.6 → 69.9. Factorize as p(family | fused) × p(object | family, fused-with-RGB-dominant), so RGB still informs the family softly but cannot add per-class logit mass across families.</p>
+
+  <h2>Non-goals</h2>
+  <ul>
+    <li>Bigger backbones, detectors, new datasets, untrimmed/streaming work — all still out of scope (Phase 5 non-goals carry over).</li>
+  </ul>
+</article>
+</main>
+</body>
+</html>

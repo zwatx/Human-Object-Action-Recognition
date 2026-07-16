@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="HAR Data-Centric N2 Full Cache Review">
+<meta name="thelab:plan" content="har-data-centric-n2-full-cache-review">
+<meta name="thelab:kind" content="review"><meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,accuracy,data-centric,rgb,causality,review">
+<meta name="thelab:addresses" content=""><meta name="thelab:version" content="1">
+<title>HAR Data-Centric N2 Full Cache Review</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0a;color:#a1a1a1;font-size:15px;line-height:1.7}.wrap{max-width:820px;margin:auto;padding:40px 24px 96px}h1{font-size:30px;color:#ededed;margin-bottom:8px}h2{font-size:17px;color:#ededed;margin:48px 0 16px;padding-top:20px;border-top:1px solid #222}p{margin:0 0 12px}strong{color:#ededed}ul{margin:0 0 12px 22px}.lede{color:#ededed;font-size:16px}.callout{border:1px solid #222;border-left:2px solid #4e9bfa;padding:14px 20px;margin:20px 0}.tbl-scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:10px 14px;border-bottom:1px solid #222}th{font-size:11px;text-transform:uppercase;color:#6b6b6b}td:first-child{color:#ededed}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}pre{background:#0d0d0d;border:1px solid #222;border-radius:6px;padding:16px 20px;overflow:auto;font-size:12.5px}</style>
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-data-centric-n2-full-cache-review">
+</head><body><main class="wrap"><article>
+<h1>HAR Data-Centric N2 Full Cache Review</h1>
+<p class="lede">N2 is approved: the causal localized-RGB cache covers every development update, clears all registered quality gates, and remains isolated from the protected final split.</p>
+<div class="callout"><strong>Verdict: approve N3.</strong> All 29 fit/calibration/selection recordings and 23,603 updates strictly reload. Availability is 100%, deterministic fresh-localizer coverage is 98.63%, registered fallback/reuse is 1.37%, and all 29 real truncated-prefix checks pass.</div>
+
+<h2>Full-cache evidence</h2>
+<div class="tbl-scroll"><table><thead><tr><th>Scope</th><th>Updates</th><th>Available</th><th>Fresh detector</th><th>Fallback/reuse</th></tr></thead><tbody>
+<tr><td>Fit · 22 recordings</td><td>18,156</td><td>100%</td><td>98.82%</td><td>1.18%</td></tr>
+<tr><td>Calibration · 3 recordings</td><td>2,090</td><td>100%</td><td>97.13%</td><td>2.87%</td></tr>
+<tr><td>Selection · 4 recordings</td><td>3,357</td><td>100%</td><td>98.54%</td><td>1.46%</td></tr>
+<tr><td>All development</td><td>23,603</td><td>100%</td><td>98.63%</td><td>1.37%</td></tr>
+</tbody></table></div>
+<p>The two lowest per-recording fresh-detector rates are P13_R02 at 93.75% and P12_R02 at 95.01%. The frozen gate is update-weighted aggregate, and every missed localization still has an available crop through the registered strictly causal reuse/fallback path.</p>
+
+<h2>Frozen target families</h2>
+<div class="tbl-scroll"><table><thead><tr><th>Endpoint family</th><th>Class ids</th><th>Updates</th><th>Available</th><th>Fresh detector</th></tr></thead><tbody>
+<tr><td>Take / put screwdriver</td><td>2 / 3</td><td>2,280</td><td>100%</td><td>99.69%</td></tr>
+<tr><td>Picking front / left</td><td>4 / 5</td><td>3,509</td><td>100%</td><td>99.80%</td></tr>
+<tr><td>Take / put component</td><td>8 / 9</td><td>1,076</td><td>100%</td><td>99.26%</td></tr>
+</tbody></table></div>
+
+<h2>Integrity and causality</h2>
+<ul>
+<li>Each artifact binds exact update ends and RGB times, role/slice, source index/CSV/stream hashes, frozen DINO revision/file hashes, canonical array manifests, array-derived QC, and a real truncated-prefix check.</li>
+<li>All 29 prefix checks reproduce crop pixels and metadata exactly and achieve minimum stored CLS/grid cosine 0.99999988 against the full decode.</li>
+<li>The no-work path strictly revalidates every artifact and atomically rebuilds aggregate role/recording/target-family coverage from arrays and source endpoint labels.</li>
+<li>No development MP4 remains after extraction; the sparse archive is reset to 66 MB. Protected-final arrays and media were never opened.</li>
+</ul>
+
+<h2>Verification and independent review</h2>
+<pre>PYTHONPATH=src:scripts .venv/bin/python -m unittest \
+  tests.test_local_rgb_cache tests.test_phase15_stageb_inhard
+# 24 passed
+PYTHONPATH=src:scripts .venv/bin/python -m unittest discover \
+  -s tests -p 'test_*.py'
+# 309 passed</pre>
+<p>The final reviewer independently loaded all 29 artifacts, reproduced the exact 23,603/23,280/323 availability/fresh/fallback counts, matched every role and target-family breakdown, verified the development recording set has no final-subject intersection, and found no blocker before N3. “Fresh” is detector activity, not human visual adjudication; later claims retain that wording.</p>
+
+<h2>Next checkpoint</h2>
+<p>N3 will train the five frozen visual-expert arms for seeds 0 and 1 at 60 epochs, using fit-only normalization/training, calibration-only checkpointing/calibration, and one selection evaluation. No crop, architecture, epoch, or hyperparameter choice will be made from selection. Estimate: 4–7 hours in the roadmap; implementation and a one-seed runtime probe come first.</p>
+</article></main></body></html>

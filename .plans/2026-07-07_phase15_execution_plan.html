@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove) -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="Phase 15 — Continuous-stream accuracy">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="phase15,streaming,evaluation">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/phase-15-continuous-stream-accuracy">
+<title>Phase 15 — Continuous-stream accuracy</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+<meta name="thelab:plan" content="phase-15-continuous-stream-accuracy">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:version" content="2">
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Phase 15 — Continuous-stream accuracy</h1>
+
+  <!-- Plan links: local source + hosted URL. The CLI fills the Hosted row on publish. -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Local</td><td>.plans/2026-07-07_phase15_execution_plan.html</td></tr>
+      <tr><td>Hosted</td><td id="thelab-hosted"><a href="https://thelab.wilsonzach.com/project/har/plan/phase-15-continuous-stream-accuracy">https://thelab.wilsonzach.com/project/har/plan/phase-15-continuous-stream-accuracy</a></td></tr>
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-15</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Phase 15 measures how far the promoted trimmed models (IKEA 80.8 / InHARD 83.1) degrade in continuous-stream operation, decomposes the dominant error type, and sweeps a closed list of cheap inference- and training-side levers to close the gap.</p>
+
+  <p>Registered 2026-07-06, before any Phase 15 run. Concretizes Phase 15 + Branch S of <code>docs/post_phase7_model_improvement_plan.md</code> (plan rev 3).</p>
+
+  <div class="callout"><strong>Separate operating mode.</strong> Continuous-stream results never touch the headline trimmed-clip numbers or the promoted trimmed models. Nothing in Phase 15 is promoted onto the trimmed leaderboard.</div>
+
+  <h2>Question</h2>
+  <p>Trimmed models are now IKEA 80.8 / InHARD 83.1, but the only continuous measurement (Phase 1, skeleton-only InHARD) collapsed to ~28–35% frame accuracy with 16–32% detection. How much of that gap survives the current models, what error type dominates it, and which cheap levers close it?</p>
+
+  <h2>Protocol (fixed before running)</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Setting</th><th>InHARD</th><th>IKEA</th></tr></thead>
+    <tbody>
+      <tr><td>Val set</td><td>xsubject val recordings (same contract as Phase 1 harness)</td><td><code>testing</code> subset of gt_segments.json (117 dev3 scans)</td></tr>
+      <tr><td>Pose / rate</td><td>30 Hz world positions from BVH</td><td>per-scan Keypoint-RCNN cache (<code>data/ikea_asm/pose_dev3/</code>), 24 fps</td></tr>
+      <tr><td>Window</td><td>120 frames (4 s) default</td><td>trailing W raw frames resampled to 64 samples, normalized exactly as <code>har.ikea_prepare</code> (window-then-resample); default W = 72 (3 s), median test action 69.5 frames</td></tr>
+      <tr><td>Stride</td><td>15 (0.5 s)</td><td>12 (0.5 s)</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>Background GT</strong>: IKEA <code>NA</code>/<code>other</code> segments plus unlabeled gaps; InHARD unlabeled gaps. Background is an explicit extra class in all frame metrics.</li>
+    <li><strong>Streams</strong>: runs trained with <code>--skeleton-streams</code> rebuild streams per window (window-then-derive), as already implemented.</li>
+    <li><strong>Thresholding</strong>: max-softmax below tau → background. Full tau curve is always reported; any single-number comparison uses tau selected on a 16-scan / 4-recording <em>training-split</em> streaming subset, never selected on val.</li>
+  </ul>
+
+  <h2>Metrics (all per tau)</h2>
+  <ol>
+    <li>Frame accuracy and frame macro-F1, background included as a class.</li>
+    <li>Segmental edit score and segmental F1@{10, 25, 50} (IoU matching, background excluded) — the standard continuous-segmentation metrics; IKEA ASM has published frame-wise segmentation baselines for external context.</li>
+    <li>Background false-positive rate (GT-background frames predicted as action).</li>
+    <li>Detection rate + onset latency (existing definitions, sustain = 2).</li>
+    <li><strong>Error decomposition</strong> of wrong frames, which orders the Step-3 levers (not taste):
+      <ul>
+        <li>(a) background false positive;</li>
+        <li>(b) missed action (GT action → background);</li>
+        <li>(c) boundary smear (wrong within 0.5 s of a GT boundary);</li>
+        <li>(d) interior error — split same-verb-family vs cross-family via <code>verb_groups.json</code>.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2>Stage A baselines (this pass; no new downloads)</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Baseline</th><th>Model</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>A1 InHARD skeleton-only</td><td><code>outputs/phase0/xsubject_s0</code> (existing)</td><td>continuity check against Phase 1 numbers under the new metrics</td></tr>
+      <tr><td>A2 IKEA skeleton-only S3</td><td>train one diagnostic seed-0 model</td><td>no such trimmed run exists (all promoted IKEA runs are fusion); cand.7 recipe (lr 0.1, wd 5e-4, 90 ep, warmup 5) + <code>joint,bone,vel</code>/2dconf, no RGB, no factorized head (it needs fusion); diagnostic only, never promoted</td></tr>
+      <tr><td>A3 oracle-RGB fusion</td><td><code>outputs/phase9/ikea_dinov3_s3_s0</code>, <code>outputs/phase7/factorized_dinov2_s0</code></td><td>per-window RGB = cached feature of max-overlap GT segment, else most recent past segment's feature, else zeros; upper bound with oracle crop timing, always labeled as such</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><strong>Sanity gate G1.</strong> Segment-aligned mode (one window per GT segment, exact boundaries, oracle RGB) must recover approximately the trimmed val accuracy on both datasets. If it does not, the harness is wrong — fix before interpreting anything else.</div>
+
+  <h2>Stage B (separate decision) — live-RGB streaming</h2>
+  <p>Honest fusion streaming needs per-window crops + embeddings. InHARD: fetch → crop → embed → delete per xsubject-val recording (~12 × 1.8 GB transient, known-good path). IKEA: dev3 frames are no longer local (63 GB zip deleted); cost out a ranged-HTTP fetch of the 117 test scans before committing. Until Stage B runs, fusion streaming numbers are reported as the oracle bracket [A2 skeleton-only, A3 oracle-RGB].</p>
+
+  <h2>Step 3 — inference-side candidates (closed list, no retraining)</h2>
+  <p>Swept on the seed-0 models, decomposition-ordered. A candidate is adopted into the streaming mode only if it improves <strong>both</strong> frame macro-F1 and F1@50 at the train-selected tau, with the full tau curve shown.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Candidate</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>C1 window sweep</td><td>IKEA W in {48, 72, 96, 128}; InHARD in {60, 90, 120, 180}</td></tr>
+      <tr><td>C2 two-scale voting</td><td>mean probs of the two best C1 windows</td></tr>
+      <tr><td>C3 probability smoothing</td><td>EMA (alpha in {0.5, 0.7}) or median over 3 updates</td></tr>
+      <tr><td>C4 hysteresis background gate</td><td>enter class at tau_hi, exit at tau_lo</td></tr>
+      <tr><td>C5 Branch S transition prior</td><td>bigram prior over train-split label sequences (background included) + online Viterbi over window probs; sequence-aware operating mode per plan rev 3</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Step 4 — training-side candidates (gated on Step-2 decomposition)</h2>
+  <p>Open only if background FP + boundary smear dominate the decomposition (Phase 1 suggests they will). Streaming-variant training only; trimmed models untouched.</p>
+  <ul>
+    <li>T1 background class trained from NA/other/gap windows.</li>
+    <li>T2 window-jitter: train on windows sampled off GT boundaries with IoU-based soft labels.</li>
+  </ul>
+
+  <h2>Non-goals</h2>
+  <ul>
+    <li>No trimmed-clip promotions from this pass; the three gate-4 trimmed candidates (per-crop aggregation, NTU-60, standalone Branch S on trimmed clips) stay queued.</li>
+    <li>No new architectures, no detectors, no video encoders.</li>
+    <li>No tau cherry-picking: single-number claims use the train-selected tau only.</li>
+  </ul>
+</article>
+</main>
+</body>
+</html>

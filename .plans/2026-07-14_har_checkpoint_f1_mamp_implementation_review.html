@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="HAR Checkpoint F1 Review: MAMP Implementation and Evidence Contract">
+<meta name="thelab:plan" content="har-checkpoint-f1-review-mamp-implementation-contract">
+<meta name="thelab:kind" content="review">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,checkpoint-f,mamp,pretraining,review">
+<meta name="thelab:addresses" content="">
+<title>HAR Checkpoint F1 Review: MAMP Implementation and Evidence Contract</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0a0a0a; color: #a1a1a1; font-size: 15px; line-height: 1.7; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  h1 { color: #ededed; font-size: 30px; line-height: 1.2; margin-bottom: 8px; }
+  h2 { color: #ededed; font-size: 17px; margin: 48px 0 16px; padding-top: 20px; border-top: 1px solid #222; }
+  p { margin-bottom: 12px; }
+  strong { color: #ededed; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  ul, ol { margin: 0 0 12px 22px; }
+  li { margin: 5px 0; }
+  .lede { color: #ededed; font-size: 16px; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; padding: 10px 12px; border-bottom: 1px solid #222; }
+  td { padding: 10px 12px; border-bottom: 1px solid #222; vertical-align: top; }
+  td:first-child { color: #ededed; }
+</style>
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-checkpoint-f1-review-mamp-implementation-contract">
+</head>
+<body><main class="wrap"><article>
+  <h1>HAR Checkpoint F1 Review: MAMP Implementation and Evidence Contract</h1>
+  <p class="lede">The bounded masked-motion implementation is complete and approved for the official fit-only run. The first review rejected the launch because the gate and resume provenance were too weak; both blockers were fixed and independently re-reviewed before compute began.</p>
+
+  <div class="callout"><strong>Decision.</strong> Approve the fresh seed-0, fixed 120-epoch MPS pretraining run. Do not fine-tune an endpoint unless the separate frozen probe beats the exact saved initialization by +0.01 accuracy, +0.02 macro-F1, and remains nonnegative on both P15 and P16.</div>
+
+  <h2>Bounded MAMP adaptation</h2>
+  <table><thead><tr><th>Component</th><th>Frozen contract</th></tr></thead><tbody>
+    <tr><td>Views</td><td>Raw cached workspace pose plus per-frame hip-centered body pose; no rotation, mirroring, or label-changing augmentation.</td></tr>
+    <tr><td>Tokens</td><td>45 frames, temporal patch 3, 21 joints: 315 tokens; 31 visible and 284 masked.</td></tr>
+    <tr><td>Mask and target</td><td>CPU-generator Gumbel motion-aware top-k at ratio 0.9 and temperature 0.8; backward frame delta with first-frame zero padding and per-patch normalization.</td></tr>
+    <tr><td>Model</td><td>Four-layer 192-wide, six-head encoder and two-layer 128-wide, four-head decoder; 2,218,962 pretraining parameters.</td></tr>
+    <tr><td>Data</td><td>Exactly 18,156 windows from the eight fit subjects. Pretraining opens only <code>train.npz:X</code>, never labels or <code>val.npz</code>, and audits every consumed source row each epoch.</td></tr>
+    <tr><td>Selection</td><td>No selection loss, early stopping, or best checkpoint. The only promotion-eligible encoder is the fixed epoch-120 state.</td></tr>
+  </tbody></table>
+
+  <h2>Review correction</h2>
+  <ol>
+    <li><strong>Initial gate rejected.</strong> The first gate hashed <code>config.json</code> but trusted reported completion flags; a synthetic fixture with no history or training state could pass.</li>
+    <li><strong>Evidence chain hardened.</strong> The gate now parses the exact live config, 120 ordered finite history rows, per-epoch fit-row hashes, initial/final encoder checkpoints, and epoch-119 training state, with safe paths and recomputed hashes.</li>
+    <li><strong>Resume contract completed.</strong> State now binds the resolved device and a canonical model contract covering views, patching, mask, target, loss, and encoder/decoder dimensions. Cross-device or behavior-contract drift is rejected.</li>
+    <li><strong>Real equivalence added.</strong> A continuous two-epoch CPU run and a one-epoch-plus-resume run are bit-exact in weights, optimizer, history, and next generator draws.</li>
+  </ol>
+
+  <h2>Verification</h2>
+  <ul>
+    <li>43 focused MAMP, resume, leakage, provenance, and adversarial gate tests pass, including actual MPS forward/backward.</li>
+    <li>269 repository-wide tests pass after the hardening changes.</li>
+    <li>The corrected full-data MPS smoke reproduces loss 0.8066702983, audits all 18,156 fit rows, omits the final checkpoint while incomplete, and rejects a CPU resume of MPS state.</li>
+    <li>A fresh independent re-review found no remaining blocker and explicitly authorized the official run.</li>
+  </ul>
+
+  <h2>Next evidence stop</h2>
+  <p>After epoch 120, extract frozen mean-pooled encoder features from both <code>initial.pt</code> and <code>last.pt</code>. Fit the same deterministic FIT-only standardized logistic probe to each, evaluate P15/P16, and run the hardened gate. A failure closes MAMP before endpoint fine-tuning; a pass permits the matched scratch-versus-pretrained endpoint comparison.</p>
+</article></main></body>
+</html>

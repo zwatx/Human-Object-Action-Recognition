@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="HAR Checkpoint A Review: Protocol and Reporting Foundation">
+<meta name="thelab:plan" content="har-checkpoint-a-review-protocol-and-reporting-foundation">
+<meta name="thelab:kind" content="review">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,checkpoint-a,protocol,review">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-checkpoint-a-review-protocol-and-reporting-foundation">
+<title>HAR Checkpoint A Review: Protocol and Reporting Foundation</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR Checkpoint A Review: Protocol and Reporting Foundation</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>har</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-14</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Checkpoint A passes: development selection is now subject-disjoint and fail-closed, and saved stream predictions can be audited without rerunning a model.</p>
+
+  <h2>Context</h2>
+  <p>The earlier xsubject scores were useful for exploration but unsafe for repeated model selection because the same held-out subjects could influence iteration. This checkpoint freezes a four-role subject protocol and makes the reporting artifact-first before any new architecture is allowed to claim an accuracy improvement.</p>
+
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Role</th><th>Subjects</th><th>Recordings</th><th>Updates</th><th>Allowed use</th></tr></thead>
+    <tbody>
+      <tr><td>Fit</td><td>P01, P03, P04, P08–P12</td><td>22</td><td>18,156</td><td>Gradient updates and fit-derived weights</td></tr>
+      <tr><td>Calibration</td><td>P13, P14</td><td>3</td><td>2,090</td><td>Threshold or calibration fitting only</td></tr>
+      <tr><td>Selection</td><td>P15, P16</td><td>4</td><td>3,357</td><td>Checkpoint and architecture selection</td></tr>
+      <tr><td>Final</td><td>P02, P05, P06, P07</td><td>9</td><td>9,202</td><td>Final reporting only after the design is frozen</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verdict</h2>
+  <p><strong>Approve and proceed to Checkpoint B.</strong> The independent review found no blocking leakage, alignment, or metric errors. The endpoint and TCN development paths load only the training artifact, fit on the frozen fit subjects, checkpoint on P15/P16, and reject embeddings whose source run lacks the exact protocol contract.</p>
+
+  <h2>Implemented</h2>
+  <ol>
+    <li><strong>Frozen protocol.</strong> <code>src/har/protocol.py</code> validates exact, disjoint subject roles, complete contiguous recordings, and full array coverage so trailing or mismatched rows cannot be silently ignored.</li>
+    <li><strong>Clean training path.</strong> Endpoint and causal-TCN training opt into <code>inhard_subject_dev_v1</code>; historical behavior remains unchanged when the flag is absent. Embedding provenance now requires exact role lists, a selection checkpoint, and an explicit statement that final subjects were unused.</li>
+    <li><strong>Train-only embedding path.</strong> Development embedding extraction writes only the train artifact and carries the protocol plus sequence-index hash, so the final-subject tensor is never opened during model selection.</li>
+    <li><strong>Artifact-first reporting.</strong> The audit verifies prediction alignment against SHA256-tracked source timelines, then reports raw and deployed F1, class/boundary oracles, top-k accuracy, actionness, window-content slices, per-class segment F1, calibration, duration and transition diagnostics, and clustered bootstrap intervals.</li>
+    <li><strong>Strict paired comparisons.</strong> Candidate and baseline audits must share the sequence index, source-timeline hashes, update grid, protocol, and per-recording shapes before a paired delta is computed.</li>
+  </ol>
+
+  <h2>Baseline diagnosis captured by the audit</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Measure</th><th>Value</th><th>Interpretation</th></tr></thead>
+    <tbody>
+      <tr><td>Raw F1@50</td><td>0.3495</td><td>The decoder slightly reduces the matched-control score.</td></tr>
+      <tr><td>Deployed F1@50</td><td>0.3449</td><td>This is the reproducible current reference.</td></tr>
+      <tr><td>Predicted class + GT interval boundary</td><td>0.3351</td><td>Perfect interval boundary indicators do not repair weak endpoint classes.</td></tr>
+      <tr><td>GT endpoint class + predicted boundary</td><td>0.7469</td><td>Class representation is the dominant recoverable error source.</td></tr>
+      <tr><td>Full endpoint oracle</td><td>0.8228</td><td>The endpoint grid still imposes a ceiling below perfect frame segmentation.</td></tr>
+      <tr><td>Top-1 / top-2 / top-3</td><td>0.5799 / 0.8147 / 0.8875</td><td>The correct action is often present but poorly ranked, supporting a representation or fusion probe.</td></tr>
+      <tr><td>Actionness AUROC / AUPRC</td><td>0.7485 / 0.8433</td><td>Action versus background is materially easier than choosing the action class.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Risks &amp; mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Only four final subjects make confidence intervals wide</td><td>high</td><td>Use subject-clustered intervals, paired recording comparisons, and require cross-seed plus recording-level consistency before promotion.</td></tr>
+      <tr><td>Historical embeddings contain final-subject arrays</td><td>high</td><td>Clean development training rejects them; regenerate train-only embeddings from a clean endpoint checkpoint.</td></tr>
+      <tr><td>Resume equality is not proven end to end</td><td>medium</td><td>State restoration has focused tests; add uninterrupted-versus-resumed parameter equality before relying on multi-session long runs.</td></tr>
+      <tr><td>The endpoint audit cannot recover sub-stride timing</td><td>certain</td><td>Treat the full endpoint oracle as a cadence-limited upper bound and evaluate denser cadence separately in Checkpoint C.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification</h2>
+  <ul>
+    <li><code>PYTHONPATH=src:scripts .venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v</code> passes all 115 tests; compilation and <code>git diff --check</code> also pass.</li>
+    <li>The matched-control prediction artifact reproduces deployed F1@50 exactly at <code>0.3448566610455312</code>.</li>
+    <li>A fresh read-only review reran the 20 original focused tests and approved the protocol and audit with no blocking findings; its three hardening suggestions were implemented before this checkpoint closed.</li>
+    <li>The clean endpoint → train-only embedding → development TCN smoke pipeline completed: endpoint epoch 0 reached selection accuracy <code>0.478</code>, extraction wrote 23,603 non-final embeddings, and TCN epoch 0 reached selection accuracy <code>0.4567</code>.</li>
+  </ul>
+
+  <h2>Next checkpoint</h2>
+  <p>Checkpoint B will expose temporal ST-GCN tokens and compare global pooling, endpoint-token pooling, endpoint-plus-global pooling, and a small recency-attention head. The first implementation and one clean seed are estimated at 6–16 hours; fine-tuning a winning head across the full gate adds roughly one working day.</p>
+</article>
+</main>
+</body>
+</html>

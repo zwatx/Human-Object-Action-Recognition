@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="HAR Checkpoint F3 Review: Treatment Instability at Epoch 9">
+<meta name="thelab:plan" content="har-checkpoint-f3-review-treatment-instability-epoch-9">
+<meta name="thelab:kind" content="review"><meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,checkpoint-f,subject-invariance,training-instability,review">
+<meta name="thelab:addresses" content="">
+<title>HAR Checkpoint F3 Review: Treatment Instability at Epoch 9</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0a;color:#a1a1a1;font-size:15px;line-height:1.7}.wrap{max-width:820px;margin:0 auto;padding:40px 24px 96px}h1{color:#ededed;font-size:30px;line-height:1.2;margin-bottom:8px}h2{color:#ededed;font-size:17px;margin:48px 0 16px;padding-top:20px;border-top:1px solid #222}p{margin-bottom:12px}strong{color:#ededed}code{font-family:ui-monospace,"SF Mono",Menlo,monospace}ul,ol{margin:0 0 12px 22px}li{margin:5px 0}.lede{color:#ededed;font-size:16px}.callout{border:1px solid #222;border-left:2px solid #4e9bfa;border-radius:0 6px 6px 0;padding:14px 20px;margin:20px 0}table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:#6b6b6b;font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;border-bottom:1px solid #222}td{padding:10px 12px;border-bottom:1px solid #222;vertical-align:top}td:first-child{color:#ededed}
+</style><meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-checkpoint-f3-review-treatment-instability-epoch-9">
+</head><body><main class="wrap"><article>
+<h1>HAR Checkpoint F3 Review: Treatment Instability at Epoch 9</h1>
+<p class="lede">The fixed DANN treatment is severely unstable by saved epoch 9, but the run will resume unchanged. Stopping at an outcome-selected epoch would invalidate the registered fixed epoch-44 comparison, while the decaying learning rate leaves a small possibility of recovery.</p>
+<div class="callout"><strong>Decision at 2026-07-14T19:04:18-05:00.</strong> Resume from the exact epoch-9 state. Do not change the schedule, coefficient, learning rate, optimizer, clipping, checkpoint rule, or any gate. Do not add another early-stop rule.</div>
+
+<h2>Checkpoint evidence</h2>
+<table><thead><tr><th>Measure</th><th>Treatment epoch 9</th><th>Matched control epoch 9</th></tr></thead><tbody>
+<tr><td>Action loss</td><td>23.2027014</td><td>0.9803018; treatment is 23.6689× higher</td></tr>
+<tr><td>Action accuracy</td><td>0.2340824</td><td>0.6514651; treatment delta is −0.4173827</td></tr>
+<tr><td>Subject loss</td><td>30.7348102</td><td>1.3575807</td></tr>
+<tr><td>Subject accuracy</td><td>0.1287729</td><td>0.5177903</td></tr>
+<tr><td>GRL / learning rate</td><td>0.76161 → 0.80440; LR 0.0466506</td><td>GRL zero; identical LR</td></tr>
+</tbody></table>
+<p>The treatment action loss rose monotonically from 1.2357 at epoch 4 to 23.2027 at epoch 9, while action accuracy fell from 0.5780 to 0.2341. All recorded values remain finite.</p>
+
+<h2>Evidence integrity</h2>
+<ul>
+<li>The persisted state is epoch 9 with 5,680 global optimizer steps and ten complete history rows. The interrupted epoch 10 was not appended or checkpointed.</li>
+<li>The treatment and control initial action digests match exactly, and all first-ten fit-row order hashes match. Both arms used the same sources, scheduler, optimizer, and 18,156 fit rows.</li>
+<li>No treatment endpoint or last checkpoint exists, <code>promotion_eligible</code> remains false, and P15/P16 evaluation has not run.</li>
+<li>Treatment hashes: config <code>da0e271e…dff517</code>, history <code>146d7c64…91d62</code>, state <code>6462b807…c704e</code>, initial <code>ba6dde8b…a6abd5</code>.</li>
+<li>Static fit evidence: indices <code>d5a241b0…8a0f</code>, subject targets <code>8d154b43…7a55ff</code>.</li>
+</ul>
+
+<h2>Review verdict and estimate</h2>
+<p>A fresh independent review rejected an outcome-informed early stop. The scientific comparison remains the fixed epoch-44 treatment against its simultaneous fit-only control, so the exact saved state will resume with no changes. Estimated remaining treatment time is 30–40 minutes, followed by 10–15 minutes for evaluation, hardened gates, and final review.</p>
+</article></main></body></html>

@@ -1,9 +1,25 @@
 # HAR — Skeleton Action Recognition for Human–Robot Collaboration
 
-Phase-1 baseline for the summer research project on fine-grained human–object–action
-recognition for HRC. Starts from a **basic model (ST-GCN) in a simplified scenario**
-(single motion-capture sensor, one human worker, one UR10 cobot) to establish what the
-model can do and where the gaps are.
+Research pipeline for fine-grained human–object–action recognition in continuous
+industrial assembly. The repository now has two deliberately separate evidence
+tracks: trimmed-clip recognition and causal continuous-stream segmentation. Results
+from one track are never promoted into the other without an explicit registered gate.
+
+## Current state
+
+The active streaming development reference is the causal skeleton TCN evaluated on
+the frozen subject-disjoint selection split:
+
+| Frame accuracy | Macro-F1 | Edit | F1@50 |
+|---:|---:|---:|---:|
+| 0.6197 | 0.4332 | 65.219 | 0.4912 |
+
+Phase 16 is the only registered experiment still in flight: its exact seed-2
+continuation is checkpointed and must finish before any replacement reference is
+claimed. The later temporal-pooling, temporal-RGB, long-tail, CTR-GCN, BlockGC,
+MAMP, subject-adversarial, and localized-RGB branches all completed their registered
+development gates without earning promotion. Protected-final subjects remain
+unopened.
 
 ## Dataset
 
@@ -12,13 +28,18 @@ assembly with a UR10 cobot. 16 subjects, 38 recordings, **13 meta-action classes
 fine-grained low-level actions, ~4,800 action segments. Skeleton modality: Perception Neuron
 mocap at ~120 Hz, 59-joint BVH.
 
-We use the **official cross-recording split** (`S_train`=26 recs / `S_val`=12 recs) with the
-authors' expert/beginner tags. The full ~50 GB RGB archive is not retained.
-Phase 15 transiently range-fetches individual recordings, derives versioned
-streaming features, and deletes remote video blocks afterward; a few locally
-verified recordings may remain for QC.
+The original trimmed baseline uses the **official cross-recording split**
+(`S_train`=26 recordings / `S_val`=12 recordings) with the authors'
+expert/beginner tags. Later streaming experiments use the frozen subject roles in
+`src/har/protocol.py`: eight fit subjects, two calibration subjects, two selection
+subjects, and four protected-final subjects. Training, checkpoint selection, and
+gating validate these roles before consuming artifacts.
 
-## Pipeline
+The full ~50 GB RGB archive is not retained. RGB jobs range-fetch recordings,
+derive versioned causal features, and delete remote video blocks afterward; a few
+locally verified recordings may remain for QC.
+
+## Core pipeline
 
 | Stage | Command | Output |
 |-------|---------|--------|
@@ -27,6 +48,23 @@ verified recordings may remain for QC.
 | Evaluate | `python -m har.evaluate --run outputs/run1` | `outputs/run1/figures/*`, `report.json` |
 
 Run with `PYTHONPATH=src` and the project venv (`.venv`).
+
+Continuous-stream work is artifact-first. Phase scripts under `scripts/` prepare
+causal update data, train bounded candidates, persist pickle-free predictions, and
+recompute decisions from those predictions. Shared protocol, reporting, audit, and
+causal-decoding logic lives under `src/har/`; experiment-specific gates remain in
+their named `check_phase*_gate.py` scripts.
+
+## Evidence map
+
+| Evidence | Status | Source of truth |
+|---|---|---|
+| Trimmed paper results | frozen | `docs/paper/results_manifest.json` |
+| Phase 15 streaming baseline and background training | complete | `docs/phase15_results.md` |
+| Phase 16 causal temporal segmentation | active; seed 2 incomplete | `docs/phase16_results.md` |
+| Accuracy-recovery architecture campaign | complete negative result | `.plans/2026-07-14_har_accuracy_recovery_final_closeout_review.html` |
+| Phase 21 localized RGB | complete negative result | `docs/phase21_results_manifest.json` |
+| Current implementation roadmap | active | `.plans/2026-07-15_har_pipeline_consolidation_and_next_evidence_gate.html` |
 
 ### Reproducible setup and checks
 
@@ -42,13 +80,13 @@ PYTHONPATH=src:scripts .venv/bin/python scripts/check_paper_results.py
 PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase15_gate.py
 ```
 
-Datasets, checkpoints, feature arrays, and video archives are intentionally
-not bundled. The paper checker depends only on the exact compact result JSON
-files declared in `docs/paper/results_manifest.json`; the Phase 15 gate
-checker likewise uses only the nine compact streaming reports in its frozen
-comparison.
+Datasets, checkpoints, feature arrays, and video archives are intentionally not
+bundled. Repository-portable manifests contain compact metrics, provenance, and
+hashes needed to reproduce published decisions. Large local artifacts remain under
+ignored `data/` and `outputs/` paths unless a compact report is deliberately
+force-added to a manifest-backed evidence package.
 
-### Modeling choices
+### Baseline modeling choices
 - **21 major body joints** selected from the 59-joint BVH (finger joints dropped for the
   baseline; they can return for the fine-grained phase). See `prepare_data.BODY_JOINTS`.
 - Actions segmented from continuous recordings via `InHARD.csv` BVH frame annotations,
@@ -57,8 +95,8 @@ comparison.
 - **ST-GCN** (Yan et al., AAAI 2018): spatial graph conv with distance partitioning +
   temporal conv, 10 blocks, learnable edge importance, ~3.1M params. Runs on Apple MPS.
 
-## Gap analysis (Phase 2)
-`evaluate.py` produces: training curves, row-normalized confusion matrix, per-class
-accuracy/F1, t-SNE of features, expert-vs-beginner accuracy, inference latency (CPU/MPS ×
-batch), and an early-recognition curve (accuracy vs. fraction of action observed) that
-probes the **response-time** gap for online HRC use.
+The original `evaluate.py` path still produces training curves, confusion and
+per-class metrics, feature projections, expert-versus-beginner accuracy, inference
+latency, and early-recognition curves. Continuous-stream claims use the stricter
+causal evaluator and segment metrics instead of treating trimmed accuracy as an
+online result.

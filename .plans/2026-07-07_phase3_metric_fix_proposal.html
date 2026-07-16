@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove) -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="Phase 3 metric fix proposal">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="phase3,metric,proposal">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/phase-3-metric-fix-proposal">
+<title>Phase 3 metric fix proposal</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Phase 3 metric fix proposal</h1>
+
+  <!-- Plan links: local source + hosted URL. The CLI fills the Hosted row on publish. -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Local</td><td>.plans/2026-07-07_phase3_metric_fix_proposal.html</td></tr>
+      <tr><td>Hosted</td><td id="thelab-hosted"><a href="https://thelab.wilsonzach.com/project/har/plan/phase-3-metric-fix-proposal">https://thelab.wilsonzach.com/project/har/plan/phase-3-metric-fix-proposal</a></td></tr>
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-07</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Redefine the pooled object-identity metric so it counts only same-verb, wrong-object errors — because the current merged-supergroup version miscounts Take/Put-down verb swaps as object confusion and masks the true Phase 3 object-cue effect.</p>
+
+  <div class="callout"><strong>Applied 2026-07-02.</strong> Proposed by a gpt-5.5 codex review. <code>object_identity_metrics</code> was corrected (adding <code>cross_verb_rate</code>; the old value kept as <code>takeput_supergroup_confusion_rate</code>). All phase0/1/3 reports and summaries were recomputed from saved <code>val_preds.npz</code> via <code>scripts/recompute_object_metrics.py</code>, RGB probes re-run, docs updated. All four corrected values in the validation table were reproduced exactly (0.090 / 0.054 / 0.067 / 0.044).</p></div>
+
+  <h2>Problem</h2>
+  <p>The Phase 0/1/3 docs describe the pooled object-identity metric as <em>object confusion rate = P(correct verb, wrong object)</em>. The separate <code>Take</code> and <code>Put down</code> rows in <code>har.evaluate.object_identity_metrics</code> match that definition; the reported <code>pooled</code> row does not.</p>
+  <p>Current behavior in <code>src/har/evaluate.py</code> merges all Take and Put-down classes into one super-group:</p>
+  <pre class="code">groups["pooled"] = sorted({i for ids in groups.values() for i in ids})</pre>
+  <p>It then counts any prediction that stays inside that merged super-group but is not the exact class as <code>object_confusion_rate</code>. So a verb swap like <code>Take component -&gt; Put down component</code> is counted as object confusion even though the object is the same and the verb is wrong. This conflates two failure modes:</p>
+  <ul>
+    <li>same-verb, wrong-object errors — the intended Gap 1 metric</li>
+    <li>cross-verb Take/Put-down errors — a motion/temporal classification error</li>
+  </ul>
+  <p>The reported pooled rate therefore partly masks the Phase 3 object-cue effect: DINOv2 fusion reduces true same-verb object confusion more strongly than the current pooled number suggests.</p>
+
+  <h2>Desired definition</h2>
+  <p>Keep the per-verb metrics unchanged: <code>Take</code> evaluates a true Take-X class within the Take-X group, and <code>Put down</code> evaluates a true Put-down-X class within the Put-down-X group. For the pooled metric, aggregate the separate verb groups without merging their prediction spaces:</p>
+  <pre class="code">pooled_n =
+  count(true in Take-X or Put-down-X)
+
+pooled_verb_recall =
+  count(true in Take-X and pred in Take-X)
+  + count(true in Put-down-X and pred in Put-down-X)
+  / pooled_n
+
+pooled_object_acc_given_verb =
+  count(exact correct among same-verb Take/Put-down predictions)
+  / count(same-verb Take/Put-down predictions)
+
+pooled_object_confusion_rate =
+  count(true in Take-X and pred in Take-X and pred != true)
+  + count(true in Put-down-X and pred in Put-down-X and pred != true)
+  / pooled_n</pre>
+  <p>Optionally report cross-verb Take/Put-down errors separately:</p>
+  <pre class="code">pooled_cross_verb_rate =
+  count(true in Take-X and pred in Put-down-X)
+  + count(true in Put-down-X and pred in Take-X)
+  / pooled_n</pre>
+  <p>This preserves the original intent: isolate whether the model gets the verb family right but chooses the wrong object noun.</p>
+
+  <h2>Minimal implementation plan</h2>
+  <ol>
+    <li>Update <code>object_identity_metrics</code> in <code>src/har/evaluate.py</code>: keep the <code>Take</code> and <code>Put down</code> outputs unchanged; replace the merged-supergroup <code>pooled</code> calculation with explicit aggregation over the separate verb groups; add <code>cross_verb_rate</code> to the pooled row if useful for interpreting regressions.</li>
+    <li>Preserve backwards readability: if the old merged-supergroup number is still useful, expose it under a clearly named key such as <code>takeput_supergroup_confusion_rate</code>. Do not keep calling the merged value <code>object_confusion_rate</code>.</li>
+    <li>Leave <code>har.compare</code> mostly unchanged: its <code>pooled</code> McNemar row measures exact-label accuracy on all Take/Put-down clips, a legitimate paired comparison. Optionally add a second comparison for the corrected same-verb object-confusion event — not required to fix the reporting bug.</li>
+    <li>Regenerate affected reports: re-run evaluation for Phase 0, Phase 1 controls, and Phase 3 runs, or add a small reporting script that recomputes the corrected metric from existing <code>val_preds.npz</code> files; re-run aggregation once the per-run reports contain the corrected fields.</li>
+  </ol>
+
+  <h2>Validation checklist</h2>
+  <p>Use existing predictions first so the model outputs remain unchanged. Expected corrected same-verb object-confusion means from the completed Phase 3 artifacts:</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Config</th><th>Reported pooled confusion</th><th>Corrected same-verb object confusion</th></tr></thead>
+    <tbody>
+      <tr><td>official baseline</td><td>0.140</td><td>0.090</td></tr>
+      <tr><td>official DINOv2 fusion</td><td>0.107</td><td>0.054</td></tr>
+      <tr><td>xsubject baseline</td><td>0.133</td><td>0.067</td></tr>
+      <tr><td>xsubject DINOv2 fusion</td><td>0.121</td><td>0.044</td></tr>
+    </tbody>
+  </table></div>
+  <p>Acceptance criteria:</p>
+  <ul>
+    <li>Per-group <code>Take</code> and <code>Put down</code> values remain unchanged.</li>
+    <li>Corrected pooled <code>object_confusion_rate</code> equals the weighted aggregate of the separate same-verb confusion counts.</li>
+    <li>Cross-verb Take/Put-down errors are not counted as object confusion.</li>
+    <li>Phase 3 writeup states the corrected result plainly: DINOv2 fusion improves xsubject accuracy from 76.6% to 83.3% and reduces true same-verb object confusion from about 6.7% to 4.4%.</li>
+  </ul>
+
+  <h2>Reporting recommendation</h2>
+  <p>Update the Phase 3 conclusion to separate three effects:</p>
+  <ol>
+    <li><strong>Overall recognition:</strong> DINOv2 fusion is the clear winner, especially on strict cross-subject evaluation.</li>
+    <li><strong>Same-verb object identity:</strong> the corrected metric shows a real reduction in wrong-object errors.</li>
+    <li><strong>Cross-verb Take/Put-down behavior:</strong> track separately, because fusion can improve object identity while still shifting some errors into verb swaps.</li>
+  </ol>
+  <p>This makes the result more honest and stronger: the RGB cue did not merely improve top-line accuracy; it reduced the intended object-identity failure mode once the metric is aligned with the documented definition.</p>
+</article>
+</main>
+</body>
+</html>

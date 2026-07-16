@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove) -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="Work Backlog">
+<meta name="thelab:status" content="archived">
+<meta name="thelab:tags" content="backlog">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/work-backlog">
+<title>Work Backlog</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Work Backlog</h1>
+
+  <!-- Plan links: local source + hosted URL. The CLI fills the Hosted row on publish. -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Local</td><td>.plans/2026-07-07_work_backlog.html</td></tr>
+      <tr><td>Hosted</td><td id="thelab-hosted"><a href="https://thelab.wilsonzach.com/project/har/plan/work-backlog">https://thelab.wilsonzach.com/project/har/plan/work-backlog</a></td></tr>
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Status</td><td><span class="status st-archived">archived</span> · 2026-07-07</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">2026-07-02 — reconstructs completed repository work into reviewable, commit-sized slices, each following the <code>title: Description</code> format required by the <code>github-commit-format</code> skill.</p>
+
+  <h2>Landed history</h2>
+  <p>Mirrors the repository's recent commit history.</p>
+  <ol>
+    <li><code>feat: Add evaluation reports</code></li>
+    <li><code>docs: Add phase 1 gap summary</code></li>
+    <li><code>docs: Add phase 1 recommendations</code></li>
+    <li><code>chore: Add InHARD download helper</code></li>
+    <li><code>docs: Add roadmap document shell</code></li>
+    <li><code>docs: Add skeleton backbone review</code></li>
+    <li><code>docs: Add RGB fusion review</code></li>
+    <li><code>docs: Add optical flow critique</code></li>
+    <li><code>docs: Add object fusion review</code></li>
+    <li><code>docs: Add action state review</code></li>
+    <li><code>docs: Add secondary approach notes</code></li>
+    <li><code>docs: Add roadmap comparison table</code></li>
+    <li><code>docs: Add phase 0 roadmap plan</code></li>
+    <li><code>docs: Add roadmap references</code></li>
+    <li><code>docs: Complete roadmap document</code></li>
+    <li><code>feat: Add phase 0 run script</code></li>
+    <li><code>feat: Add run aggregation utility</code></li>
+    <li><code>feat: Add paired run comparison</code></li>
+    <li><code>docs: Add phase 0 evaluation summary</code></li>
+    <li><code>docs: Add phase 0 evaluation rules</code></li>
+    <li><code>chore: Ignore local agent files</code></li>
+    <li><code>feat: Add cross subject split</code></li>
+    <li><code>feat: Add pooled object identity metrics</code></li>
+    <li><code>feat: Add quick evaluation mode</code></li>
+    <li><code>docs: Add phase 2 summary to README</code></li>
+  </ol>
+
+  <h2>Current working-tree backlog</h2>
+  <p>Proposed commit backlog splitting the uncommitted Phase 1 work in <code>src/har/</code>, <code>scripts/</code>, and <code>docs/</code> into commit-sized chunks for smaller staging and review.</p>
+  <ol>
+    <li><code>feat: Add progress targets to prepared dataset</code></li>
+    <li><code>feat: Save progress masks with train and val splits</code></li>
+    <li><code>feat: Add optional progress head to ST-GCN</code></li>
+    <li><code>refactor: Reuse shared ST-GCN feature extraction</code></li>
+    <li><code>feat: Add progress aware dataset loading</code></li>
+    <li><code>feat: Add masked progress regression loss</code></li>
+    <li><code>feat: Add class balanced training sampler</code></li>
+    <li><code>feat: Add logit adjusted classification loss</code></li>
+    <li><code>feat: Train multi task progress models</code></li>
+    <li><code>feat: Load progress head settings from run config</code></li>
+    <li><code>feat: Evaluate per frame progress predictions</code></li>
+    <li><code>feat: Plot representative progress curves</code></li>
+    <li><code>feat: Persist progress metrics in evaluation reports</code></li>
+    <li><code>feat: Add continuous stream evaluation harness</code></li>
+    <li><code>feat: Score online detection latency by threshold</code></li>
+    <li><code>feat: Plot stream timelines and threshold curves</code></li>
+    <li><code>feat: Automate Phase 1 control sweeps</code></li>
+    <li><code>feat: Automate progress head experiments</code></li>
+    <li><code>feat: Run stream evaluation from the Phase 1 script</code></li>
+    <li><code>docs: Add Phase 1 results summary</code></li>
+    <li><code>docs: Document imbalance control verdict</code></li>
+    <li><code>docs: Document progress head findings</code></li>
+    <li><code>docs: Document continuous stream evaluation results</code></li>
+    <li><code>docs: Add Phase 1 reproduction commands</code></li>
+  </ol>
+
+  <h2>Notes</h2>
+  <ul>
+    <li>Landed-history entries mirror the repository's recent commit history.</li>
+    <li>Working-tree entries are a proposed commit backlog for the uncommitted Phase 1 changes.</li>
+    <li>Several entries could be squashed if fewer commits are preferred; this split keeps each change easy to review.</li>
+  </ul>
+</article>
+</main>
+</body>
+</html>

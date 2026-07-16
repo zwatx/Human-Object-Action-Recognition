@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove). -->
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="HAR Checkpoint D2 Review: BlockGC Encoder Gate">
+<meta name="thelab:plan" content="har-checkpoint-d2-review-blockgc-encoder-gate">
+<meta name="thelab:kind" content="review">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,checkpoint-d,blockgcn,encoder,review">
+<meta name="thelab:addresses" content="">
+<title>HAR Checkpoint D2 Review: BlockGC Encoder Gate</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0a0a0a; color: #a1a1a1; font-size: 15px; line-height: 1.7; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  h1 { color: #ededed; font-size: 30px; line-height: 1.2; margin-bottom: 8px; }
+  h2 { color: #ededed; font-size: 17px; margin: 48px 0 16px; padding-top: 20px; border-top: 1px solid #222; }
+  p { margin-bottom: 12px; }
+  strong { color: #ededed; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  ul { margin: 0 0 12px 22px; }
+  li { margin: 5px 0; }
+  .lede { color: #ededed; font-size: 16px; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; }
+  .tbl-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: #6b6b6b; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; padding: 10px 12px; border-bottom: 1px solid #222; }
+  td { padding: 10px 12px; border-bottom: 1px solid #222; vertical-align: top; }
+  td:first-child { color: #ededed; }
+</style>
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-checkpoint-d2-review-blockgc-encoder-gate">
+</head>
+<body>
+<main class="wrap"><article>
+  <h1>HAR Checkpoint D2 Review: BlockGC Encoder Gate</h1>
+  <p class="lede">The bounded BlockGC shortest-path comparison is complete. The distance prior improves overall selection accuracy, but it does not improve the mixed windows that motivated the experiment and is inconsistent across held-out subjects.</p>
+
+  <div class="callout"><strong>Decision.</strong> Close supervised topology search. Do not cache BlockGC temporal tokens or train a downstream TCN. Move to fit-only masked-motion pretraining with a frozen-probe gate.</div>
+
+  <h2>Endpoint result</h2>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Block-SPD comparison</th><th>Required</th><th>Observed</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Selection accuracy vs ST-GCN</td><td>&ge; +0.010</td><td>+0.0110</td><td>Pass</td></tr>
+      <tr><td>Selection macro-F1 vs ST-GCN</td><td>&ge; +0.010</td><td>+0.0195</td><td>Pass</td></tr>
+      <tr><td>Mixed-window accuracy vs ST-GCN</td><td>&ge; +0.020</td><td>+0.0000</td><td>Fail</td></tr>
+      <tr><td>Nonnegative vs Block-plain</td><td>Selection accuracy, macro-F1, and mixed accuracy</td><td>+0.0307 / +0.0205 / -0.0042</td><td>Fail</td></tr>
+      <tr><td>Recording and subject consistency</td><td>&ge; 3/4 recordings; both subjects</td><td>3/4 recordings; P15 positive, P16 -0.0198</td><td>Fail</td></tr>
+      <tr><td>Generalization-gap / late-decay guards</td><td>&le; +0.020 / +0.020</td><td>-0.0985 / +0.0167</td><td>Pass</td></tr>
+      <tr><td>Parameters</td><td>&le; 1.10&times;</td><td>0.843&times;</td><td>Pass</td></tr>
+      <tr><td>Median / p95 latency</td><td>&le; 1.50&times; / 1.75&times;</td><td>1.484&times; / 1.362&times;</td><td>Pass</td></tr>
+    </tbody>
+  </table></div>
+  <p>Block-SPD reaches 0.6780 selection accuracy and improves action-to-action accuracy by 0.0313, but its 0.6334 mixed-window accuracy is exactly the ST-GCN result. The capacity-matched plain control scores 0.6376 on the same slice, and P16 regresses, so the gain is not the transition-aware improvement required for promotion.</p>
+
+  <h2>Evidence integrity</h2>
+  <ul>
+    <li>Both Block arms completed exactly 60 finite, ordered epochs under the frozen seed-0 recipe, with resumable training state matching history and checkpoints.</li>
+    <li>All reports reproduce the clean <code>inhard_subject_dev_v1</code> protocol and exclude the protected final split.</li>
+    <li>The gate validates source arrays, prediction alignment and hashes, current checkpoints and configs, raw interleaved timing samples, and the matched Block-plain/Block-SPD parameter count.</li>
+    <li>An independent reviewer reproduced the evidence and expected failing gate, then passed 30 focused tests covering the graph operator, model integration, MPS execution, resume contract, profiling, provenance, and protected-final rejection.</li>
+  </ul>
+
+  <h2>Review verdict</h2>
+  <p><strong>Approve BlockGC as a valid negative result.</strong> The candidate passes the broad selection and engineering guardrails but fails three registered accuracy checks, including the primary mixed-transition requirement. Downstream fitting would violate the frozen decision rule and is intentionally skipped.</p>
+</article></main>
+</body>
+</html>

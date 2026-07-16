@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove) -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="Post-Phase 7 model improvement plan">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="post-phase7,model-improvement">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/post-phase-7-model-improvement-plan">
+<title>Post-Phase 7 model improvement plan</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Post-Phase 7 model improvement plan</h1>
+
+  <!-- Plan links: local source + hosted URL. The CLI fills the Hosted row on publish. -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Local</td><td>.plans/2026-07-07_post_phase7_model_improvement_plan.html</td></tr>
+      <tr><td>Hosted</td><td id="thelab-hosted"><a href="https://thelab.wilsonzach.com/project/har/plan/post-phase-7-model-improvement-plan">https://thelab.wilsonzach.com/project/har/plan/post-phase-7-model-improvement-plan</a></td></tr>
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-07</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">A phased research/engineering roadmap (Phases 8–15 plus opt-in exploratory branches) to raise the two-evaluation top-1 average above the 75.0% Phase 6/7 baseline while preserving the detector-free skeleton + frozen hand-appearance method and honest object-confusion reporting.</p>
+
+  <p><em>2026-07-04, revision 3. Scope: improve the model after the Phase 6/7 factorized-fusion milestone — accuracy, speed, efficiency, deployability. Intentionally independent of advisor, venue, or submission planning.</em></p>
+  <p><em>Revision 2 folded in self-review (comparison discipline, sweep discipline, paired-test gates, shuffled-control promotion rule) and new accuracy levers (pose quality, DINOv3, training-recipe sweep, crop geometry/timing, exploratory branches). Revision 3 (2026-07-05, after the post-Phase 8 pass) pre-registers three flagged candidates: Phase 11 candidate 7 (Phase 9 off-rule lr-0.1 combination), Phase 12 candidate 5 (E3c-style smoothing on old Keypoint-RCNN poses), Phase 13 candidate 5 (smoothed skeleton + velocity stream jointly). No other candidate list changes.</em></p>
+
+  <h2>Current baseline</h2>
+  <p>The current final model is the factorized DINOv2 hand-region fusion model.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Evaluation</th><th>Top-1</th><th>Macro-F1</th><th>Same-verb conf.</th><th>Cross-verb</th></tr></thead>
+    <tbody>
+      <tr><td>InHARD xsubject</td><td>83.1 ± 1.0</td><td>0.786 ± 0.025</td><td>5.1 ± 0.7</td><td>7.7 ± 1.5</td></tr>
+      <tr><td>IKEA ASM cross-env</td><td>66.9 ± 1.4</td><td>0.394 ± 0.014</td><td>8.3 ± 0.8</td><td>14.8 ± 0.6</td></tr>
+    </tbody>
+  </table></div>
+  <p>Unweighted top-1 average across the two main evaluations: <code>(83.1 + 66.9) / 2 = 75.0%</code>.</p>
+
+  <h2>North star</h2>
+  <p>Raise the two-evaluation top-1 average while preserving what makes the model interesting: cheap skeleton + frozen hand-region appearance, no object detector, no boxes/masks, no RGB fine-tuning, and honest object-confusion reporting.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Band</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td>Minimum useful</td><td>average top-1 ≥ 76.5%, no major object-confusion regression</td></tr>
+      <tr><td>Strong</td><td>average top-1 ≥ 78.0%, same-verb confusion still below half the IKEA baseline</td></tr>
+      <tr><td>Stretch</td><td>average top-1 ≥ 80.0%, or ≥ 78.0% with a large speed/latency win</td></tr>
+    </tbody>
+  </table></div>
+  <p>Macro-F1 floor for every band: neither dataset's macro-F1 may drop more than one population std below its Phase 7 value (InHARD 0.786 ± 0.025, IKEA 0.394 ± 0.014). Top-1 must not be reached by feeding head classes at the expense of tiny ones. IKEA is the larger accuracy headroom (66.9 vs 83.1), but the average may improve through either dataset.</p>
+
+  <h2>Guardrails</h2>
+  <ul>
+    <li>Keep the Phase 6/7 factorized model frozen as the <em>reference baseline</em>; every headline claim is reported against it.</li>
+    <li>Promotion decisions are paired against the <em>current best promoted model</em> (the one the candidate would replace). After a candidate promotes, later phases compare against it, and headline claims additionally report against the frozen Phase 7 reference so gains are never double-counted.</li>
+    <li>Keep 3-seed reporting for any candidate that might replace the final model.</li>
+    <li>Use seed-0 paired McNemar tests for claims vs the comparison model: exact-label accuracy, <code>pooled_confusion_event</code>, <code>pooled_cross_verb_event</code>.</li>
+    <li>Report top-1, macro-F1, pooled verb recall, same-verb confusion, cross-verb, and object-accuracy-given-verb together; do not optimize top-1 alone.</li>
+    <li>Track speed as a first-class metric: crop extraction, embedding time, model inference, end-to-end per-segment latency.</li>
+    <li>No object detectors, boxes, masks, or RGB fine-tuning unless a later phase explicitly opens a separate "stronger supervision" branch. A 2D pose-estimator swap is <em>not</em> an object detector and stays in-constraint.</li>
+    <li>Prefer small controlled changes over backbone churn.</li>
+    <li>Before any phase that could replace the final model, confirm whether an external freeze date applies; post-freeze promotions target the next milestone, not in-flight documents.</li>
+  </ul>
+
+  <h3>Sweep discipline</h3>
+  <p>Phases 9–13 evaluate many candidates on the same val sets used for reporting (there is no held-out test set anywhere). To limit selection overfitting:</p>
+  <ul>
+    <li>Candidate lists are <em>closed</em>; adding a candidate requires editing this plan first, not improvising mid-sweep.</li>
+    <li>Sweep and select on seed 0 only; run seeds 1–2 only for the selected candidate before it touches a decision gate.</li>
+    <li>Promotion requires winning on the 3-seed mean, never on the best seed.</li>
+    <li>Do not switch the default feature configuration mid-stream: Phase 9's efficiency winner becomes default only after Phase 11, so accuracy phases never train on a moving substrate.</li>
+  </ul>
+
+  <h2>Phase 8 — Measurement, bottlenecks, error budget</h2>
+  <p><strong>Question:</strong> where is the next percentage point most likely to come from, and what does it cost in latency?</p>
+  <p><strong>Work:</strong></p>
+  <ol>
+    <li>Build one scoreboard over the current final model: per-dataset and averaged top-1, macro-F1, object-confusion metrics, per-family exact-label movement, confusion transitions, per-stage latency.</li>
+    <li>Add an error budget for IKEA and InHARD: same-family wrong object, wrong verb family, ungrouped/remainder errors, tiny-class failures, occlusion-limited failures.</li>
+    <li>Produce a ranked list of fixable error buckets.</li>
+    <li>Feasibility checks later phases depend on: does the InHARD crop pipeline preserve left/right hand identity? (Phase 10 candidate 1 is InHARD-feasible only if yes; IKEA crops come from pose wrists so identity exists there.) Disk/download cost for NTU-60 2D-pose pretraining (Phase 12). Are any InHARD/IKEA videos still on local disk for re-measuring crop-extraction latency, or must that stage be timed on a fetched sample?</li>
+  </ol>
+  <p>Latency is measured on the M3 Max under MPS in two conditions — batch-1 streaming (deployment-shaped) and batched offline (training/eval-shaped) — and reported numbers name the condition.</p>
+  <p><strong>Success:</strong> one scoreboard file, one short results note, and a clear recommendation of which branch runs first (crop/object stream, factorized head, skeleton/pose stream, or inference policy). InHARD has little headroom and a Put-down regression; IKEA has large top-1 headroom and known cross-verb/object tradeoffs — attack the largest fixable bucket, not the most fashionable architecture.</p>
+
+  <h2>Phase 9 — Cheap sweeps: recipe, features, efficiency</h2>
+  <p><strong>Question:</strong> how much accuracy and speed is available without touching the architecture?</p>
+  <p><strong>Candidate 0 — tiny-class label/data audit (pre-sweep, added post-Phase 8):</strong> before augmentation/rebalancing targets the IKEA tiny classes, audit the 13 classes with &lt;50 train segments (metadata stats, crop/frame inspection). Classes judged <code>degenerate</code> (label noise, broken segments) are excluded as <em>targets</em> for tiny-class claims — never excluded from evaluation. 8 of these sit at 0.0% accuracy across all seeds; if labels are unreliable, "fixable" is mis-stated for ~11% of IKEA's error mass.</p>
+  <h3>Group A — training recipe (near-free accuracy)</h3>
+  <ol>
+    <li>Hyperparameter retune under the factorized head (LR, weight decay, epochs, schedule/warmup): current hyperparameters were tuned for the concat model and inherited untouched.</li>
+    <li>Weight EMA.</li>
+    <li>Skeleton augmentation suite per dataset: random rotation/scaling, joint jitter, temporal random crop, coordinate dropout. (InHARD is 3D BVH; IKEA is 2D + confidence — augmentations must respect each format.)</li>
+    <li>Test-time augmentation: logit averaging over multiple temporal windows per segment. Mirroring only if class semantics are left/right symmetric. Latency cost priced by the Phase 8 harness and reported alongside any gain.</li>
+    <li>Segment-duration scalar concatenated at the fusion layer (cheap, individually ablated — drop if it does not clearly pay).</li>
+  </ol>
+  <h3>Group B — features and efficiency</h3>
+  <ol start="6">
+    <li>DINOv3 swap (sweep <em>up</em>): same pipeline, one model-name change. Cheapest experiment in the plan; run early.</li>
+    <li>DINOv2 small vs base (sweep <em>down</em>), if available locally.</li>
+    <li>Crop count sweep: <code>K = 1, 2, 4, 8</code>. Coupled with Phase 10 — the best K under mean pooling may not be the best K under a learned aggregator, so Phase 10's winner re-checks K.</li>
+    <li>Embedding compression: float16 cached embeddings; PCA 768 → 384 / 256 / 128 / 64, fit on the train split only, per dataset (fitting on all embeddings would leak across the cross-subject/cross-env boundary); optional L2 re-normalization after compression.</li>
+    <li>Segment-level feature caching format: size on disk, load time, training/evaluation throughput.</li>
+  </ol>
+  <p><strong>Success:</strong> Group A — a retuned recipe that improves 3-seed average top-1 goes through the promotion rules. Group B — find a cheaper config within 0.5 top-1 of the current model on each dataset, or prove the current feature setup is worth its cost. If DINOv3 improves accuracy at similar cost, it is an accuracy candidate (promotion rules), not efficiency. Record end-to-end latency and storage tradeoffs.</p>
+  <p><strong>Decision gate:</strong> if a cheaper setup preserves average top-1 within 0.5 points and materially reduces embedding/storage cost, mark it the efficiency default — but per sweep discipline the switch happens only after Phase 11. If accuracy drops more than 1 point, keep the current features and move on.</p>
+
+  <h2>Phase 10 — Better crop aggregation and hand representation</h2>
+  <p><strong>Question:</strong> can the object stream recover the factorized head's same-verb give-back and lift top-1 without reopening the cross-verb leak?</p>
+  <p><strong>Candidates:</strong></p>
+  <ol>
+    <li>Preserve left/right hand streams separately instead of averaging all crops immediately. (Gated on the Phase 8 feasibility check: InHARD blob-detection crops may not carry hand identity; if not, IKEA-only.)</li>
+    <li>Mean + max pooling over crop embeddings.</li>
+    <li>Tiny learned attention over the K crop embeddings.</li>
+    <li>Visibility/quality-weighted pooling: crop exists / crop confidence; crop area or hand-localization quality; temporal distance from segment center.</li>
+    <li>Multi-crop summary features: first / middle / last crop embeddings; delta between early and late hand-region appearance.</li>
+    <li>Crop geometry sweep: box scale (tight vs added context), input resolution (224 vs 448), and a tight + wider-context crop pair. Attacks two named buckets: Take component (small parts invisible pre-grasp in tight low-res crops) and IKEA attach (hands occlude the part at contact).</li>
+    <li>Crop timing selection: bias crop sampling toward the pre-contact approach phase using wrist velocity from the pose stream, instead of uniform sampling — for occlusion-limited classes the part is only visible before the hands close.</li>
+  </ol>
+  <p><strong>Success:</strong> primary gate (paired) — seed-0 McNemar vs the comparison model shows exact-label improvement, and <code>pooled_confusion_event</code> / <code>pooled_cross_verb_event</code> not significantly worse. Descriptive bands (secondary, not pass/fail): IKEA same-verb confusion stays near 8.3 ± 0.8; cross-verb stays ≤ 14.8 ± 0.6, or a regression is explicitly traded against a larger top-1 gain. Full promotion as new final model requires ≥ 1.0 point average top-1 improvement; a smaller but McNemar-significant gain with no latency cost and no confusion regression may still be <em>adopted</em> as a free win without claiming the promotion band.</p>
+  <p><strong>Decision gate:</strong> promote only if average top-1 improves and the object-confusion story stays coherent. If attention helps only tiny classes with unstable variance, keep it exploratory rather than the new final method.</p>
+
+  <h2>Phase 11 — Factorized-head refinements</h2>
+  <p><strong>Question:</strong> can we keep the verb-boundary protection while sharpening object decisions inside each family?</p>
+  <p><strong>Candidates:</strong></p>
+  <ol>
+    <li>Explicit auxiliary losses: family classification loss, object-within-family loss, exact-label loss retained as the main objective.</li>
+    <li>Separate object heads per family instead of one global object head.</li>
+    <li>Family-aware label smoothing: smooth within family less than across family, or penalize cross-family probability mass more directly.</li>
+    <li>Small regularizer on cross-family leakage.</li>
+    <li>Calibration-aware decision rule: family first when family confidence is high; fall back to the full class distribution when it is low.</li>
+    <li>IKEA-only imbalance re-test: logit adjustment / balanced sampling / class-balanced loss. Phase 1's "balancing does not help" verdict was InHARD-specific (13 classes, mild imbalance); IKEA has 31 classes, severe imbalance, macro-F1 0.394. Success is tiny-class recall and macro-F1 up without top-1 or confusion damage.</li>
+    <li><em>(registered 2026-07-05)</em> IKEA-only: the Phase 9 exploratory combination <strong>lr 0.1 + warmup 5 + wd 5e-4 + 90 epochs</strong>. Already trained on 3 seeds (<code>outputs/phase9/ikea_c1_s{0,1,2}</code>, 74.6 ± 0.8) but excluded from Phase 9 promotion for violating the pre-registered C1 combination rule (docs/phase9_results.md "Selection correction"). Registering makes it a legitimate candidate; no retraining — evaluated on the standard paired gates vs the current best promoted IKEA model (phase9 r5), the macro-F1 floor, and the ±1.5-point confusion guardrail from phase9_results. Known risk carried in: its seed-0 <code>pooled_confusion_event</code> was significantly worse than the phase6 baseline (p = 0.0076); the decision is made against r5, and a significant confusion regression vs r5 fails the gate. <strong>Rule 8 waiver (explicit):</strong> rule 8's sequencing (chosen on seed 0, then confirmed on seeds 1–2) is unsatisfiable — all three seeds pre-date registration. The waiver applies to this candidate only, with mitigations: no additional seeds may be run (the existing three are the evidence, good or bad), every other rule applies unweakened, and any promotion must carry the waiver in its note. Rationale: retraining could not cure the post-hoc selection either, and ignoring a candidate that dominates the promoted model on every seed would leave later phases comparing against a model known not to be best.</li>
+  </ol>
+  <p><strong>Success:</strong> primary gate (paired) — seed-0 McNemar vs the comparison model: exact-label improved on IKEA, <code>pooled_cross_verb_event</code> not significantly worse, InHARD exact-label not significantly worse. Descriptive: IKEA top-1 beyond 66.9; recover some of the 7.2 → 8.3 same-verb give-back from Phase 6; InHARD top-1 near 83.1 ± 1.0 (the old "≥ 82.0" floor kept as a sanity band, not pass/fail).</p>
+  <p><strong>Decision gate:</strong> if head refinement improves IKEA but hurts InHARD, treat it as dataset-specific and do not replace the shared final model. If it improves the two-eval average and preserves the Phase 6/7 object story, promote it.</p>
+
+  <h2>Phase 12 — Pose quality and skeleton pretraining (IKEA-focused)</h2>
+  <p><strong>Question:</strong> is the IKEA skeleton stream limited by pose-estimation quality rather than model capacity?</p>
+  <p><strong>Why:</strong> IKEA's skeleton-only baseline is 51.0 vs InHARD's 76.6, and IKEA poses come from Keypoint-RCNN — a 2019-era estimator with visibly noisy keypoints. The factorized head routes every decision through family confidence, so verb-stream gains compound through the whole model. Likely the single largest IKEA lever, and it is a data swap, not an architecture change.</p>
+  <p><strong>Candidates:</strong></p>
+  <ol>
+    <li>Re-extract IKEA poses with a modern 2D estimator: ViTPose (pure-PyTorch port in <code>transformers</code>, MPS-friendly) or RTMPose (ONNX runtime). Same ST-GCN recipe.</li>
+    <li>Isolation control: first retrain with new poses + the <em>old</em> crops and features, so the pose effect is measured alone. IKEA crops come from pose wrists, so new poses move crop centers; regenerating crops is a second, separately-measured step (system effect), run only if step 1 pays.</li>
+    <li>Revisit keypoint-confidence handling once new poses exist (the input channel exists; a better estimator changes its distribution).</li>
+    <li>Skeleton pretraining: initialize the IKEA ST-GCN from NTU-60 2D-pose pretraining (COCO-17 layout matches). Gated on the Phase 8 disk/download feasibility check.</li>
+    <li><em>(registered 2026-07-05)</em> Mask-aware 5-frame moving-average smoothing of x/y (confidence untouched) applied to the <strong>old Keypoint-RCNN</strong> processed tensors — E3c's exact transform on the promoted input. E3c recovered most of ViTPose's loss and beat the old poses on verb recall (0.802 → 0.834), and the old poses carry frame-to-frame jitter (0.0057 normalized units). Seed-0 screen with the r5 recipe against r5; standard 3-seed + McNemar gates if the screen wins. Success is the phase's own: verb recall and top-1 up, object-acc-given-verb not down.</li>
+  </ol>
+  <p><strong>Success:</strong> IKEA verb recall and family accuracy up; top-1 up; object-accuracy-given-verb not down (the RGB cue must not be drowned out); InHARD untouched — its numbers must not change.</p>
+  <p><strong>Decision gate:</strong> the pose swap is dataset-specific by construction (InHARD's BVH mocap needs no replacement), so promotion updates the IKEA side under standard paired tests. If new poses do not move verb recall, the IKEA bottleneck is elsewhere — record that and let Phases 10/11/13 carry the IKEA effort.</p>
+
+  <h2>Phase 13 — Skeleton-stream upgrades</h2>
+  <p><strong>Question:</strong> can a stronger pose stream improve family/verb recognition while the RGB stream continues to supply object identity?</p>
+  <p><strong>Candidates:</strong></p>
+  <ol>
+    <li>Add bone and velocity streams to the existing ST-GCN recipe. On IKEA, confidence-gate the velocity stream — differentiating noisy keypoints amplifies jitter, so expect stream-level results to diverge between clean BVH skeletons and estimated 2D poses.</li>
+    <li>Lightweight adaptive graph variant.</li>
+    <li>CTR-GCN-style topology refinement only if the implementation stays contained and MPS-friendly.</li>
+    <li>Compare against the existing factorized fusion using identical RGB features.</li>
+    <li><em>(registered 2026-07-05, from Phase 12's consequences)</em> Temporally smoothed skeleton input + velocity stream <strong>jointly</strong>: velocity computed on mask-aware-smoothed x/y (the E3c transform), confidence-gated on IKEA. Rationale in docs/phase12_results.md — differentiating raw noisy keypoints amplifies jitter; smoothing first attacks that. Both pose sources (old Keypoint-RCNN, ViTPose-smoothed) are legal; whichever the Phase 12 candidate-5 screen favors is used.</li>
+  </ol>
+  <p>Run this phase after Phase 12 where possible: architecture comparisons should use the best available pose input, or CTR-GCN-vs-ST-GCN conclusions will be confounded by keypoint noise.</p>
+  <p><strong>Success:</strong> improve verb recall and top-1, especially on IKEA; do not reduce object-accuracy-given-verb in a way that suggests the RGB cue is drowned out; keep training and inference practical on current hardware.</p>
+  <p><strong>Decision gate:</strong> promote only if the average top-1 gain is ≥ 1.5 points or the IKEA gain justifies the added complexity. Otherwise keep it as a backbone control.</p>
+
+  <h2>Phase 14 — Conditional inference, calibration, abstention</h2>
+  <p><strong>Question:</strong> can the system be faster and safer by using RGB only when it matters?</p>
+  <p><strong>Candidates:</strong></p>
+  <ol>
+    <li>Skeleton-first routing: run the pose model first; invoke RGB/factorized fusion only for low-confidence predictions or confusable verb families.</li>
+    <li>Confidence calibration: temperature scaling, expected calibration error, reliability diagrams.</li>
+    <li>Abstention/reject policy: reject low-confidence object decisions; separate "needs more observation" outcome for HRC use.</li>
+    <li>Cost-sensitive metrics: high penalty for wrong object within the same verb; high penalty for cross-family action changes.</li>
+  </ol>
+  <p><strong>Success:</strong> maintain average top-1 within 0.5 points of the full final model; materially reduce average RGB embedding calls on easy segments; improve calibration or selective-risk curves.</p>
+  <p><strong>Decision gate:</strong> if conditional inference saves meaningful latency without accuracy loss, promote it as the deployment policy. If it complicates the system without a real speed win, keep full fusion.</p>
+
+  <h2>Phase 15 — Continuous-stream harness</h2>
+  <p><strong>Question:</strong> does the trimmed-segment model remain useful when actions arrive in continuous video with background and boundaries?</p>
+  <p><strong>Work:</strong></p>
+  <ol>
+    <li>Build a continuous evaluation harness before changing the model: sliding windows, background/no-action class, onset latency, false-positive rate, action-boundary tolerance.</li>
+    <li>Evaluate the current final model as-is.</li>
+    <li>Add smoothing or simple temporal post-processing only after baseline continuous metrics exist.</li>
+  </ol>
+  <p><strong>Success:</strong> an honest continuous-video baseline; a clear gap between trimmed accuracy and streaming behavior; no claims based on prefix-masked trimmed clips alone.</p>
+  <p><strong>Decision gate:</strong> not required to improve the trimmed top-1 average. Run it when deployability matters more than another trimmed-clip point.</p>
+
+  <h2>Exploratory branches (opt-in, never headline)</h2>
+  <p>These change the task definition or compute envelope, so they live outside the phase ladder. Opening one is a deliberate decision recorded in this plan, and results are reported as separate operating modes.</p>
+  <h3>Branch S — Sequence-context inference</h3>
+  <p>Assembly is grammatical: after picking up a leg, "attach leg" is far more likely than "attach shelf". A transition prior or lightweight HMM over consecutive segments within a video uses only label order — no new supervision. IKEA's ordering structure is strong, so the ceiling may be substantial. But it converts independent trimmed-clip inference into sequence-aware inference: a <em>separate operating mode</em>, never mixed into headline trimmed-clip numbers, and pairs naturally with the Phase 15 harness.</p>
+  <h3>Branch V — Frozen video-encoder hand clips</h3>
+  <p>A frozen V-JEPA 2 or VideoMAE embedding of a short hand-region <em>clip</em> (versus per-frame DINOv2) captures hand-object interaction dynamics — the thing that separates align from attach when the part looks identical. Still frozen, still detector-free, but materially heavier per segment. Open only if the Phase 8 error budget shows a large interaction-dynamics bucket that crop geometry/timing (Phase 10) fails to close.</p>
+
+  <h2>Promotion rules</h2>
+  <p>A candidate can replace the current final model only if it satisfies all of:</p>
+  <ol>
+    <li>Runs on both main evaluations unless explicitly marked dataset-specific (a dataset-specific promotion must leave the other dataset's numbers unchanged or not significantly worse).</li>
+    <li>Reports 3-seed mean ± population std.</li>
+    <li>Includes paired seed-0 McNemar vs the current best promoted model on all three events: exact-label, <code>pooled_confusion_event</code>, <code>pooled_cross_verb_event</code>.</li>
+    <li>Improves the two-eval top-1 average or gives a clearly valuable speed/calibration tradeoff.</li>
+    <li>Does not hide object-confusion regressions.</li>
+    <li>If the candidate changes the RGB pathway (features, crops, pooling, head), the shuffled-RGB control is re-run and the gain must still collapse — the capacity/regularization explanation must stay dead.</li>
+    <li>Headline improvement claims are additionally reported against the frozen Phase 7 reference baseline.</li>
+    <li>Selection followed the sweep discipline: chosen on seed 0, confirmed on seeds 1–2, promoted on the 3-seed mean.</li>
+  </ol>
+
+  <h2>Recommended order</h2>
+  <ol>
+    <li>Phase 8: measurement, error budget, feasibility checks.</li>
+    <li>Phase 9: cheap sweeps (recipe + features). DINOv3 and the recipe retune are cheap enough to run regardless of Phase 8 findings.</li>
+    <li>Branch on the Phase 8 error budget: if IKEA errors are dominated by verb-family mistakes → Phase 12 (pose quality) before Phases 10/11; if same-family object errors dominate → Phases 10 and 11 first.</li>
+    <li>Phase 13: skeleton-stream upgrades (after Phase 12 where possible).</li>
+    <li>Phase 14: conditional inference/calibration.</li>
+    <li>Phase 15: continuous-stream harness.</li>
+  </ol>
+  <div class="callout"><strong>Best path to beating 75.0%:</strong> the measurement phase plus the cheap sweeps and the first accuracy branch. The later phases improve deployability and ceiling but must not crowd out the cheaper object-stream, head-refinement, and pose-quality work.</div>
+
+  <h2>Explicit non-goals</h2>
+  <ul>
+    <li>No advisor or conference planning.</li>
+    <li>No paper-framing decisions.</li>
+    <li>No object detector route unless a separate strong-supervision branch is opened deliberately.</li>
+    <li>No sequence-context results in headline trimmed-clip numbers (Branch S is a separate operating mode).</li>
+    <li>No broad repo refactor.</li>
+    <li>No new dataset as a prerequisite for the next model-improvement pass.</li>
+    <li>No extra seeds just to smooth an inconvenient result.</li>
+  </ul>
+</article>
+</main>
+</body>
+</html>

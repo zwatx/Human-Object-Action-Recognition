@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="thelab:project" content="har"><meta name="thelab:title" content="HAR Accuracy Recovery: Final Evidence Closeout">
+<meta name="thelab:plan" content="har-accuracy-recovery-final-evidence-closeout"><meta name="thelab:kind" content="review"><meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,accuracy,final-review,evidence,negative-results"><meta name="thelab:addresses" content="">
+<title>HAR Accuracy Recovery: Final Evidence Closeout</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0a;color:#a1a1a1;font-size:15px;line-height:1.7}.wrap{max-width:860px;margin:0 auto;padding:40px 24px 96px}h1{color:#ededed;font-size:30px;line-height:1.2;margin-bottom:8px}h2{color:#ededed;font-size:17px;margin:48px 0 16px;padding-top:20px;border-top:1px solid #222}p{margin-bottom:12px}strong{color:#ededed}code{font-family:ui-monospace,"SF Mono",Menlo,monospace}ul,ol{margin:0 0 12px 22px}li{margin:5px 0}.lede{color:#ededed;font-size:16px}.callout{border:1px solid #222;border-left:2px solid #4e9bfa;border-radius:0 6px 6px 0;padding:14px 20px;margin:20px 0}.warn{border-left-color:#f59e0b}table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:#6b6b6b;font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;border-bottom:1px solid #222}td{padding:10px 12px;border-bottom:1px solid #222;vertical-align:top}td:first-child{color:#ededed}</style>
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-accuracy-recovery-final-evidence-closeout">
+</head><body><main class="wrap"><article>
+<h1>HAR Accuracy Recovery: Final Evidence Closeout</h1>
+<p class="lede">The evidence-gated campaign is complete. It improved the honesty and diagnostic depth of the evaluation, but none of the tested model changes produced a promotion-worthy accuracy gain, so the existing causal skeleton TCN remains the deployed development reference.</p>
+<div class="callout warn"><strong>Final decision.</strong> Do not merge the failed branches, build conditional dual memory, or open protected final xsubject data. No candidate cleared the prerequisite representation gate, and the last subject-invariance treatment failed every promotion check.</div>
+
+<h2>Current reference scores</h2>
+<table><thead><tr><th>Reference</th><th>Accuracy</th><th>Macro-F1</th><th>Edit</th><th>F1@50</th></tr></thead><tbody>
+<tr><td>Promoted causal skeleton TCN on subject-disjoint selection</td><td>0.6197</td><td>0.4332</td><td>65.219</td><td>0.4912</td></tr>
+<tr><td>Historical seed-0 ST-GCN endpoint</td><td>0.6670</td><td>0.5180</td><td>—</td><td>—</td></tr>
+<tr><td>Fit-only F3 simultaneous control</td><td>0.6169</td><td>0.4868</td><td>—</td><td>—</td></tr>
+</tbody></table>
+<p>The ordered RGB fusion reached about 0.4963 F1@50, but its +0.0051 gain missed the registered +0.010 promotion threshold. Block-SPD reached 0.6780 endpoint accuracy, but mixed-window accuracy improved by exactly zero and P16 regressed, so neither becomes the reference.</p>
+
+<h2>Checkpoint decisions</h2>
+<table><thead><tr><th>Branch</th><th>Strongest evidence</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Temporal endpoint pooling</td><td>Best causal mixed-window gain +0.0048 versus +0.020 required; dense non-causal headroom +0.0232 versus +0.030.</td><td>Stop pooling branch.</td></tr>
+<tr><td>Temporal RGB</td><td>Real temporal ordering signal, but fusion F1@50 gain only +0.0051.</td><td>Stop cached-RGB fusion; future RGB needs better video features.</td></tr>
+<tr><td>Previous-state long-tail adjustment</td><td>Aggregate guardrails passed, but targeted rare/directional recall failed.</td><td>Stop adjustment branch.</td></tr>
+<tr><td>CTR-GCN</td><td>Selection accuracy −0.0435, macro-F1 −0.0366, mixed accuracy −0.0374.</td><td>Stop CTR downstream work.</td></tr>
+<tr><td>BlockGC shortest-path</td><td>Selection +0.0110 and macro-F1 +0.0195, but mixed-window +0.0000 and worse than plain control on that slice.</td><td>Close supervised topology search.</td></tr>
+<tr><td>MAMP</td><td>Frozen macro-F1 +0.0363, but accuracy only +0.0009 and P15 −0.0055.</td><td>Stop before endpoint fine-tuning.</td></tr>
+<tr><td>Class-conditioned DANN</td><td>Selection accuracy −0.5210, macro-F1 −0.4520; P15, P16, class 4, and class 5 all regress.</td><td>Stop subject-invariance branch.</td></tr>
+</tbody></table>
+
+<h2>Final F3 evidence</h2>
+<p>The simultaneous control scored 0.6169199 accuracy and 0.4867868 macro-F1. The treatment scored 0.0959190 accuracy and 0.0348364 macro-F1. Per-subject accuracy deltas were −0.5537125 on P15 and −0.5011956 on P16; class-4 and class-5 recall deltas were −0.2347418 and −0.8377581. All six promotion checks failed.</p>
+<p>The control also failed the pre-endpoint historical-compatibility amendment: historical selection was 0.6669646 accuracy and 0.5179698 macro-F1, while prediction agreement was 0.76646 versus 0.90 required. This does not rescue the treatment—the paired degradation is much larger—but it prevents treating the new control as an exact replacement for the older selection-driven run.</p>
+
+<h2>What was completed</h2>
+<ul>
+<li>Frozen fit/calibration/selection/final subject roles, artifact-first metrics, provenance hashes, causal and leakage checks, and aligned paired gates.</li>
+<li>Temporal-order, temporal-RGB, long-tail, CTR, BlockGC, MAMP, and subject-invariance implementations with focused tests and persisted evidence.</li>
+<li>Checkpoint reviews before architecture changes, after implementation, during F3 instability, and after every empirical gate.</li>
+<li>Conditional checkpoints E and G were correctly closed when no prerequisite representation or temporal-token gate cleared.</li>
+</ul>
+
+<h2>Recommended next move</h2>
+<p>Do not continue tuning this campaign’s tested components. The most defensible next experiment is a new data-centric project: audit annotation ambiguity and subject/action support, then acquire or re-extract temporally localized hand/object video features for the direction and object-confusion classes. That would test a missing signal rather than another decoder or graph variant on the same representation. Keep the protected final split unopened until a new preregistered candidate clears subject-disjoint development gates.</p>
+</article></main></body></html>
