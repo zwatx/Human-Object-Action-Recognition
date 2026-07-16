@@ -2998,3 +2998,103 @@
       "operation_id": "OP050",
       "participants": [
         {
+          "support": "direct",
+          "text": "screwdriver"
+        }
+      ],
+      "source_label": "[OP050] Take screwdriver",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "take"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 1,
+          "label": "Turn sheets",
+          "meta_num": 3,
+          "rows": 30
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "sheets"
+      },
+      "operation_id": "OP050",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "sheets"
+        }
+      ],
+      "source_label": "[OP050] Turn sheets",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "turn"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 5,
+          "label": "Picking left",
+          "meta_num": 7,
+          "rows": 57
+        },
+        {
+          "id": 8,
+          "label": "Take component",
+          "meta_num": 10,
+          "rows": 1
+        }
+      ],
+      "meta_mapping": "ambiguous",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "bolt_b820"
+      },
+      "operation_id": "OP060",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Bolt B820 (x2)"
+        }
+      ],
+      "source_label": "[OP060] Catch Bolt B820 (x2)",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
