@@ -3498,3 +3498,103 @@
         {
           "support": "direct",
           "text": "screwdriver"
+        }
+      ],
+      "source_label": "[OP060] Put down screwdriver",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "put_down"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 29
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
+      },
+      "operation_id": "OP060",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "FIXA1 with B820"
+        }
+      ],
+      "source_label": "[OP060] Screw FIXA1 with B820",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "screw"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 26
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
+      },
+      "operation_id": "OP060",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "FIXA2 with B820"
+        }
+      ],
+      "source_label": "[OP060] Screw FIXA2 with B820",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "screw"
+      }
+    },
+    {
+      "meta_annotations": [
