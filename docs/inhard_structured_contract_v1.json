@@ -1198,3 +1198,103 @@
       "meta_mapping": "ambiguous",
       "object_class": {
         "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "bolt_b840"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Bolt B840 (x2)"
+        }
+      ],
+      "source_label": "[OP030] Catch Bolt B840 (x2)",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 4,
+          "label": "Picking in front",
+          "meta_num": 6,
+          "rows": 30
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "cover_capo"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Cover CAPO (x2)"
+        }
+      ],
+      "source_label": "[OP030] Catch Cover CAPO (x2)",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 4,
+          "label": "Picking in front",
+          "meta_num": 6,
+          "rows": 37
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "fixation_fixt"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Fixation FIXT (x2)"
+        }
+      ],
+      "source_label": "[OP030] Catch Fixation FIXT (x2)",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
