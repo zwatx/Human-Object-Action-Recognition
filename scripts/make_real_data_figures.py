@@ -126,3 +126,75 @@ def save(fig: plt.Figure, stem: str) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / f"{stem}.png", dpi=180)
     plt.close(fig)
+
+
+def figure_07_same_verb(frames: dict[int, Image.Image], pose: np.ndarray) -> None:
+    fig, ax = canvas(
+        "Real dataset examples: same verb, different parts",
+        "Both labels come from the same IKEA recording; the orange points mark the wrists.",
+    )
+    leg = overlay_pose(frames[LEG_FRAME], pose[LEG_FRAME])
+    shelf = overlay_pose(frames[SHELF_FRAME], pose[SHELF_FRAME])
+    add_photo_axes(fig, (0.055, 0.23, 0.425, 0.54), leg, BLUE)
+    add_photo_axes(fig, (0.52, 0.23, 0.425, 0.54), shelf, ORANGE)
+    ax.text(0.2675, 0.18, "PICK UP — LEG", ha="center", fontsize=19,
+            fontweight="bold", color=BLUE)
+    ax.text(0.7325, 0.18, "PICK UP — SHELF", ha="center", fontsize=19,
+            fontweight="bold", color=ORANGE)
+    ax.text(0.5, 0.10, "The body motion is similar; the handled part changes the action label.",
+            ha="center", fontsize=15, fontweight="bold", color=GREEN)
+    save(fig, "07_real_same_verb_different_parts")
+
+
+def temporal_composite(frames: list[Image.Image], poses: list[np.ndarray]) -> Image.Image:
+    stack = np.stack([np.asarray(frame, dtype=np.float32) for frame in frames])
+    composite = Image.fromarray(np.clip(stack.mean(axis=0), 0, 255).astype(np.uint8)).convert("RGBA")
+    representative = [0, 2, 4, 5]
+    colors = ["#B8CBE6", "#7398CB", "#3E6CAB", "#244F8A"]
+    for pose_index, color in zip(representative, colors):
+        joints = poses[pose_index]
+        composite = Image.alpha_composite(composite, pose_layer(composite.size, joints, color, alpha=205))
+
+    trail = Image.new("RGBA", composite.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(trail, "RGBA")
+    for wrist, color in ((9, ORANGE), (10, YELLOW)):
+        points = [tuple(joints[wrist, :2]) for joints in poses if joints[wrist, 2] >= 4.0]
+        if len(points) > 1:
+            rgb = tuple(round(value * 255) for value in mpl.colors.to_rgb(color))
+            draw.line(points, fill=rgb + (245,), width=10, joint="curve")
+            for x, y in points:
+                draw.ellipse((x - 8, y - 8, x + 8, y + 8), fill=rgb + (245,))
+    return Image.alpha_composite(composite, trail).convert("RGB")
+
+
+def figure_08_temporal(frames: dict[int, Image.Image], pose: np.ndarray) -> None:
+    fig, ax = canvas(
+        "Temporal context means watching the pose change",
+        "This long-exposure view combines six real moments from one “pick up shelf” segment.",
+    )
+    selected_images = [frames[frame_id] for frame_id in TEMPORAL_FRAMES]
+    selected_poses = [pose[frame_id] for frame_id in TEMPORAL_FRAMES]
+    composite = temporal_composite(selected_images, selected_poses)
+    add_photo_axes(fig, (0.055, 0.18, 0.67, 0.59), composite, BLUE)
+
+    for y, frame_id, label in zip((0.58, 0.365, 0.15),
+                                  (TEMPORAL_FRAMES[0], TEMPORAL_FRAMES[3], TEMPORAL_FRAMES[-1]),
+                                  ("START", "MIDDLE", "END")):
+        image = overlay_pose(frames[frame_id], pose[frame_id])
+        add_photo_axes(fig, (0.76, y, 0.185, 0.18), image, BLUE)
+        ax.text(0.745, y + 0.09, label, ha="right", va="center", fontsize=11,
+                fontweight="bold", color=BLUE)
+
+    ax.text(0.39, 0.135, "wrist paths", ha="center", fontsize=12, fontweight="bold", color=ORANGE)
+    ax.annotate("", xy=(0.57, 0.115), xytext=(0.22, 0.115),
+                arrowprops={"arrowstyle": "->", "lw": 2.5, "color": ORANGE})
+    ax.text(0.76, 0.08, "55 annotated frames sampled as 64 pose steps", ha="center",
+            fontsize=13, fontweight="bold", color=GREEN)
+    save(fig, "08_real_temporal_motion")
+
+
+def load_pose_clip(row: int) -> np.ndarray:
+    meta = json.loads((PROCESSED / "val_meta.json").read_text())
+    index = next(i for i, item in enumerate(meta) if item["row"] == row)
+    with np.load(PROCESSED / "val.npz") as arrays:
+        return arrays["X"][index].copy()
