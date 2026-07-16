@@ -198,3 +198,91 @@ def load_pose_clip(row: int) -> np.ndarray:
     index = next(i for i, item in enumerate(meta) if item["row"] == row)
     with np.load(PROCESSED / "val.npz") as arrays:
         return arrays["X"][index].copy()
+
+
+def figure_09_tensor(frames: dict[int, Image.Image], pose: np.ndarray, clip: np.ndarray) -> None:
+    fig, ax = canvas(
+        "One action becomes a base pose tensor",
+        "A stored 3 × 64 × 17 tensor tracks position and confidence before S3 adds derived streams.",
+    )
+    example = overlay_pose(frames[TEMPORAL_FRAMES[3]], pose[TEMPORAL_FRAMES[3]])
+    add_photo_axes(fig, (0.055, 0.25, 0.31, 0.50), example, BLUE)
+    ax.text(0.21, 0.20, "source frame + detected joints", ha="center", fontsize=13,
+            fontweight="bold", color=BLUE)
+    ax.text(0.21, 0.145, "PICK UP — SHELF", ha="center", fontsize=16,
+            fontweight="bold", color=INK)
+
+    heatmaps = [
+        (clip[0].T, "x position   (negative = left, positive = right)", "RdBu_r", -0.5, 0.5),
+        (clip[1].T, "y position   (negative = top, positive = bottom)", "RdBu_r", -0.5, 0.5),
+        (clip[2].T, "pose confidence", "viridis", 0.0, 1.0),
+    ]
+    for index, (data, title, cmap, low, high) in enumerate(heatmaps):
+        hax = fig.add_axes((0.45, 0.64 - index * 0.205, 0.49, 0.145))
+        image = hax.imshow(data, aspect="auto", interpolation="nearest", cmap=cmap,
+                           vmin=low, vmax=high)
+        hax.set_title(title, loc="left", fontsize=11, fontweight="bold", pad=4)
+        hax.set_yticks(range(17))
+        hax.set_yticklabels(COCO_NAMES, fontsize=6.5)
+        hax.tick_params(axis="y", length=0, pad=3)
+        if index == 2:
+            hax.set_xlabel("64 sampled moments across the action", fontsize=9)
+            hax.set_xticks([0, 16, 32, 48, 63], ["start", "", "middle", "", "end"])
+        else:
+            hax.set_xticks([])
+        colorbar = fig.colorbar(image, ax=hax, fraction=0.021, pad=0.012)
+        colorbar.ax.tick_params(labelsize=7)
+    ax.text(0.70, 0.10, "S3 derives bone and velocity channels from these real joint values.",
+            ha="center", fontsize=13, fontweight="bold", color=GREEN)
+    save(fig, "09_real_stgcn_training_tensor")
+
+
+def load_crop_row(row: int) -> list[Image.Image]:
+    images = []
+    for frame_index in range(8):
+        path = CROPS / f"row{row:05d}_f{frame_index}.jpg"
+        if not path.exists():
+            raise FileNotFoundError(path)
+        images.append(Image.open(path).convert("RGB").copy())
+    return images
+
+
+def figure_10_crops(leg_crops: list[Image.Image], shelf_crops: list[Image.Image]) -> None:
+    fig, ax = canvas(
+        "DINOv2 sees eight real crops around the hands",
+        "The crop sequence preserves the part appearance that the pose stream cannot identify.",
+    )
+    rows = [(0.49, "PICK UP — LEG", leg_crops, BLUE),
+            (0.205, "PICK UP — SHELF", shelf_crops, ORANGE)]
+    for y, label, images, color in rows:
+        ax.text(0.055, y + 0.09, label, ha="left", va="center", fontsize=13,
+                fontweight="bold", color=color)
+        for index, image in enumerate(images):
+            x = 0.20 + index * 0.094
+            cax = add_photo_axes(fig, (x, y, 0.082, 0.19), image, color)
+            cax.set_title(str(index + 1), fontsize=8, color=MUTED, pad=2)
+    ax.text(0.20, 0.125, "early", ha="left", fontsize=10, color=MUTED)
+    ax.text(0.858, 0.125, "late", ha="right", fontsize=10, color=MUTED)
+    ax.annotate("", xy=(0.858, 0.155), xytext=(0.20, 0.155),
+                arrowprops={"arrowstyle": "->", "lw": 1.8, "color": MUTED})
+    ax.text(0.53, 0.075, "DINOv2 encodes each crop; the eight features are averaged.",
+            ha="center", fontsize=14, fontweight="bold", color=GREEN)
+    save(fig, "10_real_dinov2_hand_crops")
+
+
+def main() -> None:
+    configure()
+    for path in (VIDEO, POSE, PROCESSED / "val.npz", CROPS):
+        if not path.exists():
+            raise SystemExit(f"missing required input: {path}")
+    pose = np.load(POSE, mmap_mode="r")
+    frames = read_video_frames()
+    figure_07_same_verb(frames, pose)
+    figure_08_temporal(frames, pose)
+    figure_09_tensor(frames, pose, load_pose_clip(SHELF_ROW))
+    figure_10_crops(load_crop_row(LEG_ROW), load_crop_row(SHELF_ROW))
+    print(f"Wrote 4 real-data presentation figures to {OUT}")
+
+
+if __name__ == "__main__":
+    main()
