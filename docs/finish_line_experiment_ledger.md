@@ -11,6 +11,76 @@ PYTHONPATH=src:scripts .venv/bin/python -m unittest discover \
   -s tests -p 'test_*.py' -v
 ```
 
+## T2 — causal temporal segmentation (Phase 16)
+
+Status: active, explicitly authorized by the owner on 2026-07-10 as a
+post-freeze branch. T2 does not reopen or modify the completed submission
+package. A losing two-seed continuation check ends the branch; no replacement,
+window/memory/depth sweep, RGB extension, or decoder tuning is authorized.
+
+The initial endpoint seed-0 process exited after epoch 24 before writing
+`last.pt`. Because the original trainer did not preserve optimizer/scheduler/RNG
+state, that partial artifact is quarantined at
+`outputs/phase16/endpoint_s0_interrupted_epoch25_20260710` and is not evidence.
+The registered restart begins at epoch 0 and atomically writes exact model,
+optimizer, scheduler, sampler, augmentation, Torch, NumPy, and MPS RNG state
+after every epoch. Only an exact state-contract resume is permitted.
+
+Frozen data and control contract:
+
+- InHARD xsubject split, skeleton only, 30 Hz timeline, 45-frame causal local
+  window, and one update every 15 frames.
+- The endpoint target is the action/background state at the update timestamp;
+  background remains class 13. The first transition interval begins at frame 0;
+  later intervals begin at the preceding update. A transition target is positive
+  when any annotated state change occurs in that interval.
+- The endpoint-only control uses the existing ST-GCN and unmodified training
+  recipe: 60 epochs, batch size 32, SGD 0.05, weight decay 1e-4, seeds 0–2.
+- The endpoint control's 256-dimensional pooled embeddings are cached and the
+  encoder weights stay frozen during temporal-head training.
+
+Frozen temporal contract:
+
+- Three residual causal Conv1d layers, 128 hidden channels, kernel 3, dilations
+  1/2/3, ReLU, dropout 0.2. The exact left context and carried state are 12
+  update embeddings (6 seconds).
+- Training chunks contain a real 12-update warm-up excluded from loss and a
+  24-update supervised body. Transition-containing chunks receive 2x sampling
+  weight. AdamW uses learning rate 1e-3, weight decay 1e-4, batch size 32, and
+  60 epochs. Checkpoint selection minimizes validation class CE plus weighted
+  boundary BCE; the boundary positive weight is the training negative/positive
+  ratio. No smoothness loss is used.
+- The decoder requires two consecutive updates for an ordinary label switch,
+  releases immediately at boundary probability >= 0.5, uses a one-update
+  refractory period, and uses no duration prior.
+- Boundary event F1 uses one-to-one matching at +/-1 update. Duration-bucket
+  recall uses sustain-confirmed detection for <1 s, 1–2 s, 2–4 s, and >=4 s.
+
+Registered execution:
+
+```sh
+PYTHONPATH=src:scripts .venv/bin/python scripts/phase16_audit.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/phase16_prepare.py
+PYTHONPATH=src .venv/bin/python -m har.train \
+  --data data/processed_xsubject_phase16 \
+  --out outputs/phase16/endpoint_s0 --epochs 60 --seed 0 --save-state
+PYTHONPATH=src:scripts .venv/bin/python scripts/phase16_embed_updates.py \
+  --run outputs/phase16/endpoint_s0 --out data/phase16_embeddings_s0
+PYTHONPATH=src:scripts .venv/bin/python scripts/phase16_train_tcn.py \
+  --data data/phase16_embeddings_s0 --out outputs/phase16/temporal_s0 --seed 0
+PYTHONPATH=src:scripts .venv/bin/python scripts/phase16_eval_tcn.py \
+  --data data/phase16_embeddings_s0 --run outputs/phase16/temporal_s0 \
+  --out outputs/phase16/temporal_stream_s0
+```
+
+Run the same fixed commands for seed 1. Continue to seed 2 only if every
+two-seed gate row passes against the corresponding existing T1 seeds 0–1 mean:
+F1@50 +0.015, edit +2 points, macro-F1 +0.005, frame accuracy no worse than
+-0.005, and no median onset-latency regression. Final promotion requires the
+three-seed mean against the existing T1 three-seed mean to reach F1@50 +0.020,
+edit +3 points, macro-F1 +0.010, frame accuracy no worse than -0.005, and no
+median onset-latency regression. S0 is reported diagnostically only.
+
 ## S0 — InHARD T1 stride-parity skeleton control
 
 Status: completed and not adopted. The existing InHARD T1 recipe was

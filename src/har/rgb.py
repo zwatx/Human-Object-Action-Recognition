@@ -185,10 +185,29 @@ def glove_center(frames, i):
     return (top[0][1], top[0][2])
 
 
-def square_crop(frame, cx, cy, side=CROP_SIDE):
+def causal_glove_center(prefix_frames):
+    """Locate the hand at the end of an explicitly past-only frame prefix."""
+
+    if len(prefix_frames) < 3:
+        return None
+    return glove_center(prefix_frames, len(prefix_frames) - 1)
+
+
+def clamp_square_center(frame, cx, cy, side=CROP_SIDE):
+    """Return the center actually used by :func:`square_crop`."""
+
     h, w = frame.shape[:2]
-    cx = int(min(max(cx, side / 2), w - side / 2))
-    cy = int(min(max(cy, side / 2), h - side / 2))
+    if side < 1 or side > min(h, w):
+        raise ValueError("square crop side must fit inside the frame")
+    return (
+        float(int(min(max(cx, side / 2), w - side / 2))),
+        float(int(min(max(cy, side / 2), h - side / 2))),
+    )
+
+
+def square_crop(frame, cx, cy, side=CROP_SIDE):
+    cx, cy = clamp_square_center(frame, cx, cy, side)
+    cx, cy = int(cx), int(cy)
     return frame[cy - side // 2 : cy + side // 2, cx - side // 2 : cx + side // 2]
 
 

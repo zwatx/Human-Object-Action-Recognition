@@ -21,6 +21,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -36,6 +37,13 @@ MODELS = {
     "dinov2": "facebook/dinov2-base",
     # Phase 9 group B candidate 6 (sweep up); gated license, accepted 2026-07-05
     "dinov3": "facebook/dinov3-vitb16-pretrain-lvd1689m",
+}
+
+DINOV2_BASE_REVISION = "f9e44c814b77203eaa57a6bdbbd535f21ede1415"
+DINOV2_BASE_FILE_HASHES = {
+    "model.safetensors": "d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841",
+    "config.json": "f7ff4cfa73d2f70647dbf6950541ad25d73082d54c2e7e9bded160c7656b2a70",
+    "preprocessor_config.json": "14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828",
 }
 
 
@@ -60,6 +68,87 @@ def load_encoder(name, device):
             emb = out.last_hidden_state[:, 0]  # CLS token (B, 768)
         return torch.nn.functional.normalize(emb, dim=-1).cpu().numpy()
 
+    return encode
+
+
+def dinov2_spatial_provenance():
+    """Validate and describe the exact frozen DINOv2 spatial encoder files."""
+
+    from transformers.utils import cached_file
+
+    hf_id = MODELS["dinov2"]
+    resolved_hashes = {}
+    for filename, expected in DINOV2_BASE_FILE_HASHES.items():
+        path = Path(
+            cached_file(
+                hf_id,
+                filename,
+                revision=DINOV2_BASE_REVISION,
+                local_files_only=True,
+            )
+        )
+        hasher = hashlib.sha256()
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                hasher.update(chunk)
+        digest = hasher.hexdigest()
+        if digest != expected:
+            raise ValueError(f"registered DINOv2 artifact drifted: {filename}")
+        resolved_hashes[filename] = digest
+    return {
+        "model_id": hf_id,
+        "revision": DINOV2_BASE_REVISION,
+        "file_sha256": resolved_hashes,
+        "processor_backend": "torchvision",
+        "input_size": 224,
+        "patch_grid": [16, 16],
+        "pooled_grid": [3, 3],
+        "hidden_dim": 768,
+        "normalization": "l2_per_cls_and_grid_cell_float32",
+    }
+
+
+def load_dinov2_spatial_encoder(device):
+    """Return frozen DINOv2 CLS and normalized 3x3 patch-grid features."""
+
+    from transformers import AutoImageProcessor, AutoModel
+
+    provenance = dinov2_spatial_provenance()
+    hf_id = provenance["model_id"]
+    processor = AutoImageProcessor.from_pretrained(
+        hf_id,
+        revision=DINOV2_BASE_REVISION,
+        local_files_only=True,
+        backend="torchvision",
+    )
+    model = AutoModel.from_pretrained(
+        hf_id,
+        revision=DINOV2_BASE_REVISION,
+        local_files_only=True,
+    )
+    model.eval().to(device)
+
+    @torch.no_grad()
+    def encode(images):
+        inputs = processor(images=images, return_tensors="pt").to(device)
+        tokens = model(**inputs).last_hidden_state
+        if tokens.ndim != 3 or tokens.shape[1:] != (257, 768):
+            raise ValueError(
+                "DINOv2-base must return one CLS plus a 16x16 patch grid, "
+                f"got {tuple(tokens.shape)}"
+            )
+        cls = torch.nn.functional.normalize(tokens[:, 0].float(), dim=-1)
+        # MPS adaptive pooling currently rejects 16 -> 3 because the sizes are
+        # not divisible. Pool the frozen token grid on CPU; this is a small
+        # deterministic post-processing step, not part of model inference.
+        patches = tokens[:, 1:].float().cpu().reshape(-1, 16, 16, 768)
+        patches = patches.permute(0, 3, 1, 2)
+        patches = torch.nn.functional.adaptive_avg_pool2d(patches, (3, 3))
+        patches = patches.permute(0, 2, 3, 1)
+        patches = torch.nn.functional.normalize(patches, dim=-1)
+        return cls.cpu().numpy(), patches.cpu().numpy()
+
+    encode.provenance = provenance
     return encode
 
 

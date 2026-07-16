@@ -14,7 +14,12 @@ from torch.utils.data import DataLoader, TensorDataset, WeightedRandomSampler
 
 from .augment import LEVELS, augment
 from .graph import Graph
-from .model import STGCN, load_class_families
+from .model import SPATIAL_OPERATORS, STGCN, load_class_families
+from .protocol import (
+    protocol_contract,
+    protocol_partitions,
+    validate_split_array_lengths,
+)
 from .streams import build_streams
 
 
@@ -33,6 +38,32 @@ def load_split(data_dir, split, with_progress=False):
     if "prog" not in z or "prog_mask" not in z:
         raise ValueError(f"{split}.npz is missing prog/prog_mask")
     return X, y, torch.from_numpy(z["prog"]), torch.from_numpy(z["prog_mask"])
+
+
+def load_training_arrays(data_dir, with_progress=False, development_protocol=False):
+    """Load historical train/val arrays or subject-disjoint development folds."""
+
+    if not development_protocol:
+        return (
+            load_split(data_dir, "train", with_progress),
+            load_split(data_dir, "val", with_progress),
+            None,
+        )
+    sequence_index = json.loads(
+        (Path(data_dir) / "sequence_index.json").read_text()
+    )
+    partitions = protocol_partitions(sequence_index)
+    values = load_split(data_dir, "train", with_progress)
+    validate_split_array_lengths(
+        sequence_index["splits"]["train"], values, "train"
+    )
+    fit = partitions["fit"]["indices"]
+    selection = partitions["selection"]["indices"]
+    return (
+        tuple(value[fit] for value in values),
+        tuple(value[selection] for value in values),
+        protocol_contract(sequence_index),
+    )
 
 
 def load_durations(data_dir, split):
@@ -60,6 +91,108 @@ def masked_mse(pred, target, mask):
     se = (pred - target).pow(2) * mask
     denom = mask.sum().clamp(min=1.0)
     return se.sum() / denom, se.sum(), denom
+
+
+def save_training_state(path, model, optimizer, scheduler, history, best_acc,
+                        epoch, sampler_generator, augment_generator, device,
+                        contract, ema=None):
+    """Atomically save enough state to resume at the next epoch exactly."""
+    state = {
+        "contract": contract,
+        "epoch": epoch,
+        "model": model.state_dict(),
+        "optimizer": optimizer.state_dict(),
+        "scheduler": scheduler.state_dict(),
+        "history": history,
+        "best_acc": best_acc,
+        "sampler_generator_state": sampler_generator.get_state(),
+        "augment_generator_state": augment_generator.get_state(),
+        "torch_rng_state": torch.get_rng_state(),
+        "numpy_rng_state": np.random.get_state(),
+        "ema_shadow": None if ema is None else ema.shadow,
+    }
+    if device.type == "mps":
+        state["mps_rng_state"] = torch.mps.get_rng_state()
+    path = Path(path)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    torch.save(state, temporary)
+    temporary.replace(path)
+
+
+def load_training_state(path, model, optimizer, scheduler, sampler_generator,
+                        augment_generator, device, contract, ema=None):
+    """Restore a state written by :func:`save_training_state`."""
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    stored_contract = dict(state.get("contract") or {})
+    expected_contract = dict(contract)
+    # Historical states predate the operator field and are ST-GCN by definition.
+    stored_contract.setdefault("spatial_operator", "stgcn")
+    expected_contract.setdefault("spatial_operator", "stgcn")
+    if stored_contract != expected_contract:
+        raise ValueError(
+            f"resume state contract {stored_contract!r} != {expected_contract!r}"
+        )
+    if (state.get("ema_shadow") is None) != (ema is None):
+        raise ValueError("resume state EMA configuration does not match")
+    model.load_state_dict(state["model"])
+    optimizer.load_state_dict(state["optimizer"])
+    scheduler.load_state_dict(state["scheduler"])
+    sampler_generator.set_state(state["sampler_generator_state"])
+    augment_generator.set_state(state["augment_generator_state"])
+    torch.set_rng_state(state["torch_rng_state"])
+    np.random.set_state(state["numpy_rng_state"])
+    if device.type == "mps" and "mps_rng_state" in state:
+        torch.mps.set_rng_state(state["mps_rng_state"])
+    if ema is not None:
+        ema.shadow = state["ema_shadow"]
+    return state["epoch"] + 1, state["history"], state["best_acc"]
+
+
+def invocation_stop_epoch(start_epoch, total_epochs, epochs_this_invocation=None):
+    """Return the exclusive stop epoch for an optional checkpointed chunk."""
+    if epochs_this_invocation is None:
+        return total_epochs
+    if epochs_this_invocation < 1:
+        raise ValueError("epochs_this_invocation must be at least 1")
+    return min(total_epochs, start_epoch + epochs_this_invocation)
+
+
+def training_resume_contract(args, out, development_contract=None):
+    """Bind a resumable state to every behavior-affecting training option."""
+
+    contract = {
+        "data": str(Path(args.data).resolve()),
+        "out": str(Path(out).resolve()),
+        "parents_json": str(Path(args.parents_json).resolve()),
+        "seed": args.seed,
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "lr": args.lr,
+        "weight_decay": args.weight_decay,
+        "warmup_epochs": args.warmup_epochs,
+        "ema": args.ema,
+        "augment": args.augment,
+        "augment_format": args.augment_format,
+        "balanced_sampler": args.balanced_sampler,
+        "logit_adjust": args.logit_adjust,
+        "class_balanced_loss": args.class_balanced_loss,
+        "progress_head": args.progress_head,
+        "progress_weight": args.progress_weight,
+        "rgb_features": (
+            None if args.rgb_features is None
+            else str(Path(args.rgb_features).resolve())
+        ),
+        "factorized_head": args.factorized_head,
+        "duration_feature": args.duration_feature,
+        "skeleton_streams": args.skeleton_streams,
+        "stream_format": args.stream_format,
+        "adaptive_graph": args.adaptive_graph,
+        "spatial_operator": args.spatial_operator,
+        "development_protocol": args.development_protocol,
+    }
+    if development_contract is not None:
+        contract["protocol_id"] = development_contract["protocol_id"]
+    return contract
 
 
 def evaluate(model, loader, device):
@@ -91,6 +224,17 @@ def main():
     ap.add_argument("--lr", type=float, default=0.05)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--save-state", action="store_true",
+                    help="atomically save train_state.pt after every epoch")
+    ap.add_argument("--resume-state", default=None,
+                    help="exactly resume from a --save-state train_state.pt")
+    ap.add_argument("--epochs-this-invocation", type=int, default=None,
+                    help="run at most this many epochs, checkpoint, and exit")
+    ap.add_argument(
+        "--development-protocol",
+        action="store_true",
+        help="fit frozen train subjects and checkpoint on P15/P16 without loading val",
+    )
     # Pre-registered class-imbalance control (Phase 1). These are the control that
     # quantifies how much of Gap 1 is imbalance vs. object ambiguity, NOT a Gap-1 fix.
     ap.add_argument("--logit-adjust", type=float, default=0.0,
@@ -124,7 +268,21 @@ def main():
                     help="skeleton format for --skeleton-streams")
     ap.add_argument("--adaptive-graph", action="store_true",
                     help="learn a global additive offset on the adjacency stack")
+    ap.add_argument(
+        "--spatial-operator",
+        choices=SPATIAL_OPERATORS,
+        default="stgcn",
+        help="spatial graph operator; alternatives preserve the temporal stack",
+    )
     args = ap.parse_args()
+    if args.epochs_this_invocation is not None and not (
+        args.save_state or args.resume_state
+    ):
+        raise SystemExit("--epochs-this-invocation requires --save-state or --resume-state")
+    try:
+        invocation_stop_epoch(0, args.epochs, args.epochs_this_invocation)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     if args.factorized_head and not args.rgb_features:
         raise SystemExit("--factorized-head requires --rgb-features")
     if args.factorized_head and args.progress_head:
@@ -142,6 +300,8 @@ def main():
         raise SystemExit("--augment and --progress-head are not supported together")
     if args.duration_feature and not args.rgb_features:
         raise SystemExit("--duration-feature requires --rgb-features (fusion layer)")
+    if args.development_protocol and args.rgb_features:
+        raise SystemExit("--development-protocol currently supports skeleton-only training")
     if args.class_balanced_loss and (args.balanced_sampler or args.logit_adjust):
         raise SystemExit("--class-balanced-loss conflicts with --balanced-sampler/--logit-adjust")
     if args.skeleton_streams and not args.stream_format:
@@ -151,6 +311,8 @@ def main():
         raise SystemExit("--skeleton-streams and --augment are not supported together")
     if args.skeleton_streams and args.progress_head:
         raise SystemExit("--skeleton-streams and --progress-head are not supported together")
+    if args.adaptive_graph and args.spatial_operator != "stgcn":
+        raise SystemExit("--adaptive-graph is not supported with alternative spatial operators")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     if args.parents_json is None:
@@ -161,12 +323,17 @@ def main():
     device = get_device()
     print("device:", device)
 
+    train_values, val_values, development_contract = load_training_arrays(
+        args.data,
+        with_progress=args.progress_head,
+        development_protocol=args.development_protocol,
+    )
     if args.progress_head:
-        Xtr, ytr, prog_tr, prog_mask_tr = load_split(args.data, "train", with_progress=True)
-        Xva, yva, _, _ = load_split(args.data, "val", with_progress=True)
+        Xtr, ytr, prog_tr, prog_mask_tr = train_values
+        Xva, yva, _, _ = val_values
     else:
-        Xtr, ytr = load_split(args.data, "train")
-        Xva, yva = load_split(args.data, "val")
+        Xtr, ytr = train_values
+        Xva, yva = val_values
     num_classes = int(max(ytr.max(), yva.max())) + 1
     if args.skeleton_streams:
         stream_parents = json.load(open(args.parents_json))["parents"]
@@ -199,11 +366,6 @@ def main():
         dur_va = ((dur_va - d_mean) / d_std).unsqueeze(1)
         # stats recorded so evaluation can z-score val durations identically
         dur_stats = {"duration_mean": d_mean, "duration_std": d_std}
-    # rgb_dim recorded so checkpoints stay loadable without the feature npz
-    with open(out / "config.json", "w") as f:
-        json.dump({**vars(args), "rgb_dim": 0 if rgb_tr is None else rgb_tr.shape[1],
-                   **dur_stats}, f, indent=2)
-
     parents = json.load(open(args.parents_json))
     graph = Graph(parents["parents"], center=parents.get("center", 0))
 
@@ -235,7 +397,24 @@ def main():
                   rgb_dim=rgb_tr.shape[1] if rgb_tr is not None else 0,
                   duration_dim=1 if dur_tr is not None else 0,
                   families=families,
-                  adaptive_graph=args.adaptive_graph).to(device)
+                  adaptive_graph=args.adaptive_graph,
+                  spatial_operator=args.spatial_operator).to(device)
+    # Record architecture provenance only after construction so the count is exact.
+    run_config = {
+        **vars(args),
+        "rgb_dim": 0 if rgb_tr is None else rgb_tr.shape[1],
+        "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+        **dur_stats,
+    }
+    if args.spatial_operator.startswith("ctr_"):
+        run_config["ctr_relation_reduction"] = 8
+    elif args.spatial_operator.startswith("block_"):
+        run_config["block_spd_enabled"] = args.spatial_operator == "block_spd"
+        run_config["block_heads"] = [block.gcn.num_heads for block in model.blocks]
+    if development_contract is not None:
+        run_config["protocol"] = development_contract
+    with open(out / "config.json", "w") as f:
+        json.dump(run_config, f, indent=2)
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
     if args.warmup_epochs > 0:
         sched = torch.optim.lr_scheduler.SequentialLR(opt, [
@@ -259,11 +438,28 @@ def main():
     # model's raw logits stay calibrated for evaluation (no inference-time change).
     log_prior = (counts / counts.sum()).clamp(min=1e-12).log().to(device) if args.logit_adjust else None
 
-    history, best_acc = [], 0.0
-    for epoch in range(args.epochs):
+    history, best_acc, start_epoch = [], 0.0, 0
+    resume_contract = training_resume_contract(args, out, development_contract)
+    if args.resume_state:
+        try:
+            start_epoch, history, best_acc = load_training_state(
+                args.resume_state, model, opt, sched, gen, aug_gen, device,
+                resume_contract, ema=ema,
+            )
+        except (OSError, ValueError, KeyError) as exc:
+            raise SystemExit(f"cannot resume training: {exc}") from exc
+        print(f"resumed {args.resume_state} at epoch {start_epoch}")
+    stop_epoch = invocation_stop_epoch(
+        start_epoch, args.epochs, args.epochs_this_invocation
+    )
+    for epoch in range(start_epoch, stop_epoch):
         model.train()
         t0 = time.time()
-        loss_sum, prog_se_sum, prog_mask_sum, correct, total = 0.0, 0.0, 0.0, 0, 0
+        loss_sum = torch.zeros((), device=device)
+        correct = torch.zeros((), dtype=torch.long, device=device)
+        prog_se_sum = torch.zeros((), device=device)
+        prog_mask_sum = torch.zeros((), device=device)
+        total = 0
         for batch in train_loader:
             opt.zero_grad()
             if args.progress_head:
@@ -272,8 +468,8 @@ def main():
                 ce_loss = crit(logits + args.logit_adjust * log_prior if log_prior is not None else logits, y)
                 prog_loss, prog_se, prog_denom = masked_mse(prog_pred, prog, prog_mask)
                 loss = ce_loss + args.progress_weight * prog_loss
-                prog_se_sum += prog_se.item()
-                prog_mask_sum += prog_denom.item()
+                prog_se_sum += prog_se.detach()
+                prog_mask_sum += prog_denom.detach()
             else:
                 *xs, y = (t.to(device) for t in batch)  # (X, y), (X, rgb, y) or (X, rgb, dur, y)
                 if args.augment:
@@ -284,8 +480,8 @@ def main():
             opt.step()
             if ema is not None:
                 ema.update(model)
-            loss_sum += loss.item() * y.numel()
-            correct += (logits.argmax(1) == y).sum().item()
+            loss_sum += loss.detach() * y.numel()
+            correct += (logits.argmax(1) == y).sum()
             total += y.numel()
         sched.step()
         if ema is not None:
@@ -295,15 +491,17 @@ def main():
         val_acc, val_loss, _, _ = evaluate(model, val_loader, device)
         row = {
             "epoch": epoch,
-            "train_loss": loss_sum / total,
-            "train_acc": correct / total,
+            "train_loss": loss_sum.item() / total,
+            "train_acc": correct.item() / total,
             "val_loss": val_loss,
             "val_acc": val_acc,
             "lr": sched.get_last_lr()[0],
             "sec": time.time() - t0,
         }
         if args.progress_head:
-            row["train_prog_loss"] = prog_se_sum / max(prog_mask_sum, 1.0)
+            row["train_prog_loss"] = (
+                prog_se_sum / prog_mask_sum.clamp(min=1.0)
+            ).item()
         history.append(row)
         if val_acc > best_acc:
             best_acc = val_acc
@@ -316,6 +514,17 @@ def main():
         )
         with open(out / "history.json", "w") as f:
             json.dump(history, f)
+        if args.save_state or args.resume_state:
+            save_training_state(
+                out / "train_state.pt", model, opt, sched, history, best_acc,
+                epoch, gen, aug_gen, device, resume_contract, ema=ema,
+            )
+    if stop_epoch < args.epochs:
+        print(
+            f"paused after epoch {stop_epoch - 1}; "
+            f"exact state saved for epoch {stop_epoch}"
+        )
+        return
     torch.save(model.state_dict(), out / "last.pt")
     print("best val acc:", best_acc)
 

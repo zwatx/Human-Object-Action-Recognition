@@ -1,0 +1,55 @@
+{
+  "artifact_version": 1,
+  "scope": "candidate_matched_control_s0_eval",
+  "prediction_artifact": "outputs/phase16/candidate_matched_control_s0_eval/stream_predictions.npz",
+  "persisted_report": "outputs/phase16/candidate_matched_control_s0_eval/stream_report.json",
+  "sequence_index": "data/processed_xsubject_phase16/sequence_index.json",
+  "implementations": {
+    "decoder": "src/har/causal_seg.py:508-560",
+    "window_context_buckets": "src/har/causal_seg.py:113-140",
+    "timeline_and_f1": "src/har/stream_eval.py:499-559",
+    "calibration": "src/har/stream_reporting.py:35-88"
+  },
+  "update_count": 9202,
+  "background_class_id": 13,
+  "oracle_matrix_f1_50": {
+    "predicted_class_predicted_boundary": 0.3448567,
+    "predicted_class_ground_truth_boundary": 0.3350877,
+    "ground_truth_class_predicted_boundary": 0.7469244,
+    "ground_truth_class_ground_truth_boundary": 0.8227684
+  },
+  "endpoint_top_k_accuracy": {
+    "top_2": 0.8147142,
+    "top_3": 0.8875245
+  },
+  "endpoint_by_window_content": {
+    "background_only": {
+      "updates": 1873,
+      "accuracy": 0.6011746
+    },
+    "single_action_only": {
+      "updates": 2983,
+      "accuracy": 0.6433121
+    },
+    "background_plus_action": {
+      "updates": 2392,
+      "accuracy": 0.5192308
+    },
+    "multiple_action": {
+      "updates": 1954,
+      "accuracy": 0.4759468
+    }
+  },
+  "class_ece_15_equal_width_bins": 0.1692428,
+  "definitions": {
+    "ground_truth_class": "One-hot endpoint labels on the existing 0.5-second update grid.",
+    "ground_truth_boundary": "Binary target indicating that at least one transition occurred during the update interval.",
+    "window_content_accuracy": "Deployed decoded class IDs compared with endpoint targets.",
+    "top_k_accuracy": "Raw class probabilities compared with endpoint targets.",
+    "f1_aggregation": "F1@50 is micro-aggregated over recording-level segment counts."
+  },
+  "caveats": [
+    "This audit describes the matched TCN control, not the age-boundary fused winner, because the winner has no saved prediction artifact.",
+    "Ground-truth boundaries are interval-level transition targets, not exact transition frames or typed transitions."
+  ]
+}

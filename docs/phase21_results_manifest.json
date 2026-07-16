@@ -1,0 +1,132 @@
+{
+  "artifact_version": 1,
+  "experiment": "phase21_isolated_local_rgb",
+  "status": "complete_negative_result",
+  "decision": "stop_rgb_branch_no_fusion",
+  "protected_final_arrays_opened": false,
+  "protected_final_subjects": [
+    "P02",
+    "P05",
+    "P06",
+    "P07"
+  ],
+  "development_roles": {
+    "fit_subjects": [
+      "P01",
+      "P03",
+      "P04",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "calibration_subjects": [
+      "P13",
+      "P14"
+    ],
+    "selection_subjects": [
+      "P15",
+      "P16"
+    ]
+  },
+  "n2_cache": {
+    "recordings": 29,
+    "updates": 23603,
+    "availability_fraction": 1.0,
+    "fresh_localization_fraction": 0.9863152989026819,
+    "fallback_or_reuse_fraction": 0.013684701097318137,
+    "prefix_checks_passed": 29,
+    "prefix_checks_total": 29
+  },
+  "registered_grid": {
+    "arms": [
+      "ordered_cls",
+      "ordered_grid_position",
+      "history_shuffle",
+      "relative_cell_permutation",
+      "absolute_center_shuffle"
+    ],
+    "seeds": [
+      0,
+      1
+    ],
+    "epochs_per_run": 60,
+    "runs": 10
+  },
+  "mean_metrics": {
+    "ordered_cls": {
+      "frame_macro_f1": 0.3353037738731557,
+      "edit_score": 58.50326868040101,
+      "f1_50": 0.2585647266145933
+    },
+    "ordered_grid_position": {
+      "frame_macro_f1": 0.30221300485233715,
+      "edit_score": 54.79061832242778,
+      "f1_50": 0.2248966087675765
+    },
+    "history_shuffle": {
+      "frame_macro_f1": 0.2913883570449877,
+      "edit_score": 54.007448046335995,
+      "f1_50": 0.20068365401758165
+    },
+    "relative_cell_permutation": {
+      "frame_macro_f1": 0.21303935298757787,
+      "edit_score": 47.05893840170499,
+      "f1_50": 0.18892526083297087
+    },
+    "absolute_center_shuffle": {
+      "frame_macro_f1": 0.3033698274325536,
+      "edit_score": 55.13743373708438,
+      "f1_50": 0.23263794990663833
+    }
+  },
+  "candidate_deltas": {
+    "versus_ordered_cls": {
+      "frame_macro_f1": -0.03309076902081853,
+      "edit_score": -3.7126503579732244,
+      "f1_50": -0.03366811784701679,
+      "p15_pooled_f1_50": -0.08591249096085987,
+      "p16_pooled_f1_50": 0.009986306740769807,
+      "nonnegative_recordings": 2,
+      "family_2_3_recall_iou_50": -0.01859756097560976,
+      "family_4_5_recall_iou_50": 0.050401116149285,
+      "family_8_9_recall_iou_50": -0.06547619047619047
+    },
+    "versus_history_shuffle": {
+      "frame_macro_f1": 0.01082464780734943,
+      "edit_score": 0.7831702760917878,
+      "f1_50": 0.024212954749994853,
+      "p15_pooled_f1_50": -0.011947125180770901,
+      "p16_pooled_f1_50": 0.05331823910534997,
+      "nonnegative_recordings": 3
+    }
+  },
+  "gate_checks": {
+    "passed": 6,
+    "failed": 7,
+    "total": 13,
+    "f1_50_vs_ordered_cls_at_least_plus_0_010": false,
+    "frame_macro_f1_vs_ordered_cls_no_worse_than_minus_0_005": false,
+    "edit_score_vs_ordered_cls_no_worse_than_minus_1_0": false,
+    "p15_pooled_f1_50_vs_ordered_cls_nonnegative": false,
+    "p16_pooled_f1_50_vs_ordered_cls_nonnegative": true,
+    "at_least_3_of_4_recordings_vs_ordered_cls_nonnegative": false,
+    "at_least_2_of_3_families_vs_ordered_cls_at_least_plus_0_020": false,
+    "f1_50_vs_history_shuffle_at_least_plus_0_010": true,
+    "frame_macro_f1_vs_history_shuffle_no_worse_than_minus_0_005": true,
+    "edit_score_vs_history_shuffle_no_worse_than_minus_1_0": true,
+    "p15_pooled_f1_50_vs_history_shuffle_nonnegative": false,
+    "p16_pooled_f1_50_vs_history_shuffle_nonnegative": true,
+    "at_least_3_of_4_recordings_vs_history_shuffle_nonnegative": true
+  },
+  "evidence": {
+    "full_gate_artifact": "outputs/phase21/n3_gate.json",
+    "full_gate_sha256": "426c3b2ef4c12f49f588001b50af0903c8789871b615b5fd803562849fc54676",
+    "metrics_recomputed_from_prediction_artifacts": true,
+    "selection_claims_complete": 10,
+    "selection_inference_count_per_run": 1,
+    "focused_tests_passed": 37,
+    "full_tests_passed": 331
+  }
+}

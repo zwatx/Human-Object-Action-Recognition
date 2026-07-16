@@ -7,6 +7,17 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .block_graph import BlockSpatialGraphConv
+from .ctr_graph import CTRSpatialGraphConv
+
+
+SPATIAL_OPERATORS = (
+    "stgcn",
+    "ctr_static",
+    "ctr_dynamic",
+    "block_plain",
+    "block_spd",
+)
 
 def load_class_families(data_dir):
     data_dir = Path(data_dir)
@@ -44,10 +55,35 @@ class SpatialGraphConv(nn.Module):
 
 
 class STGCNBlock(nn.Module):
-    def __init__(self, in_ch, out_ch, k, stride=1, t_kernel=9, dropout=0.5, residual=True):
+    def __init__(self, in_ch, out_ch, k, stride=1, t_kernel=9, dropout=0.5,
+                 residual=True, spatial_operator="stgcn", num_joints=None,
+                 physical_adjacency=None):
         super().__init__()
         pad = (t_kernel - 1) // 2
-        self.gcn = SpatialGraphConv(in_ch, out_ch, k)
+        if spatial_operator not in SPATIAL_OPERATORS:
+            raise ValueError(f"unknown spatial operator: {spatial_operator}")
+        self.spatial_operator = spatial_operator
+        if spatial_operator == "stgcn":
+            self.gcn = SpatialGraphConv(in_ch, out_ch, k)
+        elif spatial_operator.startswith("ctr_"):
+            if num_joints is None:
+                raise ValueError("CTR spatial operators require num_joints")
+            self.gcn = CTRSpatialGraphConv(
+                in_ch,
+                out_ch,
+                k,
+                num_joints,
+                dynamic=spatial_operator == "ctr_dynamic",
+            )
+        else:
+            if physical_adjacency is None:
+                raise ValueError("Block spatial operators require physical_adjacency")
+            self.gcn = BlockSpatialGraphConv(
+                in_ch,
+                out_ch,
+                torch.as_tensor(physical_adjacency),
+                use_spd=spatial_operator == "block_spd",
+            )
         self.bn1 = nn.BatchNorm2d(out_ch)
         self.tcn = nn.Sequential(
             nn.ReLU(inplace=True),
@@ -67,15 +103,24 @@ class STGCNBlock(nn.Module):
 
     def forward(self, x, A):
         res = self.residual(x) if self.residual is not None else 0
-        x = self.tcn(self.bn1(self.gcn(x, A)))
+        if self.spatial_operator.startswith("block_"):
+            x = self.gcn(x)
+        else:
+            x = self.gcn(x, A)
+        x = self.tcn(self.bn1(x))
         return self.relu(x + res)
 
 
 class STGCN(nn.Module):
     def __init__(self, num_classes, A, in_channels=3, dropout=0.5, edge_importance=True,
                  progress_head=False, rgb_dim=0, duration_dim=0, families=None,
-                 adaptive_graph=False):
+                 adaptive_graph=False, spatial_operator="stgcn"):
         super().__init__()
+        if spatial_operator not in SPATIAL_OPERATORS:
+            raise ValueError(f"unknown spatial operator: {spatial_operator}")
+        if adaptive_graph and spatial_operator != "stgcn":
+            raise ValueError("alternative spatial operators cannot use adaptive_graph")
+        self.spatial_operator = spatial_operator
         self.register_buffer("A", torch.tensor(A))
         # Phase 13 candidate 2: learned global additive offset on the adjacency
         # stack (AGCN-style), zero-init so training starts from the fixed graph.
@@ -104,13 +149,29 @@ class STGCN(nn.Module):
             (256, 256, 1, True),
         ]
         self.blocks = nn.ModuleList(
-            [STGCNBlock(i, o, k, stride=s, dropout=dropout, residual=r) for i, o, s, r in cfg]
+            [
+                STGCNBlock(
+                    i,
+                    o,
+                    k,
+                    stride=s,
+                    dropout=dropout,
+                    residual=r,
+                    spatial_operator=spatial_operator,
+                    num_joints=V,
+                    physical_adjacency=A,
+                )
+                for i, o, s, r in cfg
+            ]
         )
-        if edge_importance:
+        if edge_importance and spatial_operator == "stgcn":
             self.edge_imp = nn.ParameterList(
                 [nn.Parameter(torch.ones(A.shape)) for _ in self.blocks]
             )
         else:
+            # Alternative operators own their learned topology inside each
+            # block. Stacking external edge importance would introduce a
+            # second, non-identifiable topology parameterization.
             self.edge_imp = [1.0] * len(self.blocks)
         # Late fusion (Phase 3): frozen RGB hand-crop embedding projected to 256
         # and concatenated with the pooled skeleton feature before the classifier.
@@ -197,6 +258,22 @@ class STGCN(nn.Module):
         """Pooled 256-d features before the classifier (for t-SNE etc.)."""
         x = self._features(x)
         return torch.nn.functional.adaptive_avg_pool2d(x, 1).view(x.shape[0], -1)
+
+    def forward_endpoint_with_features(self, x):
+        """Return skeleton-only endpoint logits and their shared pooled features."""
+
+        if self.rgb_dim or self.progress_head:
+            raise RuntimeError(
+                "endpoint feature sharing requires a skeleton-only classifier"
+            )
+        features = self.extract_features(x)
+        logits = self.fc(features[:, :, None, None]).view(features.shape[0], -1)
+        return logits, features
+
+    def extract_temporal_features(self, x):
+        """Joint-pooled temporal features in oldest-to-newest order (N, T, 256)."""
+        x = self._features(x)
+        return x.mean(dim=3).transpose(1, 2).contiguous()
 
     def forward_progress(self, x):
         if not self.progress_head:

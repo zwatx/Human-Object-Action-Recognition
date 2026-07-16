@@ -47,10 +47,10 @@ def resolve_parents_path(cfg, data):
 
 def load_model(run, data, device):
     cfg_path = Path(run) / "config.json"
-    cfg = json.load(open(cfg_path)) if cfg_path.exists() else {}
-    parents = json.load(open(resolve_parents_path(cfg, data)))
+    cfg = json.loads(cfg_path.read_text()) if cfg_path.exists() else {}
+    parents = json.loads(resolve_parents_path(cfg, data).read_text())
     graph = Graph(parents["parents"], center=parents.get("center", 0))
-    classes = json.load(open(Path(data) / "classes.json"))
+    classes = json.loads((Path(data) / "classes.json").read_text())
     rgb_dim = cfg.get("rgb_dim", 0)
     if not rgb_dim and cfg.get("rgb_features"):  # older fusion runs
         rgb_dim = int(np.load(cfg["rgb_features"])["val"].shape[1])
@@ -64,9 +64,15 @@ def load_model(run, data, device):
                   rgb_dim=rgb_dim,
                   duration_dim=1 if cfg.get("duration_feature") else 0,
                   families=families,
-                  adaptive_graph=cfg.get("adaptive_graph", False)).to(device)
+                  adaptive_graph=cfg.get("adaptive_graph", False),
+                  spatial_operator=cfg.get("spatial_operator", "stgcn")).to(device)
     model.load_state_dict(torch.load(Path(run) / "best.pt", map_location=device))
     model.eval()
+    cfg.setdefault("spatial_operator", "stgcn")
+    cfg.setdefault(
+        "parameter_count",
+        sum(parameter.numel() for parameter in model.parameters()),
+    )
     return model, classes, cfg
 
 
@@ -423,7 +429,8 @@ def main():
         print(f"progress mae {mae:.4f}  state_acc {state_acc:.4f}")
     for k in ("seed", "data", "progress_head", "progress_weight", "balanced_sampler",
               "logit_adjust", "rgb_features", "factorized_head", "warmup_epochs",
-              "ema", "augment", "duration_feature", "class_balanced_loss"):
+              "ema", "augment", "duration_feature", "class_balanced_loss",
+              "spatial_operator", "parameter_count"):
         if k in cfg:
             report[k] = cfg[k]
     if args.tta:
