@@ -1598,3 +1598,103 @@
         {
           "support": "ambiguous",
           "text": "LARD on P360-1 (x2)"
+        }
+      ],
+      "source_label": "[OP030] Place LARD on P360-1 (x2)",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "place"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 77
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "PAL4019 on FIXT (x2)"
+        }
+      ],
+      "source_label": "[OP030] Place PAL4019 on FIXT (x2)",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "place"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 12,
+          "label": "Put down subsystem",
+          "meta_num": 14,
+          "rows": 30
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "profile_p360_1"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Profile P360-1"
+        }
+      ],
+      "source_label": "[OP030] Put down Profile P360-1",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "put_down"
+      }
+    },
+    {
+      "meta_annotations": [
