@@ -198,3 +198,103 @@
     },
     {
       "meta_annotations": [
+        {
+          "id": 0,
+          "label": "Consult sheets",
+          "meta_num": 2,
+          "rows": 10
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "sheets"
+      },
+      "operation_id": "OP010",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "sheets"
+        }
+      ],
+      "source_label": "[OP010] Consult sheets",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "consult"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 45
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
+      },
+      "operation_id": "OP010",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "FIXA1 on LARD at 160mm"
+        }
+      ],
+      "source_label": "[OP010] Place FIXA1 on LARD at 160mm",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "place"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 10,
+          "label": "Assemble system",
+          "meta_num": 12,
+          "rows": 29
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "multiple participants are named; singular active-object role is not annotated",
+        "scored": false,
+        "support": "ambiguous",
+        "value": "unknown"
+      },
+      "operation_id": "OP010",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "LARD on Profile P360-1"
