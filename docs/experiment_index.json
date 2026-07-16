@@ -94,27 +94,35 @@
     },
     {
       "id": "phase22_adaptive_cadence",
-      "status": "planned",
+      "status": "complete_not_promoted",
       "commands": [
-        "pending R3 implementation"
+        "PYTHONPATH=src .venv/bin/python scripts/phase16_train_candidate_tcn.py --data data/phase16_embeddings_s{seed} --out outputs/phase22/reference_s{seed} --seed {seed} --epochs 60 --typed-weight 0 --segment-weight 0 --short-weight 1 --transition-weight 1 --device mps",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase22_adaptive_cadence.py --data data/processed_xsubject_phase16 --embedding-data data/phase16_embeddings_s{seed} --endpoint-run outputs/phase16/endpoint_s{seed} --temporal-run outputs/phase22/reference_s{seed} --out outputs/phase22/seed{seed} --device mps",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase22_gate.py"
       ],
       "inputs": [
-        "docs/phase16_results_manifest.json"
+        "data/processed_xsubject_phase16",
+        "outputs/phase16/endpoint_s{seed}/best.pt",
+        "outputs/phase22/reference_s{seed}/best.pt"
       ],
       "outputs": [
+        "outputs/phase22/gate.json",
         "docs/phase22_results_manifest.json"
       ],
       "portable_evidence": [
-        ".plans/2026-07-15_har_pipeline_consolidation_and_next_evidence_gate.html"
+        "docs/phase22_results.md",
+        "docs/phase22_results_manifest.json"
       ],
       "reference_metrics": {
-        "stride15_f1_50": 0.3464,
-        "stride15_short_recall": 0.051,
-        "stride15_latency_sec_median": 0.93
+        "adaptive_f1_50": 0.7179961179694513,
+        "adaptive_frame_macro_f1": 0.7179514200243492,
+        "adaptive_latency_sec_median": 0.6777777777777777,
+        "adaptive_short_action_recall": 0.3333333333333333,
+        "adaptive_update_ratio": 1.3412769337702315
       },
       "gate": {
-        "status": "registered",
-        "decision": "pending"
+        "status": "failed",
+        "decision": "stop_adaptive_cadence"
       }
     }
   ]

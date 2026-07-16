@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="HAR Pipeline R3 — Adaptive Cadence Review">
+<meta name="thelab:plan" content="har-pipeline-r3-adaptive-cadence-review">
+<meta name="thelab:kind" content="review">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="">
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<title>HAR Pipeline R3 — Adaptive Cadence Review</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0a;color:#a1a1a1;font-size:15px;line-height:1.7}.wrap{max-width:820px;margin:0 auto;padding:40px 24px 96px}h1{font-size:30px;font-weight:600;line-height:1.2;color:#ededed;margin-bottom:8px}h2{font-size:17px;font-weight:600;color:#ededed;margin:48px 0 16px;padding-top:24px;border-top:1px solid #222}p{margin:0 0 12px}strong{color:#ededed}.lede{color:#ededed;font-size:16px}.callout{border:1px solid #222;border-left:2px solid #4e9bfa;border-radius:0 6px 6px 0;padding:14px 20px;margin:20px 0}.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#6b6b6b;padding:10px 14px;border-bottom:1px solid #222}td{padding:10px 14px;border-bottom:1px solid #222;vertical-align:top}td:first-child{color:#ededed;white-space:nowrap}code{font-family:ui-monospace,"SF Mono",Menlo,monospace}ul{margin:0 0 12px 22px}li{margin:4px 0}
+</style>
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-pipeline-r3-adaptive-cadence-review">
+</head>
+<body><main class="wrap"><article>
+<h1>HAR Pipeline R3 — Adaptive Cadence Review</h1>
+<p class="lede">R3 is complete and should not be promoted: the bounded two-rate scheduler materially improves latency, macro-F1, and short-action recall within budget, but it misses the registered F1@50 and edit gates.</p>
+
+<div class="callout"><strong>Verdict: approve the implementation and stop the branch.</strong> Preserve the negative result, do not tune cadence thresholds after P15/P16, and continue only to the separately authorized R4 representation feasibility screen.</div>
+
+<h2>Reviewed contract</h2>
+<p>The frozen Phase 16 encoder and matched-control temporal head run at stride 15 by default. A scheduler fitted on P13/P14 enters a 30-frame stride-5 burst after high boundary probability, high class uncertainty, or a recent predicted-label change. A 120-frame cooldown and a per-recording cap guarantee no more than 1.5 times the fixed-15 updates. Each seed created one immutable scheduler-selection claim and a hash-bound receipt; P02/P05/P06/P07 remained closed.</p>
+<p>This is conditional development evidence because the historical frozen encoder and temporal checkpoint had already used P15/P16 for checkpoint selection. The new one-shot claim prevents scheduler retuning after its comparison; it does not convert the result into an unseen end-to-end estimate.</p>
+
+<h2>Three-seed gate</h2>
+<div class="tbl"><table>
+<thead><tr><th>Metric</th><th>Fixed 15</th><th>Adaptive</th><th>Observed</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>F1@50</td><td>0.7098</td><td>0.7180</td><td>+0.0082 vs +0.010</td><td>fail</td></tr>
+<tr><td>Macro-F1</td><td>0.6882</td><td>0.7180</td><td>+0.0297 vs +0.005</td><td>pass</td></tr>
+<tr><td>Edit</td><td>84.8065</td><td>82.6822</td><td>−2.1243 vs ≥ −1</td><td>fail</td></tr>
+<tr><td>Median latency</td><td>0.9000 s</td><td>0.6778 s</td><td>0.2222 s faster</td><td>pass</td></tr>
+<tr><td>&lt;1 s recall</td><td>0.1631</td><td>0.3333</td><td>+0.1702</td><td>pass</td></tr>
+<tr><td>Update ratio</td><td>1.0000×</td><td>1.3413×</td><td>≤ 1.5×</td><td>pass</td></tr>
+</tbody></table></div>
+
+<h2>Review findings</h2>
+<ul>
+<li>The policy is causal: every rate decision uses only the current or preceding emitted prediction, and dense updates begin after the trigger observation.</li>
+<li>The compute limit is structural rather than empirical: cooldown spacing bounds burst frequency, while the explicit budget handles recording edges.</li>
+<li>The fixed-5 ceiling confirms the mechanism, reaching 0.7163 short recall and 0.3444 s latency, but its edit score falls to 75.7780 as extra predictions fragment segments.</li>
+<li>The candidate carries the TCN's preceding 12 emitted embeddings, so its wall-clock receptive field intentionally contracts during a burst; the run config records that variable-rate contract.</li>
+<li>No post-selection tuning is justified. The two failures are substantive even though the F1@50 miss is narrow.</li>
+</ul>
+
+<h2>Verification</h2>
+<ul>
+<li>Three seed-specific fixed-15, adaptive, and fixed-5 reports were produced with immutable claims and validated receipts.</li>
+<li><code>scripts/check_phase22_gate.py</code> recomputes all six gate rows and the stop decision.</li>
+<li>The full suite passes 352 tests.</li>
+<li><code>scripts/validate_repository.py</code> validates Phase 22's 4/2 pass/fail count along with the existing portable evidence.</li>
+<li><code>git diff --check</code> passes, and unrelated presentation files remain untouched.</li>
+</ul>
+
+<h2>Checkpoint decision</h2>
+<p>Close R3 as a negative result and retain the Phase 16 temporal family with age-boundary fusion as the settled reference. R4 may perform one fit/calibration-only screen of a frozen temporally aware full-scene video representation, but it must stop before selection or fusion unless every preregistered feasibility condition passes.</p>
+</article></main></body></html>

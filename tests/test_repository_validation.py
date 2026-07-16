@@ -4,7 +4,11 @@ import unittest
 from pathlib import Path
 
 from har.evidence import EvidenceError
-from validate_repository import validate_experiment_index, validate_phase21_manifest
+from validate_repository import (
+    validate_experiment_index,
+    validate_phase21_manifest,
+    validate_phase22_manifest,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +18,7 @@ class RepositoryValidationTest(unittest.TestCase):
     def setUp(self):
         self.index = json.loads((ROOT / "docs/experiment_index.json").read_text())
         self.phase21 = json.loads((ROOT / "docs/phase21_results_manifest.json").read_text())
+        self.phase22 = json.loads((ROOT / "docs/phase22_results_manifest.json").read_text())
 
     def test_repository_experiment_index_is_portable(self):
         result = validate_experiment_index(ROOT, self.index)
@@ -35,6 +40,16 @@ class RepositoryValidationTest(unittest.TestCase):
         changed["gate_checks"]["passed"] += 1
         with self.assertRaisesRegex(EvidenceError, "counts drifted"):
             validate_phase21_manifest(changed)
+
+    def test_phase22_negative_decision_recomputes_gate_counts(self):
+        result = validate_phase22_manifest(self.phase22)
+        self.assertEqual(result, {"passed": 4, "failed": 2})
+
+    def test_phase22_final_subject_opening_is_rejected(self):
+        changed = copy.deepcopy(self.phase22)
+        changed["protocol"]["protected_final_opened"] = True
+        with self.assertRaisesRegex(EvidenceError, "protected-final"):
+            validate_phase22_manifest(changed)
 
 
 if __name__ == "__main__":

@@ -100,6 +100,42 @@ def validate_phase21_manifest(manifest: dict) -> dict[str, int]:
     return {"passed": passed, "failed": failed}
 
 
+def validate_phase22_manifest(manifest: dict) -> dict[str, int]:
+    if manifest.get("artifact_version") != 1:
+        raise EvidenceError("Phase 22 manifest artifact version drifted")
+    if (
+        manifest.get("status") != "complete_negative_result"
+        or manifest.get("decision") != "stop_adaptive_cadence"
+    ):
+        raise EvidenceError("Phase 22 status or decision drifted")
+    protocol = manifest.get("protocol", {})
+    if protocol.get("protected_final_opened") is not False:
+        raise EvidenceError("Phase 22 protected-final contract drifted")
+    if protocol.get("selection_claimed_once_per_seed") is not True:
+        raise EvidenceError("Phase 22 one-shot selection contract drifted")
+    checks = manifest.get("gate_checks", {})
+    boolean_checks = [
+        value
+        for key, value in checks.items()
+        if key not in {"passed", "failed", "total"}
+    ]
+    if len(boolean_checks) != 6 or not all(
+        isinstance(value, bool) for value in boolean_checks
+    ):
+        raise EvidenceError("Phase 22 gate checks are not six boolean rows")
+    passed = sum(boolean_checks)
+    failed = len(boolean_checks) - passed
+    if (checks.get("passed"), checks.get("failed"), checks.get("total")) != (
+        passed,
+        failed,
+        len(boolean_checks),
+    ):
+        raise EvidenceError("Phase 22 gate check counts drifted")
+    if failed == 0:
+        raise EvidenceError("Phase 22 negative decision has no failed gate rows")
+    return {"passed": passed, "failed": failed}
+
+
 def run_portable_checker(root: Path, script: str) -> None:
     environment = os.environ.copy()
     environment["PYTHONPATH"] = os.pathsep.join((str(root / "src"), str(root / "scripts")))
@@ -119,10 +155,12 @@ def main() -> None:
     index = json.loads((root / "docs/experiment_index.json").read_text())
     phase16 = json.loads((root / "docs/phase16_results_manifest.json").read_text())
     phase21 = json.loads((root / "docs/phase21_results_manifest.json").read_text())
+    phase22 = json.loads((root / "docs/phase22_results_manifest.json").read_text())
     result = {
         "experiment_index": validate_experiment_index(root, index),
         "phase16": validate_phase16_manifest(phase16),
         "phase21": validate_phase21_manifest(phase21),
+        "phase22": validate_phase22_manifest(phase22),
     }
     run_portable_checker(root, "check_paper_results.py")
     run_portable_checker(root, "check_phase15_gate.py")
