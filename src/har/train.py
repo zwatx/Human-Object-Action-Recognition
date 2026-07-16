@@ -125,10 +125,7 @@ def load_training_state(path, model, optimizer, scheduler, sampler_generator,
     state = torch.load(path, map_location="cpu", weights_only=False)
     stored_contract = dict(state.get("contract") or {})
     expected_contract = dict(contract)
-    # Historical states predate the operator field and are ST-GCN by definition.
-    stored_contract.setdefault("spatial_operator", "stgcn")
-    expected_contract.setdefault("spatial_operator", "stgcn")
-    if stored_contract != expected_contract:
+    if not _resume_contracts_match(stored_contract, expected_contract):
         raise ValueError(
             f"resume state contract {stored_contract!r} != {expected_contract!r}"
         )
@@ -146,6 +143,52 @@ def load_training_state(path, model, optimizer, scheduler, sampler_generator,
     if ema is not None:
         ema.shadow = state["ema_shadow"]
     return state["epoch"] + 1, state["history"], state["best_acc"]
+
+
+def _resume_contracts_match(stored, expected):
+    """Accept historical contracts only when every omitted option is default."""
+
+    if stored == expected:
+        return True
+
+    # The registered Phase 16 endpoint runs originally bound only these fields.
+    # They are safe to resume under the expanded contract only with the exact
+    # original default ST-GCN recipe; any newer option or protocol role rejects.
+    legacy_keys = {"data", "out", "seed", "epochs"}
+    if set(stored) == legacy_keys:
+        if any(expected.get(key) != value for key, value in stored.items()):
+            return False
+        legacy_defaults = {
+            "parents_json": str(Path(stored["data"]) / "parents.json"),
+            "batch_size": 32,
+            "lr": 0.05,
+            "weight_decay": 1e-4,
+            "warmup_epochs": 0,
+            "ema": 0.0,
+            "augment": None,
+            "augment_format": None,
+            "balanced_sampler": False,
+            "logit_adjust": 0.0,
+            "class_balanced_loss": 0.0,
+            "progress_head": False,
+            "progress_weight": 0.5,
+            "rgb_features": None,
+            "factorized_head": False,
+            "duration_feature": False,
+            "skeleton_streams": None,
+            "stream_format": None,
+            "adaptive_graph": False,
+            "spatial_operator": "stgcn",
+            "development_protocol": False,
+        }
+        return expected == {**stored, **legacy_defaults}
+
+    # Other historical states predate only the operator field and are ST-GCN by
+    # definition. This keeps their existing compatibility without making the
+    # Phase 16 exception apply to arbitrary partial contracts.
+    stored.setdefault("spatial_operator", "stgcn")
+    expected.setdefault("spatial_operator", "stgcn")
+    return stored == expected
 
 
 def invocation_stop_epoch(start_epoch, total_epochs, epochs_this_invocation=None):

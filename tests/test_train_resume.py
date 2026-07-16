@@ -240,6 +240,59 @@ class TrainingResumeTests(unittest.TestCase):
                     {**legacy_contract, "spatial_operator": "ctr_dynamic"},
                 )
 
+    def test_phase16_legacy_contract_requires_the_original_default_recipe(self):
+        model = torch.nn.Linear(2, 2)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.05)
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=60
+        )
+        sampler = torch.Generator().manual_seed(1)
+        augment = torch.Generator().manual_seed(2)
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            out = Path(tmp) / "out"
+            legacy_contract = {
+                "data": str(data.resolve()),
+                "out": str(out.resolve()),
+                "seed": 2,
+                "epochs": 60,
+            }
+            args = SimpleNamespace(
+                data=str(data), parents_json=str(data / "parents.json"),
+                seed=2, epochs=60, batch_size=32, lr=0.05,
+                weight_decay=1e-4, warmup_epochs=0, ema=0.0, augment=None,
+                augment_format=None, balanced_sampler=False, logit_adjust=0.0,
+                class_balanced_loss=0.0, progress_head=False,
+                progress_weight=0.5, rgb_features=None, factorized_head=False,
+                duration_feature=False, skeleton_streams=None,
+                stream_format=None, adaptive_graph=False,
+                spatial_operator="stgcn", development_protocol=False,
+            )
+            current_contract = training_resume_contract(args, out)
+            path = Path(tmp) / "state.pt"
+            save_training_state(
+                path, model, optimizer, scheduler, [], 0.0, 0, sampler,
+                augment, torch.device("cpu"), legacy_contract,
+            )
+            start, _, _ = load_training_state(
+                path, model, optimizer, scheduler, sampler, augment,
+                torch.device("cpu"), current_contract,
+            )
+            self.assertEqual(start, 1)
+
+            for field, value in (
+                ("lr", 0.01),
+                ("development_protocol", True),
+                ("spatial_operator", "ctr_dynamic"),
+            ):
+                drifted = dict(current_contract)
+                drifted[field] = value
+                with self.assertRaisesRegex(ValueError, "resume state contract"):
+                    load_training_state(
+                        path, model, optimizer, scheduler, sampler, augment,
+                        torch.device("cpu"), drifted,
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()
