@@ -698,3 +698,103 @@
         "scored": false,
         "support": "derived",
         "value": "fixture_key_lard"
+      },
+      "operation_id": "OP020",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Fixture key LARD"
+        }
+      ],
+      "source_label": "[OP020] Catch Fixture key LARD",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 8,
+          "label": "Take component",
+          "meta_num": 10,
+          "rows": 24
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "component"
+      },
+      "operation_id": "OP020",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "component"
+        }
+      ],
+      "source_label": "[OP020] Catch component",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 0,
+          "label": "Consult sheets",
+          "meta_num": 2,
+          "rows": 7
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "sheets"
+      },
+      "operation_id": "OP020",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "sheets"
+        }
+      ],
+      "source_label": "[OP020] Consult sheets",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
