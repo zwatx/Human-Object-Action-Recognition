@@ -101,11 +101,22 @@ regression is therefore not a useful proxy for better causal segmentation in
 this formulation. Both diagnostic comparisons remain under
 `outputs/comparisons/`; neither candidate replaces the selected soft gate.
 
-Seed 2 endpoint training is atomically checkpointed through epoch 12. Long-lived
-MPS training slowed from 48 seconds to more than five minutes per epoch, so the
-trainer now supports exact checkpointed chunks through
-`--epochs-this-invocation`; this changes process lifetime without changing the
-registered 60-epoch schedule or resume contract.
+## Three-seed confirmation
+
+Seed 2 completed the exact endpoint schedule through epoch 59, then ran the
+frozen embedding, temporal, and soft age-boundary path. The selected gate
+improved seed 2 from 0.2376 to 0.3303 F1@50 and from 48.62 to 54.16 edit. Across
+all three seeds it improves the TCN mean from 0.3119 to 0.3601 F1@50, 0.2949 to
+0.3398 macro-F1, and 51.56 to 53.55 edit. Frame accuracy rises from 0.5286 to
+0.5452, background false positives fall from 0.4091 to 0.4006, median latency
+falls from 0.944 to 0.911 seconds, and sub-one-second recall rises from 0.0324
+to 0.0419.
+
+This is a confirmation of the recipe selected before seed 2, not a third-seed
+retune. The exact endpoint resume used atomically checkpointed one-epoch process
+chunks through `--epochs-this-invocation`; that changed process lifetime without
+changing the registered 60-epoch schedule or resume contract. The hashes and
+per-seed metrics are retained in `docs/phase16_results_manifest.json`.
 
 ## Discrete cumulative-scale SSNet-v2 checkpoint
 

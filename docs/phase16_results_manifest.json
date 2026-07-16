@@ -1,0 +1,214 @@
+{
+  "artifact_version": 1,
+  "experiment": "phase16_causal_temporal_segmentation",
+  "status": "complete_positive_result",
+  "decision": "promote_temporal_family_retain_age_boundary_reference",
+  "protocol": {
+    "dataset": "inhard",
+    "split": "historical_xsubject",
+    "window_frames": 45,
+    "stride_frames": 15,
+    "causal_memory_updates": 12,
+    "recordings": 9,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "endpoint_epochs": 60,
+    "new_protected_final_selection": false,
+    "protected_final_note": "Seed 2 completed the frozen historical Phase 16 xsubject contract; no new recipe, checkpoint, or branch was selected on P02/P05/P06/P07."
+  },
+  "runs": {
+    "0": {
+      "endpoint": {
+        "best_sha256": "16aa7f7d5698981eabf55dd67414cfbf60074aa3f3c2e3bcaf800d0c6d2f4d37",
+        "last_sha256": "80c8270d08dfdc4301b8df02caf30542d04749ae2b75c1cd38b2bcf84e009a96",
+        "train_state_sha256": "295447084f9e44d60198a3bf8c429620ad34f1d2d90d6b3dbca42135145ff873",
+        "history_sha256": "b3391c76f648e1c09b8c0299ec293a846183d51f9ed63de0a26ee56089b6efcd",
+        "epochs": 60,
+        "best_val_accuracy": 0.572375570528146
+      },
+      "temporal": {
+        "best_sha256": "b2ba61c0d67fc70a6541f899ca41359f90814ee381a938c87df4858faf5bd64d",
+        "report_sha256": "90490fafc2efe2c9e49fcb1f623e680c3943012719feb91be6bd3515e8773150",
+        "prediction_sha256": "02f78090d687344e5a78bc55d09ab694b3a3c9db40c57b6eec6259a25adf5f86",
+        "audit_sha256": "d69b41b8cf467f0842b26afa7a3a1031ca3acc3c28a11ad62154335fec519817",
+        "metrics": {
+          "frame_accuracy": 0.539747136091761,
+          "frame_macro_f1": 0.33744976071761507,
+          "f1_50": 0.34389522602450356,
+          "edit_score": 54.44373854611373,
+          "bg_fp_rate": 0.36969270466807413,
+          "latency_sec_median": 0.9333333333333333,
+          "short_recall": 0.05142857142857143
+        }
+      },
+      "adaptive_age_boundary": {
+        "best_sha256": "2745c75eb4b1aa9a2dcc5eaeb4b041f6399a039d901d5ea90b6f910eea7ac723",
+        "report_sha256": "d0f5eca781d3ea1acf25d6c2e1d62afd3d4f27af0a777a9fb0e989d4c802db6a",
+        "metrics": {
+          "frame_accuracy": 0.5500876189372764,
+          "frame_macro_f1": 0.36018082818886804,
+          "f1_50": 0.37625491051942384,
+          "edit_score": 54.25321230221201,
+          "bg_fp_rate": 0.3574947220267417,
+          "latency_sec_median": 0.9,
+          "short_recall": 0.03428571428571429
+        }
+      }
+    },
+    "1": {
+      "endpoint": {
+        "best_sha256": "572a0043916c430a2eb56424995c50747775c3ba48b0394eb68f0f8064ff6b49",
+        "last_sha256": "76c528b061d117f492a2fa55c9f8ed62ab7bf796e484b851df062e4df1fdadb6",
+        "train_state_sha256": "fe4b73a026c1d6249df2c7522c0a33de11ca7a480d6fab51c3a3c96b8b07875a",
+        "history_sha256": "fa62ac9eeb41620654baf9c0d1d912e41a89a761ed832236a1ebf86c76edee78",
+        "epochs": 60,
+        "best_val_accuracy": 0.5633557922190828
+      },
+      "temporal": {
+        "best_sha256": "52912fdd04440c45c1e3b8d43712a3cf01bb6b1f005ec4318a522528563bc0bc",
+        "report_sha256": "3e1c9ee2547aef308f408c2bb95f76ad4a6a70de789692a2232b033f7f417568",
+        "prediction_sha256": "17bba22d4c443d09c4d2d469396d4be04bd5bb19c20bf9a087f1f288c520f64d",
+        "audit_sha256": "d3b26204c98150f64164ad544a7cedd562cf6b7c66ded923e352e41eb760d6a5",
+        "metrics": {
+          "frame_accuracy": 0.5500296890613912,
+          "frame_macro_f1": 0.3203249731081866,
+          "f1_50": 0.35404742436631237,
+          "edit_score": 51.618822606756225,
+          "bg_fp_rate": 0.4370588360736144,
+          "latency_sec_median": 0.9333333333333333,
+          "short_recall": 0.022857142857142857
+        }
+      },
+      "adaptive_age_boundary": {
+        "best_sha256": "4e0bd34925df1f35e7a30d41b0d0b73eae99f89c8c468c59ad8b72cbccfa419c",
+        "report_sha256": "09223f63117a3f9cf4fc38bb59c10e439e55f9af78f7e978b2c35d6a0bf4a840",
+        "metrics": {
+          "frame_accuracy": 0.5546351141942678,
+          "frame_macro_f1": 0.34333831601895365,
+          "f1_50": 0.37385512073272276,
+          "edit_score": 52.24580665557517,
+          "bg_fp_rate": 0.4252660311773612,
+          "latency_sec_median": 0.9,
+          "short_recall": 0.04
+        }
+      }
+    },
+    "2": {
+      "endpoint": {
+        "best_sha256": "fede466724618395b4a63534122c0d99f4052a3cab1d64200676ca3ebc94b551",
+        "last_sha256": "1451833c61b339219d87f50d89778d78b8112816fb716aa9d5e0965b8994830f",
+        "train_state_sha256": "06933973a2d4fdbf6b64f318bf685af6ff99150b6918c8cb5f4be85310daa8fb",
+        "history_sha256": "8d881c5d363b930c95004c84c2feb7000c953bfdd75f7b7cb2f7c3c4a7df779d",
+        "epochs": 60,
+        "best_val_accuracy": 0.5510758530754184
+      },
+      "temporal": {
+        "best_sha256": "e946e892dc7c6debe85e5c065ee68367596f60f88a477c3b9da7f381e8e08b74",
+        "report_sha256": "d86679349fb3cdff3bd525a5924c13ca31f50df8d18f02c74216d2a29f884a48",
+        "prediction_sha256": "4acc085f57d689485931542cd4ebea10231f0a23cdb994c16322bf1ad6073130",
+        "audit_sha256": "d05a23dbdcfaa6591693eaee76575f7c12ac52abe8ac5f41b4457a90600cd4c8",
+        "metrics": {
+          "frame_accuracy": 0.4959014612811192,
+          "frame_macro_f1": 0.22689075771177272,
+          "f1_50": 0.23761375126390294,
+          "edit_score": 48.62012090822745,
+          "bg_fp_rate": 0.42059582453671124,
+          "latency_sec_median": 0.9666666666666667,
+          "short_recall": 0.022857142857142857
+        }
+      },
+      "adaptive_age_boundary": {
+        "best_sha256": "8c091eaef9779e041109e426ac61a537d43fe0f46629c5d21172788beb77e655",
+        "report_sha256": "61ebdb7ef06e0b1a494c82e7e4b20cbde2037babb5cc662a7f7a0cab9f256672",
+        "metrics": {
+          "frame_accuracy": 0.5307390403916059,
+          "frame_macro_f1": 0.3159002471824988,
+          "f1_50": 0.3302840635532017,
+          "edit_score": 54.156374008720285,
+          "bg_fp_rate": 0.4191457147122172,
+          "latency_sec_median": 0.9333333333333333,
+          "short_recall": 0.05142857142857143
+        }
+      }
+    }
+  },
+  "registered_temporal_gate": {
+    "kind": "three_seed_promotion",
+    "baseline": "phase15_t1",
+    "passes": true,
+    "candidate_mean": {
+      "frame_accuracy": 0.5285594288114238,
+      "frame_macro_f1": 0.29488849717919147,
+      "f1_50": 0.3118521338849063,
+      "edit_score": 51.5608940203658,
+      "latency_sec_median": 0.9444444444444445
+    },
+    "baseline_mean": {
+      "frame_accuracy": 0.4570401695414368,
+      "frame_macro_f1": 0.22656681928677233,
+      "f1_50": 0.13581735788584967,
+      "edit_score": 46.74682508549477,
+      "latency_sec_median": 1.5
+    },
+    "rows": {
+      "f1_50": {
+        "delta": 0.17603477599905662,
+        "required": 0.02,
+        "passes": true
+      },
+      "edit_score": {
+        "delta": 4.814068934871031,
+        "required": 3.0,
+        "passes": true
+      },
+      "frame_macro_f1": {
+        "delta": 0.06832167789241914,
+        "required": 0.01,
+        "passes": true
+      },
+      "frame_accuracy": {
+        "delta": 0.07151925926998703,
+        "required": -0.005,
+        "passes": true
+      },
+      "latency_sec_median": {
+        "delta": -0.5555555555555555,
+        "required": "no_regression",
+        "passes": true
+      }
+    },
+    "input_report_sha256": {
+      "phase15_t1_s0": "85f2a920ceab4a1ead17981b3d8fc8e77718307d70e4fde90b405900dd4c301e",
+      "phase15_t1_s1": "62d1e3366b20cf710e71e0020b91e708bd8458402f99a9c9ad88c116805a5225",
+      "phase15_t1_s2": "1c17794b0905b9981ad5ece742bc351c32b8210c29b79fc332bf636a14ebc7de"
+    }
+  },
+  "adaptive_replication": {
+    "status": "confirmed_three_seeds",
+    "baseline": "phase16_tcn",
+    "selected_recipe": "soft_age_boundary_gate",
+    "comparison_sha256": "c71160ae6230a8287dacbed763012ed5074e52ccae045a416e91bbdbbe7ab134",
+    "candidate_mean": {
+      "f1_50": 0.3601313649351161,
+      "frame_macro_f1": 0.3398064637967735,
+      "edit_score": 53.55179765550249,
+      "frame_accuracy": 0.5451539245077167,
+      "bg_fp_rate": 0.40063548930544,
+      "latency_sec_median": 0.9111111111111111,
+      "short_recall": 0.04190476190476191
+    },
+    "deltas_vs_temporal": {
+      "f1_50": 0.048279231050209814,
+      "frame_macro_f1": 0.04491796661758202,
+      "edit_score": 1.9909036351366893,
+      "frame_accuracy": 0.0165944956962929,
+      "bg_fp_rate": -0.008480299120693202,
+      "latency_sec_median": -0.03333333333333344,
+      "short_recall": 0.009523809523809532
+    },
+    "interpretation": "The preselected adaptive recipe improves every reported three-seed mean guardrail over the promoted temporal candidate; no additional post-hoc sweep was run."
+  }
+}

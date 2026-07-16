@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="HAR Pipeline R1 — Phase 16 Three Seed Closeout Review">
+<meta name="thelab:plan" content="har-pipeline-r1-phase-16-three-seed-closeout-review">
+<meta name="thelab:kind" content="review">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-pipeline-r1-phase-16-three-seed-closeout-review">
+<title>HAR Pipeline R1 — Phase 16 Three Seed Closeout Review</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR Pipeline R1 — Phase 16 Three Seed Closeout Review</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-16</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">R1 is approved: the exact seed-2 continuation completed the frozen Phase 16 contract, the temporal candidate passed every registered three-seed promotion row, and the preselected age-boundary refinement replicated without reopening model selection.</p>
+
+  <h2>Review scope</h2>
+  <p>This checkpoint reviews R1 of the active HAR pipeline roadmap. The required path was narrow: resume the exact seed-2 endpoint state from epoch 12, finish the registered 60 epochs, freeze that encoder, run the existing temporal and adaptive recipes, apply the registered three-seed gate, and preserve a portable evidence record. The review excludes the later reproducibility-spine and adaptive-cadence work.</p>
+
+  <div class="callout"><strong>Verdict: approve and continue.</strong> Promote the Phase 16 temporal family over Phase 15 T1, retain the already selected soft age-boundary refinement as the streaming skeleton reference, close the causal temporal segmentation plan, and proceed to R2.</div>
+
+  <h2>Evidence reviewed</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Checkpoint</th><th>Observed evidence</th><th>Review</th></tr></thead>
+    <tbody>
+      <tr><td>Exact endpoint resume</td><td>Seed 2 has 60 history rows, final state epoch 59, matching 60-row state history, best/last checkpoints, and no temporary state. The best validation accuracy is 0.5511.</td><td>Pass. One-epoch process chunks changed process lifetime only; the persisted model, optimizer, scheduler, sampler, augmentation, and RNG contract remained intact.</td></tr>
+      <tr><td>Temporal promotion</td><td>Three-seed TCN mean gains +0.1760 F1@50, +4.81 edit, +0.0683 macro-F1, and +0.0715 frame accuracy over Phase 15 T1; median latency improves by 0.556 seconds.</td><td>Pass. Every frozen promotion threshold passes independently.</td></tr>
+      <tr><td>Adaptive replication</td><td>The preselected age-boundary gate improves the three-seed TCN mean by +0.0483 F1@50, +0.0449 macro-F1, +1.99 edit, and +0.0166 frame accuracy while reducing background false positives and latency.</td><td>Pass as a confirmatory replication. No third-seed retuning or replacement sweep was introduced.</td></tr>
+      <tr><td>Prediction evidence</td><td>Each temporal seed has a pickle-free prediction artifact and a recomputation audit. The manifest binds endpoint states, temporal checkpoints, reports, predictions, audits, adaptive checkpoints, and adaptive reports to SHA-256.</td><td>Pass. Thirty local artifacts and all recorded per-seed metrics match the portable manifest.</td></tr>
+      <tr><td>Protocol boundary</td><td>Seed 2 completed the already registered historical xsubject evaluation. It did not select a new recipe, checkpoint policy, or branch on the later protected-final role.</td><td>Pass with a documented historical-contract caveat; R2 and later work must use the fit/calibration/selection roles for new selection.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Risks and mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Seed 2 is materially weaker than seeds 0 and 1.</td><td>medium</td><td>Keep all per-seed rows visible. The registered decision is based on the required three-seed mean, not the strongest seed.</td></tr>
+      <tr><td>The adaptive result is mistaken for a separately preregistered promotion gate.</td><td>medium</td><td>Describe it as confirmation of a recipe selected before seed 2. The registered promotion claim remains the TCN-versus-T1 gate.</td></tr>
+      <tr><td>Ignored checkpoints or predictions drift away from the compact record.</td><td>medium</td><td>R2 must turn the current hash-and-metric verification into a repository-portable validator with specific drift failures.</td></tr>
+      <tr><td>Historical xsubject completion weakens the later protected-final policy.</td><td>low</td><td>Grandfather only this frozen completion. Require the subject-role contract and one-shot claims for every new branch.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification</h2>
+  <ul>
+    <li><code>PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase16_gate.py --seeds 0 1 2</code> passes all five promotion rows.</li>
+    <li>The Phase 16 manifest was checked against 30 local artifacts and every per-seed metric with zero drift.</li>
+    <li><code>PYTHONPATH=src:scripts .venv/bin/python -m unittest discover -s tests -p 'test_*.py'</code> passes 332 tests.</li>
+    <li><code>scripts/check_paper_results.py</code> validates 33 source files and 250 mapped numeric cells; <code>scripts/check_phase15_gate.py</code> reproduces the frozen Phase 15 non-promotion result.</li>
+    <li>Both JSON parsing and <code>git diff --check</code> pass.</li>
+  </ul>
+
+  <h2>Checkpoint decision</h2>
+  <p>R1 is complete. R2 should now extract the proven artifact invariants into a thin shared spine, add a compact experiment index and CPU-only CI, and preserve phase-specific modeling code. Phase 22 remains unopened until that validation path is in place.</p>
+</article>
+</main>
+</body>
+</html>

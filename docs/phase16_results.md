@@ -1,8 +1,10 @@
 # Phase 16 — causal temporal segmentation results
 
-Status: active. Endpoint/temporal seeds 0 and 1 are complete. The exact seed-2
-endpoint continuation is checkpointed through epoch 12 with best validation
-accuracy 0.550; no three-seed promotion claim is made yet.
+Status: complete positive result. The exact seed-2 endpoint continuation reached
+epoch 59, all three temporal prediction artifacts passed provenance audits, and
+the registered three-seed promotion gate passed every row. Phase 16's temporal
+family is promoted; the preselected age-boundary refinement is retained as the
+three-seed streaming skeleton reference.
 
 The registered contract is in `docs/finish_line_experiment_ledger.md` under T2.
 The published plan is
@@ -77,6 +79,39 @@ Continuous-stream tau-zero results from
 Sustain-confirmed recall by action duration is 0.051 for <1 s, 0.451 for
 1–2 s, 0.662 for 2–4 s, and 0.820 for >=4 s. The short-action limitation is
 visible rather than hidden by aggregate recall.
+
+## Three-seed result and decision
+
+Seed 2 resumed from the registered epoch-12 state without changing the model,
+optimizer, scheduler, sampler, augmentation, or RNG contract. The checkpointed
+one-epoch process chunks changed only process lifetime. Its endpoint schedule
+finished at epoch 59 with best window-validation accuracy 0.5511, then the
+frozen embedding, TCN, prediction-audit, and adaptive age-boundary path ran with
+seed 2 throughout.
+
+| Three-seed mean | F1@50 | Macro-F1 | Edit | Frame accuracy | BG FP | Median latency | <1 s recall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Phase 16 TCN | 0.3119 | 0.2949 | 51.56 | 0.5286 | 0.4091 | 0.944 s | 0.0324 |
+| Age-boundary gated + TCN | **0.3601** | **0.3398** | **53.55** | **0.5452** | **0.4006** | **0.911 s** | **0.0419** |
+
+Against the registered Phase 15 T1 baseline, the Phase 16 TCN gains 0.1760
+F1@50, 4.81 edit points, 0.0683 macro-F1, and 0.0715 frame accuracy while
+reducing median onset latency by 0.556 seconds. Those changes clear the frozen
+requirements of +0.020 F1@50, +3 edit, +0.010 macro-F1, no frame-accuracy loss
+greater than 0.005, and no latency regression.
+
+The preselected soft age-boundary gate also improves the three-seed TCN mean by
+0.0483 F1@50, 0.0449 macro-F1, 1.99 edit points, and 0.0166 frame accuracy. It
+reduces background false positives by 0.0085 and latency by 0.033 seconds while
+raising sub-one-second recall by 0.0095. This confirms the recipe selected before
+seed 2; no additional gate or parameter sweep was introduced after seeing the
+third seed.
+
+The portable evidence record is `docs/phase16_results_manifest.json`. It binds
+each endpoint state, temporal checkpoint, report, prediction artifact, audit,
+adaptive checkpoint, and adaptive report to SHA-256. Seed 2 completed the frozen
+historical xsubject contract; it did not authorize a new recipe or branch on the
+later protected-final subject role.
 
 ## Expanded streaming diagnostics
 
@@ -180,7 +215,6 @@ PYTHONPATH=src:scripts .venv/bin/python scripts/phase16_eval_tcn.py \
   --out outputs/phase16/temporal_stream_s0
 ```
 
-The next registered action is to resume the exact seed-2 endpoint state from
-epoch 12, complete its 60-epoch schedule, then run the frozen cache/temporal/
-adaptive evaluation path. No three-seed promotion decision is valid before
-that path completes.
+The registered Phase 16 path is closed. The temporal family passed promotion,
+and the age-boundary refinement remains the streaming skeleton reference for
+the next cadence experiment.
