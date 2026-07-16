@@ -1298,3 +1298,103 @@
         "support": "unsupported",
         "value": "unknown"
       },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 4,
+          "label": "Picking in front",
+          "meta_num": 6,
+          "rows": 2
+        },
+        {
+          "id": 5,
+          "label": "Picking left",
+          "meta_num": 7,
+          "rows": 38
+        }
+      ],
+      "meta_mapping": "ambiguous",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "fixture_key_lard"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Fixture key LARD (x2)"
+        }
+      ],
+      "source_label": "[OP030] Catch Fixture key LARD (x2)",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 4,
+          "label": "Picking in front",
+          "meta_num": 6,
+          "rows": 42
+        },
+        {
+          "id": 5,
+          "label": "Picking left",
+          "meta_num": 7,
+          "rows": 1
+        }
+      ],
+      "meta_mapping": "ambiguous",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "pillow_block_bearing_pal4019"
+      },
+      "operation_id": "OP030",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Pillow block bearing PAL4019 (x2)"
+        }
+      ],
+      "source_label": "[OP030] Catch Pillow block bearing PAL4019 (x2)",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
