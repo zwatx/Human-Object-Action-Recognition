@@ -3098,3 +3098,103 @@
       },
       "verb_family": {
         "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 4,
+          "label": "Picking in front",
+          "meta_num": 6,
+          "rows": 30
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "fixation_fixa1"
+      },
+      "operation_id": "OP060",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Fixation FIXA1"
+        }
+      ],
+      "source_label": "[OP060] Catch Fixation FIXA1",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 4,
+          "label": "Picking in front",
+          "meta_num": 6,
+          "rows": 27
+        },
+        {
+          "id": 8,
+          "label": "Take component",
+          "meta_num": 10,
+          "rows": 1
+        }
+      ],
+      "meta_mapping": "ambiguous",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "fixation_fixa2"
+      },
+      "operation_id": "OP060",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Fixation FIXA2"
+        }
+      ],
+      "source_label": "[OP060] Catch Fixation FIXA2",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "catch"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 5,
+          "label": "Picking left",
+          "meta_num": 7,
+          "rows": 29
+        }
