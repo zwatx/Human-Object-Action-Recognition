@@ -383,3 +383,62 @@ def figure_05_complete_model() -> None:
     ax.text(0.835, 0.31, "motion family  +  object within it", ha="center", fontsize=10,
             fontweight="bold", color=GREEN)
     save(fig, "05_complete_feature_fusion")
+
+
+def figure_06_project_evolution(metrics: dict) -> None:
+    fig, ax = canvas(
+        "How the project grew",
+        "Each step answered one problem found in the previous model.",
+    )
+    points = [
+        (0.08, 0.48, "ST-GCN", "skeleton-only\nstarting point", BLUE, BLUE_PALE),
+        (0.25, 0.61, "WRONG OBJECT", "right motion,\nwrong part", ORANGE, ORANGE_PALE),
+        (0.42, 0.48, "DINOv2", "paper appearance\nencoder", ORANGE, ORANGE_PALE),
+        (0.59, 0.61, "FUSION HEAD", "motion family +\nobject within it", GREEN, GREEN_PALE),
+        (0.76, 0.48, "S3", "joint + bone +\nvelocity for IKEA", PURPLE, PURPLE_PALE),
+        (0.92, 0.61, "DINOv3", "later IKEA\nappearance encoder", ORANGE, ORANGE_PALE),
+    ]
+    for i, (x, y, title, sub, edge, fill) in enumerate(points):
+        bubble(ax, x, y, 0.145, 0.145, title, fill=fill, edge=edge, size=11.5)
+        ax.text(x, y - 0.115, sub, ha="center", va="top", fontsize=9.5, color=MUTED, linespacing=1.2)
+        if i < len(points) - 1:
+            nx, ny = points[i + 1][0], points[i + 1][1]
+            arrow(ax, (x + 0.075, y + 0.01), (nx - 0.075, ny - 0.01), color=INK,
+                  rad=-0.06 if i % 2 == 0 else 0.06)
+
+    ikea = metrics["ikea_crossenv"]["headline"]
+    base_conf = ikea["baseline"]["pooled_object_confusion_rate"]["mean"] * 100
+    fusion_conf = ikea["fusion"]["pooled_object_confusion_rate"]["mean"] * 100
+    base_acc = ikea["baseline"]["top1"]["mean"] * 100
+    fusion_acc = ikea["fusion"]["top1"]["mean"] * 100
+    recipe_acc = ikea["recipe_c7"]["top1"]["mean"] * 100
+    s3_acc = ikea["streams_s3"]["top1"]["mean"] * 100
+    dinov3_acc = ikea["dinov3_s3"]["top1"]["mean"] * 100
+
+    ax.text(0.48, 0.24, f"wrong-part errors  {base_conf:.0f}% to {fusion_conf:.0f}%",
+            ha="center", fontsize=13, fontweight="bold", color=ORANGE)
+    ax.text(0.48, 0.195, f"IKEA accuracy  {base_acc:.0f}% to {fusion_acc:.0f}%",
+            ha="center", fontsize=11, color=MUTED)
+    ax.text(0.76, 0.24, f"S3:  {recipe_acc:.1f}% to {s3_acc:.1f}%",
+            ha="center", fontsize=12, fontweight="bold", color=PURPLE)
+    ax.text(0.92, 0.24, f"latest IKEA:  {dinov3_acc:.1f}%",
+            ha="center", fontsize=12, fontweight="bold", color=ORANGE)
+    ax.text(0.50, 0.10, "Core paper model: ST-GCN motion feature + frozen DINOv2 appearance feature",
+            ha="center", fontsize=14, fontweight="bold", color=GREEN)
+    save(fig, "06_project_evolution")
+
+
+def main() -> None:
+    configure()
+    metrics = load_metrics()
+    figure_01_problem()
+    figure_02_stgcn()
+    figure_03_s3()
+    figure_04_dinov2()
+    figure_05_complete_model()
+    figure_06_project_evolution(metrics)
+    print(f"Wrote 6 flowchart figures as SVG + PNG to {OUT}")
+
+
+if __name__ == "__main__":
+    main()
