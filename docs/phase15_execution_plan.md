@@ -5,6 +5,13 @@ of docs/post_phase7_model_improvement_plan.md (plan rev 3). Continuous-stream
 results are a **separate operating mode**: nothing here touches the headline
 trimmed-clip numbers or the promoted trimmed models.
 
+> **Status pointer (2026-07-10):** this file remains the preregistration record.
+> The pre-v3 live Stage B result was withdrawn after a clock/sampling audit.
+> Corrected contract-v3 S1 passed seed 0 but failed final three-seed promotion
+> on the registered F1@50 threshold. Current decisions and exact results are
+> tracked in `docs/phase15_results.md` and
+> `docs/finish_line_experiment_ledger.md`.
+
 ## Question
 
 The trimmed models are now IKEA 80.8 / InHARD 83.1, but the only continuous

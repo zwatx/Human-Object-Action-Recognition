@@ -13,8 +13,10 @@ fine-grained low-level actions, ~4,800 action segments. Skeleton modality: Perce
 mocap at ~120 Hz, 59-joint BVH.
 
 We use the **official cross-recording split** (`S_train`=26 recs / `S_val`=12 recs) with the
-authors' expert/beginner tags. Only the `Skeleton/`, `Labels/`, and `InHARD.csv` were kept
-(RGB not downloaded — 50 GB).
+authors' expert/beginner tags. The full ~50 GB RGB archive is not retained.
+Phase 15 transiently range-fetches individual recordings, derives versioned
+streaming features, and deletes remote video blocks afterward; a few locally
+verified recordings may remain for QC.
 
 ## Pipeline
 
@@ -25,6 +27,26 @@ authors' expert/beginner tags. Only the `Skeleton/`, `Labels/`, and `InHARD.csv`
 | Evaluate | `python -m har.evaluate --run outputs/run1` | `outputs/run1/figures/*`, `report.json` |
 
 Run with `PYTHONPATH=src` and the project venv (`.venv`).
+
+### Reproducible setup and checks
+
+The frozen environment uses Python 3.13 and the pinned direct dependencies in
+`requirements.txt`:
+
+```sh
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+PYTHONPATH=src:scripts .venv/bin/python -m unittest discover \
+  -s tests -p 'test_*.py' -v
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_paper_results.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase15_gate.py
+```
+
+Datasets, checkpoints, feature arrays, and video archives are intentionally
+not bundled. The paper checker depends only on the exact compact result JSON
+files declared in `docs/paper/results_manifest.json`; the Phase 15 gate
+checker likewise uses only the nine compact streaming reports in its frozen
+comparison.
 
 ### Modeling choices
 - **21 major body joints** selected from the 59-joint BVH (finger joints dropped for the

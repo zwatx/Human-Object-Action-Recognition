@@ -1,0 +1,120 @@
+{
+  "val_accuracy": 0.8360790774299836,
+  "macro_f1": 0.8070246988691425,
+  "per_class": [
+    {
+      "label": "Consult sheets",
+      "n": 56,
+      "accuracy": 0.375,
+      "f1": 0.4421052631578947
+    },
+    {
+      "label": "Turn sheets",
+      "n": 52,
+      "accuracy": 0.7115384615384616,
+      "f1": 0.7872340425531915
+    },
+    {
+      "label": "Take screwdriver",
+      "n": 93,
+      "accuracy": 0.8494623655913979,
+      "f1": 0.8404255319148937
+    },
+    {
+      "label": "Put down screwdriver",
+      "n": 94,
+      "accuracy": 0.8191489361702128,
+      "f1": 0.8555555555555555
+    },
+    {
+      "label": "Picking in front",
+      "n": 113,
+      "accuracy": 0.8938053097345132,
+      "f1": 0.8595744680851064
+    },
+    {
+      "label": "Picking left",
+      "n": 152,
+      "accuracy": 0.9078947368421053,
+      "f1": 0.9387755102040817
+    },
+    {
+      "label": "Take measuring rod",
+      "n": 19,
+      "accuracy": 0.631578947368421,
+      "f1": 0.75
+    },
+    {
+      "label": "Put down measuring rod",
+      "n": 19,
+      "accuracy": 0.7368421052631579,
+      "f1": 0.8235294117647058
+    },
+    {
+      "label": "Take component",
+      "n": 148,
+      "accuracy": 0.6554054054054054,
+      "f1": 0.7348484848484849
+    },
+    {
+      "label": "Put down component",
+      "n": 127,
+      "accuracy": 0.8976377952755905,
+      "f1": 0.7331189710610932
+    },
+    {
+      "label": "Assemble system",
+      "n": 314,
+      "accuracy": 0.9585987261146497,
+      "f1": 0.9261538461538461
+    },
+    {
+      "label": "Take subsystem",
+      "n": 9,
+      "accuracy": 0.6666666666666666,
+      "f1": 0.8
+    },
+    {
+      "label": "Put down subsystem",
+      "n": 18,
+      "accuracy": 1.0,
+      "f1": 1.0
+    }
+  ],
+  "expert_vs_beginner": {
+    "expert_acc": 0.8015665796344648,
+    "beginner_acc": 0.851985559566787,
+    "n_expert": 383,
+    "n_beginner": 831
+  },
+  "object_identity": {
+    "Take": {
+      "n": 269,
+      "verb_recall": 0.79182156133829,
+      "object_acc_given_verb": 0.9107981220657277,
+      "object_confusion_rate": 0.07063197026022305
+    },
+    "Put down": {
+      "n": 258,
+      "verb_recall": 0.8837209302325582,
+      "object_acc_given_verb": 0.9780701754385965,
+      "object_confusion_rate": 0.01937984496124031
+    },
+    "pooled": {
+      "n": 527,
+      "verb_recall": 0.8368121442125237,
+      "object_acc_given_verb": 0.9455782312925171,
+      "object_confusion_rate": 0.04554079696394687,
+      "cross_verb_rate": 0.0967741935483871,
+      "takeput_supergroup_confusion_rate": 0.14231499051233396
+    }
+  },
+  "seed": 2,
+  "data": "data/processed_xsubject",
+  "progress_head": false,
+  "progress_weight": 0.5,
+  "balanced_sampler": false,
+  "logit_adjust": 0.0,
+  "rgb_features": "data/processed_xsubject/rgb_dinov2.npz",
+  "factorized_head": true
+}

@@ -1,0 +1,251 @@
+{
+  "val_accuracy": 0.5485807860262009,
+  "macro_f1": 0.2408321682371802,
+  "per_class": [
+    {
+      "label": "pick up leg",
+      "n": 338,
+      "accuracy": 0.6272189349112426,
+      "f1": 0.6483180428134556
+    },
+    {
+      "label": "pick up table top",
+      "n": 8,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "pick up shelf",
+      "n": 57,
+      "accuracy": 0.2807017543859649,
+      "f1": 0.2831858407079646
+    },
+    {
+      "label": "pick up side panel",
+      "n": 65,
+      "accuracy": 0.13846153846153847,
+      "f1": 0.18
+    },
+    {
+      "label": "pick up front panel",
+      "n": 13,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "pick up back panel",
+      "n": 31,
+      "accuracy": 0.22580645161290322,
+      "f1": 0.2222222222222222
+    },
+    {
+      "label": "pick up bottom panel",
+      "n": 33,
+      "accuracy": 0.15151515151515152,
+      "f1": 0.2
+    },
+    {
+      "label": "pick up pin",
+      "n": 45,
+      "accuracy": 0.15555555555555556,
+      "f1": 0.2222222222222222
+    },
+    {
+      "label": "lay down leg",
+      "n": 3,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "lay down table top",
+      "n": 6,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "lay down shelf",
+      "n": 2,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "lay down side panel",
+      "n": 1,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "lay down front panel",
+      "n": 8,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "lay down back panel",
+      "n": 4,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "lay down bottom panel",
+      "n": 8,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "push table top",
+      "n": 1,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "push table",
+      "n": 4,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "align leg screw with table thread",
+      "n": 283,
+      "accuracy": 0.784452296819788,
+      "f1": 0.6809815950920245
+    },
+    {
+      "label": "spin leg",
+      "n": 362,
+      "accuracy": 0.7458563535911602,
+      "f1": 0.8011869436201781
+    },
+    {
+      "label": "tighten leg",
+      "n": 85,
+      "accuracy": 0.27058823529411763,
+      "f1": 0.26744186046511625
+    },
+    {
+      "label": "rotate table",
+      "n": 61,
+      "accuracy": 0.2459016393442623,
+      "f1": 0.2631578947368421
+    },
+    {
+      "label": "flip table top",
+      "n": 36,
+      "accuracy": 0.5,
+      "f1": 0.4090909090909091
+    },
+    {
+      "label": "flip table",
+      "n": 88,
+      "accuracy": 0.9090909090909091,
+      "f1": 0.6504065040650406
+    },
+    {
+      "label": "flip shelf",
+      "n": 3,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "label": "attach shelf to table",
+      "n": 57,
+      "accuracy": 0.6140350877192983,
+      "f1": 0.6481481481481481
+    },
+    {
+      "label": "align side panel holes with front panel dowels",
+      "n": 42,
+      "accuracy": 0.14285714285714285,
+      "f1": 0.2
+    },
+    {
+      "label": "attach drawer side panel",
+      "n": 61,
+      "accuracy": 0.2459016393442623,
+      "f1": 0.35714285714285715
+    },
+    {
+      "label": "attach drawer back panel",
+      "n": 27,
+      "accuracy": 0.4444444444444444,
+      "f1": 0.3380281690140845
+    },
+    {
+      "label": "slide bottom of drawer",
+      "n": 32,
+      "accuracy": 0.5625,
+      "f1": 0.42857142857142855
+    },
+    {
+      "label": "insert drawer pin",
+      "n": 48,
+      "accuracy": 0.4791666666666667,
+      "f1": 0.3898305084745763
+    },
+    {
+      "label": "position the drawer right side up",
+      "n": 20,
+      "accuracy": 0.6,
+      "f1": 0.27586206896551724
+    }
+  ],
+  "expert_vs_beginner": {
+    "expert_acc": 0.0,
+    "beginner_acc": 0.5485807860262009,
+    "n_expert": 0,
+    "n_beginner": 1832
+  },
+  "object_identity": {
+    "pick up": {
+      "n": 590,
+      "verb_recall": 0.7067796610169491,
+      "object_acc_given_verb": 0.6139088729016786,
+      "object_confusion_rate": 0.27288135593220336
+    },
+    "lay down": {
+      "n": 32,
+      "verb_recall": 0.0,
+      "object_acc_given_verb": 0.0,
+      "object_confusion_rate": 0.0
+    },
+    "push": {
+      "n": 5,
+      "verb_recall": 0.0,
+      "object_acc_given_verb": 0.0,
+      "object_confusion_rate": 0.0
+    },
+    "flip": {
+      "n": 127,
+      "verb_recall": 0.9133858267716536,
+      "object_acc_given_verb": 0.8448275862068966,
+      "object_confusion_rate": 0.14173228346456693
+    },
+    "attach": {
+      "n": 145,
+      "verb_recall": 0.47586206896551725,
+      "object_acc_given_verb": 0.8985507246376812,
+      "object_confusion_rate": 0.04827586206896552
+    },
+    "align": {
+      "n": 325,
+      "verb_recall": 0.7630769230769231,
+      "object_acc_given_verb": 0.9193548387096774,
+      "object_confusion_rate": 0.06153846153846154
+    },
+    "pooled": {
+      "n": 1224,
+      "verb_recall": 0.6944444444444444,
+      "object_acc_given_verb": 0.7576470588235295,
+      "object_confusion_rate": 0.16830065359477125,
+      "cross_verb_rate": 0.16176470588235295,
+      "takeput_supergroup_confusion_rate": 0.3300653594771242
+    }
+  },
+  "seed": 0,
+  "data": "data/ikea_asm/processed",
+  "progress_head": false,
+  "progress_weight": 0.5,
+  "balanced_sampler": false,
+  "logit_adjust": 0.0,
+  "rgb_features": "data/ikea_asm/processed/rgb_dinov2_shuffled_s0.npz"
+}

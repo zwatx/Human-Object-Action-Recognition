@@ -1,0 +1,863 @@
+{
+  "generated_by": "scripts/make_paper_tables.py",
+  "manifest": "docs/paper/results_manifest.json",
+  "manifest_sha256": "b5e8ed2b5ac393b5be524e4bce7277cf0e185c73ce4867c97af1818e99afef0f",
+  "schema_version": 1,
+  "source_files": [
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase0/xsubject_s0/report.json",
+      "seed": 0,
+      "sha256": "0968cd86aff75d550076a8746b74aef6664a5c381ed2a0f0dc95238ae1beb7b9",
+      "source_id": "inhard_baseline",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase0/xsubject_s1/report.json",
+      "seed": 1,
+      "sha256": "90f9410c4c42bc076c4c63c89580ddef5b6712e6fcd9cb0e70f35a4fff6ae009",
+      "source_id": "inhard_baseline",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase0/xsubject_s2/report.json",
+      "seed": 2,
+      "sha256": "b10b202abfb1e2bd50d26577455eee0800ca3072324d02352301e0be8d4558a2",
+      "source_id": "inhard_baseline",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase3/xsubject_dinov2_s0/report.json",
+      "seed": 0,
+      "sha256": "ddff8bbe798c0b63a3cc261b118a8149664d97c6b8e8f5b388033179ea86b138",
+      "source_id": "inhard_dinov2_fusion",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase3/xsubject_dinov2_s1/report.json",
+      "seed": 1,
+      "sha256": "d385631beb64454d71e8dca8fa8b4b9ceb699207dd4c72dc74042ac95ff3ea7a",
+      "source_id": "inhard_dinov2_fusion",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase3/xsubject_dinov2_s2/report.json",
+      "seed": 2,
+      "sha256": "c0d414e86c2230c937c6666d3799dc105be15affabbc83194f00caa960ffa268",
+      "source_id": "inhard_dinov2_fusion",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase7/factorized_dinov2_s0/report.json",
+      "seed": 0,
+      "sha256": "c300a4a3afb1931a0984f3ca046877b1f43c6ed73a413f9e19c3a70b4293ec71",
+      "source_id": "inhard_factorized",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase7/factorized_dinov2_s1/report.json",
+      "seed": 1,
+      "sha256": "43d1ce6515aa6c08e2938085ac4388fcf44fb23eb63350693526ecaf7bc372e6",
+      "source_id": "inhard_factorized",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase7/factorized_dinov2_s2/report.json",
+      "seed": 2,
+      "sha256": "7b273ae60cdb7f988877468aac697e01f335317f09a1faeb06f9567f9c16920b",
+      "source_id": "inhard_factorized",
+      "split": "xsubject"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase4/baseline_s0/report.json",
+      "seed": 0,
+      "sha256": "151dc769c58566a8e9cbf7cdc49f5c4f21f407b7e78924fd394cc1bf2f543d8b",
+      "source_id": "ikea_baseline",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase4/baseline_s1/report.json",
+      "seed": 1,
+      "sha256": "9d62102b26d18d4e3a9a64be17cea7c7af6e8454a77ed32e63fe8cda6051b285",
+      "source_id": "ikea_baseline",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase4/baseline_s2/report.json",
+      "seed": 2,
+      "sha256": "625a92a7a17cc9d63f2b4a2a66404d5b448fe67b0d3fcd4ac39e84357e38a9b9",
+      "source_id": "ikea_baseline",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase5/shuffled_dinov2_s0/report.json",
+      "seed": 0,
+      "sha256": "f6cc70736002c81dbc92e3787a65dd7925c730b70a0f218bc6feedcba0984804",
+      "source_id": "ikea_shuffled_dinov2",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase5/shuffled_dinov2_s1/report.json",
+      "seed": 1,
+      "sha256": "707d536f5b78138251e320a7c7ae635c2f6c138cca08eaa2398d34fccb70dd1b",
+      "source_id": "ikea_shuffled_dinov2",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase5/shuffled_dinov2_s2/report.json",
+      "seed": 2,
+      "sha256": "638c241513acb12621126660d353fcafaa983392a8ba9333c3932a8836030150",
+      "source_id": "ikea_shuffled_dinov2",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase4/fusion_dinov2_s0/report.json",
+      "seed": 0,
+      "sha256": "0a1562157d5aa22223b985e98d856eededca0fe1fedaa497abd2ab969c143639",
+      "source_id": "ikea_dinov2_fusion",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase4/fusion_dinov2_s1/report.json",
+      "seed": 1,
+      "sha256": "ddc25c767891a12f862b4a25194eb4fb0dbc36488d50178115f0a16e1ca32860",
+      "source_id": "ikea_dinov2_fusion",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase4/fusion_dinov2_s2/report.json",
+      "seed": 2,
+      "sha256": "bd2ce8b143814fd05bee3a54fc63e9950dc28706dd324b43e83ca3523dcbe891",
+      "source_id": "ikea_dinov2_fusion",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase6/factorized_shuffled_s0/report.json",
+      "seed": 0,
+      "sha256": "7745287f861c452c2349af55f79fb32476752f8e235303feb18fd3cd2a46fae2",
+      "source_id": "ikea_factorized_shuffled",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase6/factorized_shuffled_s1/report.json",
+      "seed": 1,
+      "sha256": "a3b91ccff2378cc59c2c5d1e9c79cd2743ed293fa39ea14b4ad7ba0bea9a4859",
+      "source_id": "ikea_factorized_shuffled",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase6/factorized_shuffled_s2/report.json",
+      "seed": 2,
+      "sha256": "e5ff71c200a5c2644f58232027772dfc3ea3c5fc145f48d4ccbd37d6240d9039",
+      "source_id": "ikea_factorized_shuffled",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase6/factorized_dinov2_s0/report.json",
+      "seed": 0,
+      "sha256": "8550eeeaa8b1e2781efa7173d7a3b6f1167639649a6a231164509b606d5c03f8",
+      "source_id": "ikea_factorized",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase6/factorized_dinov2_s1/report.json",
+      "seed": 1,
+      "sha256": "f54621c7f1c25dcaad5f187a1e8dc05bd1a44a7d24c391bd9e7156396712d88f",
+      "source_id": "ikea_factorized",
+      "split": "cross_environment"
+    },
+    {
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "clip_report",
+      "path": "outputs/phase6/factorized_dinov2_s2/report.json",
+      "seed": 2,
+      "sha256": "08875a88ad3ded067bd139b9c3e046f7c51e57179efabcbbc41b42ca31a9dee5",
+      "source_id": "ikea_factorized",
+      "split": "cross_environment"
+    },
+    {
+      "comparison_id": "inhard_fusion_vs_baseline",
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase3/mcnemar_xsubject_dinov2_vs_baseline.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "e1645368fdf27904710995bc750eb74931e06d331d0dd9c3d74a4ce5283d1ffa",
+      "split": "xsubject"
+    },
+    {
+      "comparison_id": "inhard_factorized_vs_baseline",
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase7/mcnemar_factorized_vs_baseline.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "9b2051f47b0dbd61c0121283dec8614942a2c8e947c492e5bec5abfb8fe70448",
+      "split": "xsubject"
+    },
+    {
+      "comparison_id": "inhard_factorized_vs_fusion",
+      "dataset": "inhard_xsubject",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase7/mcnemar_factorized_vs_fusion.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "ad11aef6250ab8ea23eb5fc7342314ce249df8b47f98ff9c7ace5c09e979162e",
+      "split": "xsubject"
+    },
+    {
+      "comparison_id": "ikea_fusion_vs_baseline",
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase4/mcnemar_fusion_vs_baseline.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "fa579053ef1381d482cd899d0d4342ef0cd1cab1822e56ce426379997b1a6e81",
+      "split": "cross_environment"
+    },
+    {
+      "comparison_id": "ikea_shuffled_vs_baseline",
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase5/mcnemar_shuffled_vs_baseline.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "0fd1f381ba565e2144ad1dc04907b3dacaaf69152f87b4bb2a9fe0104ace8e2c",
+      "split": "cross_environment"
+    },
+    {
+      "comparison_id": "ikea_fusion_vs_shuffled",
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase5/mcnemar_fusion_vs_shuffled.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "871102a73b8d44a37e91933b0d7edb8e97577115e3179d1b3484586ad712d810",
+      "split": "cross_environment"
+    },
+    {
+      "comparison_id": "ikea_factorized_vs_baseline",
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase6/mcnemar_factorized_vs_baseline.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "32ecd8c6f0c0b67fe3b4b9e8897ef7b961947d568fad097a70d9dbad4004f469",
+      "split": "cross_environment"
+    },
+    {
+      "comparison_id": "ikea_factorized_vs_fusion",
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase6/mcnemar_factorized_vs_fusion.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "0223591ef552bf7c123b87155df872cb65b6a5545a24a47915ad090ca3b6815a",
+      "split": "cross_environment"
+    },
+    {
+      "comparison_id": "ikea_factorized_shuffled_vs_baseline",
+      "dataset": "ikea_crossenv",
+      "evidence_status": "confirmatory",
+      "kind": "mcnemar_comparison",
+      "path": "outputs/phase6/mcnemar_factorized_shuffled_vs_baseline.json",
+      "seeds": [
+        0,
+        0
+      ],
+      "sha256": "defe2bf1ee642a549455e551ce426dadf7913b087754ef10ca62a87379d36707",
+      "split": "cross_environment"
+    }
+  ],
+  "tables": {
+    "families": {
+      "columns": [
+        {
+          "extractor": "report.object_identity[family].n",
+          "id": "n",
+          "reducer": "constant"
+        },
+        {
+          "extractor": "baseline.object_identity[family].object_confusion_rate",
+          "id": "baseline conf.",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "concat.object_identity[family].object_confusion_rate",
+          "id": "concat conf.",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "factorized.object_identity[family].object_confusion_rate",
+          "id": "factorized conf.",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "baseline.object_identity[family].object_acc_given_verb",
+          "id": "baseline obj-acc | verb",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "concat.object_identity[family].object_acc_given_verb",
+          "id": "concat obj-acc | verb",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "factorized.object_identity[family].object_acc_given_verb",
+          "id": "factorized obj-acc | verb",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        }
+      ],
+      "numeric_cell_count": 56,
+      "rows": [
+        {
+          "evidence_status": "confirmatory",
+          "family": "Take",
+          "row_id": "inhard_xsubject:Take",
+          "source_ids": [
+            "inhard_baseline",
+            "inhard_dinov2_fusion",
+            "inhard_factorized"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "family": "Put down",
+          "row_id": "inhard_xsubject:Put down",
+          "source_ids": [
+            "inhard_baseline",
+            "inhard_dinov2_fusion",
+            "inhard_factorized"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "family": "pick up",
+          "row_id": "ikea_crossenv:pick up",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "family": "lay down",
+          "row_id": "ikea_crossenv:lay down",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "family": "push",
+          "row_id": "ikea_crossenv:push",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "family": "flip",
+          "row_id": "ikea_crossenv:flip",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "family": "attach",
+          "row_id": "ikea_crossenv:attach",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "family": "align",
+          "row_id": "ikea_crossenv:align",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ]
+        }
+      ]
+    },
+    "main": {
+      "columns": [
+        {
+          "extractor": "report.val_accuracy",
+          "id": "top-1",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "mean(report.per_class[*].accuracy)",
+          "id": "mAcc",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "report.macro_f1",
+          "id": "macro-F1",
+          "reducer": "mean_population_std",
+          "scale": 1.0
+        },
+        {
+          "extractor": "report.object_identity.pooled.verb_recall",
+          "id": "verb recall",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "report.object_identity.pooled.object_acc_given_verb",
+          "id": "obj-acc | verb",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "report.object_identity.pooled.object_confusion_rate",
+          "id": "same-verb conf.",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        },
+        {
+          "extractor": "report.object_identity.pooled.cross_verb_rate",
+          "id": "cross-verb",
+          "reducer": "mean_population_std",
+          "scale": 100.0
+        }
+      ],
+      "numeric_cell_count": 56,
+      "rows": [
+        {
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_baseline",
+          "source_ids": [
+            "inhard_baseline"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_dinov2_fusion",
+          "source_ids": [
+            "inhard_dinov2_fusion"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_factorized",
+          "source_ids": [
+            "inhard_factorized"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_baseline",
+          "source_ids": [
+            "ikea_baseline"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_shuffled_dinov2",
+          "source_ids": [
+            "ikea_shuffled_dinov2"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_dinov2_fusion",
+          "source_ids": [
+            "ikea_dinov2_fusion"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_shuffled",
+          "source_ids": [
+            "ikea_factorized_shuffled"
+          ]
+        },
+        {
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized",
+          "source_ids": [
+            "ikea_factorized"
+          ]
+        }
+      ]
+    },
+    "mcnemar": {
+      "columns": [
+        {
+          "extractor": "comparison.rows[test].n",
+          "id": "n"
+        },
+        {
+          "event_transform": "1 - value",
+          "extractor": "comparison.rows[test].acc_a",
+          "id": "rate A"
+        },
+        {
+          "event_transform": "1 - value",
+          "extractor": "comparison.rows[test].acc_b",
+          "id": "rate B"
+        },
+        {
+          "extractor": "comparison.rows[test].b",
+          "id": "b"
+        },
+        {
+          "extractor": "comparison.rows[test].c",
+          "id": "c"
+        },
+        {
+          "extractor": "comparison.rows[test].p_value",
+          "id": "p"
+        }
+      ],
+      "numeric_cell_count": 138,
+      "rows": [
+        {
+          "comparison_id": "inhard_fusion_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_fusion_vs_baseline:pooled",
+          "source_ids": [
+            "inhard_baseline",
+            "inhard_dinov2_fusion"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "inhard_fusion_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_fusion_vs_baseline:pooled_confusion_event",
+          "source_ids": [
+            "inhard_baseline",
+            "inhard_dinov2_fusion"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "inhard_factorized_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_factorized_vs_baseline:pooled",
+          "source_ids": [
+            "inhard_baseline",
+            "inhard_factorized"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "inhard_factorized_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_factorized_vs_baseline:pooled_confusion_event",
+          "source_ids": [
+            "inhard_baseline",
+            "inhard_factorized"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "inhard_factorized_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_factorized_vs_baseline:pooled_cross_verb_event",
+          "source_ids": [
+            "inhard_baseline",
+            "inhard_factorized"
+          ],
+          "test": "pooled_cross_verb_event"
+        },
+        {
+          "comparison_id": "inhard_factorized_vs_fusion",
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_factorized_vs_fusion:pooled",
+          "source_ids": [
+            "inhard_dinov2_fusion",
+            "inhard_factorized"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "inhard_factorized_vs_fusion",
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_factorized_vs_fusion:pooled_confusion_event",
+          "source_ids": [
+            "inhard_dinov2_fusion",
+            "inhard_factorized"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "inhard_factorized_vs_fusion",
+          "evidence_status": "confirmatory",
+          "row_id": "inhard_factorized_vs_fusion:pooled_cross_verb_event",
+          "source_ids": [
+            "inhard_dinov2_fusion",
+            "inhard_factorized"
+          ],
+          "test": "pooled_cross_verb_event"
+        },
+        {
+          "comparison_id": "ikea_fusion_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_fusion_vs_baseline:pooled",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_dinov2_fusion"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "ikea_fusion_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_fusion_vs_baseline:pooled_confusion_event",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_dinov2_fusion"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "ikea_shuffled_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_shuffled_vs_baseline:pooled",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_shuffled_dinov2"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "ikea_shuffled_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_shuffled_vs_baseline:pooled_confusion_event",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_shuffled_dinov2"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "ikea_fusion_vs_shuffled",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_fusion_vs_shuffled:pooled",
+          "source_ids": [
+            "ikea_shuffled_dinov2",
+            "ikea_dinov2_fusion"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "ikea_fusion_vs_shuffled",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_fusion_vs_shuffled:pooled_confusion_event",
+          "source_ids": [
+            "ikea_shuffled_dinov2",
+            "ikea_dinov2_fusion"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "ikea_factorized_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_vs_baseline:pooled",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_factorized"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "ikea_factorized_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_vs_baseline:pooled_confusion_event",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_factorized"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "ikea_factorized_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_vs_baseline:pooled_cross_verb_event",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_factorized"
+          ],
+          "test": "pooled_cross_verb_event"
+        },
+        {
+          "comparison_id": "ikea_factorized_vs_fusion",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_vs_fusion:pooled",
+          "source_ids": [
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "ikea_factorized_vs_fusion",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_vs_fusion:pooled_confusion_event",
+          "source_ids": [
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "ikea_factorized_vs_fusion",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_vs_fusion:pooled_cross_verb_event",
+          "source_ids": [
+            "ikea_dinov2_fusion",
+            "ikea_factorized"
+          ],
+          "test": "pooled_cross_verb_event"
+        },
+        {
+          "comparison_id": "ikea_factorized_shuffled_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_shuffled_vs_baseline:pooled",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_factorized_shuffled"
+          ],
+          "test": "pooled"
+        },
+        {
+          "comparison_id": "ikea_factorized_shuffled_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_shuffled_vs_baseline:pooled_confusion_event",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_factorized_shuffled"
+          ],
+          "test": "pooled_confusion_event"
+        },
+        {
+          "comparison_id": "ikea_factorized_shuffled_vs_baseline",
+          "evidence_status": "confirmatory",
+          "row_id": "ikea_factorized_shuffled_vs_baseline:pooled_cross_verb_event",
+          "source_ids": [
+            "ikea_baseline",
+            "ikea_factorized_shuffled"
+          ],
+          "test": "pooled_cross_verb_event"
+        }
+      ]
+    }
+  }
+}

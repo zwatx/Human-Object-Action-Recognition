@@ -2,7 +2,14 @@
 
 Executed 2026-07-06 per docs/phase15_execution_plan.md. Continuous-stream
 numbers are a separate operating mode; no trimmed-clip promotion happens
-here. All runs seed-0, outputs under outputs/phase15/.
+here. Unless noted, runs are seed 0 with outputs under outputs/phase15/.
+
+> **Withdrawal notice (2026-07-09):** every result below that consumes
+> "LIVE Stage B RGB" is non-citable pending regeneration. A pre-training
+> audit found BVH/RGB clock drift and a future-frame edge in the 6 Hz decode
+> path. Skeleton-only and oracle-RGB results are unaffected. Artifact contract
+> v3 rejects all affected files and enforces exact clocks plus prior-slot
+> causal sampling.
 
 ## G1 sanity gate — PASSED
 
@@ -78,6 +85,22 @@ down — long segments dominate frame mass). Caveat: tau was selected on the
 default-window tuning subset, not re-selected per window. → C2 two-scale
 voting (72+128 on IKEA) is the registered next inference-side candidate.
 
+## Multi-seed confirmation (seeds 0-2, scripts/phase15_seeds.sh)
+
+All four adopted T1 variants retrained on seeds 1-2 and stream-evaluated at
+the registered configs (tau 0). Mean ± population std:
+
+| config | frame acc | macro-F1 | F1@50 | bg FP |
+|---|---|---|---|---|
+| IKEA T1 skeleton | 55.8 ± 0.5 | 0.159 ± 0.001 | 0.188 ± 0.005 | 0.59 ± 0.02 |
+| IKEA T1-fusion (oracle) | 61.4 ± 0.2 | 0.228 ± 0.005 | 0.262 ± 0.003 | 0.55 ± 0.01 |
+| InHARD T1 skeleton | 45.7 ± 0.4 | 0.227 ± 0.008 | 0.136 ± 0.006 | 0.54 ± 0.01 |
+| InHARD T1-fusion (oracle) | 54.2 ± 0.6 | 0.330 ± 0.006 | 0.181 ± 0.003 | 0.37 ± 0.01 |
+
+Every adoption survives with seed noise an order of magnitude smaller than
+the effects claimed (T1 vs trimmed-trained deltas are +34/+13 pts). These
+means replace the seed-0 numbers below as the citable streaming results.
+
 ## Final adopted streaming configs (seed-0, end of pass)
 
 Honest track (skeleton-only, deployable as-is, no oracle):
@@ -87,16 +110,18 @@ Honest track (skeleton-only, deployable as-is, no oracle):
 - **InHARD: T1 W=60 tau=0 — frame acc 45.4, macro-F1 0.216, F1@50 0.141**
   (was 32.2; median onset 1.5 s).
 
-Oracle-RGB track (upper bound until Stage B provides live crops):
+Oracle-RGB track (upper bound; reported separately from completed live S1):
 
 - **IKEA: T1-fusion W=72 tau=0 — frame acc 61.2, macro-F1 0.221,
   F1@50 0.265.**
-- **InHARD: promoted fusion W=60 tau=0.7 — frame acc 43.9, macro-F1 0.263,
-  F1@50 0.153** (InHARD T1-fusion not yet trained).
+- **InHARD: T1-fusion W=60 tau=0 — frame acc 54.9, macro-F1 0.338,
+  F1@50 0.185.** The prior live-feature evaluation is withdrawn. Corrected
+  contract-v3 S1 completed and was not promoted; exact results are in the
+  finish-line confirmation section below.
 
 ## Decisions
 
-- G1 passed → harness trusted; committed as the Phase 15 measurement tool.
+- G1 passed → harness trusted and retained as the Phase 15 measurement tool.
 - Step-4 gate OPEN (background-related errors — bg FP + missed + boundary —
   are 76% of InHARD wrong frames and 38% of IKEA's, and thresholding
   provably can't trade out of them): T1 background
@@ -106,8 +131,9 @@ Oracle-RGB track (upper bound until Stage B provides live crops):
 - Remaining Step-3 candidates to run: C2 two-scale voting, C3 smoothing,
   C4 hysteresis, C5 Branch-S Viterbi (largest expected gain: assembly
   grammar + explicit background state directly attacks both failure modes).
-- Stage B (live-RGB streaming) still required before any honest fusion
-  streaming claim; until then all fusion numbers carry the oracle label.
+- Corrected Stage B (live-RGB streaming) is complete for InHARD and supports
+  only the bounded non-promotion result below. IKEA fusion remains
+  oracle-only.
 
 ## Step 3 — inference-side candidates (run 2026-07-06, seed-0, oracle-RGB)
 
@@ -124,8 +150,8 @@ Val metrics at each candidate's train-selected tau:
 | config | frame acc | macro-F1 | F1@50 | edit | bg FP |
 |---|---|---|---|---|---|
 | IKEA base (W=72, tau .5) | 26.5 | 0.176 | 0.041 | 31.2 | 0.84 |
-| **IKEA C2 = W 72+128 voting (tau .5) — ADOPTED** | **38.5** | **0.184** | **0.094** | 39.7 | 0.79 |
-| IKEA C2+C5 (tau 0) — near-miss | 40.7 | 0.172 | 0.143 | 52.3 | 0.97 |
+| IKEA C2 = W 72+128 voting (tau .5) — REVOKED, see review #2 | 37.8 | 0.174 | 0.089 | 39.6 | 0.78 |
+| IKEA C2+C5 (tau 0) — rejected | 39.1 | 0.149 | 0.135 | 55.4 | 0.72 |
 | IKEA C5 alone (tau .5) | 28.8 | 0.158 | 0.072 | 51.5 | 0.73 |
 | IKEA C3 ema/median, C4 | — worse or flat on both gate metrics — | | | | |
 | InHARD base (W=120, tau .7) | 34.4 | 0.197 | 0.064 | 55.8 | 0.71 |
@@ -133,10 +159,15 @@ Val metrics at each candidate's train-selected tau:
 | InHARD C3/C4/C5 on W=60 | — none beat W=60 alone on both — | | | | |
 
 Findings:
-- **Adopted streaming configs: IKEA two-scale 72+128 voting at tau 0.5
-  (frame acc 26.5 → 38.5); InHARD W=60 at tau 0.7 (34.4 → 43.9).**
+- **InHARD W=60 at tau 0.7 adopted (34.4 → 43.9).** IKEA C2's original
+  adoption (38.5/.184) was an artifact of a harness bug (W2 windows scored
+  with W1 oracle features — review #2 finding 1); corrected, C2 fails the
+  macro-F1 gate (.174 vs .176) and the adoption is revoked. Frame acc +11
+  and F1@50 x2 still make two-scale voting worth revisiting in a
+  T1-fusion context. No downstream impact: T1/T1-fusion superseded C2 as
+  the IKEA configs before any conclusion depended on it.
 - C5's grammar prior consistently fixes *structure* (edit +20, best bg FP,
-  F1@50 up to 0.143 in C2+C5) but suppresses rare classes (macro-F1 down)
+  F1@50 up to 0.136 in C2+C5) but suppresses rare classes (macro-F1 down)
   — its background-emission heuristic floods low-confidence rare-class
   windows. Revisit C5 after T1: with a trained background output the
   decoder no longer needs that heuristic, and Step 4 measures that variant
@@ -160,7 +191,7 @@ Val at each config's train-selected tau (IKEA, skeleton-only unless noted):
 | config | frame acc | macro-F1 | F1@50 | edit | bg FP |
 |---|---|---|---|---|---|
 | A2 trimmed-trained (tau .5) | 21.9 | 0.094 | 0.022 | 21.1 | 0.82 |
-| oracle-RGB C2 fusion (tau .5), for scale | 38.5 | 0.184 | 0.094 | 39.7 | 0.79 |
+| oracle-RGB C2 fusion (tau .5), for scale — corrected | 37.8 | 0.174 | 0.089 | 39.6 | 0.78 |
 | **T1 (tau 0) — ADOPTED** | **56.4** | **0.160** | **0.189** | 40.7 | **0.56** |
 | T1 + C2 window2=128 | 55.2 | 0.145 | 0.209 | 38.9 | 0.54 |
 | T1 + C5 trained-bg decode (tau .5) | 54.8 | 0.136 | 0.242 | 42.0 | 0.53 |
@@ -210,9 +241,47 @@ outputs/phase15/inhard_t1_skel_s0. Val at train-selected tau=0:
 
 T1 beats the honest baseline on every metric (+13.2 frame-acc pts) and
 even passes the oracle fusion config on frame accuracy while being
-deployable as-is. It trails oracle fusion on macro-F1/F1@50 — the same
-rare-class gap fusion closed on IKEA → InHARD T1-fusion is the registered
-next candidate (needs per-window oracle features in the InHARD prep path).
+deployable as-is.
+
+### InHARD T1-fusion — ADOPTED for the oracle track; honest track unchanged
+
+Same InHARD T1 windows + oracle per-window DINOv2 features at training
+time (window-val 73.2%, outputs/phase15/inhard_t1_fusion_s0). Val at
+train-selected tau=0:
+
+| config | frame acc | macro-F1 | F1@50 | edit | bg FP |
+|---|---|---|---|---|---|
+| T1 skeleton-only (honest) | 45.4 | 0.216 | 0.141 | 47.4 | 0.55 |
+| **T1-fusion, oracle RGB — ADOPTED (oracle track)** | **54.9** | **0.338** | **0.185** | **58.7** | **0.36** |
+| T1-fusion, LIVE Stage B RGB — **WITHDRAWN** | 46.6 | 0.206 | 0.097 | 41.5 | 0.32 |
+
+Under oracle features T1-fusion improves everything (macro-F1 +0.12 —
+the rare-class story repeats). No conclusion may be drawn from the withdrawn
+LIVE row. The registered follow-up was live-trained T1-fusion after a
+corrected Stage B extraction over all 29 train recordings plus the nine
+validation recordings. That follow-up completed and failed the registered
+three-seed F1@50 promotion gate, as recorded below.
+
+## Stage B — prior live-RGB streaming result **WITHDRAWN**
+
+The v1 artifacts in data/rgb_stream_features/inhard/ used a nominal 120 Hz
+clock plus a constant offset even though the recordings are ~119 Hz. They
+also lacked a conservative guard around FFmpeg's 6 Hz frame selection. The
+resulting values are retained below only as an audit trail and are not
+citable. Contract v3 uses each BVH's exact frame period, a prior-slot causal
+safety lag, explicit decode-unavailable sentinels, and strict loader checks.
+
+Trimmed-trained promoted fusion model, W=60, tau .7:
+
+| RGB source | frame acc | macro-F1 | F1@50 | bg FP |
+|---|---|---|---|---|
+| oracle (GT-segment cached) | 43.9 | 0.263 | 0.153 | 0.66 |
+| LIVE Stage B — **WITHDRAWN** | 33.4 | 0.182 | 0.083 | 0.76 |
+| honest T1 skeleton-only, for scale | 45.4 | 0.216 | 0.141 | 0.55 |
+
+The prior comparison and its causal diagnosis are withdrawn with the live
+row. Corrected contract-v3 evaluation is reported below; it does not revive
+the withdrawn values or their causal interpretation.
 
 ## Review (gpt-5.5 codex, read-only)
 
@@ -230,6 +299,76 @@ Four findings, all addressed and all runs regenerated:
    dropping.
 4. Empty recordings/pose caches are skipped explicitly.
 All accuracy/F1/edit/bgFP/detection numbers were unchanged by the fixes.
+
+## Review #2 (gpt-5.5 codex, read-only — Stage B + Step 3/4 harness additions)
+
+Six findings were fixed at the time; the later clock/sampling audit below
+supersedes the Stage B validation and withdraws its affected runs:
+1. BLOCKER: --window2 scored W2 windows with W1 oracle features → fixed
+   (per-window-span reassignment); **C2's IKEA adoption revoked** on the
+   corrected numbers (above).
+2. T1-fusion + --rgb-oracle without --oracle-data would silently use
+   window-level meta and all-zero RGB → now hard-fails (no completed run
+   was affected; all T1-fusion evals passed the overrides).
+3. C5 decode branch could never emit background at tau=0 → fixed (argmax
+   over all states incl. the decoder background); all C5 rejections stand
+   on re-run.
+4. --smooth median inherited the EMA default param (k=0, silent NaNs) →
+   validated; the reported median runs had passed k=3 explicitly.
+5. Stage B windows with unavailable RGB recycled the last frame → a first
+   zero-feature sentinel was added. The later audit found partial decoded
+   chunks also needed explicit handling, so the associated live result is
+   withdrawn.
+6. Stage B fetch driver regained Phase 3's free-space guard and volume
+   cleanup.
+The oracle span and non-Stage-B findings remain clean. The prior causality
+and clock-alignment conclusions are explicitly superseded.
+
+## Review #3 (independent pre-training audit, 2026-07-09)
+
+The audit stopped S1 before training and withdrew all prior live artifacts:
+
+1. The nominal 120 Hz BVH conversion drifted from the recordings' actual
+   ~119 Hz clock by up to ~3.4 s. Early windows could sample future RGB.
+2. FFmpeg's 6 Hz filter may source a native frame just after its nominal
+   slot. Contract v3 therefore selects the prior slot unconditionally and
+   records the nominal 1/6 s causal safety lag.
+3. A truncated decoded chunk could clamp later updates to its final frame.
+   Those updates now receive a zero feature and an explicit
+   `decode_unavailable` classification instead.
+4. Version/source/alignment/sampling/model/recording, exact grids, frame
+   periods, decimation steps, RGB timestamps, dimensions, and finiteness are
+   all hard-validated. Legacy artifacts cannot enter preparation or eval.
+
+S0 and every skeleton-only/oracle-RGB result are unaffected. Corrected Stage
+B contract-v3 extraction passes for all 38 recordings: 32,805 windows,
+32,367 true detections, 438 reused centers, zero fallback/decode/zero/EOF
+windows, and maximum clock residual 4.205 ms. Fifteen focused Stage
+B/streaming regression tests pass.
+
+## Finish-line S0/S1 confirmation (contract v3)
+
+S1 seed 0 passed the registered gate against matched S0 at tau 0, which
+authorized seeds 1–2 for S0 and S1. All six runs used the frozen 60-epoch
+recipe and the same nine xsubject validation recordings.
+
+| variant | seed | frame accuracy | macro-F1 | F1@50 |
+|---|---:|---:|---:|---:|
+| S0 stride-15 skeleton | 0 | 0.4480 | 0.2538 | 0.1333 |
+| S0 stride-15 skeleton | 1 | 0.4538 | 0.2383 | 0.1331 |
+| S0 stride-15 skeleton | 2 | 0.4549 | 0.2514 | 0.1313 |
+| **S0 mean** | — | **0.4522** | **0.2478** | **0.1325** |
+| S1 live-trained fusion | 0 | 0.4828 | 0.2843 | 0.1517 |
+| S1 live-trained fusion | 1 | 0.4741 | 0.2719 | 0.1321 |
+| S1 live-trained fusion | 2 | 0.4677 | 0.2798 | 0.1326 |
+| **S1 mean** | — | **0.4749** | **0.2787** | **0.1388** |
+
+S1 improved the three-seed mean over S0 by 0.0227 frame accuracy and 0.0308
+macro-F1, but only 0.00625 F1@50. Against the existing T1 three-seed mean
+(0.4570 / 0.2266 / 0.1358), S1 improved by 0.0178 / 0.0521 / 0.00298.
+Both F1@50 deltas miss the registered 0.01 minimum. **Decision: do not
+promote S1; keep the existing T1 as the citable streaming model.** Per the
+no-replacement rule, no repair run or substitute experiment was opened.
 
 ## Artifacts
 

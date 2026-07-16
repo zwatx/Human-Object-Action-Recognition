@@ -1,10 +1,11 @@
 # Frozen Hand-Region Embeddings Reduce Object Confusion in Skeleton-Based Assembly Action Recognition
 
-*Draft v2 — 2026-07-04. Numbers in this draft are generated into
+*Draft v3 — 2026-07-10. Confirmatory table numbers are generated into
 [tables.md](tables.md) by `scripts/make_paper_tables.py`; do not edit them
-here without regenerating there. v2 folds in the verb-protected (factorized)
-head as the final model, per the Phase 6/7 results and pre-registered
-decision mapping.*
+here without regenerating there. v3 preserves the Phase 6/7 confirmatory
+mechanism sequence, labels later recipe/encoder improvements as
+validation-selected, and records the completed contract-v3 streaming stress
+test.*
 
 ## Abstract
 
@@ -254,6 +255,14 @@ event-level confusion test — underpowered for concat fusion (p = 0.099) —
 reaches significance under the factorized head (9 entering vs 23 leaving,
 p = 0.020), though the powered claims remain IKEA's.
 
+**Validation-selected strong configuration.** Subsequent bounded recipe work
+is reported separately from the confirmatory mechanism sequence above. On
+IKEA ASM, adding joint+bone+velocity streams and then swapping the frozen
+object encoder to DINOv3 reaches 80.79 ± 0.51% top-1; InHARD remains the
+Phase 7 factorized DINOv2 result at 83.1 ± 1.0%. These rows were selected
+through later registered sweeps and therefore provide system context, not
+additional evidence for the causal claims in Tables 1–3.
+
 ## 6. Failure analysis
 
 **The cue names the part, not the verb (pre-registered caveat, diagnosed).**
@@ -297,21 +306,34 @@ power, and the per-family table reports means over 3 seeds with n stated.
 
 ## 7. Limitations and future work
 
-Trimmed-segment classification only: our earlier streaming evaluation shows
-trimmed accuracy does not survive contact with continuous video without an
-explicit background class and shorter windows — untrimmed operation is
-future work, as is instance-level part
-identity (invisible at InHARD's resolution; occluded during fastening on
-IKEA ASM). The factorized head's one-point same-verb give-back on IKEA ASM
-is unexplained beyond the descriptive transition analysis; recovering it
-without reopening the cross-verb leak is an open lever. Embedding latency (~9 ms/crop on Apple MPS, batched) has not yet
-been integrated into the streaming harness, though it is far from the
-bottleneck. Two datasets with consistent effects is the claim; broader
-generalization (other domains, other encoders) is deliberately unexplored.
+The headline task remains trimmed-segment classification. We did complete a
+separate continuous-stream stress test with an explicit background class,
+shorter windows, and contract-v3 causal live RGB features. Live-trained
+fusion improved the three-seed mean over its matched skeleton control from
+45.22 → 47.49% frame accuracy and 0.2478 → 0.2787 macro-F1, but F1@50 rose
+only 0.1325 → 0.1388. Against the incumbent T1, the corresponding F1@50
+gain was smaller still (0.1358 → 0.1388). Macro-F1 cleared its +0.01 gate
+against both controls, but the conjunctive F1@50 gate did not; the live
+branch was therefore not promoted. These streaming values are separately
+verified from nine compact reports by `scripts/check_phase15_gate.py` and
+are not part of the confirmatory trimmed tables. Instance-level part identity
+remains outside scope (invisible at InHARD's resolution; occluded during
+fastening on IKEA ASM). The factorized head's one-point same-verb give-back
+on IKEA ASM is unexplained beyond the descriptive transition analysis;
+recovering it without reopening the cross-verb leak is an open lever.
+Embedding latency (~9 ms/crop on Apple MPS, batched) is not included in the
+streaming evaluator's model-only timing. Two datasets with consistent
+trimmed effects is the claim; broader generalization is deliberately
+unexplored.
 
 ## 8. Reproducibility
 
-Every number regenerates from saved artifacts: `scripts/run_phase4.sh`
+Every confirmatory table number regenerates from saved artifacts:
+`docs/paper/results_manifest.json` declares the source, split, seed set, and
+evidence status for every row; `scripts/make_paper_tables.py` validates those
+contracts and writes both `tables.md` and `tables.provenance.json`; and
+`scripts/check_paper_results.py` rejects stale generated outputs or missing
+source evidence. The underlying experiment entry points are `scripts/run_phase4.sh`
 (IKEA pipeline end-to-end), `scripts/run_phase5_b1.sh` (shuffled control),
 `scripts/run_phase6.sh` (factorized head + its shuffled control, IKEA),
 `scripts/run_phase7.sh` (factorized replication, InHARD; gates
@@ -320,7 +342,12 @@ pre-registered in-repo before training),
 `scripts/run_phase0.sh` (InHARD). Reports carry per-clip predictions
 (`val_preds.npz`), so every statistical test is recomputable without
 retraining; `scripts/recompute_object_metrics.py --check` verifies metric
-provenance.
+provenance. The continuous-stream commands, exact gates, seed-level reports,
+and final non-promotion decision are recorded in
+`docs/finish_line_experiment_ledger.md`.
+`scripts/check_phase15_gate.py` independently recomputes the streaming
+seed-0 continuation and final three-seed non-promotion against both the
+matched S0 control and incumbent T1 from nine compact stream reports.
 
 ## References
 

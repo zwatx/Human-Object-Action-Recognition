@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "datasets": {
+    "inhard_xsubject": {
+      "label": "InHARD (cross-subject)",
+      "split": "xsubject",
+      "data": "data/processed_xsubject",
+      "expected_val_n": 1214
+    },
+    "ikea_crossenv": {
+      "label": "IKEA ASM (cross-env)",
+      "split": "cross_environment",
+      "data": "data/ikea_asm/processed",
+      "expected_val_n": 1832
+    }
+  },
+  "seed_sets": {
+    "three_seed": [
+      0,
+      1,
+      2
+    ]
+  },
+  "sources": {
+    "inhard_baseline": {
+      "kind": "clip_report_set",
+      "dataset": "inhard_xsubject",
+      "label": "ST-GCN baseline",
+      "report": "outputs/phase0/xsubject_s{seed}/report.json",
+      "seed_set": "three_seed",
+      "evidence_status": "confirmatory",
+      "evidence_record": "docs/phase0_evaluation.md"
+    },
+    "inhard_dinov2_fusion": {
+      "kind": "clip_report_set",
+      "dataset": "inhard_xsubject",
+      "label": "+ DINOv2 fusion",
+      "report": "outputs/phase3/xsubject_dinov2_s{seed}/report.json",
+      "seed_set": "three_seed",
+      "evidence_status": "confirmatory",
+      "evidence_record": "docs/phase3_results.md"
+    },
+    "inhard_factorized": {
+      "kind": "clip_report_set",
+      "dataset": "inhard_xsubject",
+      "label": "+ factorized head",
+      "report": "outputs/phase7/factorized_dinov2_s{seed}/report.json",
+      "seed_set": "three_seed",
+      "evidence_status": "confirmatory",
+      "evidence_record": "docs/phase7_results.md"
+    },
+    "ikea_baseline": {
+      "kind": "clip_report_set",
+      "dataset": "ikea_crossenv",
+      "label": "ST-GCN baseline",
+      "report": "outputs/phase4/baseline_s{seed}/report.json",
+      "seed_set": "three_seed",
+      "evidence_status": "confirmatory",
+      "evidence_record": "docs/phase4_results.md"
+    },
+    "ikea_shuffled_dinov2": {
+      "kind": "clip_report_set",
+      "dataset": "ikea_crossenv",
+      "label": "+ shuffled-RGB control",
+      "report": "outputs/phase5/shuffled_dinov2_s{seed}/report.json",
+      "seed_set": "three_seed",
+      "evidence_status": "confirmatory",
+      "evidence_record": "docs/phase5_results.md"
+    },
+    "ikea_dinov2_fusion": {
+      "kind": "clip_report_set",
+      "dataset": "ikea_crossenv",
+      "label": "+ DINOv2 fusion",
+      "report": "outputs/phase4/fusion_dinov2_s{seed}/report.json",
+      "seed_set": "three_seed",
+      "evidence_status": "confirmatory",
+      "evidence_record": "docs/phase4_results.md"
+    },
+    "ikea_factorized_shuffled": {
+      "kind": "clip_report_set",
+      "dataset": "ikea_crossenv",
+      "label": "+ factorized, shuffled ctrl",
+      "report": "outputs/phase6/factorized_shuffled_s{seed}/report.json",
+      "seed_set": "three_seed",
+      "evidence_status": "confirmatory",
+      "evidence_record": "docs/phase6_results.md"
+    },
+    "ikea_factorized": {
+      "kind": "clip_report_set",
+      "dataset": "ikea_crossenv",
+      "label": "+ factorized head",
+      "report": "outputs/phase6/factorized_dinov2_s{seed}/report.json",
+      "seed_set": "three_seed",
+      "evidence_status": "confirmatory",
+      "evidence_record": "docs/phase6_results.md"
+    }
+  },
+  "comparisons": {
+    "inhard_fusion_vs_baseline": {
+      "label": "InHARD (cross-subject)",
+      "path": "outputs/phase3/mcnemar_xsubject_dinov2_vs_baseline.json",
+      "dataset": "inhard_xsubject",
+      "run_a": {
+        "source": "inhard_baseline",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "inhard_dinov2_fusion",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event"
+      ],
+      "evidence_status": "confirmatory"
+    },
+    "inhard_factorized_vs_baseline": {
+      "label": "InHARD factorized vs baseline",
+      "path": "outputs/phase7/mcnemar_factorized_vs_baseline.json",
+      "dataset": "inhard_xsubject",
+      "run_a": {
+        "source": "inhard_baseline",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "inhard_factorized",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event",
+        "pooled_cross_verb_event"
+      ],
+      "evidence_status": "confirmatory"
+    },
+    "inhard_factorized_vs_fusion": {
+      "label": "InHARD factorized vs fusion",
+      "path": "outputs/phase7/mcnemar_factorized_vs_fusion.json",
+      "dataset": "inhard_xsubject",
+      "run_a": {
+        "source": "inhard_dinov2_fusion",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "inhard_factorized",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event",
+        "pooled_cross_verb_event"
+      ],
+      "evidence_status": "confirmatory"
+    },
+    "ikea_fusion_vs_baseline": {
+      "label": "IKEA ASM (cross-env)",
+      "path": "outputs/phase4/mcnemar_fusion_vs_baseline.json",
+      "dataset": "ikea_crossenv",
+      "run_a": {
+        "source": "ikea_baseline",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "ikea_dinov2_fusion",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event"
+      ],
+      "evidence_status": "confirmatory"
+    },
+    "ikea_shuffled_vs_baseline": {
+      "label": "IKEA ASM shuffled ctrl vs baseline",
+      "path": "outputs/phase5/mcnemar_shuffled_vs_baseline.json",
+      "dataset": "ikea_crossenv",
+      "run_a": {
+        "source": "ikea_baseline",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "ikea_shuffled_dinov2",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event"
+      ],
+      "evidence_status": "confirmatory"
+    },
+    "ikea_fusion_vs_shuffled": {
+      "label": "IKEA ASM fusion vs shuffled ctrl",
+      "path": "outputs/phase5/mcnemar_fusion_vs_shuffled.json",
+      "dataset": "ikea_crossenv",
+      "run_a": {
+        "source": "ikea_shuffled_dinov2",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "ikea_dinov2_fusion",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event"
+      ],
+      "evidence_status": "confirmatory"
+    },
+    "ikea_factorized_vs_baseline": {
+      "label": "IKEA ASM factorized vs baseline",
+      "path": "outputs/phase6/mcnemar_factorized_vs_baseline.json",
+      "dataset": "ikea_crossenv",
+      "run_a": {
+        "source": "ikea_baseline",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "ikea_factorized",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event",
+        "pooled_cross_verb_event"
+      ],
+      "evidence_status": "confirmatory"
+    },
+    "ikea_factorized_vs_fusion": {
+      "label": "IKEA ASM factorized vs fusion",
+      "path": "outputs/phase6/mcnemar_factorized_vs_fusion.json",
+      "dataset": "ikea_crossenv",
+      "run_a": {
+        "source": "ikea_dinov2_fusion",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "ikea_factorized",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event",
+        "pooled_cross_verb_event"
+      ],
+      "evidence_status": "confirmatory"
+    },
+    "ikea_factorized_shuffled_vs_baseline": {
+      "label": "IKEA ASM factorized-shuffled vs baseline",
+      "path": "outputs/phase6/mcnemar_factorized_shuffled_vs_baseline.json",
+      "dataset": "ikea_crossenv",
+      "run_a": {
+        "source": "ikea_baseline",
+        "seed": 0
+      },
+      "run_b": {
+        "source": "ikea_factorized_shuffled",
+        "seed": 0
+      },
+      "required_rows": [
+        "pooled",
+        "pooled_confusion_event",
+        "pooled_cross_verb_event"
+      ],
+      "evidence_status": "confirmatory"
+    }
+  },
+  "tables": {
+    "main": {
+      "rows": [
+        "inhard_baseline",
+        "inhard_dinov2_fusion",
+        "inhard_factorized",
+        "ikea_baseline",
+        "ikea_shuffled_dinov2",
+        "ikea_dinov2_fusion",
+        "ikea_factorized_shuffled",
+        "ikea_factorized"
+      ]
+    },
+    "families": {
+      "groups": [
+        {
+          "id": "inhard_xsubject",
+          "dataset": "inhard_xsubject",
+          "baseline": "inhard_baseline",
+          "concat": "inhard_dinov2_fusion",
+          "factorized": "inhard_factorized"
+        },
+        {
+          "id": "ikea_crossenv",
+          "dataset": "ikea_crossenv",
+          "baseline": "ikea_baseline",
+          "concat": "ikea_dinov2_fusion",
+          "factorized": "ikea_factorized"
+        }
+      ]
+    },
+    "mcnemar": {
+      "comparisons": [
+        "inhard_fusion_vs_baseline",
+        "inhard_factorized_vs_baseline",
+        "inhard_factorized_vs_fusion",
+        "ikea_fusion_vs_baseline",
+        "ikea_shuffled_vs_baseline",
+        "ikea_fusion_vs_shuffled",
+        "ikea_factorized_vs_baseline",
+        "ikea_factorized_vs_fusion",
+        "ikea_factorized_shuffled_vs_baseline"
+      ]
+    }
+  }
+}

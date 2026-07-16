@@ -41,6 +41,11 @@ IKEA_FRAMES = 64  # trimmed contract: whole segment resampled to 64 samples
 F1_OVERLAPS = (0.10, 0.25, 0.50)
 TRAIN_SUBSET_INHARD = 4
 TRAIN_SUBSET_IKEA = 16
+LIVE_ARTIFACT_VERSION = 3
+LIVE_SOURCE_KIND = "live"
+LIVE_ALIGNMENT_KIND = "bvh_frame_time_v1"
+LIVE_SAMPLING_KIND = "ffmpeg_fps6_prior_slot_v1"
+LIVE_MODEL = "dinov2"
 
 
 # ---------------------------------------------------------------------------
@@ -55,16 +60,125 @@ def inhard_recording_list(split):
     return [f for f in S_TRAIN + S_VAL if f[:3] in XSUBJECT_VAL]
 
 
+def live_feature_path(stream_dir, recording):
+    return Path(stream_dir) / f"{recording.replace('/', '__')}.npz"
+
+
+def load_live_features(stream_dir, recording, expected_ends, expected_dim=None,
+                       expected_stride=None, expected_frame_time=None,
+                       expected_decimation_step=None):
+    """Load one recording's versioned, clock-aligned live RGB features."""
+    path = live_feature_path(stream_dir, recording)
+    if not path.exists():
+        raise FileNotFoundError(f"{recording}: live feature file not found: {path}")
+    with np.load(path, allow_pickle=False) as z:
+        required = {
+            "artifact_version",
+            "source_kind",
+            "alignment_kind",
+            "sampling_kind",
+            "model",
+            "recording",
+            "stride",
+            "ends",
+            "rgb_times",
+            "bvh_frame_time_seconds",
+            "bvh_decimation_step",
+            "feats",
+        }
+        missing = required - set(z.files)
+        if missing:
+            raise ValueError(
+                f"{recording}: {path} is missing required arrays: {sorted(missing)}"
+            )
+        artifact_version = int(np.asarray(z["artifact_version"]).item())
+        source_kind = str(np.asarray(z["source_kind"]).item())
+        alignment_kind = str(np.asarray(z["alignment_kind"]).item())
+        sampling_kind = str(np.asarray(z["sampling_kind"]).item())
+        model = str(np.asarray(z["model"]).item())
+        stored_recording = str(np.asarray(z["recording"]).item())
+        stored_stride = int(np.asarray(z["stride"]).item())
+        frame_time = float(np.asarray(z["bvh_frame_time_seconds"]).item())
+        decimation_step = int(np.asarray(z["bvh_decimation_step"]).item())
+        ends = np.asarray(z["ends"])
+        rgb_times = np.asarray(z["rgb_times"], dtype=np.float64)
+        feats = np.asarray(z["feats"])
+
+    contract = {
+        "artifact_version": (artifact_version, LIVE_ARTIFACT_VERSION),
+        "source_kind": (source_kind, LIVE_SOURCE_KIND),
+        "alignment_kind": (alignment_kind, LIVE_ALIGNMENT_KIND),
+        "sampling_kind": (sampling_kind, LIVE_SAMPLING_KIND),
+        "model": (model, LIVE_MODEL),
+        "recording": (stored_recording, recording),
+    }
+    mismatched = {key: values for key, values in contract.items()
+                  if values[0] != values[1]}
+    if mismatched:
+        raise ValueError(f"{recording}: incompatible live feature contract: {mismatched}")
+    if stored_stride <= 0:
+        raise ValueError(f"{recording}: live feature stride must be positive")
+    if expected_stride is not None and stored_stride != expected_stride:
+        raise ValueError(
+            f"{recording}: live feature stride {stored_stride} != {expected_stride}"
+        )
+    if not np.isfinite(frame_time) or frame_time <= 0:
+        raise ValueError(f"{recording}: invalid BVH frame time {frame_time}")
+    if decimation_step <= 0:
+        raise ValueError(f"{recording}: BVH decimation step must be positive")
+    if expected_frame_time is not None and not np.isclose(
+        frame_time, expected_frame_time, rtol=0.0, atol=1e-12
+    ):
+        raise ValueError(
+            f"{recording}: stored BVH frame time {frame_time} != {expected_frame_time}"
+        )
+    if (expected_decimation_step is not None
+            and decimation_step != expected_decimation_step):
+        raise ValueError(
+            f"{recording}: stored BVH decimation step {decimation_step} "
+            f"!= {expected_decimation_step}"
+        )
+
+    expected_ends = np.asarray(expected_ends)
+    if ends.ndim != 1 or not np.array_equal(ends, expected_ends):
+        raise ValueError(
+            f"{recording}: live feature update grid does not exactly match "
+            f"the {len(expected_ends)} expected window ends"
+        )
+    if feats.ndim != 2 or len(feats) != len(expected_ends):
+        raise ValueError(
+            f"{recording}: live features must have shape "
+            f"({len(expected_ends)}, D), got {feats.shape}"
+        )
+    expected_rgb_times = ends.astype(np.float64) * decimation_step * frame_time
+    if (rgb_times.shape != ends.shape
+            or not np.isfinite(rgb_times).all()
+            or not np.allclose(rgb_times, expected_rgb_times, rtol=0.0, atol=1e-9)):
+        raise ValueError(
+            f"{recording}: RGB timestamps do not match "
+            "ends * bvh_decimation_step * bvh_frame_time_seconds"
+        )
+    if len(rgb_times) > 1 and not np.all(np.diff(rgb_times) > 0):
+        raise ValueError(f"{recording}: RGB timestamps must be strictly increasing")
+    if expected_dim is not None and feats.shape[1] != expected_dim:
+        raise ValueError(
+            f"{recording}: live feature dimension {feats.shape[1]} != {expected_dim}"
+        )
+    if not np.isfinite(feats).all():
+        raise ValueError(f"{recording}: live features contain NaN or infinity")
+    return feats.astype(np.float32, copy=False)
+
+
 def load_recording_positions(path, keep_indices):
-    """Returns (pos30, pos_raw, step): globally decimated ~30 Hz positions for
+    """Returns (pos30, pos_raw, step, frame_time): globally decimated ~30 Hz positions for
     the streaming timeline, plus raw 120 Hz positions so segment-aligned mode
     can reproduce the exact per-segment sampling phase training used
-    (pos_all[s:e:step]); global decimation phase-shifts most segments by up
-    to step-1 raw frames (~25 ms)."""
+    (pos_all[s:e:step]); global decimation phase-shifts most segments by up to
+    step-1 raw frames (~25 ms)."""
     mocap = bvh.load(str(path))
     step = max(1, round((1.0 / mocap.frame_time) / OUT_FPS))
     pos_raw = mocap.world_positions()[:, keep_indices, :].astype(np.float32)
-    return pos_raw[::step], pos_raw, step
+    return pos_raw[::step], pos_raw, step, float(mocap.frame_time)
 
 
 def inhard_timeline(rows, length, step, class_map):
@@ -195,10 +309,31 @@ def ikea_segment_clip(pose, seg):
 # ---------------------------------------------------------------------------
 
 def load_oracle_features(feats_path, meta_dir, split):
-    feats = np.load(feats_path)
     part = "train" if split == "train_subset" else "val"
-    meta = json.load(open(Path(meta_dir) / f"{part}_meta.json"))
-    return feats[part], meta
+    with np.load(feats_path, allow_pickle=False) as feats:
+        if "source_kind" in feats.files:
+            source_kind = str(np.asarray(feats["source_kind"]).item())
+            if source_kind != "oracle":
+                raise SystemExit(
+                    f"{feats_path} contains {source_kind!r} features; "
+                    "--rgb-oracle requires segment-level oracle features"
+                )
+        feat_arr = np.asarray(feats[part])
+    with open(Path(meta_dir) / f"{part}_meta.json") as f:
+        meta = json.load(f)
+    if meta and all(m.get("row", -1) < 0 for m in meta):
+        raise SystemExit(
+            f"{meta_dir} holds WINDOW-level meta (T1 data), not segment-level meta — "
+            "oracle assignment would silently produce all-zero RGB. Pass --oracle-data "
+            "(trimmed processed dir) and --oracle-features."
+        )
+    if feat_arr.ndim != 2 or len(feat_arr) != len(meta):
+        raise SystemExit(
+            f"{feats_path}:{part} has shape {feat_arr.shape}, but "
+            f"{meta_dir}/{part}_meta.json has {len(meta)} rows; refusing "
+            "misaligned oracle assignment"
+        )
+    return feat_arr, meta
 
 
 def oracle_segment_features(rec_segments, meta, rec_id, dataset):
@@ -283,6 +418,8 @@ def smooth_probs(probs, mode, param):
         return out
     if mode == "median":
         k = int(param)
+        if k < 1:
+            raise SystemExit("--smooth median needs --smooth-param >= 1 (window length)")
         out = probs.copy()
         for i in range(len(out)):
             out[i] = np.median(probs[max(0, i - k + 1) : i + 1], axis=0)
@@ -328,6 +465,16 @@ def forward_decode(probs, trans, has_bg_output=False):
             alpha /= s
         post[i] = alpha
     return post
+
+
+def decoded_predictions(probs, trans, has_bg_output=False):
+    """Map causal-decoder states to action ids, preserving background as -1."""
+    post = forward_decode(probs, trans, has_bg_output=has_bg_output)
+    state = post.argmax(axis=1)
+    conf = post[np.arange(len(post)), state]
+    num_actions = probs.shape[1] - int(has_bg_output)
+    pred = np.where(state >= num_actions, -1, state)
+    return conf, pred
 
 
 def threshold_predictions(conf, pred, tau, tau_lo=None):
@@ -619,6 +766,10 @@ def main():
                          "(T1-fusion runs: the trimmed processed dir)")
     ap.add_argument("--oracle-features", default=None,
                     help="features npz for --rgb-oracle (default: run config's)")
+    ap.add_argument("--rgb-stream", default=None,
+                    help="dir of per-recording {ends,feats} npz from "
+                         "scripts/phase15_stageb_*.py — LIVE causal features, "
+                         "no oracle asterisk")
     ap.add_argument("--segment-aligned", action="store_true",
                     help="G1 sanity: one window per GT segment with exact boundaries; "
                          "must recover ~trimmed accuracy")
@@ -681,11 +832,22 @@ def main():
     labels = [c["label"] for c in classes]
     family_of = load_family_map(data_dir, classes)
 
-    if cfg.get("rgb_dim") and not args.rgb_oracle:
+    if args.rgb_oracle and args.rgb_stream:
+        raise SystemExit("--rgb-oracle and --rgb-stream are mutually exclusive")
+    if (args.rgb_oracle or args.rgb_stream) and not cfg.get("rgb_dim"):
+        raise SystemExit("--rgb-oracle/--rgb-stream require a fusion run with rgb_dim")
+    if args.rgb_stream and ikea:
+        raise SystemExit("--rgb-stream currently supports InHARD Stage B features only")
+    if args.segment_aligned and args.rgb_stream:
+        raise SystemExit(
+            "--segment-aligned cannot use per-update live features; use --rgb-oracle "
+            "for the segment-aligned fusion sanity check"
+        )
+    if cfg.get("rgb_dim") and not (args.rgb_oracle or args.rgb_stream):
         raise SystemExit(
             "run was trained with RGB fusion; streaming it needs per-window features. "
-            "Pass --rgb-oracle for the cached-feature upper bound (phase15 plan, Stage B "
-            "covers live crops)."
+            "Pass --rgb-oracle for the cached-feature upper bound or --rgb-stream for "
+            "live Stage B features."
         )
     feat_arr, feat_meta = (None, None)
     if args.rgb_oracle:
@@ -703,7 +865,8 @@ def main():
         stream_parents = json.load(open(resolve_parents_path(cfg, data_dir)))["parents"]
 
     if ikea:
-        database = json.load(open(args.segments))["database"]
+        with open(args.segments) as f:
+            database = json.load(f)["database"]
         label_to_id = {c["label"]: int(c["id"]) for c in classes}
         recordings = ikea_scan_list(database, split)
     else:
@@ -739,7 +902,9 @@ def main():
                 bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
                 if bvh_path is None:
                     continue
-                pos, pos_raw, step = load_recording_positions(bvh_path, parents["keep_indices"])
+                pos, pos_raw, step, _ = load_recording_positions(
+                    bvh_path, parents["keep_indices"]
+                )
                 if len(pos) == 0:
                     print(f"  {rec}: empty recording, skipping")
                     continue
@@ -816,7 +981,9 @@ def main():
             bvh_path = next(Path(args.data_root).glob(f"**/Skeleton/{rec}.bvh"), None)
             if bvh_path is None:
                 continue
-            pos, _, step = load_recording_positions(bvh_path, parents["keep_indices"])
+            pos, _, step, frame_time = load_recording_positions(
+                bvh_path, parents["keep_indices"]
+            )
             if len(pos) == 0:
                 print(f"  {rec}: empty recording, skipping")
                 continue
@@ -828,20 +995,38 @@ def main():
         if feat_arr is not None:
             spans = oracle_segment_features(segments, feat_meta, rec, args.dataset)
             rgb = oracle_window_features(spans, feat_arr, ends, window)
+        elif args.rgb_stream:
+            try:
+                rgb = load_live_features(
+                    args.rgb_stream, rec, ends,
+                    expected_dim=int(cfg["rgb_dim"]), expected_stride=stride,
+                    expected_frame_time=frame_time,
+                    expected_decimation_step=step,
+                )
+            except (FileNotFoundError, ValueError) as exc:
+                raise SystemExit(str(exc)) from exc
         probs = predict_windows(model, windows, device, rgb=rgb)
         if args.window2:
             if ikea:
                 windows2, _ = ikea_windows(pose, args.window2, stride)
             else:
                 windows2, _ = inhard_windows(pos, args.window2, stride)
-            probs2 = predict_windows(model, apply_streams(windows2), device, rgb=rgb)
+            # Live Stage B features are update-time crops, independent of the
+            # skeleton window span, so both scales intentionally share them.
+            # Oracle features are span-assigned and must be recomputed for W2.
+            rgb2 = rgb
+            if feat_arr is not None:
+                rgb2 = oracle_window_features(spans, feat_arr, ends, args.window2)
+            probs2 = predict_windows(model, apply_streams(windows2), device, rgb=rgb2)
             probs = (probs + probs2) / 2.0
         if args.smooth:
             probs = smooth_probs(probs, args.smooth, args.smooth_param)
         if trans is not None and len(probs):
-            post = forward_decode(probs, trans, has_bg_output=bg_class is not None)
-            pred_updates = post[:, : len(classes)].argmax(axis=1)
-            conf = post[np.arange(len(post)), pred_updates]
+            # Argmax over all states, including decoder background, so tau=0
+            # has the same background semantics as the non-decoder branch.
+            conf, pred_updates = decoded_predictions(
+                probs, trans, has_bg_output=bg_class is not None
+            )
         elif len(probs):
             pred_updates = probs.argmax(axis=1)
             conf = probs.max(axis=1)
@@ -929,6 +1114,7 @@ def main():
         "thresholds": args.thresholds,
         "boundary_tol_sec": args.boundary_tol_sec,
         "rgb_oracle": bool(feat_arr is not None),
+        "rgb_stream": args.rgb_stream,
         "window2": args.window2,
         "smooth": args.smooth,
         "smooth_param": args.smooth_param if args.smooth else None,
@@ -937,7 +1123,8 @@ def main():
         "recordings": n_used,
         "metrics": report_rows,
     }
-    json.dump(report, open(out / "stream_report.json", "w"), indent=2)
+    with open(out / "stream_report.json", "w") as f:
+        json.dump(report, f, indent=2)
 
     print(f"stream eval {args.dataset} recordings {n_used} window {window} stride {stride}")
     for row in report_rows:

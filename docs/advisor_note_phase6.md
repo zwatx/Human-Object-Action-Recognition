@@ -1,5 +1,11 @@
 # Advisor note — Phases 6–7 results and the final-method framing (2026-07-04)
 
+> **Historical note, superseded for current status.** This July 4 snapshot
+> predates the completed finish-line sprint and Phase 15 scientific correction.
+> See `docs/finish_line_experiment_ledger.md` and the July 10 Finish Line plan;
+> the pre-v3 live-RGB comparison is withdrawn, corrected S1 completed, and S1
+> was not promoted after missing the registered three-seed F1@50 gate.
+
 One page. There is one sign-off to give; everything else is status.
 *(Revised 2026-07-04: the 07-03 version framed the fold-in as an open
 decision pending Phase 7. Phase 7 has since run; the pre-registered decision
@@ -58,7 +64,7 @@ transfer-without-damage on InHARD; details in `docs/phase7_results.md`,
 including the sharpest subgroup movement (Put-down exact-label regression vs
 fusion, exploratory, kept visible in the honest notes).
 
-## Packaging status (all done, nothing pending on my side)
+## Packaging status (historical July 4 snapshot)
 
 - Draft v2 (`docs/paper/draft.md`) is synced to the two-stage framing.
 - All tables regenerate from run reports (`scripts/make_paper_tables.py`);

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="HAR Finish Line — Improve, Freeze, Package, Submit">
+<meta name="thelab:plan" content="har-finish-line-freeze-package-submit">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="active">
+<meta name="thelab:tags" content="roadmap,experiments,submission,reproducibility">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="5">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/har-finish-line-freeze-package-submit">
+<title>HAR Finish Line — Improve, Freeze, Package, Submit</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+  fieldset { border: 1px solid #222; border-radius: 6px; padding: 14px 18px; margin: 16px 0; }
+  legend { color: #ededed; font-size: 13px; padding: 0 6px; }
+  label { display: inline-block; margin: 4px 18px 4px 0; }
+  input { accent-color: #4e9bfa; }
+  button { appearance: none; border: 1px solid #333; border-radius: 5px; background: #111; color: #ededed; padding: 7px 11px; cursor: pointer; font: inherit; font-size: 12px; }
+  button:hover { border-color: #4e9bfa; }
+  .small { color: #6b6b6b; font-size: 12.5px; }
+  .actions { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+  .score { color: #ededed; font-family: ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR Finish Line — Improve, Freeze, Package, Submit</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v5</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-10</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Use the available runway for one bounded improvement sprint: attack one trimmed-accuracy lever and one streaming-distribution mismatch, confirm only genuine seed-0 wins, then hard-freeze the science and package the result.</p>
+
+  <div class="callout"><strong>Revision v5 — complete.</strong> Contract-v3 S1 passed its seed-0 gate, so the registered matched three-seed confirmation ran. S1 improved frame accuracy and macro-F1, but its mean F1@50 gain was only 0.00625 versus S0 and 0.00298 versus existing T1, below the required 0.01 in both comparisons. S1 is not promoted and no replacement branch was opened. The manuscript/evidence package is frozen, both strict result checkers pass, 34 regressions pass, and an independent Opus review found no blockers.</div>
+
+  <h2>Current status — July 10 freeze</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Lane</th><th>Status</th><th>Binding decision</th></tr></thead>
+    <tbody>
+      <tr><td>S0</td><td>Matched control complete: three-seed mean 45.22% frame accuracy, 0.2478 macro-F1, 0.1325 F1@50.</td><td>Not adopted; the existing T1 remains citable.</td></tr>
+      <tr><td>S1</td><td>Contract-v3 extraction and all three seeds complete: mean 47.49% frame accuracy, 0.2787 macro-F1, 0.1388 F1@50.</td><td>Not promoted: mean F1@50 missed the registered +0.01 gate against both S0 and existing T1. No repair or replacement run.</td></tr>
+      <tr><td>A1</td><td>NTU-60 compatibility is a technical GO: official file integrity, COCO-17 topology, seven-channel S3 inputs, split counts, and transfer shape all pass.</td><td>Operational STOP until the owner or institution confirms acceptance of the NTU RGB+D Release Agreement and academic, non-commercial use.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What the full plan history says</h2>
+  <p>This synthesis covers all 12 local/hosted HAR plans, the Phase 0–15 result notes, the paper draft and generated tables, 277 commits through <code>a3f91af</code>, the current working tree, The Lab's issue/feedback state, and the official WACV 2027 requirements.</p>
+
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Area</th><th>Observed state</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>Plans</td><td>10 done, 1 archived, 1 active. Feedback on v1 supported the competition-agnostic direction but challenged an immediate freeze while useful runway remains.</td><td>Keep the finish-line discipline, but insert one gated improvement sprint.</td></tr>
+      <tr><td>Core result</td><td>Phases 4–7 provide the clean mechanism story: IKEA same-verb confusion 19.0% → 7.2% with DINOv2 concat; shuffled features do not reproduce it; factorization repairs the cross-verb leak; InHARD transfers at parity.</td><td>Keep this controlled sequence as the paper's confirmatory center.</td></tr>
+      <tr><td>Best trimmed system</td><td>Later recipe, S3 joint+bone+velocity, and DINOv3 work lift IKEA to 80.79 ± 0.51 while InHARD remains 83.1 ± 1.0; two-evaluation average 81.9.</td><td>Report as a distinct validation-selected strong configuration, not as a replacement for the causal ablations.</td></tr>
+      <tr><td>Streaming</td><td>T1 background training reaches honest skeleton frame accuracy 55.8 ± 0.5 on IKEA and 45.7 ± 0.4 on InHARD. Oracle fusion reaches 61.4 ± 0.2 / 54.2 ± 0.6. Corrected live S1 improves frame/macro metrics but fails the pre-registered F1@50 promotion gate.</td><td>Keep the existing T1 citable and report S1 as a bounded negative result.</td></tr>
+      <tr><td>Paper</td><td>The result manifest, generated tables, provenance checker, manuscript update, and portable Phase 15 gate evidence are complete.</td><td>Package frozen; preserve the confirmatory/validation-selected distinction.</td></tr>
+      <tr><td>Repository</td><td>Strict paper and Phase 15 gate checks pass; 34 regressions, compile-all, dependency consistency, and staged-diff checks pass. Independent Opus review approved with no blockers.</td><td>Ready for commit/handoff; no further science before submission packaging.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Phase ledger</h3>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Phase</th><th>Status</th><th>Disposition</th></tr></thead>
+    <tbody>
+      <tr><td>0–7</td><td>done</td><td>Honest split/metrics, imbalance control, progress/streaming baseline, RGB legibility, DINOv2 fusion, powered IKEA validation, controls, factorization, and InHARD replication.</td></tr>
+      <tr><td>8–9, 11–13</td><td>done</td><td>Error budget, recipe sweep, pose-quality negatives, imbalance negatives, S3, DINOv3, and fp16 storage default. Preserve both promotions and negative results.</td></tr>
+      <tr><td>10</td><td>deferred</td><td>Geometry/timing deferred indefinitely; cached-crop aggregation has an estimated ceiling below roughly one average point.</td></tr>
+      <tr><td>14</td><td>unscoped</td><td>Conditional routing, calibration, and abstention are deployment work, not a submission blocker.</td></tr>
+      <tr><td>15</td><td>done</td><td>Harness, T1, oracle evaluation, contract-v3 live extraction, and matched S0/S1 confirmation are complete. S1 is not promoted; no replacement branch was opened.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Bounded improvement portfolio</h2>
+  <p>There are two primary bets and one required control. They are pre-registered here before new results. At most one trimmed update (A1) and one streaming-track update (S0 fallback or S1 fusion) can be promoted; a blocked or losing candidate is not replaced.</p>
+
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>ID</th><th>Candidate</th><th>Why it is worth the time</th><th>Binding gate</th></tr></thead>
+    <tbody>
+      <tr><td>S0</td><td>InHARD T1 stride-parity skeleton control</td><td>Current T1 training samples every 30 frames while live/eval updates every 15. Rebuild T1 at stride 15 and train seed 0 before attributing anything to RGB.</td><td>Seed 0 becomes adoption-eligible only if macro-F1 and F1@50 each improve by at least 0.01 absolute and frame accuracy drops by no more than 0.5 point. S0 runs seeds 1–2 before any adoption; it also runs them solely as a matched control if S1 passes seed 0. S0's 3-seed mean must clear the same thresholds against the existing 3-seed skeleton T1 mean, or the existing T1 stays citable.</td></tr>
+      <tr><td>S1</td><td>Live-trained InHARD T1-fusion</td><td>The motivating oracle-trained/live-evaluated comparison used withdrawn pre-v3 crops. S1 tests the registered feature-distribution hypothesis using contract-v3 causal crops for both training and evaluation.</td><td>Benchmark one training recording first; the projected 29-recording extraction must finish by July 20. Persist exact end-grid/dimension checks and real detection, fallback, reused-center, and zero-feature telemetry. Seed 0 must beat matched S0 by ≥0.01 absolute on macro-F1 and F1@50 with ≤0.5-point frame-accuracy loss. Final promotion requires the 3-seed S1 mean to clear the same gate against both the 3-seed S0 mean and the existing 3-seed T1 mean.</td></tr>
+      <tr><td>A1</td><td>NTU-60 initialization for IKEA S3 + DINOv3</td><td>This is the only registered, untested trimmed-accuracy candidate with a plausible ceiling above the sub-point crop-aggregation work. A1 pretrains this repository's exact joint+bone+velocity ST-GCN backbone once on <code>ntu60_2d.pkl</code>; it does not map an external PYSKL checkpoint. The fixed pretrained backbone initializes every IKEA fine-tuning seed, while the fusion/classifier layers start fresh.</td><td>One-day compatibility gate: dataset availability/license, COCO-17 parent graph, repo-native stream derivation, checkpoint transfer, and a clean forward pass. If that passes, seed 0 must gain at least 0.5 top-1 point, improve exact-label McNemar at p &lt; 0.05, and avoid significant same-verb/cross-verb regression. Seeds 1–2 and final promotion then follow the existing rules 1–8.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="small">Deliberate scope boundary: IKEA T1 also trains at a coarser stride (24) than evaluation (12), but matching it would require a separate IKEA live-feature path. This sprint tests the already-built InHARD Stage B route; the plan does not claim IKEA streaming is stride-matched.</p>
+
+  <div class="callout"><strong>No calendar-filling candidate.</strong> If A1 blocks during compatibility work, or S1 loses at seed 0, that time moves directly to the evidence package. Phase 10, Phase 14, a new backbone, or another loss does not silently take its slot.</div>
+
+  <h2>Recommended submission story</h2>
+  <ol>
+    <li><strong>Target the WACV Applications Track.</strong> The work is strongest as a practical robotics/HRC vision system with rigorous comparative assessment, not as a claim of a new general-purpose architecture. Confirm this with the advisor before the scope lock.</li>
+    <li><strong>Keep the controlled DINOv2 sequence as the scientific core.</strong> Pose carries the verb; frozen hand-region appearance carries the object; shuffled embeddings isolate the cue; a family/object factorization prevents noun evidence from leaking across verbs.</li>
+    <li><strong>Separate confirmatory and exploratory evidence.</strong> Phases 4–7 support the mechanism claim. Phase 9/11/13 and DINOv3 are iterative, validation-selected system improvements and must be labeled that way. A compact “strong final configuration” row is useful, but it must not overwrite the clean ablation comparisons.</li>
+    <li><strong>Keep streaming subordinate.</strong> Even if S1 wins, one short section or main-paper summary plus supplement is enough to show that trimmed accuracy does not imply deployability and that matching the live feature distribution matters.</li>
+    <li><strong>Freeze after the registered sprint.</strong> A1 and S1 are the only new scientific branches. If neither wins, the negative results close the questions and the earlier controlled result carries the headline claim.</li>
+  </ol>
+
+  <div class="callout"><strong>Scope test.</strong> A result belongs in the main paper only if it strengthens the single noun-cue/factorization story or is necessary to state its deployment limits. Anything requiring a second problem statement moves to the post-submission queue.</div>
+
+  <h2>Priority model</h2>
+  <p>The static table shows the balanced-sprint ordering. In the local file, change the goal to see how priorities shift; the hosted snapshot remains readable without scripts.</p>
+  <p class="small">The priority index is a heuristic, not measured ROI: goal fit, impact, urgency, and readiness add value; effort and risk subtract it. It exists to make tradeoffs inspectable, not to imply false precision.</p>
+
+  <fieldset id="priority-controls">
+    <legend>Optimize next work for</legend>
+    <label><input type="radio" name="goal" value="balanced" checked> balanced runway</label>
+    <label><input type="radio" name="goal" value="trimmed"> trimmed accuracy</label>
+    <label><input type="radio" name="goal" value="streaming"> streaming readiness</label>
+    <label><input type="radio" name="goal" value="package"> package now</label>
+  </fieldset>
+
+  <div class="tbl-scroll"><table class="data" id="priority-table">
+    <thead><tr><th>Rank</th><th>Candidate</th><th>Sprint decision</th><th>Priority index</th></tr></thead>
+    <tbody>
+      <tr data-balanced="5" data-trimmed="4" data-streaming="4" data-package="5" data-impact="5" data-urgency="5" data-readiness="5" data-effort="1" data-risk="1"><td>1</td><td>Lock sprint gates, paper spine, authors, and advisor sign-off</td><td>do now</td><td class="score">88</td></tr>
+      <tr data-balanced="5" data-trimmed="4" data-streaming="5" data-package="5" data-impact="5" data-urgency="5" data-readiness="5" data-effort="2" data-risk="1"><td>2</td><td>Stabilize Phase 15 and the working tree</td><td>do now</td><td class="score">87</td></tr>
+      <tr data-balanced="5" data-trimmed="2" data-streaming="5" data-package="1" data-impact="4" data-urgency="4" data-readiness="4" data-effort="4" data-risk="3"><td>3</td><td>S0 stride parity + S1 live-trained fusion</td><td>primary streaming bet</td><td class="score">73</td></tr>
+      <tr data-balanced="4" data-trimmed="3" data-streaming="2" data-package="5" data-impact="5" data-urgency="4" data-readiness="4" data-effort="3" data-risk="2"><td>4</td><td>Build the manuscript and evidence package in parallel</td><td>never paused</td><td class="score">71</td></tr>
+      <tr data-balanced="4" data-trimmed="5" data-streaming="1" data-package="1" data-impact="4" data-urgency="3" data-readiness="2" data-effort="4" data-risk="4"><td>5</td><td>A1 NTU-60 initialization</td><td>primary accuracy bet</td><td class="score">55</td></tr>
+      <tr data-balanced="1" data-trimmed="1" data-streaming="4" data-package="1" data-impact="2" data-urgency="1" data-readiness="3" data-effort="4" data-risk="3"><td>6</td><td>Phase 14 routing/calibration</td><td>defer</td><td class="score">21</td></tr>
+      <tr data-balanced="1" data-trimmed="2" data-streaming="1" data-package="1" data-impact="1" data-urgency="1" data-readiness="2" data-effort="4" data-risk="3"><td>7</td><td>Phase 10 crop aggregation/geometry</td><td>do not substitute</td><td class="score">14</td></tr>
+    </tbody>
+  </table></div>
+  <div class="actions"><button type="button" id="copy-priorities">Copy as Markdown</button><span class="small" id="copy-status">Local-only export; the hosted plan keeps the default ranking.</span></div>
+
+  <h2>Execution plan</h2>
+
+  <h3>0. Stabilize the evidence — July 9–12</h3>
+  <ol>
+    <li>Preserve the current tree, then isolate the coherent Phase 15 batch: <code>src/har/stream_eval.py</code>, <code>scripts/phase15_t1_prepare.py</code>, the two untracked Phase 15 scripts, and <code>docs/phase15_results.md</code>.</li>
+    <li>File-by-file, separate or revert the remaining roughly 18-file “de-phasing” pass. Spot checks show executable commands replaced with placeholders such as <code>&lt;this script&gt;</code>; those changes weaken documentation and must not ride with Phase 15.</li>
+    <li>Correct stale Phase 15 prose: distinguish multi-seed results, preserve the corrected C2 values, withdraw the pre-v3 Stage B run, and state the corrected live-training scope as <strong>29 xsubject training recordings</strong> plus nine validation recordings for evaluation.</li>
+    <li>Add focused regression coverage for the six harness failures found during review: oracle/T1 metadata misuse, window-specific RGB assignment, decoder background emission, median validation, EOF handling, and the Stage B free-space/volume-cleanup safeguards.</li>
+    <li>Decide that <code>.plans/</code> is durable project history and land it in a dedicated documentation change. Finish with a focused diff and an understood clean status.</li>
+  </ol>
+
+  <h3>1. Lock the sprint contract and paper spine — by July 12</h3>
+  <ol>
+    <li>Freeze S0, S1, and A1 exactly as written above. Record exact run directories, commands, comparison artifacts, and gates before training.</li>
+    <li>Get advisor confirmation on: Applications Track, title/framing, author list, and whether the 80.79 system-best row belongs in the main paper.</li>
+    <li>Create a one-page experiment ledger with two labels: <strong>confirmatory</strong> (Phases 4–7) and <strong>validation-selected/exploratory</strong> (Phases 9/11/13, DINOv3, Phase 15).</li>
+    <li>Begin venue-independent writing immediately: method, dataset/evaluation protocol, related work, bibliography, and confirmatory ablations do not depend on sprint outcomes.</li>
+  </ol>
+
+  <h3>2. Run the improvement sprint — July 12–26</h3>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Date</th><th>Streaming lane</th><th>Trimmed lane</th><th>Gate</th></tr></thead>
+    <tbody>
+      <tr><td>Jul 12–14</td><td>Build S0 stride-15 T1 data; add Stage B <code>train|val|all</code>, exact-grid validation, dimension checks, and QC telemetry; time one train recording and project the full extraction.</td><td>Run A1's one-day NTU-60 compatibility spike only.</td><td>Stop S1 if projected extraction misses July 20. Stop A1 if repo-native pretraining/transfer is not trustworthy.</td></tr>
+      <tr><td>Jul 15–20</td><td>Train/evaluate S0 seed 0; extract live features for 29 train recordings; train S1 seed 0 against the matched control.</td><td>If compatibility passed, train/evaluate A1 seed 0 against IKEA S3+DINOv3.</td><td>Only candidates passing every registered seed-0 gate continue.</td></tr>
+      <tr><td>Jul 21–25</td><td>Run S0 seeds 1–2 if S0 is adoption-eligible or S1 passed seed 0; run S1 seeds 1–2 only after its seed-0 pass; compare both 3-seed means to the existing T1 mean.</td><td>Run A1 seeds 1–2 only after a seed-0 pass; run paired comparisons and confusion guardrails.</td><td>No promotion on a single seed; no extra seeds, hyperparameter repair, or replacement candidate.</td></tr>
+      <tr><td>Jul 26</td><td colspan="2">Write decisions and negative results, update the scoreboard/result manifest, and hard-freeze all science.</td><td>Deadline wins over an in-flight experiment.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Resource rule: one MPS-heavy job at a time. Network fetch and CPU documentation work may overlap; decisions remain serialized. Paper writing continues throughout the sprint.</p>
+
+  <h3>3. Freeze results and build the manuscript — July 26–August 7</h3>
+  <ol>
+    <li>Create the WACV 2027 LaTeX manuscript from the official author kit. The submission is limited to eight pages excluding references.</li>
+    <li>Rewrite the current Markdown draft into the frozen contract: controlled object-cue evidence first; factorization second; promoted sprint rows only if their gates passed; Phase 15 as a compact deployment stress test.</li>
+    <li>Expand related work and the bibliography beyond the current six-entry placeholder list. Verify every citation against a real publication; prefer peer-reviewed versions where available.</li>
+    <li>Add a conclusion, an explicit confirmatory-versus-selected limitation, human-data/worker-surveillance ethics language, and the required methodology disclosure if LLMs materially facilitated experiments, visualization, or implementation.</li>
+    <li>Keep the WACV supplement rule visible: improved-model or additional-dataset results cannot appear only in supplementary material. Any Phase 13/15 result in the supplement must be introduced in the main paper.</li>
+    <li>Extend <code>scripts/make_paper_tables.py</code> so every reported row is generated from saved reports, including a distinct strong-final-configuration row if adopted.</li>
+    <li>Generate Phase 15 summary values from <code>stream_report.json</code> rather than copying numbers by hand.</li>
+    <li>Run the existing object-metric provenance check and a new paper-manifest check that maps each table cell to its run directory, split, seed set, and selection status.</li>
+    <li>Update figures/captions together; keep the DINOv2 cue-isolation diagram and do not imply S3/DINOv3 caused the original mechanism result.</li>
+    <li>Replace stale README/backlog language with a concise current overview and reproducible entry points.</li>
+  </ol>
+
+  <h3>4. Review, reproduce, and anonymize — August 7–16</h3>
+  <ol>
+    <li>Run an adversarial scientific review: claim discipline, baseline fairness, selection bias, statistical language, table provenance, and failure-mode honesty.</li>
+    <li>Run an advisor review cycle on a compiled PDF, not only Markdown.</li>
+    <li>Add a minimal dependency manifest/lock and setup instructions. Verify the main commands from a fresh environment as far as public datasets and cached artifacts allow.</li>
+    <li>Prepare a small anonymous code supplement: no author paths, repo URLs, local usernames, private data, tokens, or identifying metadata. Include the critical metric/evaluation tests and a main-result reproduction guide.</li>
+    <li>Check page count, anonymity, figure legibility, PDF size, supplement size, OpenReview profiles/conflicts, and author-list finality.</li>
+  </ol>
+
+  <h3>5. Submission runway — August 17–30</h3>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Internal date</th><th>Deliverable</th><th>External constraint</th></tr></thead>
+    <tbody>
+      <tr><td>Aug 17</td><td>Author list, title, abstract, track, and clean PDF frozen internally.</td><td>Leaves four days before enrollment.</td></tr>
+      <tr><td>Aug 21</td><td>OpenReview paper enrolled with all authors.</td><td>Official WACV Round 2 enrollment deadline; authors cannot be added or removed afterward.</td></tr>
+      <tr><td>Aug 25</td><td>Final PDF, tables, and anonymity audit complete.</td><td>Three-day safety margin.</td></tr>
+      <tr><td>Aug 28</td><td>Main paper submitted.</td><td>Official Round 2 paper deadline, Anywhere on Earth.</td></tr>
+      <tr><td>Aug 30</td><td>Optional supplement/code submitted.</td><td>Official supplementary deadline.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Deferred branches and stretch gate</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Branch</th><th>Reopen only when</th><th>Stop rule</th></tr></thead>
+    <tbody>
+      <tr><td>IKEA live RGB</td><td>S1 passes by July 20, extraction is estimated at three days or less, and the owner explicitly chooses it over manuscript buffer.</td><td>Default is defer. Never start before the honest InHARD gate clears.</td></tr>
+      <tr><td>Phase 14</td><td>A deployment milestone values RGB-call reduction, calibration, or abstention.</td><td>Require ≤0.5-point accuracy loss and a material latency/selective-risk gain.</td></tr>
+      <tr><td>New backbones</td><td>A new paper explicitly targets skeleton representation.</td><td>A1 is initialization only; no architecture port enters this sprint.</td></tr>
+      <tr><td>Phase 10 / Branch V / new datasets</td><td>A separately scoped object-interaction or generalization study exists.</td><td>Do not reopen to chase marginal pre-submission gains.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Risks &amp; mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>The 80.79 result is read as confirmatory despite repeated validation selection.</td><td>high</td><td>Keep the Phase 4–7 mechanism result primary; label later gains validation-selected; use an untouched evaluation only if pre-registered and frozen.</td></tr>
+      <tr><td>The improvement sprint consumes the packaging runway.</td><td>high</td><td>July 26 is a hard stop; blocked/losing candidates are not replaced, and stable manuscript sections are written in parallel.</td></tr>
+      <tr><td>NTU-60 compatibility turns into a backbone-port project.</td><td>medium</td><td>One-day feasibility cap. Stop on ambiguous joint mapping, incompatible weights, or architecture surgery beyond the input layer.</td></tr>
+      <tr><td>Live-feature extraction produces plausible but low-quality crops.</td><td>medium</td><td>Persist real detection, fallback, reused-center, zero-feature, and EOF rates plus visual QC before training.</td></tr>
+      <tr><td>Too many completed phases turn into two papers inside eight pages.</td><td>high</td><td>Use the one-story scope test; streaming stays a short stress test or moves out entirely.</td></tr>
+      <tr><td>Uncommitted Phase 15 evidence is lost or mixed with unrelated cleanup.</td><td>medium</td><td>Stabilize first, split the changes by intent, add regression tests, and land plans/results as durable artifacts.</td></tr>
+      <tr><td>Supplement violates WACV rules by introducing improved results only there.</td><td>medium</td><td>Introduce every included result in the main paper; use the supplement only for detail.</td></tr>
+      <tr><td>Anonymous code leaks identity or local paths.</td><td>medium</td><td>Build from an allowlist, scan the archive, and test the final bundle in a clean directory.</td></tr>
+      <tr><td>Advisor or author coordination happens too late.</td><td>medium</td><td>Send the decision packet by July 12 and complete OpenReview profiles well before Aug 21. A delayed reply does not expand or block the competition-agnostic sprint; the default paper spine stays in force.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Definition of done</h2>
+  <ul>
+    <li>The working tree is clean or every remaining change has an explicitly named owner and purpose; Phase 15 functionality is not mixed with broad comment cleanup.</li>
+    <li>S0, S1, and A1 each have a recorded pass/stop decision against the pre-registered gates; no configuration is promoted on one seed, at most S0/S1 and A1 update their respective tracks, and no replacement experiment was opened.</li>
+    <li>All science is frozen on July 26, including negative results and incomplete branches.</li>
+    <li>The manuscript compiles in the official WACV style at eight pages or fewer excluding references and passes anonymity checks.</li>
+    <li>Every headline value regenerates from a saved report and appears identically in the result note, generated table, figure caption, and manuscript.</li>
+    <li>The experiment ledger marks every row confirmatory or validation-selected and records the exact split, seeds, model, and comparison.</li>
+    <li>Critical metric/streaming regressions have automated tests; the repository has a dependency manifest and fresh-environment setup instructions.</li>
+    <li>The advisor has approved the framing and author list; the submission is enrolled by Aug 21 and submitted by Aug 28.</li>
+  </ul>
+
+  <h2>Open decisions</h2>
+  <ul>
+    <li><strong>Advisor evidence:</strong> the repo contains <code>docs/advisor_note_phase6.md</code>, but no evidence that it was sent or approved.</li>
+    <li><strong>Strong final row:</strong> include S3+DINOv3—and A1 only if promoted—as compact validation-selected results, without replacing the controlled DINOv2 ablations.</li>
+    <li><strong>Streaming footprint:</strong> one compact stress-test section using the final honest S0/S1 decision. The default remains subordinate coverage.</li>
+    <li><strong>IKEA live stretch:</strong> it requires an explicit owner decision even if S1 passes early; spare time otherwise becomes manuscript buffer.</li>
+    <li><strong>Untouched confirmation:</strong> only worth doing if a truly untouched split/environment can be frozen without reopening a tuning loop.</li>
+  </ul>
+
+  <h2>Sources checked</h2>
+  <ul>
+    <li>Repository: all files under <code>.plans/</code>, all phase plans/results, <code>README.md</code>, <code>docs/paper/</code>, recent git history, current diff, Phase 15 reports/scripts, and The Lab issue/feedback state.</li>
+    <li><a href="https://wacv.thecvf.com/Conferences/2027/AuthorGuides">WACV 2027 Author Guidelines</a>: tracks, eight-page limit, anonymity, author enrollment, supplement rules, reproducibility, ethics, and LLM policy.</li>
+    <li><a href="https://wacv.thecvf.com/Conferences/2027/Dates">WACV 2027 dates</a>: Round 2 enrollment Aug 21, paper Aug 28, supplement Aug 30.</li>
+  </ul>
+</article>
+</main>
+<script>
+(() => {
+  const table = document.getElementById('priority-table');
+  const body = table.querySelector('tbody');
+  const radios = document.querySelectorAll('input[name="goal"]');
+
+  function score(row, goal) {
+    const fit = Number(row.dataset[goal]);
+    const impact = Number(row.dataset.impact);
+    const urgency = Number(row.dataset.urgency);
+    const readiness = Number(row.dataset.readiness);
+    const effort = Number(row.dataset.effort);
+    const risk = Number(row.dataset.risk);
+    return Math.max(0, Math.round(20 * (
+      0.40 * fit + 0.20 * impact + 0.15 * urgency + 0.15 * readiness
+      - 0.05 * effort - 0.05 * risk
+    )));
+  }
+
+  function rerank(goal) {
+    const rows = Array.from(body.querySelectorAll('tr'));
+    rows.forEach(row => row._score = score(row, goal));
+    rows.sort((a, b) => b._score - a._score || a.cells[1].textContent.localeCompare(b.cells[1].textContent));
+    rows.forEach((row, index) => {
+      row.cells[0].textContent = String(index + 1);
+      row.querySelector('.score').textContent = String(row._score);
+      body.appendChild(row);
+    });
+  }
+
+  radios.forEach(radio => radio.addEventListener('change', event => rerank(event.target.value)));
+
+  document.getElementById('copy-priorities').addEventListener('click', async () => {
+    const goal = document.querySelector('input[name="goal"]:checked').value;
+    const lines = [`# HAR next priorities — ${goal}`, ''];
+    Array.from(body.querySelectorAll('tr')).forEach(row => {
+      lines.push(`${row.cells[0].textContent}. ${row.cells[1].textContent} — score ${row.cells[3].textContent}; ${row.cells[2].textContent}`);
+    });
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      document.getElementById('copy-status').textContent = 'Copied priority ranking as Markdown.';
+    } catch (_) {
+      document.getElementById('copy-status').textContent = 'Copy unavailable; select the table manually.';
+    }
+  });
+
+  rerank('balanced');
+})();
+</script>
+</body>
+</html>
