@@ -298,3 +298,103 @@ def completion_metrics_by_recording(arrays, probabilities, subject):
 
 
 def decode_completion_by_recording(arrays, probabilities):
+    probabilities = np.asarray(probabilities, dtype=np.float32)
+    if probabilities.shape != arrays["decoded_class_ids"].shape:
+        raise ValueError("completion probabilities do not align with decoded classes")
+    events = np.zeros(len(probabilities), dtype=bool)
+    for start, stop in zip(arrays["sequence_starts"], arrays["sequence_stops"]):
+        start, stop = int(start), int(stop)
+        events[start:stop] = decode_completion_events(
+            probabilities[start:stop],
+            arrays["decoded_class_ids"][start:stop],
+            int(arrays["background_id"]),
+            threshold=COMPLETION_THRESHOLD,
+            rise_lookback_updates=COMPLETION_RISE_LOOKBACK_UPDATES,
+            refractory_updates=COMPLETION_REFRACTORY_UPDATES,
+        )
+    return events
+
+
+def _atomic_save_npz(path: Path, **arrays) -> None:
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("wb") as handle:
+        np.savez_compressed(handle, **arrays)
+    temporary.replace(path)
+
+
+def evaluate_progress(data: Path, run: Path, out: Path, batch_size=BATCH_SIZE,
+                      device=None) -> dict:
+    if batch_size < 1:
+        raise ValueError("batch size must be positive")
+    data, run, out = Path(data).resolve(), Path(run).resolve(), Path(out).resolve()
+    cache_config, index = validate_cache(data)
+    run_config = validate_run(data, run, cache_config)
+    arrays = load_calibration_arrays(data)
+    indexed_recordings = [
+        row["recording"] for row in index["roles"]["calibration"]
+    ]
+    if indexed_recordings != arrays["sequence_recordings"].astype(str).tolist():
+        raise ValueError("calibration artifact and sequence index order drifted")
+    selected_device = torch.device(device) if device else get_device()
+    model = CausalProgressHead(
+        input_dim=run_config["input_dim"], hidden_dim=run_config["hidden_dim"]
+    ).to(selected_device)
+    model.load_state_dict(torch.load(run / "best.pt", map_location=selected_device))
+    raw_progress, remaining, lower, upper, completion_logits = infer(
+        model, arrays["features"], selected_device, batch_size
+    )
+    completion_probabilities = torch.sigmoid(
+        torch.from_numpy(completion_logits)
+    ).numpy()
+    decoded = arrays["decoded_class_ids"].astype(np.int64)
+    background_id = int(arrays["background_id"])
+    prediction_active = decoded != background_id
+    raw_progress = raw_progress.astype(np.float32)
+    remaining = remaining.astype(np.float32)
+    lower = lower.astype(np.float32)
+    upper = upper.astype(np.float32)
+    raw_progress[~prediction_active] = 0.0
+    remaining[~prediction_active] = 0.0
+    lower[~prediction_active] = 0.0
+    upper[~prediction_active] = 0.0
+    progress = monotonic_by_recording(raw_progress, arrays)
+    completion_events = decode_completion_by_recording(
+        arrays, completion_probabilities
+    )
+    boundary_only_completion_events = decode_completion_by_recording(
+        arrays, arrays["boundary_probabilities"]
+    )
+
+    masks = subject_masks(arrays)
+    expansions = {}
+    calibrated_lower = lower.copy()
+    calibrated_upper = upper.copy()
+    subjects = sorted(masks)
+    for subject in subjects:
+        source_subject = next(value for value in subjects if value != subject)
+        source_mask = masks[source_subject] & arrays["active_mask"].astype(bool)
+        expansion = conformal_expansion(
+            arrays["target_progress"], lower, upper, source_mask
+        )
+        expansions[subject] = {
+            "source_subject": source_subject,
+            "expansion": expansion,
+        }
+        target = masks[subject] & prediction_active
+        calibrated_lower[target] = np.maximum(0.0, lower[target] - expansion)
+        calibrated_upper[target] = np.minimum(1.0, upper[target] + expansion)
+    calibrated_lower[~prediction_active] = 0.0
+    calibrated_upper[~prediction_active] = 0.0
+
+    clock = json.loads((data / "clock.json").read_text())
+    isotonic_progress, isotonic_remaining = apply_isotonic_clock(
+        arrays["decoded_age_seconds"], clock["isotonic"]
+    )
+    duration_progress, duration_remaining = duration_clock(
+        decoded,
+        arrays["decoded_age_seconds"],
+        np.asarray(clock["class_median_duration_seconds"], dtype=np.float32),
+        float(clock["global_median_duration_seconds"]),
+        background_id,
+    )
+    isotonic_progress[~prediction_active] = 0.0
