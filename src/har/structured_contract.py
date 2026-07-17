@@ -298,3 +298,90 @@ def validate_contract(contract: object) -> None:
         evaluation["abstention"], str
     ):
         raise ContractError("evaluation policy text drifted")
+
+
+def _meta_index(contract: dict) -> dict[int, dict]:
+    return {int(row["id"]): row for row in contract["meta_classes"]}
+
+
+def map_meta_class(contract: dict, class_id: int) -> dict:
+    validate_contract(contract)
+    try:
+        return _meta_index(contract)[int(class_id)]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ContractError(f"unknown meta class id: {class_id!r}") from exc
+
+
+def map_source_annotation(
+    contract: dict, source_label: str, *, meta_num: int | None = None
+) -> dict:
+    validate_contract(contract)
+    matches = [row for row in contract["fine_labels"] if row["source_label"] == source_label]
+    if len(matches) != 1:
+        raise ContractError(f"unknown or duplicate source label: {source_label!r}")
+    row = matches[0]
+    if meta_num is not None and int(meta_num) not in {
+        annotation["meta_num"] for annotation in row["meta_annotations"]
+    }:
+        raise ContractError(
+            f"{source_label!r} has no registered annotation for meta class {meta_num}"
+        )
+    return row
+
+
+def eligible_tuple_mask(labels, contract: dict) -> np.ndarray:
+    validate_contract(contract)
+    labels = np.asarray(labels)
+    if labels.ndim != 1:
+        raise ValueError("labels must be one-dimensional")
+    return np.isin(labels, contract["evaluation"]["learned_tuple_class_ids"])
+
+
+def aggregate_component_probabilities(probabilities, contract: dict) -> dict:
+    """Aggregate meta-class probabilities into honest component distributions."""
+
+    validate_contract(contract)
+    probabilities = np.asarray(probabilities, dtype=np.float64)
+    if probabilities.ndim != 2 or probabilities.shape[1] != 14:
+        raise ValueError("meta probabilities must have shape (N, 14)")
+    if not np.isfinite(probabilities).all() or np.any(probabilities < 0):
+        raise ValueError("meta probabilities must be finite and nonnegative")
+    if not np.allclose(probabilities.sum(axis=1), 1.0, rtol=1e-5, atol=1e-6):
+        raise ValueError("meta probabilities must sum to one")
+
+    rows = contract["meta_classes"]
+    verb_values = sorted({row["fields"]["verb_family"]["value"] for row in rows})
+    object_values = sorted(
+        {
+            rows[class_id]["fields"]["object_class"]["value"]
+            for class_id in contract["evaluation"]["learned_tuple_class_ids"]
+        }
+    )
+    verb = np.zeros((len(probabilities), len(verb_values)), dtype=np.float64)
+    objects = np.zeros((len(probabilities), len(object_values)), dtype=np.float64)
+    verb_index = {value: index for index, value in enumerate(verb_values)}
+    object_index = {value: index for index, value in enumerate(object_values)}
+    eligible = set(contract["evaluation"]["learned_tuple_class_ids"])
+    for row in rows:
+        class_id = row["id"]
+        verb[:, verb_index[row["fields"]["verb_family"]["value"]]] += probabilities[
+            :, class_id
+        ]
+        if class_id in eligible:
+            objects[:, object_index[row["fields"]["object_class"]["value"]]] += probabilities[
+                :, class_id
+            ]
+    object_mass = objects.sum(axis=1)
+    normalized_objects = np.divide(
+        objects,
+        object_mass[:, None],
+        out=np.zeros_like(objects),
+        where=object_mass[:, None] > 0,
+    )
+    return {
+        "verb_values": verb_values,
+        "verb_probabilities": verb,
+        "object_values": object_values,
+        "object_probabilities": normalized_objects,
+        "object_supported_mass": object_mass,
+    }
