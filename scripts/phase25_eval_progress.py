@@ -398,3 +398,103 @@ def evaluate_progress(data: Path, run: Path, out: Path, batch_size=BATCH_SIZE,
         background_id,
     )
     isotonic_progress[~prediction_active] = 0.0
+    isotonic_remaining[~prediction_active] = 0.0
+
+    subject_reports = {}
+    candidate_events = []
+    baseline_events = []
+    active_targets = arrays["active_mask"].astype(bool)
+    for subject, subject_mask in masks.items():
+        metric_mask = subject_mask & active_targets
+        controls = {
+            "elapsed_isotonic": regression_metrics(
+                arrays["target_progress"],
+                arrays["target_remaining_seconds"],
+                isotonic_progress,
+                isotonic_remaining,
+                metric_mask,
+            ),
+            "predicted_class_duration": regression_metrics(
+                arrays["target_progress"],
+                arrays["target_remaining_seconds"],
+                duration_progress,
+                duration_remaining,
+                metric_mask,
+            ),
+        }
+        candidate = regression_metrics(
+            arrays["target_progress"],
+            arrays["target_remaining_seconds"],
+            progress,
+            remaining,
+            metric_mask,
+        )
+        best_progress = min(
+            (value["progress_mae"], name) for name, value in controls.items()
+        )
+        best_remaining = min(
+            (value["remaining_mae_seconds"], name)
+            for name, value in controls.items()
+        )
+        candidate_event = completion_metrics_by_recording(
+            arrays, completion_events, subject
+        )
+        baseline_event = completion_metrics_by_recording(
+            arrays, boundary_only_completion_events, subject
+        )
+        candidate_events.append(candidate_event)
+        baseline_events.append(baseline_event)
+        subject_reports[subject] = {
+            "updates": int(subject_mask.sum()),
+            "controls": controls,
+            "best_control": {
+                "progress_mae": best_progress[0],
+                "progress_source": best_progress[1],
+                "remaining_mae_seconds": best_remaining[0],
+                "remaining_source": best_remaining[1],
+            },
+            "candidate": candidate,
+            "improvement": {
+                "progress_relative": (
+                    (best_progress[0] - candidate["progress_mae"]) / best_progress[0]
+                    if best_progress[0] > 0 else 0.0
+                ),
+                "remaining_seconds": (
+                    best_remaining[0] - candidate["remaining_mae_seconds"]
+                ),
+            },
+            "monotonic": {
+                "raw_violation_rate": recording_violation_rate(
+                    raw_progress, arrays, subject
+                ),
+                "decoded_violation_rate": recording_violation_rate(
+                    progress, arrays, subject
+                ),
+            },
+            "interval_80": {
+                **interval_metrics(
+                    arrays["target_progress"],
+                    calibrated_lower,
+                    calibrated_upper,
+                    metric_mask,
+                ),
+                **expansions[subject],
+            },
+            "completion_event": {
+                "candidate": candidate_event,
+                "boundary_only": baseline_event,
+                "f1_improvement": candidate_event["f1"] - baseline_event["f1"],
+            },
+        }
+
+    out.mkdir(parents=True, exist_ok=True)
+    prediction_path = out / "progress_predictions.npz"
+    _atomic_save_npz(
+        prediction_path,
+        artifact_version=np.int64(ARTIFACT_VERSION),
+        raw_progress=raw_progress,
+        progress=progress.astype(np.float32),
+        remaining_seconds=remaining,
+        progress_lower=calibrated_lower,
+        progress_upper=calibrated_upper,
+        completion_probabilities=completion_probabilities.astype(np.float32),
