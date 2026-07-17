@@ -198,3 +198,88 @@ def main():
         raise ValueError("progress source class contract drifted")
     background_id = len(classes) - 1
     source_data = Path(embedding_config["source_data"])
+    device = torch.device(args.device) if args.device else get_device()
+    model = CausalTCN(
+        num_classes=temporal_config["num_classes"],
+        input_dim=temporal_config["input_dim"],
+        hidden_dim=temporal_config["hidden_dim"],
+        dropout=temporal_config["dropout"],
+        dilations=temporal_config["dilations"],
+        kernel_size=temporal_config["kernel_size"],
+    ).to(device)
+    model.load_state_dict(torch.load(temporal_run / "best.pt", map_location=device))
+    model.eval()
+
+    role_results = {}
+    for role in ("fit", "calibration"):
+        arrays, sequences, durations = cache_role(
+            role,
+            partitions[role]["sequences"],
+            embeddings,
+            labels,
+            boundaries,
+            source_data,
+            model,
+            device,
+            background_id,
+            background_id,
+        )
+        save_role(out / f"{role}.npz", arrays, sequences, background_id)
+        role_results[role] = {"arrays": arrays, "sequences": sequences, "durations": durations}
+        print(f"{role}: updates={len(arrays['features'])} recordings={len(sequences)}")
+
+    class_medians, global_median = duration_priors(
+        role_results["fit"]["durations"], background_id
+    )
+    fit_arrays = role_results["fit"]["arrays"]
+    isotonic = fit_isotonic_clock(
+        fit_arrays["decoded_age_seconds"],
+        fit_arrays["target_progress"],
+        fit_arrays["target_remaining_seconds"],
+        fit_arrays["active_mask"],
+    )
+    clock = {
+        "class_median_duration_seconds": class_medians.astype(float).tolist(),
+        "global_median_duration_seconds": global_median,
+        "isotonic": isotonic,
+        "fit_subjects": sorted(FIT_SUBJECTS),
+    }
+    atomic_write_json(out / "clock.json", clock)
+    atomic_write_json(
+        out / "sequence_index.json",
+        {
+            "artifact_version": ARTIFACT_VERSION,
+            "roles": {
+                role: result["sequences"] for role, result in role_results.items()
+            },
+        },
+    )
+    config = {
+        "artifact_version": ARTIFACT_VERSION,
+        "experiment": "phase25_causal_action_progress",
+        "source_data": args.data,
+        "source_temporal_run": args.temporal_run,
+        "source_embedding_sha256": sha256_file(data / "train.npz"),
+        "source_temporal_checkpoint_sha256": sha256_file(temporal_run / "best.pt"),
+        "source_sequence_index_sha256": sha256_file(data / "sequence_index.json"),
+        "protocol": protocol,
+        "cached_roles": ["fit", "calibration"],
+        "excluded_roles": ["selection", "final"],
+        "excluded_subjects": sorted(SELECTION_SUBJECTS | FINAL_SUBJECTS),
+        "fit_subjects": sorted(FIT_SUBJECTS),
+        "calibration_subjects": sorted(CALIBRATION_SUBJECTS),
+        "update_seconds": UPDATE_SECONDS,
+        "fps": FPS,
+        "progress_target": "(update_frame-action_start)/max(action_end-action_start,1)",
+        "remaining_target": "(action_end-update_frame)/30",
+        "completion_target": "action_to_background_or_action_to_action_in_update_interval",
+        "input": "frozen_hidden_128+class_probabilities_14+log1p_decoded_age_1",
+        "input_dim": 143,
+        "device": str(device),
+    }
+    atomic_write_json(out / "config.json", config)
+    print("wrote", out)
+
+
+if __name__ == "__main__":
+    main()
