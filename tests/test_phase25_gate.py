@@ -98,3 +98,44 @@ class Phase25GateTests(unittest.TestCase):
         reports = [report(seed) for seed in range(3)]
         result = check_phase25_progress_gate.evaluate_three_seed_gate(reports)
         self.assertTrue(result["all_gates_passed"])
+        self.assertEqual(result["decision"], "promote_causal_progress")
+        self.assertEqual(len(result["gate_rows"]), 12)
+
+        failing = copy.deepcopy(reports)
+        for row in failing:
+            row["subjects"]["P14"]["improvement"]["progress_relative"] = 0.14
+        result = check_phase25_progress_gate.evaluate_three_seed_gate(failing)
+        self.assertFalse(result["all_gates_passed"])
+        failed = [row for row in result["gate_rows"] if not row["passed"]]
+        self.assertEqual(
+            [(row["subject"], row["metric"]) for row in failed],
+            [("P14", "progress_relative_improvement")],
+        )
+
+    def test_three_seed_gate_rejects_work_past_failed_seed0_stop(self):
+        reports = [report(seed) for seed in range(3)]
+        reports[0] = report(0, progress=0.0, remaining=0.0)
+        with self.assertRaisesRegex(ValueError, "despite.*seed-0 stop"):
+            check_phase25_progress_gate.evaluate_three_seed_gate(reports)
+
+    def test_gate_rejects_frozen_output_drift(self):
+        changed = report(0)
+        changed["frozen_identity"]["boundary_probabilities_identical"] = False
+        with self.assertRaisesRegex(ValueError, "preserve frozen"):
+            check_phase25_progress_gate.evaluate_seed0(changed)
+
+    def test_gate_requires_other_subject_crossfit(self):
+        changed = report(0)
+        changed["subjects"]["P13"]["interval_80"]["source_subject"] = "P13"
+        with self.assertRaisesRegex(ValueError, "not cross-fit"):
+            check_phase25_progress_gate.evaluate_seed0(changed)
+
+    def test_gate_rejects_completion_decoder_provenance_drift(self):
+        changed = report(0)
+        changed["completion_event"]["decoder"]["rise_lookback_updates"] = 2
+        with self.assertRaisesRegex(ValueError, "decoder provenance"):
+            check_phase25_progress_gate.evaluate_seed0(changed)
+
+
+if __name__ == "__main__":
+    unittest.main()
