@@ -4298,3 +4298,103 @@
       "id": 0,
       "label": "Consult sheets",
       "meta_num": 2
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": false,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": false,
+          "support": "derived",
+          "value": "sheets"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "turn"
+        }
+      },
+      "id": 1,
+      "label": "Turn sheets",
+      "meta_num": 3
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "screwdriver"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "take"
+        }
+      },
+      "id": 2,
+      "label": "Take screwdriver",
+      "meta_num": 4
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "screwdriver"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "put_down"
+        }
+      },
+      "id": 3,
+      "label": "Put down screwdriver",
+      "meta_num": 5
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": false,
+          "provenance": "meta label omits object identity",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
