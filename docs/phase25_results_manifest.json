@@ -1,0 +1,71 @@
+{
+  "artifact_version": 1,
+  "experiment": "phase25_causal_action_progress",
+  "status": "complete_negative_result",
+  "decision": "stop_causal_progress",
+  "protocol": {
+    "protocol_id": "inhard_subject_dev_v1",
+    "training_role": "fit",
+    "checkpoint_role": "fit_internal_holdout",
+    "calibration_subjects": ["P13", "P14"],
+    "selection_arrays_opened": false,
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false
+  },
+  "head_scope": {
+    "frozen_backbone": "outputs/phase18/skeleton_tcn_s0/best.pt",
+    "head_seeds": [0, 1, 2],
+    "input": "frozen_hidden_128+class_probabilities_14+log1p_decoded_age_1",
+    "outputs": [
+      "progress_mean",
+      "remaining_seconds",
+      "progress_interval_80",
+      "completion_probability"
+    ]
+  },
+  "completion_decoder": {
+    "name": "active_exit_rising_edge_v1",
+    "threshold": 0.5,
+    "rise_lookback_updates": 1,
+    "refractory_updates": 1,
+    "reset_scope": "recording"
+  },
+  "seed0_gate": {
+    "mean_progress_relative_improvement": 0.061058675516328674,
+    "mean_remaining_improvement_seconds": 0.10902494192123413,
+    "continue_three_seeds": true
+  },
+  "three_seed_means": {
+    "P13": {
+      "progress_relative_improvement": 0.029983868318178796,
+      "remaining_improvement_seconds": 0.031180938084920246,
+      "decoded_monotonic_violation_rate": 0.0,
+      "interval_coverage": 0.7978142076502732,
+      "interval_mean_width": 0.6943231423695883,
+      "completion_f1_improvement": -0.016053908848209047
+    },
+    "P14": {
+      "progress_relative_improvement": 0.07638946033499096,
+      "remaining_improvement_seconds": 0.1890640656153361,
+      "decoded_monotonic_violation_rate": 0.0,
+      "interval_coverage": 0.7301231802911534,
+      "interval_mean_width": 0.5932593743006388,
+      "completion_f1_improvement": 0.008878691421279394
+    }
+  },
+  "gate_checks": {
+    "passed": 6,
+    "failed": 6,
+    "total": 12
+  },
+  "frozen_identity": {
+    "class_probabilities_identical": true,
+    "boundary_probabilities_identical": true
+  },
+  "source_sha256": {
+    "three_seed_gate": "4ec28b891354a17707fd2139b47e0059d3aaf8f86b1a4a75a398aa78fdfc3b48",
+    "seed0_report": "3294fa7b795cd809b3348ccbf1bcc1f31ea1177e44a162ac80774c1350507247",
+    "seed1_report": "b845be91515ea4dfe6984f99be518ca39ebb69e2b50c97ef3204674b82924da2",
+    "seed2_report": "8149ea6d9bce1774ac17c03d4c4b8593c8d704d1e8bce5ba888c01fdb0c0b46f"
+  }
+}
