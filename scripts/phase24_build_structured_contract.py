@@ -198,3 +198,103 @@ def build_contract(root: Path, csv_path: Path, classes_path: Path, specs_path: P
                     (
                         "multiple participants are named; singular active-object role is not annotated"
                         if multi_participant
+                        else "normalized lexical participant from the exact Action_label text"
+                    ),
+                ),
+                "task_step": field(
+                    "unknown",
+                    "unsupported",
+                    False,
+                    False,
+                    "Operation and action type do not define a canonical procedure step",
+                ),
+                "participants": [
+                    {
+                        "text": remainder,
+                        "support": "ambiguous" if multi_participant else "direct",
+                    }
+                ],
+                "meta_annotations": annotations,
+                "meta_mapping": "deterministic" if len(annotations) == 1 else "ambiguous",
+            }
+        )
+
+    ambiguous = sum(row["meta_mapping"] == "ambiguous" for row in fine_labels)
+    contract = {
+        "artifact_version": ARTIFACT_VERSION,
+        "contract_id": CONTRACT_ID,
+        "scope": {
+            "protocol_id": PROTOCOL_ID,
+            "development_roles": ["fit", "calibration", "selection"],
+            "excluded_final_subjects": sorted(FINAL_SUBJECTS),
+            "protected_final_arrays_opened": False,
+            "protected_final_media_opened": False,
+        },
+        "source_facts": {
+            "development_rows": int(len(development)),
+            "fine_labels": len(fine_labels),
+            "meta_classes": len(source_classes),
+            "operations": int(development["Operation"].nunique()),
+            "fine_labels_with_ambiguous_meta_mapping": ambiguous,
+        },
+        "sources": [
+            source_record(root, path)
+            for path in (csv_path, specs_path, classes_path)
+        ],
+        "fixed_fields": {
+            "actor_role": field(
+                "worker",
+                "derived",
+                False,
+                False,
+                "single active worker per InHARD recording; no actor assignment target",
+            )
+        },
+        "meta_classes": meta_classes,
+        "fine_labels": fine_labels,
+        "evaluation": {
+            "learned_tuple_class_ids": ELIGIBLE_TUPLES,
+            "excluded_from_learned_tuple": [
+                "actor_role",
+                "background_none",
+                "unknown",
+                "fixed_with_verb",
+                "operation_metadata",
+                "unsupported_task_step",
+            ],
+            "primary_metrics": [
+                "verb_macro_f1_non_background",
+                "decomposed_meta_action_tuple_macro_f1",
+                "decomposed_meta_action_tuple_accuracy",
+                "effective_correctness_at_frozen_coverage",
+            ],
+            "diagnostic_metrics": [
+                "object_accuracy_given_correct_verb",
+                "verb_brier_nll_ece",
+                "object_brier_nll_ece_given_ground_truth_verb",
+                "abstention_aurc",
+            ],
+            "aggregation": "report pooled counts and an unweighted mean over recordings with eligible support; never coerce empty slices to zero",
+            "abstention": "unknown on supported ground truth is an abstention that lowers coverage and effective correctness",
+        },
+    }
+    validate_contract(contract)
+    return contract
+
+
+def canonical_json(value: dict) -> str:
+    return json.dumps(value, indent=2, sort_keys=True) + "\n"
+
+
+def build_manifest(root: Path, contract_path: Path, contract: dict) -> dict:
+    return {
+        "artifact_version": ARTIFACT_VERSION,
+        "phase": 24,
+        "status": "complete_contract_frozen",
+        "decision": "open_r6_progress_baselines",
+        "contract": {
+            "path": contract_path.resolve().relative_to(root.resolve()).as_posix(),
+            "sha256": sha256_file(contract_path),
+        },
+        "counts": contract["source_facts"],
+        "protocol": contract["scope"],
