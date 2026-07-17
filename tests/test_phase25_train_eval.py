@@ -98,3 +98,103 @@ def make_cache(root: Path):
             }
         )
         cursor += 8
+    index = {
+        "artifact_version": 1,
+        "roles": {"fit": fit_sequences, "calibration": calibration_sequences},
+    }
+    config = {
+        "artifact_version": 1,
+        "experiment": "phase25_causal_action_progress",
+        "protocol": _protocol(),
+        "cached_roles": ["fit", "calibration"],
+        "excluded_roles": ["selection", "final"],
+    }
+    (root / "config.json").write_text(json.dumps(config))
+    (root / "sequence_index.json").write_text(json.dumps(index))
+    np.savez(root / "fit.npz", **_role_arrays(fit_sequences, len(FIT_SUBJECTS) * 4))
+    np.savez(
+        root / "calibration.npz",
+        **_role_arrays(calibration_sequences, len(CALIBRATION_SUBJECTS) * 8, seed=1),
+    )
+    (root / "clock.json").write_text(
+        json.dumps(
+            {
+                "class_median_duration_seconds": [2.0] * 13,
+                "global_median_duration_seconds": 2.0,
+                "isotonic": {
+                    "progress_x": [0.0, 1.5],
+                    "progress_y": [0.0, 1.0],
+                    "remaining_x": [0.0, 1.5],
+                    "remaining_y": [1.5, 0.0],
+                },
+            }
+        )
+    )
+
+
+class Phase25TrainEvalTests(unittest.TestCase):
+    def test_trainer_uses_fixed_fit_holdout_without_opening_calibration(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data, run = root / "cache", root / "run"
+            make_cache(data)
+            (data / "calibration.npz").write_bytes(b"must not be opened by training")
+            config = phase25_train_progress.train_progress(
+                data, run, seed=0, epochs=1, batch_size=16, device="cpu"
+            )
+            self.assertEqual(
+                set(config["internal_holdout_subjects"]), {"P11", "P12"}
+            )
+            self.assertEqual(
+                set(config["internal_train_subjects"]), set(FIT_SUBJECTS) - {"P11", "P12"}
+            )
+            self.assertFalse(config["calibration_used_for_training_or_checkpointing"])
+            self.assertFalse(config["selection_or_final_opened"])
+            self.assertTrue((run / "best.pt").is_file())
+
+    def test_evaluator_crossfits_subject_intervals_and_preserves_frozen_outputs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data, run, out = root / "cache", root / "run", root / "eval"
+            make_cache(data)
+            phase25_train_progress.train_progress(
+                data, run, seed=0, epochs=1, batch_size=16, device="cpu"
+            )
+            report = phase25_eval_progress.evaluate_progress(
+                data, run, out, batch_size=8, device="cpu"
+            )
+            self.assertEqual(set(report["subjects"]), {"P13", "P14"})
+            self.assertEqual(
+                report["subjects"]["P13"]["interval_80"]["source_subject"], "P14"
+            )
+            self.assertEqual(
+                report["subjects"]["P14"]["interval_80"]["source_subject"], "P13"
+            )
+            self.assertTrue(
+                report["frozen_identity"]["class_probabilities_identical"]
+            )
+            self.assertTrue(
+                report["frozen_identity"]["boundary_probabilities_identical"]
+            )
+            self.assertEqual(
+                report["completion_event"]["decoder"],
+                phase25_eval_progress.COMPLETION_DECODER_CONFIG,
+            )
+            with np.load(data / "calibration.npz", allow_pickle=False) as source:
+                with np.load(out / "progress_predictions.npz", allow_pickle=False) as saved:
+                    np.testing.assert_array_equal(
+                        source["class_probabilities"], saved["class_probabilities"]
+                    )
+                    np.testing.assert_array_equal(
+                        source["boundary_probabilities"], saved["boundary_probabilities"]
+                    )
+                    self.assertIn("completion_probabilities", saved.files)
+                    self.assertIn("completion_events", saved.files)
+                    self.assertIn("boundary_only_completion_events", saved.files)
+
+    def test_selection_or_final_cache_is_rejected_before_training(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data = Path(temporary) / "cache"
+            make_cache(data)
+            (data / "selection.npz").write_bytes(b"forbidden")
+            with self.assertRaisesRegex(ValueError, "selection or final"):
