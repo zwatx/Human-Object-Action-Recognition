@@ -98,3 +98,103 @@ def load_fit_arrays(data: Path) -> dict[str, np.ndarray | int]:
     if int(arrays["artifact_version"]) != ARTIFACT_VERSION:
         raise ValueError("FIT progress artifact version drifted")
     features = arrays["features"]
+    rows = len(features)
+    if features.shape != (rows, PROGRESS_INPUT_DIM) or not np.isfinite(features).all():
+        raise ValueError("FIT progress features are invalid")
+    for name in (
+        "target_progress",
+        "target_remaining_seconds",
+        "active_mask",
+        "completion_targets",
+    ):
+        if arrays[name].shape != (rows,):
+            raise ValueError(f"FIT {name} does not align with features")
+    active = arrays["active_mask"].astype(bool)
+    if (
+        not active.any()
+        or not np.isfinite(arrays["target_progress"][active]).all()
+        or not np.isfinite(arrays["target_remaining_seconds"][active]).all()
+        or not np.isin(arrays["completion_targets"], (0.0, 1.0)).all()
+    ):
+        raise ValueError("FIT progress targets are invalid")
+    starts = arrays["sequence_starts"].astype(np.int64)
+    stops = arrays["sequence_stops"].astype(np.int64)
+    recordings = arrays["sequence_recordings"].astype(str)
+    if (
+        starts.shape != stops.shape
+        or starts.shape != recordings.shape
+        or not len(starts)
+        or starts[0] != 0
+        or stops[-1] != rows
+        or not np.array_equal(starts[1:], stops[:-1])
+        or np.any(stops <= starts)
+    ):
+        raise ValueError("FIT recording slices are invalid")
+    arrays["background_id"] = int(arrays["background_id"])
+    return arrays
+
+
+def subject_row_mask(arrays: dict, subjects: frozenset[str]) -> np.ndarray:
+    mask = np.zeros(len(arrays["features"]), dtype=bool)
+    for start, stop, recording in zip(
+        arrays["sequence_starts"],
+        arrays["sequence_stops"],
+        arrays["sequence_recordings"],
+    ):
+        if str(recording)[:3] in subjects:
+            mask[int(start) : int(stop)] = True
+    return mask
+
+
+def make_loader(arrays: dict, row_mask: np.ndarray, batch_size: int,
+                shuffle: bool, generator: torch.Generator) -> DataLoader:
+    indices = np.flatnonzero(row_mask)
+    if not len(indices):
+        raise ValueError("progress split has no rows")
+    dataset = TensorDataset(
+        torch.from_numpy(arrays["features"][indices].astype(np.float32)),
+        torch.from_numpy(arrays["target_progress"][indices].astype(np.float32)),
+        torch.from_numpy(
+            arrays["target_remaining_seconds"][indices].astype(np.float32)
+        ),
+        torch.from_numpy(arrays["active_mask"][indices].astype(bool)),
+        torch.from_numpy(arrays["completion_targets"][indices].astype(np.float32)),
+    )
+    return DataLoader(
+        dataset,
+        batch_size=batch_size,
+        shuffle=shuffle,
+        generator=generator,
+    )
+
+
+def run_epoch(model, loader, device, completion_pos_weight, optimizer=None):
+    training = optimizer is not None
+    model.train(training)
+    totals = {
+        name: 0.0
+        for name in (
+            "loss",
+            "progress_loss",
+            "remaining_loss",
+            "interval_loss",
+            "completion_loss",
+        )
+    }
+    rows = 0
+    context = torch.enable_grad() if training else torch.no_grad()
+    with context:
+        for batch in loader:
+            features, progress, remaining, active, completion = (
+                value.to(device) for value in batch
+            )
+            if training:
+                optimizer.zero_grad()
+            losses = progress_head_loss(
+                model(features),
+                progress,
+                remaining,
+                active,
+                completion,
+                completion_pos_weight,
+            )
