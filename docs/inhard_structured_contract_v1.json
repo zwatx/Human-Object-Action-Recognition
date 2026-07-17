@@ -4598,3 +4598,103 @@
         "verb_family": {
           "learned": true,
           "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "take"
+        }
+      },
+      "id": 11,
+      "label": "Take subsystem",
+      "meta_num": 13
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "subsystem"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "put_down"
+        }
+      },
+      "id": 12,
+      "label": "Put down subsystem",
+      "meta_num": 14
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": false,
+          "provenance": "background semantics",
+          "scored": false,
+          "support": "direct",
+          "value": "none"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": false,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": false,
+          "support": "direct",
+          "value": "none"
+        }
+      },
+      "id": 13,
+      "label": "background",
+      "meta_num": -1
+    }
+  ],
+  "scope": {
+    "development_roles": [
+      "fit",
+      "calibration",
+      "selection"
+    ],
+    "excluded_final_subjects": [
+      "P02",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false,
+    "protocol_id": "inhard_subject_dev_v1"
+  },
+  "source_facts": {
+    "development_rows": 3589,
+    "fine_labels": 102,
+    "fine_labels_with_ambiguous_meta_mapping": 21,
+    "meta_classes": 13,
+    "operations": 7
+  },
+  "sources": [
+    {
+      "bytes": 532595,
+      "path": "data/InHARD/Online/InHARD.csv",
+      "sha256": "9f224645ef176f912b8be2c7e0a4d5f6c3768d3f07e5151015300e4877fc0b6e"
+    },
+    {
+      "bytes": 9144,
+      "path": "data/InHARD/Online/Labels/Annotation_specs/Annotation_specs.xml",
+      "sha256": "fad75c2b390fc2030bdedbd7ba2c12c5d0ee9c639484868a68ecc0a9e0c03b73"
+    },
