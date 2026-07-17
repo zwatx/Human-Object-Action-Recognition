@@ -98,3 +98,20 @@ class StructuredContractTests(unittest.TestCase):
         probabilities[0, 8] = 0.4
         probabilities[1, 0] = 0.7
         probabilities[1, 13] = 0.3
+        result = aggregate_component_probabilities(probabilities, self.contract)
+        np.testing.assert_allclose(result["verb_probabilities"].sum(axis=1), 1.0)
+        self.assertEqual(
+            result["object_values"],
+            ["component", "measuring_rod", "screwdriver", "subsystem"],
+        )
+        self.assertAlmostEqual(result["object_supported_mass"][0], 1.0)
+        self.assertAlmostEqual(result["object_supported_mass"][1], 0.0)
+        np.testing.assert_allclose(result["object_probabilities"][1], 0.0)
+
+    def test_tracked_json_is_canonical_valid_json(self):
+        value = json.loads(CONTRACT_PATH.read_text())
+        self.assertEqual(value["contract_id"], "inhard_structured_label_v1")
+
+
+if __name__ == "__main__":
+    unittest.main()
