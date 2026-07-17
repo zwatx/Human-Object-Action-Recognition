@@ -398,3 +398,25 @@ def decode_completion_events(
     if len(probabilities) < 2:
         return events
     rises = np.zeros(len(probabilities), dtype=bool)
+    # The state before a recording begins is below threshold, so an initially
+    # high score is a causal rise that may support an exit at the next update.
+    rises[0] = probabilities[0] >= threshold
+    rises[1:] = (
+        (probabilities[1:] >= threshold)
+        & (probabilities[:-1] < threshold)
+    )
+    refractory = 0
+    for index in range(1, len(probabilities)):
+        refractory_active = refractory > 0
+        exited_active = (
+            decoded[index - 1] != background_id
+            and decoded[index] != decoded[index - 1]
+        )
+        rise_start = max(0, index - rise_lookback_updates)
+        recent_rise = bool(rises[rise_start : index + 1].any())
+        if exited_active and recent_rise and not refractory_active:
+            events[index] = True
+            refractory = refractory_updates
+        elif refractory_active:
+            refractory -= 1
+    return events
