@@ -4198,3 +4198,103 @@
         "value": "screwdriver"
       },
       "operation_id": "OP070",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "screwdriver"
+        }
+      ],
+      "source_label": "[OP070] Take screwdriver",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "take"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 1,
+          "label": "Turn sheets",
+          "meta_num": 3,
+          "rows": 1
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "sheets"
+      },
+      "operation_id": "OP070",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "sheets"
+        }
+      ],
+      "source_label": "[OP070] Turn sheets",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "turn"
+      }
+    }
+  ],
+  "fixed_fields": {
+    "actor_role": {
+      "learned": false,
+      "provenance": "single active worker per InHARD recording; no actor assignment target",
+      "scored": false,
+      "support": "derived",
+      "value": "worker"
+    }
+  },
+  "meta_classes": [
+    {
+      "fields": {
+        "object_class": {
+          "learned": false,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": false,
+          "support": "derived",
+          "value": "sheets"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "consult"
+        }
+      },
+      "id": 0,
+      "label": "Consult sheets",
+      "meta_num": 2
