@@ -3998,3 +3998,103 @@
         "value": "unknown"
       },
       "operation_id": "OP070",
+      "participants": [
+        {
+          "support": "ambiguous",
+          "text": "ECR8 on DI2T"
+        }
+      ],
+      "source_label": "[OP070] Place ECR8 on DI2T",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "place"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 12,
+          "label": "Put down subsystem",
+          "meta_num": 14,
+          "rows": 29
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "lower_part"
+      },
+      "operation_id": "OP070",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "Lower Part"
+        }
+      ],
+      "source_label": "[OP070] Put down Lower Part",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "put_down"
+      }
+    },
+    {
+      "meta_annotations": [
+        {
+          "id": 9,
+          "label": "Put down component",
+          "meta_num": 11,
+          "rows": 32
+        }
+      ],
+      "meta_mapping": "deterministic",
+      "object_class": {
+        "learned": false,
+        "provenance": "normalized lexical participant from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "component"
+      },
+      "operation_id": "OP070",
+      "participants": [
+        {
+          "support": "direct",
+          "text": "component"
+        }
+      ],
+      "source_label": "[OP070] Put down component",
+      "task_step": {
+        "learned": false,
+        "provenance": "Operation and action type do not define a canonical procedure step",
+        "scored": false,
+        "support": "unsupported",
+        "value": "unknown"
+      },
+      "verb_family": {
+        "learned": false,
+        "provenance": "parsed from the exact Action_label text",
+        "scored": false,
+        "support": "derived",
+        "value": "put_down"
