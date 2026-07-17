@@ -98,3 +98,103 @@ def validate_contract(contract: object) -> None:
     if scope["development_roles"] != ["fit", "calibration", "selection"]:
         raise ContractError("development roles drifted")
     if scope["excluded_final_subjects"] != ["P02", "P05", "P06", "P07"]:
+        raise ContractError("protected-final subject set drifted")
+    if scope["protected_final_arrays_opened"] is not False or scope[
+        "protected_final_media_opened"
+    ] is not False:
+        raise ContractError("protected-final contract was violated")
+
+    facts = contract["source_facts"]
+    expected_facts = {
+        "development_rows",
+        "fine_labels",
+        "meta_classes",
+        "operations",
+        "fine_labels_with_ambiguous_meta_mapping",
+    }
+    if not isinstance(facts, dict) or set(facts) != expected_facts:
+        raise ContractError("source facts schema drifted")
+    if facts != {
+        "development_rows": 3589,
+        "fine_labels": 102,
+        "meta_classes": 13,
+        "operations": 7,
+        "fine_labels_with_ambiguous_meta_mapping": 21,
+    }:
+        raise ContractError("registered InHARD source facts drifted")
+
+    sources = contract["sources"]
+    if not isinstance(sources, list) or len(sources) != 3:
+        raise ContractError("source provenance must contain exactly three files")
+    for source in sources:
+        if (
+            not isinstance(source, dict)
+            or set(source) != {"path", "bytes", "sha256"}
+            or not isinstance(source["path"], str)
+            or not isinstance(source["bytes"], int)
+            or not re.fullmatch(r"[0-9a-f]{64}", source["sha256"])
+        ):
+            raise ContractError("source provenance row drifted")
+    if [source["path"] for source in sources] != [
+        "data/InHARD/Online/InHARD.csv",
+        "data/InHARD/Online/Labels/Annotation_specs/Annotation_specs.xml",
+        "data/processed_xsubject/classes.json",
+    ]:
+        raise ContractError("source provenance paths drifted")
+
+    fixed = contract["fixed_fields"]
+    if set(fixed) != {"actor_role"}:
+        raise ContractError("fixed field set drifted")
+    _validate_field(fixed["actor_role"], "fixed_fields.actor_role")
+    if fixed["actor_role"]["value"] != "worker" or fixed["actor_role"]["learned"]:
+        raise ContractError("actor role must remain fixed and unlearned")
+
+    meta_rows = contract["meta_classes"]
+    if not isinstance(meta_rows, list) or len(meta_rows) != 14:
+        raise ContractError("meta class map must contain 13 actions plus background")
+    if [row.get("id") for row in meta_rows] != list(range(14)):
+        raise ContractError("meta class ids must be contiguous and ordered")
+    meta_by_num = {}
+    for row in meta_rows:
+        if not isinstance(row, dict) or set(row) != META_KEYS:
+            raise ContractError("meta class schema drifted")
+        if set(row["fields"]) != {"verb_family", "object_class", "task_step"}:
+            raise ContractError(f"meta class {row['id']}: field set drifted")
+        for name, field in row["fields"].items():
+            _validate_field(field, f"meta_classes[{row['id']}].{name}")
+        if row["meta_num"] >= 0:
+            if row["meta_num"] in meta_by_num:
+                raise ContractError("duplicate meta class number")
+            meta_by_num[row["meta_num"]] = row
+    if set(meta_by_num) != set(range(2, 15)):
+        raise ContractError("meta class numbers drifted")
+    background = meta_rows[13]
+    if (
+        background["meta_num"] != -1
+        or background["label"] != "background"
+        or background["fields"]["verb_family"]["value"] != "none"
+        or background["fields"]["object_class"]["value"] != "none"
+    ):
+        raise ContractError("background none semantics drifted")
+    for class_id in (4, 5):
+        if meta_rows[class_id]["fields"]["object_class"]["value"] != "unknown":
+            raise ContractError("unsupported picking objects must remain unknown")
+    if any(
+        not meta_rows[class_id]["fields"]["verb_family"]["scored"]
+        for class_id in range(13)
+    ) or meta_rows[13]["fields"]["verb_family"]["scored"]:
+        raise ContractError("non-background verb scoring contract drifted")
+
+    fine_rows = contract["fine_labels"]
+    if not isinstance(fine_rows, list) or len(fine_rows) != 102:
+        raise ContractError("fine-label map must contain exactly 102 labels")
+    labels = set()
+    ambiguous = 0
+    annotation_rows = 0
+    operations = set()
+    fine_verbs = set()
+    for row in fine_rows:
+        if not isinstance(row, dict) or set(row) != FINE_KEYS:
+            raise ContractError("fine-label schema drifted")
+        label = row["source_label"]
+        match = OPERATION_PATTERN.fullmatch(label) if isinstance(label, str) else None
