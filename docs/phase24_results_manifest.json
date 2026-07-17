@@ -1,0 +1,33 @@
+{
+  "artifact_version": 1,
+  "contract": {
+    "path": "docs/inhard_structured_contract_v1.json",
+    "sha256": "ee8a7c8dc1c949dba1cffec349103c2bfc4195d616b5f1ecb20b1b9c095c0673"
+  },
+  "counts": {
+    "development_rows": 3589,
+    "fine_labels": 102,
+    "fine_labels_with_ambiguous_meta_mapping": 21,
+    "meta_classes": 13,
+    "operations": 7
+  },
+  "decision": "open_r6_progress_baselines",
+  "phase": 24,
+  "protocol": {
+    "development_roles": [
+      "fit",
+      "calibration",
+      "selection"
+    ],
+    "excluded_final_subjects": [
+      "P02",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false,
+    "protocol_id": "inhard_subject_dev_v1"
+  },
+  "status": "complete_contract_frozen"
+}
