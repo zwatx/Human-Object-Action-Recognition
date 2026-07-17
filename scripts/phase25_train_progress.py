@@ -198,3 +198,103 @@ def run_epoch(model, loader, device, completion_pos_weight, optimizer=None):
                 completion,
                 completion_pos_weight,
             )
+            if training:
+                losses["loss"].backward()
+                optimizer.step()
+            count = len(features)
+            for name in totals:
+                totals[name] += float(losses[name].detach()) * count
+            rows += count
+    if not rows:
+        raise ValueError("progress epoch has no rows")
+    return {name: value / rows for name, value in totals.items()}
+
+
+def _atomic_torch_save(value, path: Path) -> None:
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    torch.save(value, temporary)
+    temporary.replace(path)
+
+
+def train_progress(data: Path, out: Path, seed: int, epochs: int = EPOCHS,
+                   batch_size: int = BATCH_SIZE, device=None) -> dict:
+    if epochs < 1 or batch_size < 1:
+        raise ValueError("epochs and batch size must be positive")
+    data, out = Path(data).resolve(), Path(out).resolve()
+    cache_config, index = validate_cache(data)
+    arrays = load_fit_arrays(data)
+    indexed_recordings = [row["recording"] for row in index["roles"]["fit"]]
+    if indexed_recordings != arrays["sequence_recordings"].astype(str).tolist():
+        raise ValueError("FIT artifact and sequence index recording order drifted")
+    train_mask = subject_row_mask(arrays, INTERNAL_TRAIN_SUBJECTS)
+    holdout_mask = subject_row_mask(arrays, INTERNAL_HOLDOUT_SUBJECTS)
+    if np.any(train_mask & holdout_mask) or not np.all(train_mask | holdout_mask):
+        raise ValueError("FIT internal train and holdout rows do not partition the cache")
+
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    generator = torch.Generator().manual_seed(seed)
+    train_loader = make_loader(arrays, train_mask, batch_size, True, generator)
+    holdout_loader = make_loader(arrays, holdout_mask, batch_size, False, generator)
+    train_completion = arrays["completion_targets"][train_mask]
+    positives = float(train_completion.sum())
+    if positives <= 0 or positives >= len(train_completion):
+        raise ValueError("internal FIT training rows need positive and negative completions")
+    completion_pos_weight = (len(train_completion) - positives) / positives
+    selected_device = torch.device(device) if device else get_device()
+    model = CausalProgressHead().to(selected_device)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=LEARNING_RATE, weight_decay=WEIGHT_DECAY
+    )
+
+    out.mkdir(parents=True, exist_ok=True)
+    best_loss = float("inf")
+    best_epoch = -1
+    history = []
+    for epoch in range(epochs):
+        started = time.time()
+        train_metrics = run_epoch(
+            model, train_loader, selected_device, completion_pos_weight, optimizer
+        )
+        holdout_metrics = run_epoch(
+            model, holdout_loader, selected_device, completion_pos_weight
+        )
+        row = {
+            "epoch": epoch,
+            "train": train_metrics,
+            "fit_internal_holdout": holdout_metrics,
+            "seconds": time.time() - started,
+        }
+        history.append(row)
+        if holdout_metrics["loss"] < best_loss:
+            best_loss = holdout_metrics["loss"]
+            best_epoch = epoch
+            _atomic_torch_save(model.state_dict(), out / "best.pt")
+        atomic_write_json(out / "history.json", history)
+
+    config = {
+        "artifact_version": ARTIFACT_VERSION,
+        "experiment": "phase25_causal_action_progress",
+        "data": str(data),
+        "seed": seed,
+        "input_dim": PROGRESS_INPUT_DIM,
+        "hidden_dim": PROGRESS_HIDDEN_DIM,
+        "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+        "optimizer": "AdamW",
+        "learning_rate": LEARNING_RATE,
+        "weight_decay": WEIGHT_DECAY,
+        "batch_size": batch_size,
+        "epochs": epochs,
+        "checkpoint_metric": "fit_internal_holdout_total_loss",
+        "checkpoint_role": "fit_internal_holdout",
+        "internal_train_subjects": sorted(INTERNAL_TRAIN_SUBJECTS),
+        "internal_holdout_subjects": sorted(INTERNAL_HOLDOUT_SUBJECTS),
+        "best_epoch": best_epoch,
+        "best_holdout_loss": best_loss,
+        "completion_pos_weight": completion_pos_weight,
+        "protocol": cache_config["protocol"],
+        "calibration_used_for_training_or_checkpointing": False,
+        "selection_or_final_opened": False,
+        "cache_config_sha256": sha256_file(data / "config.json"),
+        "cache_sequence_index_sha256": sha256_file(data / "sequence_index.json"),
+        "fit_artifact_sha256": sha256_file(data / "fit.npz"),
