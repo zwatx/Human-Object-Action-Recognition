@@ -4698,3 +4698,10 @@
       "path": "data/InHARD/Online/Labels/Annotation_specs/Annotation_specs.xml",
       "sha256": "fad75c2b390fc2030bdedbd7ba2c12c5d0ee9c639484868a68ecc0a9e0c03b73"
     },
+    {
+      "bytes": 959,
+      "path": "data/processed_xsubject/classes.json",
+      "sha256": "a78ceb655b791085ffbf398d1b8e18fb40ab4e1c068d7d46eda139e7710dab4f"
+    }
+  ]
+}
