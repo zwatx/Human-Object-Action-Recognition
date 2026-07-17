@@ -98,3 +98,103 @@ def build_contract(root: Path, csv_path: Path, classes_path: Path, specs_path: P
     development_subjects = set().union(
         FIT_SUBJECTS, CALIBRATION_SUBJECTS, SELECTION_SUBJECTS
     )
+    development = dataframe[dataframe["Subject"].isin(development_subjects)].copy()
+    if set(development["Subject"]) != development_subjects:
+        raise ValueError("source CSV is missing a development subject")
+    if any(subject in FINAL_SUBJECTS for subject in development["Subject"]):
+        raise ValueError("development annotation rows include a protected-final subject")
+    prefix = development["Action_label"].str.extract(r"^\[(OP\d{3})\]")[0]
+    if not (prefix == development["Operation"]).all():
+        raise ValueError("Action_label operation prefix disagrees with Operation")
+    if not (development["File"].str[:3] == development["Subject"]).all():
+        raise ValueError("recording and subject linkage drifted")
+
+    source_classes = json.loads(classes_path.read_text())
+    if len(source_classes) != 13:
+        raise ValueError("expected exactly 13 prepared action classes")
+    class_by_num = {int(row["meta_num"]): row for row in source_classes}
+    if set(class_by_num) != set(range(2, 15)):
+        raise ValueError("prepared meta class numbers drifted")
+    meta_classes = []
+    for row in source_classes + [{"id": 13, "meta_num": -1, "label": "background"}]:
+        class_id = int(row["id"])
+        verb, object_class, discriminative = META_SEMANTICS[class_id]
+        if object_class == "unknown":
+            object_support, object_provenance = "unsupported", "meta label omits object identity"
+        elif object_class == "none":
+            object_support, object_provenance = "direct", "background semantics"
+        else:
+            object_support = "derived"
+            object_provenance = "deterministic decomposition of the annotated meta label"
+        meta_classes.append(
+            {
+                "id": class_id,
+                "meta_num": int(row["meta_num"]),
+                "label": row["label"],
+                "fields": {
+                    "verb_family": field(
+                        verb,
+                        "derived" if class_id != 13 else "direct",
+                        class_id != 13,
+                        class_id != 13,
+                        "deterministic decomposition of the annotated meta label",
+                    ),
+                    "object_class": field(
+                        object_class,
+                        object_support,
+                        discriminative,
+                        discriminative,
+                        object_provenance,
+                    ),
+                    "task_step": field(
+                        "unknown",
+                        "unsupported",
+                        False,
+                        False,
+                        "InHARD has no canonical procedure step or ordinal annotation",
+                    ),
+                },
+            }
+        )
+
+    fine_labels = []
+    for label, rows in development.groupby("Action_label", sort=True):
+        operation, verb, remainder = parse_fine_label(label)
+        if set(rows["Operation"]) != {operation}:
+            raise ValueError(f"{label}: operation linkage drifted")
+        multi_participant = verb in {"place", "screw"}
+        object_class = "unknown" if multi_participant else normalize_object(remainder)
+        object_support = "ambiguous" if multi_participant else "derived"
+        annotations = []
+        for meta_num, annotation_rows in rows.groupby("Meta_action_class_number", sort=True):
+            source_class = class_by_num[int(meta_num)]
+            labels = set(annotation_rows["Meta_action_label"])
+            if labels != {source_class["label"]}:
+                raise ValueError(f"{label}: meta label text drifted")
+            annotations.append(
+                {
+                    "id": int(source_class["id"]),
+                    "meta_num": int(meta_num),
+                    "label": source_class["label"],
+                    "rows": int(len(annotation_rows)),
+                }
+            )
+        fine_labels.append(
+            {
+                "source_label": label,
+                "operation_id": operation,
+                "verb_family": field(
+                    verb,
+                    "derived",
+                    False,
+                    False,
+                    "parsed from the exact Action_label text",
+                ),
+                "object_class": field(
+                    object_class,
+                    object_support,
+                    False,
+                    False,
+                    (
+                        "multiple participants are named; singular active-object role is not annotated"
+                        if multi_participant
