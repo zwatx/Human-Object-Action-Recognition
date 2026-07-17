@@ -198,3 +198,103 @@ class CausalProgressHead(nn.Module):
         super().__init__()
         self.input_dim = input_dim
         self.hidden_dim = hidden_dim
+        self.network = nn.Sequential(
+            nn.LayerNorm(input_dim),
+            nn.Linear(input_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(0.1),
+            nn.Linear(hidden_dim, 5),
+        )
+
+    def forward(self, features):
+        if features.ndim != 2 or features.shape[1] != self.input_dim:
+            raise ValueError(
+                f"progress features must have shape (N,{self.input_dim})"
+            )
+        raw = self.network(features)
+        mean = torch.sigmoid(raw[:, 0])
+        remaining = F.softplus(raw[:, 1])
+        first = torch.sigmoid(raw[:, 2])
+        second = torch.sigmoid(raw[:, 3])
+        lower = torch.minimum(torch.minimum(first, second), mean)
+        upper = torch.maximum(torch.maximum(first, second), mean)
+        return mean, remaining, lower, upper, raw[:, 4]
+
+
+def _pinball(prediction, target, quantile):
+    error = target - prediction
+    return torch.maximum(quantile * error, (quantile - 1.0) * error)
+
+
+def progress_head_loss(
+    outputs,
+    target_progress,
+    target_remaining,
+    active_mask,
+    completion_targets,
+    completion_pos_weight,
+):
+    """Registered multi-task loss with masked progress and global completion."""
+
+    mean, remaining, lower, upper, completion_logits = outputs
+    active = active_mask.bool()
+    if not active.any():
+        raise ValueError("progress loss requires active action targets")
+    if not (
+        mean.shape == remaining.shape == lower.shape == upper.shape
+        == completion_logits.shape == target_progress.shape == target_remaining.shape
+        == active_mask.shape == completion_targets.shape
+    ):
+        raise ValueError("progress loss arrays must align")
+    progress_loss = F.smooth_l1_loss(mean[active], target_progress[active])
+    remaining_loss = F.smooth_l1_loss(
+        torch.log1p(remaining[active]), torch.log1p(target_remaining[active])
+    )
+    interval_loss = (
+        _pinball(lower[active], target_progress[active], 0.1).mean()
+        + _pinball(upper[active], target_progress[active], 0.9).mean()
+    )
+    pos_weight = torch.as_tensor(
+        completion_pos_weight,
+        dtype=completion_logits.dtype,
+        device=completion_logits.device,
+    )
+    completion_loss = F.binary_cross_entropy_with_logits(
+        completion_logits,
+        completion_targets.to(completion_logits.dtype),
+        pos_weight=pos_weight,
+    )
+    total = (
+        progress_loss
+        + 0.25 * remaining_loss
+        + 0.25 * interval_loss
+        + 0.25 * completion_loss
+    )
+    return {
+        "loss": total,
+        "progress_loss": progress_loss,
+        "remaining_loss": remaining_loss,
+        "interval_loss": interval_loss,
+        "completion_loss": completion_loss,
+    }
+
+
+def monotonic_progress(values, decoded_class_ids, background_id):
+    """Apply causal cumulative maximum within each decoded action run."""
+
+    values = np.asarray(values, dtype=np.float32)
+    decoded = np.asarray(decoded_class_ids, dtype=np.int64)
+    if values.shape != decoded.shape or values.ndim != 1:
+        raise ValueError("progress and decoded ids must align")
+    output = np.clip(values, 0.0, 1.0).copy()
+    start = 0
+    for stop in range(1, len(output) + 1):
+        if stop == len(output) or decoded[stop] != decoded[start]:
+            if decoded[start] != background_id:
+                output[start:stop] = np.maximum.accumulate(output[start:stop])
+            start = stop
+    return output
+
+
+def monotonic_violation_rate(values, decoded_class_ids, background_id):
+    values = np.asarray(values, dtype=np.float32)
