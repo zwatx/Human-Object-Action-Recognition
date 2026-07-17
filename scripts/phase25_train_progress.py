@@ -298,3 +298,32 @@ def train_progress(data: Path, out: Path, seed: int, epochs: int = EPOCHS,
         "cache_config_sha256": sha256_file(data / "config.json"),
         "cache_sequence_index_sha256": sha256_file(data / "sequence_index.json"),
         "fit_artifact_sha256": sha256_file(data / "fit.npz"),
+        "device": str(selected_device),
+    }
+    atomic_write_json(out / "config.json", config)
+    return config
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", default="data/phase25_progress_dev_s0")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--epochs", type=int, default=EPOCHS)
+    parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
+    parser.add_argument("--device", default=None)
+    args = parser.parse_args()
+    config = train_progress(
+        Path(args.data), Path(args.out), args.seed, args.epochs,
+        args.batch_size, args.device,
+    )
+    print(json.dumps({
+        "seed": config["seed"],
+        "best_epoch": config["best_epoch"],
+        "best_holdout_loss": config["best_holdout_loss"],
+    }, indent=2))
+    print("wrote", args.out)
+
+
+if __name__ == "__main__":
+    main()
