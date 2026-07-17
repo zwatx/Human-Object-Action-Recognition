@@ -198,3 +198,41 @@ class Phase25TrainEvalTests(unittest.TestCase):
             make_cache(data)
             (data / "selection.npz").write_bytes(b"forbidden")
             with self.assertRaisesRegex(ValueError, "selection or final"):
+                phase25_train_progress.validate_cache(data)
+
+    def test_identity_validator_rejects_any_temporal_drift(self):
+        classes = np.full((2, 14), 1 / 14, dtype=np.float32)
+        boundaries = np.asarray([0.1, 0.2], dtype=np.float32)
+        changed = classes.copy()
+        changed[0, 0] += 1e-6
+        with self.assertRaisesRegex(ValueError, "changed frozen"):
+            phase25_eval_progress.validate_frozen_identity(
+                classes, boundaries, changed, boundaries
+            )
+
+    def test_calibration_loader_requires_finite_decoded_age(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data = Path(temporary) / "cache"
+            make_cache(data)
+            with np.load(data / "calibration.npz", allow_pickle=False) as values:
+                arrays = {name: np.asarray(values[name]) for name in values.files}
+            arrays["decoded_age_seconds"][0] = np.nan
+            np.savez(data / "calibration.npz", **arrays)
+            with self.assertRaisesRegex(ValueError, "predictions or targets"):
+                phase25_eval_progress.load_calibration_arrays(data)
+
+    def test_completion_decoder_resets_at_each_recording(self):
+        arrays = {
+            "decoded_class_ids": np.asarray([0, 13, 0, 13], dtype=np.int64),
+            "sequence_starts": np.asarray([0, 2], dtype=np.int64),
+            "sequence_stops": np.asarray([2, 4], dtype=np.int64),
+            "background_id": 13,
+        }
+        events = phase25_eval_progress.decode_completion_by_recording(
+            arrays, np.asarray([0.8, 0.8, 0.8, 0.8], dtype=np.float32)
+        )
+        self.assertEqual(events.tolist(), [False, True, False, True])
+
+
+if __name__ == "__main__":
+    unittest.main()
