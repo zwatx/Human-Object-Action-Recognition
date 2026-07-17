@@ -98,3 +98,32 @@ class ActionProgressTests(unittest.TestCase):
         )
         self.assertEqual(completion["f1"], 1.0)
 
+    def test_completion_decoder_rejects_sustained_high_without_recent_rise(self):
+        events = decode_completion_events(
+            [0.1, 0.8, 0.9, 0.9],
+            [0, 0, 0, 3],
+            background_id=3,
+        )
+        self.assertEqual(events.tolist(), [False, False, False, False])
+
+    def test_completion_decoder_requires_active_temporal_exit(self):
+        events = decode_completion_events(
+            [0.1, 0.8, 0.2],
+            [0, 0, 0],
+            background_id=3,
+        )
+        self.assertEqual(events.tolist(), [False, False, False])
+
+    def test_completion_decoder_accepts_previous_update_rise_and_refractory(self):
+        events = decode_completion_events(
+            [0.1, 0.8, 0.2, 0.8],
+            [0, 0, 1, 3],
+            background_id=3,
+        )
+        # The action-to-action exit at update 2 uses the rise at update 1.
+        # A new rise/exit at update 3 is suppressed by the one-update refractory.
+        self.assertEqual(events.tolist(), [False, False, True, False])
+
+
+if __name__ == "__main__":
+    unittest.main()
