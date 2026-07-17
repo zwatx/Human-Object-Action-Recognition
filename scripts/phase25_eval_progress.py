@@ -498,3 +498,88 @@ def evaluate_progress(data: Path, run: Path, out: Path, batch_size=BATCH_SIZE,
         progress_lower=calibrated_lower,
         progress_upper=calibrated_upper,
         completion_probabilities=completion_probabilities.astype(np.float32),
+        completion_events=completion_events,
+        boundary_only_completion_events=boundary_only_completion_events,
+        prediction_active_mask=prediction_active,
+        class_probabilities=arrays["class_probabilities"],
+        boundary_probabilities=arrays["boundary_probabilities"],
+        decoded_class_ids=decoded,
+        target_progress=arrays["target_progress"],
+        target_remaining_seconds=arrays["target_remaining_seconds"],
+        active_mask=active_targets,
+        completion_targets=arrays["completion_targets"],
+        target_class_ids=arrays["target_class_ids"],
+        update_frames=arrays["update_frames"],
+        sequence_starts=arrays["sequence_starts"],
+        sequence_stops=arrays["sequence_stops"],
+        sequence_recordings=arrays["sequence_recordings"],
+        background_id=np.int64(background_id),
+    )
+    with np.load(prediction_path, allow_pickle=False) as saved:
+        frozen_identity = validate_frozen_identity(
+            arrays["class_probabilities"],
+            arrays["boundary_probabilities"],
+            np.asarray(saved["class_probabilities"]),
+            np.asarray(saved["boundary_probabilities"]),
+        )
+    report = {
+        "artifact_version": ARTIFACT_VERSION,
+        "experiment": "phase25_causal_action_progress",
+        "seed": run_config["seed"],
+        "split": "calibration",
+        "subjects": subject_reports,
+        "crossfit_interval": {
+            "nominal_coverage": INTERVAL_COVERAGE,
+            "method": "other_calibration_subject_nonnegative_conformal_expansion",
+        },
+        "completion_event": {
+            "decoder": COMPLETION_DECODER_CONFIG,
+            "tolerance_updates": COMPLETION_TOLERANCE_UPDATES,
+            "candidate_pooled": _event_counts_to_metrics(candidate_events),
+            "boundary_only_pooled": _event_counts_to_metrics(baseline_events),
+        },
+        "frozen_identity": frozen_identity,
+        "protocol": cache_config["protocol"],
+        "accessed_roles": ["calibration"],
+        "calibration_used_for_training_or_checkpointing": False,
+        "selection_or_final_opened": False,
+        "source": {
+            "cache_config_sha256": sha256_file(data / "config.json"),
+            "calibration_artifact_sha256": sha256_file(data / "calibration.npz"),
+            "clock_sha256": sha256_file(data / "clock.json"),
+            "checkpoint_sha256": sha256_file(run / "best.pt"),
+        },
+        "prediction_artifact": {
+            "path": prediction_path.name,
+            "sha256": sha256_file(prediction_path),
+            "updates": len(arrays["features"]),
+        },
+    }
+    atomic_write_json(out / "progress_report.json", report)
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", default="data/phase25_progress_dev_s0")
+    parser.add_argument("--run", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
+    parser.add_argument("--device", default=None)
+    args = parser.parse_args()
+    report = evaluate_progress(
+        Path(args.data), Path(args.run), Path(args.out), args.batch_size, args.device
+    )
+    print(json.dumps({
+        subject: {
+            "candidate": row["candidate"],
+            "best_control": row["best_control"],
+            "interval_80": row["interval_80"],
+        }
+        for subject, row in report["subjects"].items()
+    }, indent=2))
+    print("wrote", Path(args.out) / "progress_report.json")
+
+
+if __name__ == "__main__":
+    main()
