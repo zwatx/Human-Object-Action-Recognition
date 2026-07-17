@@ -298,3 +298,103 @@ def monotonic_progress(values, decoded_class_ids, background_id):
 
 def monotonic_violation_rate(values, decoded_class_ids, background_id):
     values = np.asarray(values, dtype=np.float32)
+    decoded = np.asarray(decoded_class_ids, dtype=np.int64)
+    if values.shape != decoded.shape or values.ndim != 1:
+        raise ValueError("progress and decoded ids must align")
+    comparable = (
+        (decoded[1:] == decoded[:-1])
+        & (decoded[1:] != background_id)
+    )
+    return float((np.diff(values)[comparable] < -1e-7).mean()) if comparable.any() else 0.0
+
+
+def phase_ids(progress):
+    values = np.asarray(progress, dtype=np.float32)
+    return np.where(values < PHASE_THRESHOLDS[0], 0, np.where(values < PHASE_THRESHOLDS[1], 1, 2))
+
+
+def interval_metrics(target, lower, upper, mask):
+    target = np.asarray(target, dtype=np.float32)
+    lower = np.asarray(lower, dtype=np.float32)
+    upper = np.asarray(upper, dtype=np.float32)
+    mask = np.asarray(mask, dtype=bool)
+    if not (target.shape == lower.shape == upper.shape == mask.shape):
+        raise ValueError("interval metric arrays must align")
+    mask &= np.isfinite(target)
+    if not mask.any():
+        return {"coverage": 0.0, "mean_width": 0.0, "eligible": 0}
+    return {
+        "coverage": float(((target[mask] >= lower[mask]) & (target[mask] <= upper[mask])).mean()),
+        "mean_width": float((upper[mask] - lower[mask]).mean()),
+        "eligible": int(mask.sum()),
+    }
+
+
+def regression_metrics(target_progress, target_remaining, predicted_progress, predicted_remaining, mask):
+    progress = np.asarray(target_progress, dtype=np.float32)
+    remaining = np.asarray(target_remaining, dtype=np.float32)
+    predicted_progress = np.asarray(predicted_progress, dtype=np.float32)
+    predicted_remaining = np.asarray(predicted_remaining, dtype=np.float32)
+    mask = np.asarray(mask, dtype=bool)
+    if not (
+        progress.shape == remaining.shape == predicted_progress.shape
+        == predicted_remaining.shape == mask.shape
+    ):
+        raise ValueError("regression metric arrays must align")
+    mask &= np.isfinite(progress) & np.isfinite(remaining)
+    if not mask.any():
+        return {"progress_mae": 0.0, "remaining_mae_seconds": 0.0, "eligible": 0}
+    return {
+        "progress_mae": float(np.abs(progress[mask] - predicted_progress[mask]).mean()),
+        "remaining_mae_seconds": float(np.abs(remaining[mask] - predicted_remaining[mask]).mean()),
+        "eligible": int(mask.sum()),
+    }
+
+
+def completion_event_metrics(targets, probabilities, threshold=0.5, tolerance=1):
+    tp, fp, fn = boundary_event_counts(targets, probabilities, threshold, tolerance)
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {
+        "tp": int(tp),
+        "fp": int(fp),
+        "fn": int(fn),
+        "precision": float(precision),
+        "recall": float(recall),
+        "f1": float(f1),
+    }
+
+
+def decode_completion_events(
+    probabilities,
+    decoded_class_ids,
+    background_id,
+    threshold=0.5,
+    rise_lookback_updates=1,
+    refractory_updates=1,
+):
+    """Decode one-shot completions from a single recording's causal stream.
+
+    A completion can fire only when the decoded state exits an active action.
+    The completion score must cross its threshold at the exit update or within
+    the registered causal lookback, and a refractory period suppresses repeated
+    events. Callers reset state by invoking this function once per recording.
+    """
+
+    probabilities = np.asarray(probabilities, dtype=np.float32)
+    decoded = np.asarray(decoded_class_ids, dtype=np.int64)
+    if probabilities.ndim != 1 or decoded.shape != probabilities.shape:
+        raise ValueError("completion probabilities and decoded ids must align")
+    if (
+        not np.isfinite(probabilities).all()
+        or np.any((probabilities < 0) | (probabilities > 1))
+        or not 0 <= threshold <= 1
+        or rise_lookback_updates < 0
+        or refractory_updates < 0
+    ):
+        raise ValueError("completion decoder configuration or probabilities are invalid")
+    events = np.zeros(len(probabilities), dtype=bool)
+    if len(probabilities) < 2:
+        return events
+    rises = np.zeros(len(probabilities), dtype=bool)
