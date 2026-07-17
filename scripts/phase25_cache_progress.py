@@ -98,3 +98,103 @@ def cache_role(
             hidden = torch.cat(hidden_parts, dim=1)[0].cpu().numpy()
             decoded = boundary_aware_decode(
                 class_probabilities,
+                boundary_probabilities,
+                sustain=2,
+                boundary_threshold=0.5,
+                refractory_updates=1,
+            )
+            age = causal_action_age(decoded, background_id, UPDATE_SECONDS)
+            features = build_progress_features(hidden, class_probabilities, age)
+
+            with np.load(source_data / sequence["stream"], allow_pickle=False) as stream:
+                gt = np.asarray(stream["gt"], dtype=np.int64)
+                ends = np.asarray(stream["ends"], dtype=np.int64)
+            targets = progress_targets(gt, ends, FPS)
+            expected_labels, expected_boundaries = endpoint_targets(gt, ends, background_id)
+            if not np.array_equal(expected_labels, labels[start:stop]):
+                raise ValueError(f"{sequence['recording']}: cached class targets drifted")
+            if not np.array_equal(expected_boundaries, boundaries[start:stop]):
+                raise ValueError(f"{sequence['recording']}: cached boundary targets drifted")
+            if len(features) != stop - start or len(features) != len(ends):
+                raise ValueError(f"{sequence['recording']}: progress cache alignment drifted")
+
+            length = len(features)
+            arrays["features"].append(features)
+            arrays["class_probabilities"].append(class_probabilities.astype(np.float32))
+            arrays["boundary_probabilities"].append(boundary_probabilities.astype(np.float32))
+            arrays["decoded_class_ids"].append(decoded.astype(np.int64))
+            arrays["decoded_age_seconds"].append(age.astype(np.float32))
+            arrays["target_progress"].append(targets["progress"])
+            arrays["target_remaining_seconds"].append(targets["remaining_seconds"])
+            arrays["active_mask"].append(targets["active_mask"])
+            arrays["completion_targets"].append(targets["completion"])
+            arrays["target_class_ids"].append(expected_labels.astype(np.int64))
+            arrays["boundary_targets"].append(expected_boundaries.astype(np.float32))
+            arrays["update_frames"].append(ends.astype(np.int64))
+            local_sequences.append(
+                {
+                    "recording": sequence["recording"],
+                    "subject": sequence["recording"][:3],
+                    "role": role,
+                    "start": cursor,
+                    "stop": cursor + length,
+                    "source_start": start,
+                    "source_stop": stop,
+                }
+            )
+            cursor += length
+            _merge_duration_values(
+                durations, action_run_durations(gt, FPS, num_action_classes)
+            )
+    flattened = {name: np.concatenate(parts) for name, parts in arrays.items()}
+    return flattened, local_sequences, durations
+
+
+def save_role(path, arrays, sequences, background_id):
+    starts = np.asarray([row["start"] for row in sequences], dtype=np.int64)
+    stops = np.asarray([row["stop"] for row in sequences], dtype=np.int64)
+    recordings = np.asarray([row["recording"] for row in sequences], dtype="U")
+    np.savez_compressed(
+        path,
+        artifact_version=np.int64(ARTIFACT_VERSION),
+        **arrays,
+        sequence_starts=starts,
+        sequence_stops=stops,
+        sequence_recordings=recordings,
+        background_id=np.int64(background_id),
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", default="data/phase18_embeddings_dev_s0")
+    parser.add_argument("--temporal-run", default="outputs/phase18/skeleton_tcn_s0")
+    parser.add_argument("--out", default="data/phase25_progress_dev_s0")
+    parser.add_argument("--device", default=None)
+    args = parser.parse_args()
+
+    data = Path(args.data)
+    temporal_run = Path(args.temporal_run)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    embedding_config = json.loads((data / "embedding_config.json").read_text())
+    temporal_config = json.loads((temporal_run / "config.json").read_text())
+    sequence_index = json.loads((data / "sequence_index.json").read_text())
+    protocol = validate_clean_sources(
+        embedding_config, temporal_config, sequence_index
+    )
+    partitions = protocol_partitions(sequence_index)
+    with np.load(data / "train.npz", allow_pickle=False) as values:
+        if int(np.asarray(values["artifact_version"]).item()) != 1:
+            raise ValueError("progress source embedding artifact version drifted")
+        embeddings = np.asarray(values["embeddings"], dtype=np.float32)
+        labels = np.asarray(values["y"], dtype=np.int64)
+        boundaries = np.asarray(values["boundary"], dtype=np.float32)
+    validate_split_array_lengths(
+        sequence_index["splits"]["train"], (embeddings, labels, boundaries), "train"
+    )
+    classes = json.loads((data / "classes.json").read_text())
+    if len(classes) != 14 or classes[-1]["label"] != "background":
+        raise ValueError("progress source class contract drifted")
+    background_id = len(classes) - 1
+    source_data = Path(embedding_config["source_data"])
