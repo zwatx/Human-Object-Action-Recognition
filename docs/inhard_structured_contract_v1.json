@@ -4398,3 +4398,103 @@
           "scored": false,
           "support": "unsupported",
           "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "pick"
+        }
+      },
+      "id": 4,
+      "label": "Picking in front",
+      "meta_num": 6
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": false,
+          "provenance": "meta label omits object identity",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "pick"
+        }
+      },
+      "id": 5,
+      "label": "Picking left",
+      "meta_num": 7
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "measuring_rod"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "take"
+        }
+      },
+      "id": 6,
+      "label": "Take measuring rod",
+      "meta_num": 8
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "measuring_rod"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "put_down"
+        }
+      },
+      "id": 7,
+      "label": "Put down measuring rod",
+      "meta_num": 9
+    },
+    {
+      "fields": {
+        "object_class": {
