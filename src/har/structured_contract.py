@@ -198,3 +198,103 @@ def validate_contract(contract: object) -> None:
             raise ContractError("fine-label schema drifted")
         label = row["source_label"]
         match = OPERATION_PATTERN.fullmatch(label) if isinstance(label, str) else None
+        if not match or match.group(1) != row["operation_id"]:
+            raise ContractError(f"fine label operation linkage drifted: {label!r}")
+        if label in labels:
+            raise ContractError(f"duplicate fine label: {label}")
+        labels.add(label)
+        operations.add(row["operation_id"])
+        _validate_field(row["verb_family"], f"fine_labels[{label}].verb_family")
+        _validate_field(row["object_class"], f"fine_labels[{label}].object_class")
+        _validate_field(row["task_step"], f"fine_labels[{label}].task_step")
+        fine_verbs.add(row["verb_family"]["value"])
+        if row["task_step"]["support"] != "unsupported" or row["task_step"]["value"] != "unknown":
+            raise ContractError("InHARD task steps must remain unsupported")
+        if not isinstance(row["participants"], list) or not row["participants"]:
+            raise ContractError(f"{label}: participant evidence is missing")
+        for participant in row["participants"]:
+            if (
+                not isinstance(participant, dict)
+                or set(participant) != {"text", "support"}
+                or not isinstance(participant["text"], str)
+                or not participant["text"]
+                or participant["support"] not in {"direct", "ambiguous"}
+            ):
+                raise ContractError(f"{label}: participant schema drifted")
+        annotations = row["meta_annotations"]
+        if not isinstance(annotations, list) or not annotations:
+            raise ContractError(f"{label}: meta annotations are missing")
+        annotation_nums = []
+        for annotation in annotations:
+            if not isinstance(annotation, dict) or set(annotation) != META_ANNOTATION_KEYS:
+                raise ContractError(f"{label}: meta annotation schema drifted")
+            expected = meta_by_num.get(annotation["meta_num"])
+            if (
+                expected is None
+                or expected["id"] != annotation["id"]
+                or expected["label"] != annotation["label"]
+                or not isinstance(annotation["rows"], int)
+                or annotation["rows"] <= 0
+            ):
+                raise ContractError(f"{label}: invalid meta annotation linkage")
+            annotation_nums.append(annotation["meta_num"])
+            annotation_rows += annotation["rows"]
+        if annotation_nums != sorted(set(annotation_nums)):
+            raise ContractError(f"{label}: meta annotations must be unique and ordered")
+        expected_mapping = "deterministic" if len(annotations) == 1 else "ambiguous"
+        if row["meta_mapping"] != expected_mapping:
+            raise ContractError(f"{label}: meta mapping status drifted")
+        ambiguous += int(expected_mapping == "ambiguous")
+    if ambiguous != facts["fine_labels_with_ambiguous_meta_mapping"]:
+        raise ContractError("ambiguous fine-label mapping count drifted")
+    if annotation_rows != facts["development_rows"]:
+        raise ContractError("fine-label annotation rows do not cover development data")
+    if operations != {f"OP0{value}0" for value in range(1, 8)}:
+        raise ContractError("fine-label operation set drifted")
+    if fine_verbs != {"catch", "consult", "place", "put_down", "screw", "take", "turn"}:
+        raise ContractError("fine-label verb set drifted")
+
+    evaluation = contract["evaluation"]
+    expected_evaluation = {
+        "learned_tuple_class_ids",
+        "excluded_from_learned_tuple",
+        "primary_metrics",
+        "diagnostic_metrics",
+        "aggregation",
+        "abstention",
+    }
+    if not isinstance(evaluation, dict) or set(evaluation) != expected_evaluation:
+        raise ContractError("evaluation schema drifted")
+    eligible = evaluation["learned_tuple_class_ids"]
+    if eligible != [2, 3, 6, 7, 8, 9, 11, 12]:
+        raise ContractError("discriminative Take/Put tuple slice drifted")
+    for class_id in eligible:
+        fields = meta_rows[class_id]["fields"]
+        if not fields["verb_family"]["scored"] or not fields["object_class"]["scored"]:
+            raise ContractError("eligible tuple contains an unscored component")
+    excluded = evaluation["excluded_from_learned_tuple"]
+    if set(excluded) != {
+        "actor_role",
+        "background_none",
+        "unknown",
+        "fixed_with_verb",
+        "operation_metadata",
+        "unsupported_task_step",
+    }:
+        raise ContractError("learned tuple exclusions drifted")
+    if evaluation["primary_metrics"] != [
+        "verb_macro_f1_non_background",
+        "decomposed_meta_action_tuple_macro_f1",
+        "decomposed_meta_action_tuple_accuracy",
+        "effective_correctness_at_frozen_coverage",
+    ] or evaluation["diagnostic_metrics"] != [
+        "object_accuracy_given_correct_verb",
+        "verb_brier_nll_ece",
+        "object_brier_nll_ece_given_ground_truth_verb",
+        "abstention_aurc",
+    ]:
+        raise ContractError("registered metric set drifted")
+    if not isinstance(evaluation["aggregation"], str) or not isinstance(
+        evaluation["abstention"], str
+    ):
+        raise ContractError("evaluation policy text drifted")
