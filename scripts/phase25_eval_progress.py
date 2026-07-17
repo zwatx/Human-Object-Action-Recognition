@@ -198,3 +198,103 @@ def monotonic_by_recording(values, arrays):
 def recording_violation_rate(values, arrays, subject):
     violations = comparable = 0
     decoded = arrays["decoded_class_ids"].astype(np.int64)
+    background_id = int(arrays["background_id"])
+    for start, stop, recording in zip(
+        arrays["sequence_starts"],
+        arrays["sequence_stops"],
+        arrays["sequence_recordings"],
+    ):
+        if str(recording)[:3] != subject:
+            continue
+        start, stop = int(start), int(stop)
+        local_values = np.asarray(values[start:stop], dtype=np.float32)
+        local_decoded = decoded[start:stop]
+        pairs = (
+            (local_decoded[1:] == local_decoded[:-1])
+            & (local_decoded[1:] != background_id)
+        )
+        violations += int((np.diff(local_values)[pairs] < -1e-7).sum())
+        comparable += int(pairs.sum())
+    return violations / comparable if comparable else 0.0
+
+
+def conformal_expansion(target, lower, upper, mask, coverage=INTERVAL_COVERAGE):
+    target = np.asarray(target, dtype=np.float32)
+    lower = np.asarray(lower, dtype=np.float32)
+    upper = np.asarray(upper, dtype=np.float32)
+    mask = np.asarray(mask, dtype=bool) & np.isfinite(target)
+    if not mask.any() or not 0 < coverage < 1:
+        raise ValueError("conformal calibration needs active targets and valid coverage")
+    scores = np.maximum.reduce(
+        [lower[mask] - target[mask], target[mask] - upper[mask], np.zeros(mask.sum())]
+    )
+    rank = min(len(scores) - 1, math.ceil((len(scores) + 1) * coverage) - 1)
+    return float(np.partition(scores, rank)[rank])
+
+
+def _array_sha256(value: np.ndarray) -> str:
+    array = np.ascontiguousarray(value)
+    digest = hashlib.sha256()
+    digest.update(array.dtype.str.encode())
+    digest.update(str(array.shape).encode())
+    digest.update(array.view(np.uint8))
+    return digest.hexdigest()
+
+
+def validate_frozen_identity(source_class, source_boundary,
+                             artifact_class, artifact_boundary) -> dict:
+    class_identical = np.array_equal(source_class, artifact_class)
+    boundary_identical = np.array_equal(source_boundary, artifact_boundary)
+    if not class_identical or not boundary_identical:
+        raise ValueError("progress evaluation changed frozen temporal outputs")
+    return {
+        "class_probabilities_identical": True,
+        "boundary_probabilities_identical": True,
+        "source_class_sha256": _array_sha256(source_class),
+        "artifact_class_sha256": _array_sha256(artifact_class),
+        "source_boundary_sha256": _array_sha256(source_boundary),
+        "artifact_boundary_sha256": _array_sha256(artifact_boundary),
+    }
+
+
+def _event_counts_to_metrics(metrics):
+    tp = sum(row["tp"] for row in metrics)
+    fp = sum(row["fp"] for row in metrics)
+    fn = sum(row["fn"] for row in metrics)
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+    }
+
+
+def completion_metrics_by_recording(arrays, probabilities, subject):
+    rows = []
+    for start, stop, recording in zip(
+        arrays["sequence_starts"],
+        arrays["sequence_stops"],
+        arrays["sequence_recordings"],
+    ):
+        if str(recording)[:3] != subject:
+            continue
+        start, stop = int(start), int(stop)
+        rows.append(
+            completion_event_metrics(
+                arrays["completion_targets"][start:stop],
+                probabilities[start:stop],
+                COMPLETION_THRESHOLD,
+                COMPLETION_TOLERANCE_UPDATES,
+            )
+        )
+    if not rows:
+        raise ValueError(f"calibration subject {subject} has no recordings")
+    return _event_counts_to_metrics(rows)
+
+
+def decode_completion_by_recording(arrays, probabilities):
