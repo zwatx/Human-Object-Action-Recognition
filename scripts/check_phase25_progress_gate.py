@@ -198,3 +198,75 @@ def evaluate_three_seed_gate(reports: list[dict]) -> dict:
                 report["subjects"][subject]["interval_80"]["mean_width"]
                 for report in reports
             ])),
+            "completion_f1_improvement": float(np.mean([
+                report["subjects"][subject]["completion_event"]["f1_improvement"]
+                for report in reports
+            ])),
+        }
+        means[subject] = metrics
+        rows.extend([
+            _gate_row(subject, "progress_relative_improvement", ">=", PROGRESS_GAIN,
+                      metrics["progress_relative_improvement"]),
+            _gate_row(subject, "remaining_improvement_seconds", ">=",
+                      REMAINING_GAIN_SECONDS, metrics["remaining_improvement_seconds"]),
+            _gate_row(subject, "decoded_monotonic_violation_rate", "<",
+                      MAX_MONOTONIC_VIOLATION,
+                      metrics["decoded_monotonic_violation_rate"]),
+            _gate_row(subject, "interval_coverage_min", ">=", MIN_INTERVAL_COVERAGE,
+                      metrics["interval_coverage"]),
+            _gate_row(subject, "interval_coverage_max", "<=", MAX_INTERVAL_COVERAGE,
+                      metrics["interval_coverage"]),
+            _gate_row(subject, "completion_f1_improvement", ">=", COMPLETION_F1_GAIN,
+                      metrics["completion_f1_improvement"]),
+        ])
+    passed = all(row["passed"] for row in rows)
+    return {
+        "artifact_version": 1,
+        "phase": 25,
+        "stage": "three_seed_gate",
+        "seeds": [0, 1, 2],
+        "seed0_early_stop": seed0,
+        "per_subject_three_seed_means": means,
+        "gate_rows": rows,
+        "frozen_temporal_outputs_identical": True,
+        "all_gates_passed": passed,
+        "decision": "promote_causal_progress" if passed else "stop_causal_progress",
+    }
+
+
+def load_report(path: Path) -> dict:
+    path = Path(path)
+    report = json.loads(path.read_text())
+    artifact = report.get("prediction_artifact", {})
+    artifact_path = path.parent / str(artifact.get("path", ""))
+    if (
+        not artifact_path.is_file()
+        or artifact.get("sha256") != sha256_file(artifact_path)
+    ):
+        raise ValueError(f"Phase 25 prediction artifact drifted for {path}")
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reports", nargs="+", required=True)
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+    if len(args.reports) not in (1, 3):
+        parser.error("--reports requires seed 0 alone or ordered seeds 0,1,2")
+    reports = [load_report(Path(path)) for path in args.reports]
+    result = (
+        evaluate_seed0(reports[0])
+        if len(reports) == 1
+        else evaluate_three_seed_gate(reports)
+    )
+    result["inputs"] = [
+        {"path": path, "sha256": sha256_file(Path(path))}
+        for path in args.reports
+    ]
+    atomic_write_json(Path(args.out), result)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
