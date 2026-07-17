@@ -4498,3 +4498,103 @@
     {
       "fields": {
         "object_class": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "component"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "take"
+        }
+      },
+      "id": 8,
+      "label": "Take component",
+      "meta_num": 10
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "component"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "put_down"
+        }
+      },
+      "id": 9,
+      "label": "Put down component",
+      "meta_num": 11
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": false,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": false,
+          "support": "derived",
+          "value": "system"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "assemble"
+        }
+      },
+      "id": 10,
+      "label": "Assemble system",
+      "meta_num": 12
+    },
+    {
+      "fields": {
+        "object_class": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
+          "scored": true,
+          "support": "derived",
+          "value": "subsystem"
+        },
+        "task_step": {
+          "learned": false,
+          "provenance": "InHARD has no canonical procedure step or ordinal annotation",
+          "scored": false,
+          "support": "unsupported",
+          "value": "unknown"
+        },
+        "verb_family": {
+          "learned": true,
+          "provenance": "deterministic decomposition of the annotated meta label",
