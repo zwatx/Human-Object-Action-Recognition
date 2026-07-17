@@ -298,3 +298,46 @@ def build_manifest(root: Path, contract_path: Path, contract: dict) -> dict:
         },
         "counts": contract["source_facts"],
         "protocol": contract["scope"],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--csv", default="data/InHARD/Online/InHARD.csv")
+    parser.add_argument("--classes", default="data/processed_xsubject/classes.json")
+    parser.add_argument(
+        "--specs",
+        default="data/InHARD/Online/Labels/Annotation_specs/Annotation_specs.xml",
+    )
+    parser.add_argument("--contract-out", default="docs/inhard_structured_contract_v1.json")
+    parser.add_argument("--manifest-out", default="docs/phase24_results_manifest.json")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+
+    root = Path(args.root).resolve()
+    contract_path = root / args.contract_out
+    manifest_path = root / args.manifest_out
+    contract = build_contract(root, root / args.csv, root / args.classes, root / args.specs)
+    contract_text = canonical_json(contract)
+    if args.check:
+        if contract_path.read_text() != contract_text:
+            raise SystemExit("structured contract differs from development annotations")
+        expected_manifest = build_manifest(root, contract_path, contract)
+        if manifest_path.read_text() != canonical_json(expected_manifest):
+            raise SystemExit("Phase 24 manifest differs from the frozen contract")
+        print("PASS: Phase 24 builder reproduces the frozen contract")
+        return
+
+    contract_path.write_text(contract_text)
+    manifest = build_manifest(root, contract_path, contract)
+    manifest_path.write_text(canonical_json(manifest))
+    print(
+        f"wrote {contract_path} ({contract['source_facts']['fine_labels']} fine labels, "
+        f"{contract['source_facts']['fine_labels_with_ambiguous_meta_mapping']} ambiguous meta mappings)"
+    )
+    print(f"wrote {manifest_path}")
+
+
+if __name__ == "__main__":
+    main()
