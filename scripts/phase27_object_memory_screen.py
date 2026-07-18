@@ -98,3 +98,103 @@ def load_phase25_calibration(path: Path, config_path: Path, index_path: Path) ->
         or config.get("cached_roles") != ["fit", "calibration"]
         or config.get("excluded_roles") != ["selection", "final"]
         or config.get("calibration_subjects") != list(CALIBRATION_SUBJECTS)
+        or set(config.get("excluded_subjects", []))
+        != set(SELECTION_SUBJECTS + PROTECTED_FINAL_SUBJECTS)
+    ):
+        raise ValueError("Phase 25 calibration role contract drifted")
+    calibration_index = index.get("roles", {}).get("calibration")
+    if not isinstance(calibration_index, list) or [
+        row.get("recording") for row in calibration_index
+    ] != list(CALIBRATION_RECORDINGS):
+        raise ValueError("Phase 25 calibration sequence index drifted")
+    if any(
+        row.get("role") != "calibration"
+        or row.get("subject") not in CALIBRATION_SUBJECTS
+        for row in calibration_index
+    ):
+        raise ValueError("Phase 25 sequence index includes a non-calibration role")
+
+    with np.load(path, allow_pickle=False) as values:
+        if set(values.files) != CALIBRATION_KEYS:
+            raise ValueError("Phase 25 calibration array schema drifted")
+        arrays = {name: np.asarray(values[name]).copy() for name in values.files}
+    if int(arrays["artifact_version"].item()) != 1:
+        raise ValueError("Phase 25 calibration artifact version drifted")
+    length = 2090
+    expected_shapes = {
+        "class_probabilities": (length, 14),
+        "boundary_probabilities": (length,),
+        "decoded_class_ids": (length,),
+        "target_class_ids": (length,),
+        "boundary_targets": (length,),
+        "update_frames": (length,),
+    }
+    if any(arrays[name].shape != shape for name, shape in expected_shapes.items()):
+        raise ValueError("Phase 25 calibration arrays do not align")
+    if int(arrays["background_id"].item()) != 13:
+        raise ValueError("Phase 25 background class drifted")
+    if not np.isfinite(arrays["boundary_probabilities"]).all():
+        raise ValueError("Phase 25 boundary probabilities are not finite")
+    sequences = _recording_rows(
+        arrays["sequence_starts"],
+        arrays["sequence_stops"],
+        arrays["sequence_recordings"],
+        length,
+    )
+    for expected, observed in zip(calibration_index, sequences):
+        if (
+            int(expected.get("start", -1)) != observed["start"]
+            or int(expected.get("stop", -1)) != observed["stop"]
+        ):
+            raise ValueError("Phase 25 calibration slices drifted")
+    arrays["sequences"] = sequences
+    arrays["protocol"] = config["protocol"]
+    arrays["source_sequence_index_sha256"] = config[
+        "source_sequence_index_sha256"
+    ]
+    return arrays
+
+
+def load_calibration_rgb(
+    root: Path,
+    sequences: list[dict],
+    update_frames: np.ndarray,
+    source_sequence_index_sha256: str,
+) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Open exactly the three registered calibration RGB feature artifacts."""
+
+    features, availability = [], []
+    provenance = {}
+    for sequence in sequences:
+        recording = sequence["recording"]
+        if recording not in CALIBRATION_RECORDINGS:
+            raise ValueError("Phase 27 refuses non-calibration RGB artifacts")
+        path = root / f"{recording}.npz"
+        sidecar_path = root / f"{recording}.json"
+        sidecar = json.loads(sidecar_path.read_text())
+        start, stop = sequence["start"], sequence["stop"]
+        if (
+            sidecar.get("artifact_version") != 1
+            or sidecar.get("recording") != recording
+            or sidecar.get("role") != "calibration"
+            or sidecar.get("causal") is not True
+            or sidecar.get("updates") != stop - start
+            or sidecar.get("prefix_check", {}).get("passed") is not True
+            or sidecar.get("source", {}).get("sequence_index_sha256")
+            != source_sequence_index_sha256
+        ):
+            raise ValueError(f"{recording}: localized RGB provenance drifted")
+        with np.load(path, allow_pickle=False) as values:
+            frame_cls = np.asarray(values["frame_cls"])
+            available = np.asarray(values["available"])
+            ends = np.asarray(values["ends"])
+            update_times = np.asarray(values["update_rgb_times"])
+            upper_bounds = np.asarray(values["frame_time_upper_bounds"])
+        rows = stop - start
+        if (
+            frame_cls.shape != (rows, 2, 768)
+            or available.shape != (rows, 2)
+            or ends.shape != (rows,)
+            or update_times.shape != (rows,)
+            or upper_bounds.shape != (rows, 2)
+            or not np.isfinite(frame_cls).all()
