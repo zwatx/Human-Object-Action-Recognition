@@ -298,3 +298,72 @@ def validate_local_artifact(root: Path, manifest: dict) -> dict:
         )
         if not equal:
             raise ValueError(f"Phase 26 structured field drifted: {name}")
+    if (
+        array_sha256(artifact["source_class_probabilities"])
+        != manifest["immutability"]["artifact_class_sha256"]
+        or array_sha256(artifact["source_boundary_probabilities"])
+        != manifest["immutability"]["artifact_boundary_sha256"]
+        or array_sha256(artifact["source_completion_events"])
+        != manifest["immutability"]["artifact_completion_event_sha256"]
+    ):
+        raise ValueError("Phase 26 persisted temporal hashes drifted")
+
+    detailed = structured_state_metrics(
+        contract,
+        recordings=recordings,
+        target_class_ids=source["target_class_ids"],
+        predicted_class_ids=decoded,
+        target_progress=source["target_progress"],
+        target_remaining_seconds=source["target_remaining_seconds"],
+        target_completion=source["completion_targets"],
+        predicted_progress=source["progress"],
+        predicted_progress_lower=readout_lower,
+        predicted_progress_upper=readout_upper,
+        predicted_remaining_seconds=source["remaining_seconds"],
+        predicted_completion_events=source["completion_events"],
+    )
+    recomputed = {
+        "verb_macro_f1": detailed["components"]["verb"]["macro_f1"],
+        "object_accuracy_given_correct_verb": detailed["components"][
+            "object_diagnostic"
+        ]["object_accuracy_given_correct_verb"],
+        "progress_mae": detailed["progress"]["progress_mae"],
+        "remaining_mae_seconds": detailed["progress"]["remaining_mae_seconds"],
+        "interval_coverage": detailed["progress"]["interval"]["coverage"],
+        "interval_mean_width": detailed["progress"]["interval"]["mean_width"],
+        "phase_macro_f1": detailed["phase"]["macro_f1"],
+        "completion_f1": detailed["completion_event"]["f1"],
+        "tuple_macro_f1": detailed["components"]["decomposed_meta_action_tuple"][
+            "pooled"
+        ]["macro_f1"],
+        "non_background_usable_coverage": float(
+            np.mean(artifact["abstain_reason"][decoded != 13] == "none")
+        ),
+    }
+    if any(
+        not np.isclose(recomputed[name], manifest["metrics"][name], rtol=0, atol=1e-12)
+        for name in METRIC_KEYS
+    ):
+        raise ValueError("Phase 26 metrics do not recompute from the artifact")
+    return {"artifact_validated": True, "pickle_free": True, "metrics_recomputed": True}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--manifest", default="docs/phase26_results_manifest.json")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    manifest = json.loads((root / args.manifest).read_text())
+    result = validate_manifest(root, manifest)
+    artifact_path = root / manifest["artifact"]["path"]
+    if artifact_path.exists():
+        result.update(validate_local_artifact(root, manifest))
+    else:
+        result["artifact_validated"] = False
+    print(json.dumps(result, indent=2))
+    print("PASS: Phase 26 is a frozen diagnostic baseline and cannot promote")
+
+
+if __name__ == "__main__":
+    main()
