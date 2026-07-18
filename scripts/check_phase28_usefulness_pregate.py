@@ -298,3 +298,30 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, int | bool]:
         raise EvidenceError("Phase 28 negative decision has no failed pre-gate rows")
     if (
         _require_bool(
+            manifest["usefulness_evaluation_authorized"],
+            "usefulness_evaluation_authorized",
+        )
+        is not False
+        or _require_bool(
+            manifest["usefulness_claim_authorized"],
+            "usefulness_claim_authorized",
+        )
+        is not False
+    ):
+        raise EvidenceError("Phase 28 usefulness authorization drifted")
+    return {"passed": passed, "failed": failed, "pregate_passes": False}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--manifest", default="docs/phase28_results_manifest.json")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    result = validate_manifest(root, json.loads((root / args.manifest).read_text()))
+    print(json.dumps(result, indent=2))
+    print("PASS: Phase 28 correctly closes R9 as a dataset limitation")
+
+
+if __name__ == "__main__":
+    main()
