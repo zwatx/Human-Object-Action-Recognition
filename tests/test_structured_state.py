@@ -98,3 +98,66 @@ class StructuredStateTests(unittest.TestCase):
             values["timestamps_seconds"] = timestamps
             with self.assertRaisesRegex(ValueError, "strictly increasing"):
                 build_structured_state(self.contract, **values)
+
+        values = self.inputs()
+        values["recordings"] = np.array(["A", "B", "A", "B"])
+        values["timestamps_seconds"] = np.array([1.0, 1.0, 0.5, 2.0])
+        with self.assertRaisesRegex(ValueError, "strictly increasing for A"):
+            build_structured_state(self.contract, **values)
+
+    def test_invalid_mapping_and_invalid_active_interval_fail(self):
+        values = self.inputs()
+        values["class_ids"][2] = 14
+        with self.assertRaisesRegex(ValueError, "no structured mapping"):
+            build_structured_state(self.contract, **values)
+
+        values = self.inputs()
+        values["progress_lower"][2] = 0.9
+        with self.assertRaisesRegex(ValueError, "interval"):
+            build_structured_state(self.contract, **values)
+
+    def test_source_prediction_arrays_remain_byte_identical(self):
+        values = self.inputs()
+        protected = {
+            name: value.tobytes()
+            for name, value in values.items()
+            if isinstance(value, np.ndarray)
+        }
+        build_structured_state(self.contract, **values)
+        self.assertEqual(
+            protected,
+            {
+                name: value.tobytes()
+                for name, value in values.items()
+                if isinstance(value, np.ndarray)
+            },
+        )
+
+    def test_metrics_join_components_phase_progress_interval_and_completion(self):
+        result = structured_state_metrics(
+            self.contract,
+            recordings=np.array(["A", "A", "A", "B"]),
+            target_class_ids=np.array([2, 2, 13, 8]),
+            predicted_class_ids=np.array([2, 3, 13, 8]),
+            target_progress=np.array([0.1, 0.8, np.nan, 0.5]),
+            target_remaining_seconds=np.array([2.0, 0.2, np.nan, 1.0]),
+            target_completion=np.array([0.0, 1.0, 0.0, 1.0]),
+            predicted_progress=np.array([0.2, 0.7, np.nan, 0.4]),
+            predicted_progress_lower=np.array([0.05, 0.6, np.nan, 0.3]),
+            predicted_progress_upper=np.array([0.25, 0.9, np.nan, 0.6]),
+            predicted_remaining_seconds=np.array([1.8, 0.4, np.nan, 1.2]),
+            predicted_completion_events=np.array([False, True, False, True]),
+        )
+        self.assertAlmostEqual(
+            result["components"]["decomposed_meta_action_tuple"]["pooled"]["accuracy"],
+            2 / 3,
+        )
+        self.assertEqual(result["phase"]["eligible"], 3)
+        self.assertLess(result["phase"]["macro_f1"], 1.0)
+        self.assertAlmostEqual(result["progress"]["progress_mae"], 0.1)
+        self.assertEqual(result["progress"]["interval"]["eligible"], 3)
+        self.assertEqual(result["completion_event"]["f1"], 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
