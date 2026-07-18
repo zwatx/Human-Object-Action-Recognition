@@ -1,0 +1,100 @@
+{
+  "artifact_version": 1,
+  "experiment": "phase27_object_memory_existing_evidence_screen",
+  "status": "complete_negative_result",
+  "decision": "stop_object_memory_at_existing_evidence_screen",
+  "protocol": {
+    "source_role": "calibration",
+    "subjects": [
+      "P13",
+      "P14"
+    ],
+    "recordings": [
+      "P13_R02",
+      "P14_R01",
+      "P14_R02"
+    ],
+    "updates": 2090,
+    "selection_arrays_opened": false,
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false,
+    "new_extraction_performed": false
+  },
+  "candidate": {
+    "source_run": "outputs/phase21/n3_ordered_cls_s0",
+    "config_sha256": "9c46a5db3a7e182db2d4644b18adc5e778c6cde11ae5918e41383359c19caed1",
+    "checkpoint_sha256": "cbcfe3ad1ee224dd933d666153cc5e40c0d4099227ae5383dcc9fd207b38f675",
+    "normalization_sha256": "353a89683934beda693f7f606bdfbcda7e0e4ac6e0a5ffad54ac37b1355f143b",
+    "arm": "ordered_cls",
+    "seed": 0,
+    "feature_contract": "two_full_cls_tokens_oldest_to_newest_v1",
+    "memory": "causal_cumulative_posterior_within_frozen_predicted_segment",
+    "allowed_verb_families": {
+      "take": [
+        2,
+        6,
+        8,
+        11
+      ],
+      "put_down": [
+        3,
+        7,
+        9,
+        12
+      ]
+    },
+    "temporal_source": "phase25_frozen_decoded_class_ids"
+  },
+  "controls": {
+    "segment_shuffle": {
+      "kind": "deterministic_within_frozen_predicted_segment",
+      "seed": 270027,
+      "same_posterior_rows": true
+    },
+    "identity": {
+      "temporal_decoded_bytes_identical": true,
+      "boundary_probability_bytes_identical": true,
+      "boundary_target_bytes_identical": true,
+      "missing_rgb_equals_skeleton": true,
+      "verb_family_immutable": true
+    }
+  },
+  "metrics": {
+    "skeleton": {
+      "pooled": {
+        "eligible_updates": 406,
+        "correct_verb_updates": 212,
+        "object_accuracy_given_correct_verb": 0.8490566037735849,
+        "same_verb_object_confusion": 0.15094339622641506,
+        "exact_tuple_accuracy": 0.4433497536945813,
+        "exact_tuple_macro_f1": 0.382630663570076
+      },
+      "by_subject": {
+        "P13": {
+          "eligible_updates": 129,
+          "correct_verb_updates": 45,
+          "object_accuracy_given_correct_verb": 0.8888888888888888,
+          "same_verb_object_confusion": 0.11111111111111116,
+          "exact_tuple_accuracy": 0.31007751937984496,
+          "exact_tuple_macro_f1": 0.2337704918032787
+        },
+        "P14": {
+          "eligible_updates": 277,
+          "correct_verb_updates": 167,
+          "object_accuracy_given_correct_verb": 0.8383233532934131,
+          "same_verb_object_confusion": 0.16167664670658688,
+          "exact_tuple_accuracy": 0.5054151624548736,
+          "exact_tuple_macro_f1": 0.42950140543093984
+        }
+      }
+    },
+    "ordered_memory": {
+      "pooled": {
+        "eligible_updates": 406,
+        "correct_verb_updates": 212,
+        "object_accuracy_given_correct_verb": 0.7877358490566038,
+        "same_verb_object_confusion": 0.21226415094339623,
+        "exact_tuple_accuracy": 0.41133004926108374,
+        "exact_tuple_macro_f1": 0.3380508132499405
+      },
+      "by_subject": {
