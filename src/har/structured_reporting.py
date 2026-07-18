@@ -98,3 +98,103 @@ def support_conditioned_tuple_metrics(
 def structured_component_metrics(
     labels, predictions, recordings, contract: dict
 ) -> dict:
+    validate_contract(contract)
+    labels, predictions, recordings = _aligned_vectors(labels, predictions, recordings)
+    if not np.issubdtype(labels.dtype, np.integer) or not np.issubdtype(
+        predictions.dtype, np.integer
+    ):
+        raise ValueError("class labels and predictions must be integer arrays")
+    if len(labels) and (
+        labels.min() < 0
+        or predictions.min() < 0
+        or labels.max() >= 14
+        or predictions.max() >= 14
+    ):
+        raise ValueError("class labels or predictions are outside the contract")
+
+    rows = contract["meta_classes"]
+    verbs = np.asarray(
+        [row["fields"]["verb_family"]["value"] for row in rows], dtype=object
+    )
+    objects = np.asarray(
+        [row["fields"]["object_class"]["value"] for row in rows], dtype=object
+    )
+    true_verbs, predicted_verbs = verbs[labels], verbs[predictions]
+    action = labels != 13
+    verb_values = sorted(set(true_verbs[action].tolist()))
+    verb = {
+        "updates": int(action.sum()),
+        "values_with_support": verb_values,
+        "accuracy": float(np.mean(true_verbs[action] == predicted_verbs[action]))
+        if action.any()
+        else None,
+        "macro_f1": _macro_f1(
+            true_verbs[action], predicted_verbs[action], verb_values
+        ),
+    }
+
+    object_mask = eligible_tuple_mask(labels, contract)
+    correct_verb = object_mask & (true_verbs == predicted_verbs)
+    object_correct = objects[labels] == objects[predictions]
+    object_diagnostic = {
+        "eligible_updates": int(object_mask.sum()),
+        "correct_verb_updates": int(correct_verb.sum()),
+        "verb_recall": float(correct_verb.sum() / object_mask.sum())
+        if object_mask.any()
+        else None,
+        "object_accuracy_given_correct_verb": float(object_correct[correct_verb].mean())
+        if correct_verb.any()
+        else None,
+    }
+    return {
+        "verb": verb,
+        "decomposed_meta_action_tuple": support_conditioned_tuple_metrics(
+            labels, predictions, recordings, contract
+        ),
+        "object_diagnostic": object_diagnostic,
+        "excluded_fields": contract["evaluation"]["excluded_from_learned_tuple"],
+    }
+
+
+def structured_calibration_metrics(probabilities, labels, contract: dict) -> dict:
+    """Calibrate learned components without treating fixed object values as evidence."""
+
+    validate_contract(contract)
+    probabilities = np.asarray(probabilities, dtype=np.float64)
+    (labels,) = _aligned_vectors(labels)
+    if probabilities.shape != (len(labels), 14):
+        raise ValueError("probabilities and labels must align with 14 meta classes")
+    aggregate = aggregate_component_probabilities(probabilities, contract)
+    rows = contract["meta_classes"]
+
+    action = labels != 13
+    verb_values = aggregate["verb_values"]
+    verb_index = {value: index for index, value in enumerate(verb_values)}
+    verb_targets = np.asarray(
+        [verb_index[rows[int(label)]["fields"]["verb_family"]["value"]] for label in labels],
+        dtype=np.int64,
+    )
+    verb = calibration_metrics(
+        aggregate["verb_probabilities"][action], verb_targets[action]
+    )
+
+    eligible = eligible_tuple_mask(labels, contract)
+    object_values = aggregate["object_values"]
+    object_index = {value: index for index, value in enumerate(object_values)}
+    eligible_ids = contract["evaluation"]["learned_tuple_class_ids"]
+    object_probabilities = np.zeros((int(eligible.sum()), len(object_values)))
+    object_targets = np.empty(int(eligible.sum()), dtype=np.int64)
+    for output_index, sample_index in enumerate(np.flatnonzero(eligible)):
+        true_verb = rows[int(labels[sample_index])]["fields"]["verb_family"]["value"]
+        family_ids = [
+            class_id
+            for class_id in eligible_ids
+            if rows[class_id]["fields"]["verb_family"]["value"] == true_verb
+        ]
+        mass = float(probabilities[sample_index, family_ids].sum())
+        if mass <= 0:
+            raise ValueError("object calibration has zero probability in the true verb family")
+        for class_id in family_ids:
+            value = rows[class_id]["fields"]["object_class"]["value"]
+            object_probabilities[output_index, object_index[value]] += (
+                probabilities[sample_index, class_id] / mass
