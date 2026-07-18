@@ -298,3 +298,103 @@ def build_phase26(
             (readout_lower != arrays["progress_lower"])
             | (readout_upper != arrays["progress_upper"])
         )
+    )
+    kwargs = {
+        "recordings": recordings,
+        "timestamps_seconds": timestamps,
+        "class_ids": decoded,
+        "class_confidence": confidence,
+        "boundary_probabilities": arrays["boundary_probabilities"],
+        "progress_mean": arrays["progress"],
+        "progress_lower": readout_lower,
+        "progress_upper": readout_upper,
+        "remaining_seconds": arrays["remaining_seconds"],
+        "completion_probabilities": arrays["completion_probabilities"],
+        "completion_events": arrays["completion_events"],
+        "background_id": arrays["background_id"],
+        "class_abstain_threshold": 0.0,
+        "boundary_threshold": 0.5,
+        "completion_threshold": 0.5,
+    }
+    state = build_structured_state(contract, **kwargs)
+    if latency_repetitions < 1:
+        raise ValueError("latency repetitions must be positive")
+    samples = []
+    for _ in range(latency_repetitions):
+        start = time.perf_counter_ns()
+        build_structured_state(contract, **kwargs)
+        samples.append((time.perf_counter_ns() - start) / 1e6)
+    latency = {
+        "device": "cpu",
+        "scope": "structured readout only; source inference excluded",
+        "repetitions": latency_repetitions,
+        "median_total_ms": float(np.median(samples)),
+        "p95_total_ms": float(np.quantile(samples, 0.95)),
+        "median_per_update_us": float(np.median(samples) * 1000.0 / rows),
+    }
+
+    output_arrays = state_arrays(
+        state,
+        decoded,
+        arrays["class_probabilities"],
+        arrays["boundary_probabilities"],
+        arrays["completion_events"],
+        arrays["progress"],
+        arrays["progress_lower"],
+        arrays["progress_upper"],
+        arrays["remaining_seconds"],
+    )
+    atomic_save_npz(output_path, output_arrays)
+    with np.load(output_path, allow_pickle=False) as persisted:
+        if set(persisted.files) != NPZ_KEYS or any(
+            persisted[name].dtype.kind == "O" for name in persisted.files
+        ):
+            raise ValueError("Phase 26 artifact is not strict pickle-free NPZ")
+        persisted_class = np.asarray(persisted["source_class_ids"])
+        persisted_class_probabilities = np.asarray(
+            persisted["source_class_probabilities"]
+        )
+        persisted_boundary = np.asarray(persisted["source_boundary_probabilities"])
+        persisted_completion = np.asarray(persisted["source_completion_events"])
+    class_identical = np.array_equal(decoded, persisted_class)
+    boundary_identical = np.array_equal(
+        arrays["boundary_probabilities"], persisted_boundary
+    )
+    class_probabilities_identical = np.array_equal(
+        arrays["class_probabilities"], persisted_class_probabilities
+    )
+    completion_events_identical = np.array_equal(
+        arrays["completion_events"], persisted_completion
+    )
+    if (
+        not class_identical
+        or not class_probabilities_identical
+        or not boundary_identical
+        or not completion_events_identical
+    ):
+        raise ValueError("persisted state changed frozen temporal predictions")
+
+    detailed = structured_state_metrics(
+        contract,
+        recordings=recordings,
+        target_class_ids=arrays["target_class_ids"],
+        predicted_class_ids=decoded,
+        target_progress=arrays["target_progress"],
+        target_remaining_seconds=arrays["target_remaining_seconds"],
+        target_completion=arrays["completion_targets"],
+        predicted_progress=arrays["progress"],
+        predicted_progress_lower=readout_lower,
+        predicted_progress_upper=readout_upper,
+        predicted_remaining_seconds=arrays["remaining_seconds"],
+        predicted_completion_events=arrays["completion_events"],
+    )
+    non_background = decoded != arrays["background_id"]
+    abstentions = output_arrays["abstain_reason"]
+    usable = non_background & (abstentions == "none")
+    metrics = {
+        "verb_macro_f1": detailed["components"]["verb"]["macro_f1"],
+        "object_accuracy_given_correct_verb": detailed["components"][
+            "object_diagnostic"
+        ]["object_accuracy_given_correct_verb"],
+        "progress_mae": detailed["progress"]["progress_mae"],
+        "remaining_mae_seconds": detailed["progress"]["remaining_mae_seconds"],
