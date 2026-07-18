@@ -398,3 +398,9 @@ def main() -> None:
     parser.add_argument("--manifest", default="docs/phase27_results_manifest.json")
     args = parser.parse_args()
     result = validate_manifest(json.loads(Path(args.manifest).read_text()))
+    print(json.dumps(result, indent=2))
+    print("PASS: Phase 27 object-memory screen is internally consistent")
+
+
+if __name__ == "__main__":
+    main()
