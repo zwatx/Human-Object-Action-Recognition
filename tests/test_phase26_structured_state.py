@@ -98,3 +98,69 @@ class Phase26StructuredStateTests(unittest.TestCase):
             np.testing.assert_array_equal(
                 values["source_progress_mean"], source["progress"]
             )
+            np.testing.assert_array_equal(
+                values["source_progress_lower"], source["progress_lower"]
+            )
+            np.testing.assert_array_equal(
+                values["source_progress_upper"], source["progress_upper"]
+            )
+            np.testing.assert_array_equal(
+                values["source_remaining_seconds"], source["remaining_seconds"]
+            )
+            background = values["source_class_ids"] == 13
+            self.assertTrue(np.isnan(values["progress_mean"][background]).all())
+            self.assertTrue(
+                np.isnan(values["remaining_time_seconds"][background]).all()
+            )
+            self.assertTrue(np.all(values["object_class"][background] == "none"))
+
+    def test_state_arrays_preserve_completion_event_provenance(self):
+        contract = load_contract(ROOT / "docs/inhard_structured_contract_v1.json")
+        completion_events = np.array([False, False, False, True])
+        state = build_structured_state(
+            contract,
+            recordings=np.array(["A"] * 4),
+            timestamps_seconds=np.arange(1, 5, dtype=float),
+            class_ids=np.array([13, 4, 2, 13]),
+            class_confidence=np.full(4, 0.9),
+            boundary_probabilities=np.array([0.1, 0.9, 0.8, 0.9]),
+            progress_mean=np.array([0.0, 0.2, 0.8, 0.0]),
+            progress_lower=np.array([0.0, 0.1, 0.7, 0.0]),
+            progress_upper=np.array([0.0, 0.3, 0.9, 0.0]),
+            remaining_seconds=np.array([0.0, 2.0, 0.3, 0.0]),
+            completion_probabilities=np.array([0.1, 0.1, 0.2, 0.9]),
+            completion_events=completion_events,
+        )
+        arrays = state_arrays(
+            state,
+            np.array([13, 4, 2, 13]),
+            np.full((4, 14), 1 / 14),
+            np.array([0.1, 0.9, 0.8, 0.9]),
+            completion_events,
+            np.array([0.0, 0.2, 0.8, 0.0]),
+            np.array([0.0, 0.1, 0.7, 0.0]),
+            np.array([0.0, 0.3, 0.9, 0.0]),
+            np.array([0.0, 2.0, 0.3, 0.0]),
+        )
+        np.testing.assert_array_equal(
+            arrays["source_completion_events"], completion_events
+        )
+
+    def test_recording_expansion_requires_exact_nonoverlapping_coverage(self):
+        result = expand_recordings(
+            np.array([0, 2]), np.array([2, 4]), np.array(["A", "B"]), 4
+        )
+        self.assertEqual(result.tolist(), ["A", "A", "B", "B"])
+        with self.assertRaisesRegex(ValueError, "cover"):
+            expand_recordings(
+                np.array([0, 3]), np.array([2, 4]), np.array(["A", "B"]), 4
+            )
+
+    def test_manifest_records_the_single_interval_order_repair(self):
+        self.assertEqual(self.manifest["counts"]["interval_order_repairs"], 1)
+        self.assertEqual(self.manifest["phase25_gate"]["decision"], "stop_causal_progress")
+        self.assertFalse(self.manifest["phase25_gate"]["all_gates_passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()
