@@ -98,3 +98,103 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, int | bool]:
             protocol["protected_final_media_opened"],
             "protocol.protected_final_media_opened",
         )
+        is not False
+        or protocol["protected_final_subjects"] != PROTECTED_FINAL_SUBJECTS
+    ):
+        raise EvidenceError("Phase 28 protected-final contract drifted")
+
+    taxonomy = _require_exact_keys(
+        manifest["target_taxonomy"], {"required_decision_labels"}, "target taxonomy"
+    )
+    if taxonomy["required_decision_labels"] != TARGET_LABELS:
+        raise EvidenceError("Phase 28 decision target taxonomy drifted")
+
+    evidence = _require_exact_keys(
+        manifest["evidence"],
+        {
+            "audit_sources",
+            "independent_targets",
+            "expert_scenario_spec",
+            "same_label_different_decision_pairs",
+        },
+        "evidence",
+    )
+    if evidence["audit_sources"] != [
+        "summer_intern_research_proposal",
+        "inhard_annotation_csv",
+        "inhard_structured_contract",
+        "phase1_gap_analysis",
+        "phase21_result_evidence",
+    ]:
+        raise EvidenceError("Phase 28 evidence audit sources drifted")
+
+    targets = _require_exact_keys(
+        evidence["independent_targets"],
+        {
+            "exists",
+            "source_kind",
+            "provenance_independent_of_model_outputs",
+            "reviewer_agreement_recorded",
+            "labeled_examples",
+            "decision_labels_present",
+        },
+        "independent target evidence",
+    )
+    targets_exist = _require_bool(targets["exists"], "independent_targets.exists")
+    independent = _require_bool(
+        targets["provenance_independent_of_model_outputs"],
+        "independent_targets.provenance_independent_of_model_outputs",
+    )
+    target_reviewer_agreement = _require_bool(
+        targets["reviewer_agreement_recorded"],
+        "independent_targets.reviewer_agreement_recorded",
+    )
+    if targets["source_kind"] not in {"none", "independent_human_labels"}:
+        raise EvidenceError(
+            "Phase 28 derived targets cannot satisfy the independent-target gate"
+        )
+    if (
+        type(targets["labeled_examples"]) is not int
+        or targets["labeled_examples"] < 0
+        or not isinstance(targets["decision_labels_present"], list)
+        or any(label not in TARGET_LABELS for label in targets["decision_labels_present"])
+        or len(set(targets["decision_labels_present"]))
+        != len(targets["decision_labels_present"])
+    ):
+        raise EvidenceError("Phase 28 independent target counts or labels drifted")
+    if targets["source_kind"] == "none" and (
+        targets_exist
+        or independent
+        or target_reviewer_agreement
+        or targets["labeled_examples"] != 0
+        or targets["decision_labels_present"]
+    ):
+        raise EvidenceError("Phase 28 absent independent-target evidence is inconsistent")
+
+    scenario = _require_exact_keys(
+        evidence["expert_scenario_spec"],
+        {
+            "exists",
+            "frozen",
+            "expert_reviewed",
+            "reviewer_agreement_recorded",
+            "source_artifact",
+        },
+        "scenario specification evidence",
+    )
+    scenario_exists = _require_bool(
+        scenario["exists"], "expert_scenario_spec.exists"
+    )
+    scenario_frozen = _require_bool(
+        scenario["frozen"], "expert_scenario_spec.frozen"
+    )
+    scenario_reviewed = _require_bool(
+        scenario["expert_reviewed"], "expert_scenario_spec.expert_reviewed"
+    )
+    reviewer_agreement = _require_bool(
+        scenario["reviewer_agreement_recorded"],
+        "expert_scenario_spec.reviewer_agreement_recorded",
+    )
+    if scenario["source_artifact"] is not None and not isinstance(
+        scenario["source_artifact"], str
+    ):
