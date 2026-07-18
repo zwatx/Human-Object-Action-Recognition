@@ -398,3 +398,98 @@ def build_phase26(
         ]["object_accuracy_given_correct_verb"],
         "progress_mae": detailed["progress"]["progress_mae"],
         "remaining_mae_seconds": detailed["progress"]["remaining_mae_seconds"],
+        "interval_coverage": detailed["progress"]["interval"]["coverage"],
+        "interval_mean_width": detailed["progress"]["interval"]["mean_width"],
+        "phase_macro_f1": detailed["phase"]["macro_f1"],
+        "completion_f1": detailed["completion_event"]["f1"],
+        "tuple_macro_f1": detailed["components"]["decomposed_meta_action_tuple"][
+            "pooled"
+        ]["macro_f1"],
+        "non_background_usable_coverage": float(usable.sum() / non_background.sum())
+        if non_background.any()
+        else None,
+    }
+    manifest = {
+        "artifact_version": ARTIFACT_VERSION,
+        "phase": PHASE,
+        "status": "complete_diagnostic_baseline",
+        "decision": "stop_r7_diagnostic_only",
+        "promotion_authorized": False,
+        "phase25_gate": {
+            "path": gate_path.resolve().relative_to(root.resolve()).as_posix(),
+            "sha256": sha256_file(gate_path),
+            "decision": "stop_causal_progress",
+            "all_gates_passed": False,
+        },
+        "protocol": {
+            "source_role": "calibration",
+            "subjects": ["P13", "P14"],
+            "recordings": arrays["sequence_recordings"].astype(str).tolist(),
+            "selection_opened": False,
+            "protected_final_opened": False,
+        },
+        "inputs": [
+            artifact_record(root, path)
+            for path in (contract_path, predictions_path, report_path, gate_path)
+        ],
+        "artifact": artifact_record(root, output_path),
+        "counts": {
+            "updates": rows,
+            "recordings": len(arrays["sequence_recordings"]),
+            "predicted_non_background_updates": int(non_background.sum()),
+            "usable_non_background_updates": int(usable.sum()),
+            "interval_order_repairs": interval_repairs,
+        },
+        "metrics": metrics,
+        "latency": latency,
+        "immutability": {
+            "class_ids_identical": class_identical,
+            "class_probabilities_identical": class_probabilities_identical,
+            "boundary_probabilities_identical": boundary_identical,
+            "completion_events_identical": completion_events_identical,
+            "source_class_sha256": array_sha256(arrays["class_probabilities"]),
+            "artifact_class_sha256": array_sha256(persisted_class_probabilities),
+            "source_boundary_sha256": array_sha256(arrays["boundary_probabilities"]),
+            "artifact_boundary_sha256": array_sha256(persisted_boundary),
+            "source_completion_event_sha256": array_sha256(
+                arrays["completion_events"]
+            ),
+            "artifact_completion_event_sha256": array_sha256(
+                persisted_completion
+            ),
+        },
+    }
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(canonical_json(manifest))
+    return manifest
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--predictions", default=DEFAULT_PREDICTIONS)
+    parser.add_argument("--report", default=DEFAULT_REPORT)
+    parser.add_argument("--gate", default=DEFAULT_GATE)
+    parser.add_argument("--contract", default=DEFAULT_CONTRACT)
+    parser.add_argument("--out", default=DEFAULT_OUTPUT)
+    parser.add_argument("--manifest-out", default=DEFAULT_MANIFEST)
+    parser.add_argument("--latency-repetitions", type=int, default=10)
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    manifest = build_phase26(
+        root,
+        root / args.predictions,
+        root / args.report,
+        root / args.gate,
+        root / args.contract,
+        root / args.out,
+        root / args.manifest_out,
+        args.latency_repetitions,
+    )
+    print(json.dumps({"metrics": manifest["metrics"], "latency": manifest["latency"]}, indent=2))
+    print(f"wrote {root / args.out}")
+    print(f"wrote {root / args.manifest_out}")
+
+
+if __name__ == "__main__":
+    main()
