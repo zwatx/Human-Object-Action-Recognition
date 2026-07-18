@@ -198,3 +198,103 @@ def state_arrays(
         "source_progress_lower": np.asarray(source_progress_lower),
         "source_progress_upper": np.asarray(source_progress_upper),
         "source_remaining_seconds": np.asarray(source_remaining),
+    }
+    mapping = {
+        "schema_version": "schema_version",
+        "recording": "recording",
+        "timestamp_seconds": "timestamp_seconds",
+        "actor_role": "actor_role",
+        "verb_family": "verb_family",
+        "object_class": "object_class",
+        "progress_mean": "progress_mean",
+        "progress_lower": "progress_lower",
+        "progress_upper": "progress_upper",
+        "remaining_time_seconds": "remaining_time_seconds",
+        "action_phase": "action_phase",
+        "event": "event",
+        "confidence": "confidence",
+        "boundary_probability": "boundary_probability",
+        "completion_probability": "completion_probability",
+        "abstain_reason": "abstain_reason",
+    }
+    integer = {"schema_version"}
+    floating = {
+        "timestamp_seconds",
+        "progress_mean",
+        "progress_lower",
+        "progress_upper",
+        "remaining_time_seconds",
+        "confidence",
+        "boundary_probability",
+        "completion_probability",
+    }
+    for destination, source in mapping.items():
+        data = [row[source] for row in updates]
+        if destination in integer:
+            values[destination] = np.asarray(data, dtype=np.int64)
+        elif destination in floating:
+            values[destination] = np.asarray(data, dtype=np.float32)
+        else:
+            values[destination] = np.asarray(data, dtype=str)
+    if set(values) != NPZ_KEYS:
+        raise ValueError("Phase 26 NPZ field set drifted")
+    if (
+        not np.array_equal(values["source_class_ids"], source_class)
+        or not np.array_equal(
+            values["source_boundary_probabilities"], source_boundary
+        )
+        or not np.array_equal(
+            values["source_completion_events"], source_completion_events
+        )
+    ):
+        raise ValueError("structured readout changed source temporal predictions")
+    return values
+
+
+def atomic_save_npz(path: Path, arrays: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp.npz")
+    try:
+        np.savez_compressed(temporary, **arrays)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def canonical_json(value: dict) -> str:
+    return json.dumps(value, indent=2, sort_keys=True) + "\n"
+
+
+def build_phase26(
+    root: Path,
+    predictions_path: Path,
+    report_path: Path,
+    gate_path: Path,
+    contract_path: Path,
+    output_path: Path,
+    manifest_path: Path,
+    latency_repetitions=10,
+) -> dict:
+    contract = load_contract(contract_path)
+    report = json.loads(report_path.read_text())
+    gate = json.loads(gate_path.read_text())
+    validate_phase25_decision(report, gate, predictions_path)
+    arrays = load_phase25_predictions(predictions_path)
+    rows = len(arrays["decoded_class_ids"])
+    recordings = expand_recordings(
+        arrays["sequence_starts"],
+        arrays["sequence_stops"],
+        arrays["sequence_recordings"],
+        rows,
+    )
+    timestamps = arrays["update_frames"].astype(np.float64) / 30.0
+    decoded = arrays["decoded_class_ids"].astype(np.int64, copy=False)
+    probabilities = arrays["class_probabilities"].astype(np.float32, copy=False)
+    confidence = probabilities[np.arange(rows), decoded]
+    readout_lower = np.minimum(arrays["progress_lower"], arrays["progress"])
+    readout_upper = np.maximum(arrays["progress_upper"], arrays["progress"])
+    interval_repairs = int(
+        np.count_nonzero(
+            (readout_lower != arrays["progress_lower"])
+            | (readout_upper != arrays["progress_upper"])
+        )
