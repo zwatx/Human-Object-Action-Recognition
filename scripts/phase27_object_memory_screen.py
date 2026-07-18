@@ -198,3 +198,103 @@ def load_calibration_rgb(
             or update_times.shape != (rows,)
             or upper_bounds.shape != (rows, 2)
             or not np.isfinite(frame_cls).all()
+            or not np.array_equal(ends, update_frames[start:stop])
+            or np.any(upper_bounds > update_times[:, None] + 1e-9)
+        ):
+            raise ValueError(f"{recording}: localized RGB arrays drifted")
+        features.append(frame_cls.reshape(rows, 1536).astype(np.float32))
+        availability.append(available.all(axis=1))
+        provenance[recording] = {
+            "artifact_sha256": sha256_file(path),
+            "sidecar_sha256": sha256_file(sidecar_path),
+            "updates": rows,
+        }
+    return np.concatenate(features), np.concatenate(availability), provenance
+
+
+def infer_ordered_posteriors(
+    features: np.ndarray,
+    sequences: list[dict],
+    run: Path,
+    device: torch.device,
+    batch_size: int = 128,
+) -> tuple[np.ndarray, dict]:
+    """Apply the frozen Phase 21 ordered-CLS expert without scoring selection."""
+
+    config_path = run / "config.json"
+    config = json.loads(config_path.read_text())
+    checkpoint_path = run / "best.pt"
+    normalization_path = run / "normalization.npz"
+    role = config.get("n3_role_contract", {})
+    if (
+        config.get("artifact_version") != 1
+        or config.get("experiment") != "phase21_isolated_local_rgb"
+        or config.get("arm") != "ordered_cls"
+        or config.get("seed") != 0
+        or config.get("feature_dim") != 1536
+        or config.get("context_updates") != CONTEXT_UPDATES
+        or config.get("hidden_dim") != 128
+        or config.get("dropout") != 0.2
+        or config.get("transform_contract")
+        != "two_full_cls_tokens_oldest_to_newest_v1"
+        or role.get("checkpoint_role") != "calibration"
+        or role.get("checkpoint_subjects") != list(CALIBRATION_SUBJECTS)
+        or role.get("protected_final_arrays_opened") is not False
+        or config.get("best_checkpoint_sha256") != sha256_file(checkpoint_path)
+        or config.get("normalization_sha256") != sha256_file(normalization_path)
+    ):
+        raise ValueError("Phase 21 ordered-CLS run contract drifted")
+    with np.load(normalization_path, allow_pickle=False) as values:
+        if set(values.files) != {"mean", "std"}:
+            raise ValueError("Phase 21 normalization schema drifted")
+        mean = np.asarray(values["mean"], dtype=np.float32)
+        std = np.asarray(values["std"], dtype=np.float32)
+    if (
+        features.ndim != 2
+        or features.shape[1] != 1536
+        or mean.shape != (1536,)
+        or std.shape != (1536,)
+        or np.any(std <= 0)
+    ):
+        raise ValueError("Phase 21 ordered-CLS normalization is incompatible")
+    normalized = ((features - mean) / std).astype(np.float32, copy=False)
+    contexts = causal_context_indices(sequences, len(normalized))
+    model = ContextRGB(1536, 14, hidden_dim=128, dropout=0.2).to(device)
+    state = torch.load(checkpoint_path, map_location=device, weights_only=True)
+    model.load_state_dict(state, strict=True)
+    model.eval()
+    outputs = []
+    with torch.no_grad():
+        for start in range(0, len(normalized), batch_size):
+            source = contexts[start : start + batch_size]
+            batch = np.zeros((len(source), CONTEXT_UPDATES, 1536), dtype=np.float32)
+            valid = source >= 0
+            batch[valid] = normalized[source[valid]]
+            logits, _ = model(torch.from_numpy(batch).to(device))
+            outputs.append(torch.softmax(logits, dim=1).cpu().numpy())
+    probabilities = np.concatenate(outputs).astype(np.float32, copy=False)
+    if probabilities.shape != (2090, 14) or not np.isfinite(probabilities).all():
+        raise ValueError("Phase 27 RGB posteriors do not align")
+    return probabilities, {
+        "source_run": run.as_posix(),
+        "config_sha256": sha256_file(config_path),
+        "checkpoint_sha256": sha256_file(checkpoint_path),
+        "normalization_sha256": sha256_file(normalization_path),
+        "arm": "ordered_cls",
+        "seed": 0,
+        "feature_contract": "two_full_cls_tokens_oldest_to_newest_v1",
+    }
+
+
+def _segment_slices(decoded: np.ndarray, sequences: list[dict]):
+    decoded = np.asarray(decoded, dtype=np.int64)
+    for sequence in sequences:
+        start, stop = sequence["start"], sequence["stop"]
+        cursor = start
+        while cursor < stop:
+            end = cursor + 1
+            while end < stop and decoded[end] == decoded[cursor]:
+                end += 1
+            yield sequence["recording"], cursor, end
+            cursor = end
+
