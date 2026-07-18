@@ -398,3 +398,103 @@ def _metric_row(labels, predictions, recordings, contract):
     }
 
 
+def score_predictions(labels, predictions, recordings, contract):
+    output = {
+        "pooled": _metric_row(labels, predictions, recordings, contract),
+        "by_subject": {},
+    }
+    for subject in CALIBRATION_SUBJECTS:
+        selected = np.char.startswith(recordings, subject)
+        output["by_subject"][subject] = _metric_row(
+            labels[selected], predictions[selected], recordings[selected], contract
+        )
+    return output
+
+
+def gate_rows(metrics: dict, controls: dict) -> tuple[dict, dict]:
+    baseline, ordered, shuffled = (
+        metrics["skeleton"], metrics["ordered_memory"], metrics["segment_shuffle"]
+    )
+    by_subject = {}
+    for subject in CALIBRATION_SUBJECTS:
+        base = baseline["by_subject"][subject]
+        candidate = ordered["by_subject"][subject]
+        control = shuffled["by_subject"][subject]
+        by_subject[subject] = {
+            "object_accuracy_vs_skeleton": (
+                candidate["object_accuracy_given_correct_verb"]
+                - base["object_accuracy_given_correct_verb"]
+            ),
+            "same_verb_confusion_reduction_vs_skeleton": (
+                base["same_verb_object_confusion"]
+                - candidate["same_verb_object_confusion"]
+            ),
+            "object_accuracy_vs_segment_shuffle": (
+                candidate["object_accuracy_given_correct_verb"]
+                - control["object_accuracy_given_correct_verb"]
+            ),
+        }
+    deltas = {
+        "by_subject": by_subject,
+        "pooled_exact_tuple_f1_vs_skeleton": (
+            ordered["pooled"]["exact_tuple_macro_f1"]
+            - baseline["pooled"]["exact_tuple_macro_f1"]
+        ),
+    }
+    gates = {
+        "object_accuracy_both_subjects_at_least_plus_0_05": all(
+            row["object_accuracy_vs_skeleton"] >= 0.05
+            for row in by_subject.values()
+        ),
+        "same_verb_confusion_both_subjects_at_least_minus_0_03": all(
+            row["same_verb_confusion_reduction_vs_skeleton"] >= 0.03
+            for row in by_subject.values()
+        ),
+        "pooled_exact_tuple_f1_at_least_plus_0_02": (
+            deltas["pooled_exact_tuple_f1_vs_skeleton"] >= 0.02
+        ),
+        "ordered_beats_shuffle_both_subjects_at_least_plus_0_03": all(
+            row["object_accuracy_vs_segment_shuffle"] >= 0.03
+            for row in by_subject.values()
+        ),
+        "temporal_and_boundary_bytes_identical": all(
+            controls[name]
+            for name in (
+                "temporal_decoded_bytes_identical",
+                "boundary_probability_bytes_identical",
+                "boundary_target_bytes_identical",
+            )
+        ),
+        "missing_rgb_equals_skeleton": controls["missing_rgb_equals_skeleton"],
+        "verb_family_immutable": controls["verb_family_immutable"],
+    }
+    return deltas, gates
+
+
+def run_screen(args) -> dict:
+    progress_path = Path(args.progress)
+    progress_root = progress_path.parent
+    phase25 = load_phase25_calibration(
+        progress_path, progress_root / "config.json", progress_root / "sequence_index.json"
+    )
+    sequences = phase25["sequences"]
+    features, availability, rgb_provenance = load_calibration_rgb(
+        Path(args.local_rgb),
+        sequences,
+        phase25["update_frames"],
+        phase25["source_sequence_index_sha256"],
+    )
+    device = torch.device(args.device)
+    rgb_probabilities, model_provenance = infer_ordered_posteriors(
+        features, sequences, Path(args.rgb_run), device, args.batch_size
+    )
+    skeleton = phase25["decoded_class_ids"]
+    temporal_snapshot = skeleton.copy()
+    boundary_probability_snapshot = phase25["boundary_probabilities"].copy()
+    boundary_target_snapshot = phase25["boundary_targets"].copy()
+    ordered = object_memory_predictions(skeleton, rgb_probabilities, availability, sequences)
+    shuffled_probabilities = shuffled_within_predicted_segments(
+        rgb_probabilities, skeleton, sequences
+    )
+    shuffle_rows_preserved = posterior_rows_preserved_within_segments(
+        rgb_probabilities, shuffled_probabilities, skeleton, sequences
