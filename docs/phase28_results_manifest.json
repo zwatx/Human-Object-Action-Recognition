@@ -1,0 +1,66 @@
+{
+  "artifact_version": 1,
+  "experiment": "phase28_hrc_usefulness_pregate",
+  "status": "complete_negative_result",
+  "decision": "close_r9_dataset_limitation",
+  "roadmap_workstream": "R9",
+  "source_inventory": {
+    "path": "docs/phase28_source_inventory.json",
+    "sha256": "6ced4ed29e968cfa80dbf269b1706e92b083c0715f63c192c706d0165b318b33"
+  },
+  "protocol": {
+    "protocol_id": "inhard_subject_dev_v1",
+    "development_sources_inspected": true,
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false,
+    "protected_final_subjects": ["P02", "P05", "P06", "P07"]
+  },
+  "target_taxonomy": {
+    "required_decision_labels": ["assist", "wait", "avoid", "no_action"]
+  },
+  "evidence": {
+    "audit_sources": [
+      "summer_intern_research_proposal",
+      "inhard_annotation_csv",
+      "inhard_structured_contract",
+      "phase1_gap_analysis",
+      "phase21_result_evidence"
+    ],
+    "independent_targets": {
+      "exists": false,
+      "source_kind": "none",
+      "provenance_independent_of_model_outputs": false,
+      "reviewer_agreement_recorded": false,
+      "labeled_examples": 0,
+      "decision_labels_present": []
+    },
+    "expert_scenario_spec": {
+      "exists": false,
+      "frozen": false,
+      "expert_reviewed": false,
+      "reviewer_agreement_recorded": false,
+      "source_artifact": null
+    },
+    "same_label_different_decision_pairs": {
+      "count": 0,
+      "sufficient": false
+    }
+  },
+  "derived_target_policy": {
+    "source_kind": "derived_from_evaluated_structured_fields",
+    "allowed_use": "software_plumbing_only",
+    "may_satisfy_pregate": false,
+    "may_support_usefulness_claim": false
+  },
+  "gate_checks": {
+    "independent_targets_or_expert_spec_available": false,
+    "target_provenance_independent_of_model_outputs": false,
+    "reviewer_agreement_on_decision_rule": false,
+    "same_label_different_decision_pairs_sufficient": false,
+    "passed": 0,
+    "failed": 4,
+    "total": 4
+  },
+  "usefulness_evaluation_authorized": false,
+  "usefulness_claim_authorized": false
+}
