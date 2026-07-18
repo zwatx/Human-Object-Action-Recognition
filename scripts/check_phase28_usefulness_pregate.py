@@ -198,3 +198,103 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, int | bool]:
     if scenario["source_artifact"] is not None and not isinstance(
         scenario["source_artifact"], str
     ):
+        raise EvidenceError("Phase 28 scenario source artifact must be a string or null")
+    if not scenario_exists and (
+        scenario_frozen
+        or scenario_reviewed
+        or reviewer_agreement
+        or scenario["source_artifact"] is not None
+    ):
+        raise EvidenceError("Phase 28 absent scenario specification is inconsistent")
+
+    pairs = _require_exact_keys(
+        evidence["same_label_different_decision_pairs"],
+        {"count", "sufficient"},
+        "same-label pair evidence",
+    )
+    if type(pairs["count"]) is not int or pairs["count"] < 0:
+        raise EvidenceError("Phase 28 same-label pair count drifted")
+    pairs_sufficient = _require_bool(
+        pairs["sufficient"], "same_label_different_decision_pairs.sufficient"
+    )
+    if pairs_sufficient and pairs["count"] == 0:
+        raise EvidenceError("Phase 28 empty same-label pairs cannot be sufficient")
+
+    policy = _require_exact_keys(
+        manifest["derived_target_policy"],
+        {
+            "source_kind",
+            "allowed_use",
+            "may_satisfy_pregate",
+            "may_support_usefulness_claim",
+        },
+        "derived target policy",
+    )
+    if (
+        policy["source_kind"] != "derived_from_evaluated_structured_fields"
+        or policy["allowed_use"] != "software_plumbing_only"
+        or _require_bool(
+            policy["may_satisfy_pregate"],
+            "derived_target_policy.may_satisfy_pregate",
+        )
+        is not False
+        or _require_bool(
+            policy["may_support_usefulness_claim"],
+            "derived_target_policy.may_support_usefulness_claim",
+        )
+        is not False
+    ):
+        raise EvidenceError(
+            "Phase 28 derived targets are plumbing-only and cannot satisfy the gate"
+        )
+
+    independent_target_route = (
+        targets_exist
+        and independent
+        and targets["source_kind"] == "independent_human_labels"
+        and targets["labeled_examples"] > 0
+        and set(targets["decision_labels_present"]) == set(TARGET_LABELS)
+    )
+    expert_spec_route = (
+        scenario_exists
+        and scenario_frozen
+        and scenario_reviewed
+        and isinstance(scenario["source_artifact"], str)
+        and bool(scenario["source_artifact"])
+    )
+    expected = {
+        "independent_targets_or_expert_spec_available": (
+            independent_target_route or expert_spec_route
+        ),
+        "target_provenance_independent_of_model_outputs": (
+            independent_target_route or expert_spec_route
+        ),
+        "reviewer_agreement_on_decision_rule": (
+            target_reviewer_agreement or reviewer_agreement
+        ),
+        "same_label_different_decision_pairs_sufficient": (
+            pairs_sufficient and pairs["count"] > 0
+        ),
+    }
+    checks = _require_exact_keys(
+        manifest["gate_checks"],
+        {*expected, "passed", "failed", "total"},
+        "gate checks",
+    )
+    observed = {key: checks[key] for key in expected}
+    if any(type(value) is not bool for value in observed.values()):
+        raise EvidenceError("Phase 28 gate checks must be boolean")
+    if observed != expected:
+        raise EvidenceError("Phase 28 gate rows do not match the recorded evidence")
+    passed = sum(expected.values())
+    failed = len(expected) - passed
+    if (checks["passed"], checks["failed"], checks["total"]) != (
+        passed,
+        failed,
+        len(expected),
+    ):
+        raise EvidenceError("Phase 28 gate check counts drifted")
+    if failed == 0:
+        raise EvidenceError("Phase 28 negative decision has no failed pre-gate rows")
+    if (
+        _require_bool(
