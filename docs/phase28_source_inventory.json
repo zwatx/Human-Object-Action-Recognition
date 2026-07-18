@@ -1,0 +1,92 @@
+{
+  "artifact_version": 1,
+  "phase": 28,
+  "audit_id": "phase28_independent_hrc_target_audit_v1",
+  "target_taxonomy": ["assist", "wait", "avoid", "no_action"],
+  "sources": [
+    {
+      "id": "summer_intern_research_proposal",
+      "kind": "external_docx_receipt",
+      "receipt": {
+        "basename": "Summer Intern Research Proposal.docx",
+        "bytes": 643714,
+        "sha256": "a363ca7f82dba85d5560ed03dfbf0b7ac8e30693c9b93525e5d6aa6211b7dee5",
+        "rendered_pages": 6
+      },
+      "role": "motivation_only",
+      "decision_examples_mentioned": ["assist", "wait", "avoid"],
+      "independent_labeled_examples": 0,
+      "frozen_expert_scenario_spec": false,
+      "reviewer_agreement_recorded": false
+    },
+    {
+      "id": "inhard_annotation_csv",
+      "kind": "external_source_receipt",
+      "receipt": {
+        "basename": "InHARD.csv",
+        "bytes": 532595,
+        "sha256": "9f224645ef176f912b8be2c7e0a4d5f6c3768d3f07e5151015300e4877fc0b6e",
+        "schema_fields": [
+          "Action_end_bvh_frame",
+          "Action_end_rgb_frame",
+          "Action_end_rgb_sec",
+          "Action_label",
+          "Action_start_bvh_frame",
+          "Action_start_rgb_frame",
+          "Action_start_rgb_sec",
+          "Duration_sec",
+          "File",
+          "Meta_action_class_number",
+          "Meta_action_label",
+          "Operation",
+          "Recurrence",
+          "Subject"
+        ]
+      },
+      "role": "raw_annotation_schema",
+      "decision_target_fields": [],
+      "independent_labeled_examples": 0,
+      "reviewer_agreement_recorded": false
+    },
+    {
+      "id": "inhard_structured_contract",
+      "kind": "repository_file",
+      "path": "docs/inhard_structured_contract_v1.json",
+      "bytes": 127721,
+      "sha256": "ee8a7c8dc1c949dba1cffec349103c2bfc4195d616b5f1ecb20b1b9c095c0673",
+      "role": "annotation_schema",
+      "decision_target_fields": [],
+      "independent_labeled_examples": 0,
+      "reviewer_agreement_recorded": false
+    },
+    {
+      "id": "phase1_gap_analysis",
+      "kind": "repository_file",
+      "path": "docs/gap_analysis_phase1.md",
+      "bytes": 4538,
+      "sha256": "ae2f1ec77f4d561ffc595375a9d7c77724d4bf68e9e20a7d763068fbd089e006",
+      "role": "research_analysis",
+      "decision_target_fields": [],
+      "independent_labeled_examples": 0,
+      "reviewer_agreement_recorded": false
+    },
+    {
+      "id": "phase21_result_evidence",
+      "kind": "repository_file",
+      "path": "docs/phase21_results_manifest.json",
+      "bytes": 3958,
+      "sha256": "7e2503161e50d2ce2ee81e80710de0c7ccfd0291bcaf3148893956005f1810b3",
+      "role": "recognition_experiment_evidence",
+      "decision_target_fields": [],
+      "independent_labeled_examples": 0,
+      "reviewer_agreement_recorded": false
+    }
+  ],
+  "conclusion": {
+    "independent_target_artifact_found": false,
+    "frozen_expert_scenario_spec_found": false,
+    "reviewer_agreement_found": false,
+    "same_label_different_decision_pairs": 0,
+    "pregate_can_open": false
+  }
+}
