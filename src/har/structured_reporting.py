@@ -198,3 +198,57 @@ def structured_calibration_metrics(probabilities, labels, contract: dict) -> dic
             value = rows[class_id]["fields"]["object_class"]["value"]
             object_probabilities[output_index, object_index[value]] += (
                 probabilities[sample_index, class_id] / mass
+            )
+        target_value = rows[int(labels[sample_index])]["fields"]["object_class"]["value"]
+        object_targets[output_index] = object_index[target_value]
+    objects = calibration_metrics(object_probabilities, object_targets)
+    return {"verb": verb, "object_given_ground_truth_verb": objects}
+
+
+def selective_tuple_metrics(labels, predictions, confidence, contract: dict) -> dict:
+    """Risk/coverage summary where abstention always reduces effective correctness."""
+
+    validate_contract(contract)
+    labels, predictions, confidence = _aligned_vectors(labels, predictions, confidence)
+    if not np.isfinite(confidence).all() or np.any((confidence < 0) | (confidence > 1)):
+        raise ValueError("confidence must be finite and between zero and one")
+    mask = eligible_tuple_mask(labels, contract)
+    correct = (labels[mask] == predictions[mask]).astype(np.float64)
+    scores = confidence[mask].astype(np.float64)
+    if not len(correct):
+        return {
+            "eligible_updates": 0,
+            "aurc": None,
+            "curve": [],
+            "thresholds": [],
+        }
+    order = np.argsort(-scores, kind="stable")
+    ordered_correct = correct[order]
+    cumulative_risk = 1.0 - np.cumsum(ordered_correct) / np.arange(1, len(correct) + 1)
+    curve = [
+        {
+            "coverage": float((index + 1) / len(correct)),
+            "risk": float(cumulative_risk[index]),
+        }
+        for index in range(len(correct))
+    ]
+    thresholds = []
+    for threshold in (0.5, 0.7, 0.9):
+        accepted = scores >= threshold
+        thresholds.append(
+            {
+                "threshold": threshold,
+                "accepted": int(accepted.sum()),
+                "coverage": float(accepted.mean()),
+                "selective_accuracy": float(correct[accepted].mean())
+                if accepted.any()
+                else None,
+                "effective_correctness": float(correct[accepted].sum() / len(correct)),
+            }
+        )
+    return {
+        "eligible_updates": int(len(correct)),
+        "aurc": float(cumulative_risk.mean()),
+        "curve": curve,
+        "thresholds": thresholds,
+    }
