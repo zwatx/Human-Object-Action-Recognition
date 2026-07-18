@@ -98,3 +98,103 @@ def _metric_row(row, location):
         row["exact_tuple_accuracy"],
         f"{location}.exact_tuple_accuracy",
         unit_interval=True,
+    )
+    _finite(
+        row["exact_tuple_macro_f1"],
+        f"{location}.exact_tuple_macro_f1",
+        unit_interval=True,
+    )
+    return row
+
+
+def _metrics(value):
+    value = _exact(value, ARMS, "metrics")
+    for arm in ARMS:
+        report = _exact(value[arm], {"pooled", "by_subject"}, f"metrics.{arm}")
+        pooled = _metric_row(report["pooled"], f"metrics.{arm}.pooled")
+        by_subject = _exact(
+            report["by_subject"], SUBJECTS, f"metrics.{arm}.by_subject"
+        )
+        rows = [
+            _metric_row(by_subject[subject], f"metrics.{arm}.by_subject.{subject}")
+            for subject in SUBJECTS
+        ]
+        if pooled["eligible_updates"] != sum(row["eligible_updates"] for row in rows):
+            raise EvidenceError(f"Phase 27 {arm} pooled eligible count drifted")
+        if pooled["correct_verb_updates"] != sum(
+            row["correct_verb_updates"] for row in rows
+        ):
+            raise EvidenceError(f"Phase 27 {arm} pooled correct-verb count drifted")
+    return value
+
+
+def _recompute_deltas(metrics):
+    rows = {}
+    for subject in SUBJECTS:
+        baseline = metrics["skeleton"]["by_subject"][subject]
+        ordered = metrics["ordered_memory"]["by_subject"][subject]
+        shuffled = metrics["segment_shuffle"]["by_subject"][subject]
+        rows[subject] = {
+            "object_accuracy_vs_skeleton": (
+                ordered["object_accuracy_given_correct_verb"]
+                - baseline["object_accuracy_given_correct_verb"]
+            ),
+            "same_verb_confusion_reduction_vs_skeleton": (
+                baseline["same_verb_object_confusion"]
+                - ordered["same_verb_object_confusion"]
+            ),
+            "object_accuracy_vs_segment_shuffle": (
+                ordered["object_accuracy_given_correct_verb"]
+                - shuffled["object_accuracy_given_correct_verb"]
+            ),
+        }
+    return {
+        "by_subject": rows,
+        "pooled_exact_tuple_f1_vs_skeleton": (
+            metrics["ordered_memory"]["pooled"]["exact_tuple_macro_f1"]
+            - metrics["skeleton"]["pooled"]["exact_tuple_macro_f1"]
+        ),
+    }
+
+
+def _validate_deltas(observed, expected):
+    observed = _exact(
+        observed, {"by_subject", "pooled_exact_tuple_f1_vs_skeleton"}, "deltas"
+    )
+    by_subject = _exact(observed["by_subject"], SUBJECTS, "deltas.by_subject")
+    for subject in SUBJECTS:
+        row = _exact(
+            by_subject[subject],
+            {
+                "object_accuracy_vs_skeleton",
+                "same_verb_confusion_reduction_vs_skeleton",
+                "object_accuracy_vs_segment_shuffle",
+            },
+            f"deltas.by_subject.{subject}",
+        )
+        for name, value in expected["by_subject"][subject].items():
+            if not math.isclose(
+                _finite(row[name], f"deltas.by_subject.{subject}.{name}"),
+                value,
+                abs_tol=1e-12,
+            ):
+                raise EvidenceError("Phase 27 recorded deltas do not match metrics")
+    if not math.isclose(
+        _finite(
+            observed["pooled_exact_tuple_f1_vs_skeleton"],
+            "deltas.pooled_exact_tuple_f1_vs_skeleton",
+        ),
+        expected["pooled_exact_tuple_f1_vs_skeleton"],
+        abs_tol=1e-12,
+    ):
+        raise EvidenceError("Phase 27 recorded deltas do not match metrics")
+
+
+def validate_manifest(manifest: dict) -> dict[str, int | bool]:
+    _exact(
+        manifest,
+        {
+            "artifact_version",
+            "experiment",
+            "status",
+            "decision",
