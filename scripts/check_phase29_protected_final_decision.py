@@ -98,3 +98,103 @@ def validate_manifest(
         or manifest["phase"] != 29
         or manifest["experiment"] != "phase29_protected_final_decision"
     ):
+        raise EvidenceError("Phase 29 artifact identity drifted")
+
+    phase24_manifest = json.loads(phase24_path.read_text())
+    validate_phase24(root, phase24_manifest, contract_path)
+    foundation = _exact(
+        manifest["foundation"],
+        {"source", "decision", "contract_frozen"},
+        "foundation",
+    )
+    _source(
+        foundation["source"],
+        root=root,
+        expected_path="docs/phase24_results_manifest.json",
+        expected_file=phase24_path,
+        location="foundation source",
+    )
+    if (
+        foundation["decision"] != phase24_manifest["decision"]
+        or phase24_manifest["decision"] != "open_r6_progress_baselines"
+        or _boolean(foundation["contract_frozen"], "foundation.contract_frozen")
+        is not True
+    ):
+        raise EvidenceError("Phase 29 frozen foundation evidence drifted")
+
+    phase25_manifest = json.loads(phase25_path.read_text())
+    phase25_result = validate_phase25(phase25_manifest)
+    phase27_manifest = json.loads(phase27_path.read_text())
+    phase27_result = validate_phase27(phase27_manifest)
+    phase28_manifest = json.loads(phase28_path.read_text())
+    phase28_result = validate_phase28(root, phase28_manifest)
+
+    outcomes = _exact(manifest["workstream_outcomes"], WORKSTREAMS, "outcomes")
+    r6 = _exact(
+        outcomes["R6"],
+        {
+            "source",
+            "phase",
+            "decision",
+            "gate_checks",
+            "frozen_identity",
+            "passed",
+        },
+        "R6 outcome",
+    )
+    _source(
+        r6["source"],
+        root=root,
+        expected_path="docs/phase25_results_manifest.json",
+        expected_file=phase25_path,
+        location="R6 source",
+    )
+    r6_counts = (
+        phase25_result["passed"],
+        phase25_result["failed"],
+        phase25_manifest["gate_checks"]["total"],
+    )
+    _counts(r6["gate_checks"], r6_counts, "R6 gate checks")
+    r6_identity = _exact(
+        r6["frozen_identity"],
+        {"class_probabilities_identical", "boundary_probabilities_identical"},
+        "R6 frozen identity",
+    )
+    if (
+        r6["phase"] != 25
+        or r6["decision"] != phase25_manifest["decision"]
+        or r6["decision"] != "stop_causal_progress"
+        or r6["gate_checks"] != phase25_manifest["gate_checks"]
+        or r6_identity != phase25_manifest["frozen_identity"]
+        or any(
+            _boolean(value, f"R6.frozen_identity.{name}") is not True
+            for name, value in r6_identity.items()
+        )
+        or _boolean(r6["passed"], "R6.passed")
+        is not phase25_result["gate_passes"]
+        or r6["passed"] is not False
+    ):
+        raise EvidenceError("Phase 29 tracked Phase 25 outcome drifted")
+
+    expected_external = {
+        "R8": (
+            27,
+            "docs/phase27_results_manifest.json",
+            phase27_path,
+            phase27_manifest,
+            phase27_result,
+            "stop_object_memory_at_existing_evidence_screen",
+            (3, 4, 7),
+        ),
+        "R9": (
+            28,
+            "docs/phase28_results_manifest.json",
+            phase28_path,
+            phase28_manifest,
+            phase28_result,
+            "close_r9_dataset_limitation",
+            (0, 4, 4),
+        ),
+    }
+    for workstream, (
+        phase,
