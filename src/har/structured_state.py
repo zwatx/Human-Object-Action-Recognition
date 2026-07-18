@@ -298,3 +298,103 @@ def _completion_metrics_by_recording(targets, events, recordings, tolerance):
     )
     return {
         **counts,
+        "precision": float(precision),
+        "recall": float(recall),
+        "f1": float(f1),
+    }
+
+
+def structured_state_metrics(
+    contract: dict,
+    *,
+    recordings,
+    target_class_ids,
+    predicted_class_ids,
+    target_progress,
+    target_remaining_seconds,
+    target_completion,
+    predicted_progress,
+    predicted_progress_lower,
+    predicted_progress_upper,
+    predicted_remaining_seconds,
+    predicted_completion_events,
+    background_id=13,
+    completion_tolerance=1,
+) -> dict:
+    """Evaluate the structured readout while reusing the frozen R5 metrics."""
+
+    validate_contract(contract)
+    arrays = _aligned_vectors(
+        recordings=recordings,
+        target_class_ids=target_class_ids,
+        predicted_class_ids=predicted_class_ids,
+        target_progress=np.asarray(target_progress, dtype=np.float64),
+        target_remaining=np.asarray(target_remaining_seconds, dtype=np.float64),
+        target_completion=np.asarray(target_completion, dtype=np.float64),
+        predicted_progress=np.asarray(predicted_progress, dtype=np.float64),
+        lower=np.asarray(predicted_progress_lower, dtype=np.float64),
+        upper=np.asarray(predicted_progress_upper, dtype=np.float64),
+        predicted_remaining=np.asarray(predicted_remaining_seconds, dtype=np.float64),
+        completion_event=np.asarray(predicted_completion_events),
+    )
+    labels = arrays["target_class_ids"]
+    predictions = arrays["predicted_class_ids"]
+    if not np.issubdtype(labels.dtype, np.integer) or not np.issubdtype(
+        predictions.dtype, np.integer
+    ):
+        raise ValueError("state metric class ids must be integers")
+    if len(labels) and (
+        labels.min() < 0
+        or predictions.min() < 0
+        or labels.max() >= 14
+        or predictions.max() >= 14
+    ):
+        raise ValueError("state metric class id has no structured mapping")
+    if background_id != 13:
+        raise ValueError("background id drifted from the frozen contract")
+    if not np.isfinite(arrays["target_completion"]).all():
+        raise ValueError("completion targets must be finite")
+    if arrays["completion_event"].dtype.kind not in {"b", "i", "u"} or np.any(
+        (arrays["completion_event"] != 0) & (arrays["completion_event"] != 1)
+    ):
+        raise ValueError("predicted completion events must be boolean")
+
+    active = (
+        (labels != background_id)
+        & np.isfinite(arrays["target_progress"])
+        & np.isfinite(arrays["target_remaining"])
+    )
+    for name in ("predicted_progress", "lower", "upper", "predicted_remaining"):
+        if not np.isfinite(arrays[name][active]).all():
+            raise ValueError(f"active {name} values must be finite")
+    if np.any(
+        active
+        & (
+            (arrays["lower"] < 0)
+            | (arrays["lower"] > arrays["predicted_progress"])
+            | (arrays["predicted_progress"] > arrays["upper"])
+            | (arrays["upper"] > 1)
+            | (arrays["predicted_remaining"] < 0)
+        )
+    ):
+        raise ValueError("predicted progress interval or remaining time is invalid")
+
+    true_phase = phase_ids(arrays["target_progress"][active])
+    predicted_phase = phase_ids(arrays["predicted_progress"][active])
+    phase = {
+        "eligible": int(active.sum()),
+        "accuracy": float(np.mean(true_phase == predicted_phase)) if active.any() else None,
+        "macro_f1": _macro_f1(true_phase, predicted_phase),
+    }
+    regression = regression_metrics(
+        arrays["target_progress"],
+        arrays["target_remaining"],
+        arrays["predicted_progress"],
+        arrays["predicted_remaining"],
+        active,
+    )
+    interval = interval_metrics(
+        arrays["target_progress"], arrays["lower"], arrays["upper"], active
+    )
+    completion = _completion_metrics_by_recording(
+        arrays["target_completion"],
