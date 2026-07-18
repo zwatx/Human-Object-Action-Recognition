@@ -298,3 +298,103 @@ def validate_manifest(manifest: dict) -> dict[str, int | bool]:
     metrics = _metrics(manifest["metrics"])
     expected_deltas = _recompute_deltas(metrics)
     _validate_deltas(manifest["deltas"], expected_deltas)
+    expected_gates = {
+        "object_accuracy_both_subjects_at_least_plus_0_05": all(
+            row["object_accuracy_vs_skeleton"] >= 0.05
+            for row in expected_deltas["by_subject"].values()
+        ),
+        "same_verb_confusion_both_subjects_at_least_minus_0_03": all(
+            row["same_verb_confusion_reduction_vs_skeleton"] >= 0.03
+            for row in expected_deltas["by_subject"].values()
+        ),
+        "pooled_exact_tuple_f1_at_least_plus_0_02": (
+            expected_deltas["pooled_exact_tuple_f1_vs_skeleton"] >= 0.02
+        ),
+        "ordered_beats_shuffle_both_subjects_at_least_plus_0_03": all(
+            row["object_accuracy_vs_segment_shuffle"] >= 0.03
+            for row in expected_deltas["by_subject"].values()
+        ),
+        "temporal_and_boundary_bytes_identical": all(
+            identity[name]
+            for name in (
+                "temporal_decoded_bytes_identical",
+                "boundary_probability_bytes_identical",
+                "boundary_target_bytes_identical",
+            )
+        ),
+        "missing_rgb_equals_skeleton": identity["missing_rgb_equals_skeleton"],
+        "verb_family_immutable": identity["verb_family_immutable"],
+    }
+    checks = _exact(
+        manifest["gate_checks"],
+        {*GATE_NAMES, "passed", "failed", "total"},
+        "gate checks",
+    )
+    observed_gates = {name: checks[name] for name in GATE_NAMES}
+    if any(type(value) is not bool for value in observed_gates.values()):
+        raise EvidenceError("Phase 27 gate checks must be boolean")
+    if observed_gates != expected_gates:
+        raise EvidenceError("Phase 27 gate rows do not match recorded evidence")
+    passed = sum(expected_gates.values())
+    failed = len(expected_gates) - passed
+    if (checks["passed"], checks["failed"], checks["total"]) != (
+        passed,
+        failed,
+        len(expected_gates),
+    ):
+        raise EvidenceError("Phase 27 gate check counts drifted")
+    expected_status = "screen_passed" if failed == 0 else "complete_negative_result"
+    expected_decision = (
+        "continue_object_memory_bounded_screen"
+        if failed == 0
+        else "stop_object_memory_at_existing_evidence_screen"
+    )
+    if manifest["status"] != expected_status or manifest["decision"] != expected_decision:
+        raise EvidenceError("Phase 27 status or decision does not match gate evidence")
+
+    inputs = _exact(
+        manifest["input_sha256"],
+        {
+            "phase24_contract",
+            "phase25_calibration",
+            "phase25_config",
+            "phase25_sequence_index",
+            "rgb_config",
+            "rgb_checkpoint",
+            "rgb_normalization",
+            "calibration_rgb",
+            "temporal_decoded_array",
+            "boundary_probability_array",
+            "boundary_target_array",
+        },
+        "input hashes",
+    )
+    for name, value in inputs.items():
+        if name != "calibration_rgb":
+            _sha(value, f"input_sha256.{name}")
+    if (
+        inputs["rgb_config"] != candidate["config_sha256"]
+        or inputs["rgb_checkpoint"] != candidate["checkpoint_sha256"]
+        or inputs["rgb_normalization"] != candidate["normalization_sha256"]
+    ):
+        raise EvidenceError("Phase 27 model input hashes drifted")
+    rgb = _exact(inputs["calibration_rgb"], RECORDINGS, "calibration RGB hashes")
+    for recording, row in rgb.items():
+        row = _exact(
+            row, {"artifact_sha256", "sidecar_sha256", "updates"},
+            f"calibration_rgb.{recording}",
+        )
+        _sha(row["artifact_sha256"], f"calibration_rgb.{recording}.artifact_sha256")
+        _sha(row["sidecar_sha256"], f"calibration_rgb.{recording}.sidecar_sha256")
+        if row["updates"] not in {912, 649, 529}:
+            raise EvidenceError("Phase 27 calibration RGB update count drifted")
+    if [rgb[name]["updates"] for name in RECORDINGS] != [912, 649, 529]:
+        raise EvidenceError("Phase 27 calibration RGB recording alignment drifted")
+    return {"passed": passed, "failed": failed, "screen_passes": failed == 0}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", default="docs/phase27_results_manifest.json")
+    args = parser.parse_args()
+    result = validate_manifest(json.loads(Path(args.manifest).read_text()))
