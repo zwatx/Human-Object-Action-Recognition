@@ -198,3 +198,103 @@ def validate_manifest(manifest: dict) -> dict[str, int | bool]:
             "experiment",
             "status",
             "decision",
+            "protocol",
+            "candidate",
+            "controls",
+            "metrics",
+            "deltas",
+            "gate_checks",
+            "input_sha256",
+        },
+        "manifest",
+    )
+    if (
+        manifest["artifact_version"] != 1
+        or manifest["experiment"]
+        != "phase27_object_memory_existing_evidence_screen"
+    ):
+        raise EvidenceError("Phase 27 artifact identity drifted")
+
+    protocol = _exact(
+        manifest["protocol"],
+        {
+            "source_role",
+            "subjects",
+            "recordings",
+            "updates",
+            "selection_arrays_opened",
+            "protected_final_arrays_opened",
+            "protected_final_media_opened",
+            "new_extraction_performed",
+        },
+        "protocol",
+    )
+    if (
+        protocol["source_role"] != "calibration"
+        or protocol["subjects"] != list(SUBJECTS)
+        or protocol["recordings"] != list(RECORDINGS)
+        or protocol["updates"] != 2090
+        or any(
+            _boolean(protocol[name], f"protocol.{name}") is not False
+            for name in (
+                "selection_arrays_opened",
+                "protected_final_arrays_opened",
+                "protected_final_media_opened",
+                "new_extraction_performed",
+            )
+        )
+    ):
+        raise EvidenceError("Phase 27 calibration/protected-final contract drifted")
+
+    candidate = _exact(
+        manifest["candidate"],
+        {
+            "source_run",
+            "config_sha256",
+            "checkpoint_sha256",
+            "normalization_sha256",
+            "arm",
+            "seed",
+            "feature_contract",
+            "memory",
+            "allowed_verb_families",
+            "temporal_source",
+        },
+        "candidate",
+    )
+    if (
+        candidate["source_run"] != "outputs/phase21/n3_ordered_cls_s0"
+        or candidate["arm"] != "ordered_cls"
+        or candidate["seed"] != 0
+        or candidate["feature_contract"]
+        != "two_full_cls_tokens_oldest_to_newest_v1"
+        or candidate["memory"]
+        != "causal_cumulative_posterior_within_frozen_predicted_segment"
+        or candidate["allowed_verb_families"]
+        != {"take": [2, 6, 8, 11], "put_down": [3, 7, 9, 12]}
+        or candidate["temporal_source"] != "phase25_frozen_decoded_class_ids"
+    ):
+        raise EvidenceError("Phase 27 candidate contract drifted")
+    for name in ("config_sha256", "checkpoint_sha256", "normalization_sha256"):
+        _sha(candidate[name], f"candidate.{name}")
+
+    controls = _exact(manifest["controls"], {"segment_shuffle", "identity"}, "controls")
+    shuffle = _exact(
+        controls["segment_shuffle"],
+        {"kind", "seed", "same_posterior_rows"},
+        "segment shuffle",
+    )
+    if (
+        shuffle["kind"] != "deterministic_within_frozen_predicted_segment"
+        or shuffle["seed"] != 270027
+        or _boolean(shuffle["same_posterior_rows"], "segment_shuffle.same_posterior_rows")
+        is not True
+    ):
+        raise EvidenceError("Phase 27 segment-shuffle control drifted")
+    identity = _exact(controls["identity"], IDENTITY_KEYS, "identity controls")
+    for name, value in identity.items():
+        _boolean(value, f"identity.{name}")
+
+    metrics = _metrics(manifest["metrics"])
+    expected_deltas = _recompute_deltas(metrics)
+    _validate_deltas(manifest["deltas"], expected_deltas)
