@@ -298,3 +298,103 @@ def _segment_slices(decoded: np.ndarray, sequences: list[dict]):
             yield sequence["recording"], cursor, end
             cursor = end
 
+
+def shuffled_within_predicted_segments(
+    probabilities: np.ndarray,
+    decoded: np.ndarray,
+    sequences: list[dict],
+    seed: int = CONTROL_SEED,
+) -> np.ndarray:
+    """Deterministically permute the same posterior rows inside frozen segments."""
+
+    probabilities = np.asarray(probabilities, dtype=np.float32)
+    shuffled = probabilities.copy()
+    for recording, start, stop in _segment_slices(decoded, sequences):
+        if stop - start < 2:
+            continue
+        token = f"{seed}\0{recording}\0{start}\0{stop}".encode("ascii")
+        local_seed = int.from_bytes(hashlib.sha256(token).digest()[:8], "little")
+        order = np.random.default_rng(local_seed).permutation(stop - start)
+        shuffled[start:stop] = probabilities[start:stop][order]
+    return shuffled
+
+
+def posterior_rows_preserved_within_segments(
+    original: np.ndarray,
+    shuffled: np.ndarray,
+    decoded: np.ndarray,
+    sequences: list[dict],
+) -> bool:
+    """Verify that the control moved no posterior row across a frozen segment."""
+
+    original = np.asarray(original, dtype=np.float32)
+    shuffled = np.asarray(shuffled, dtype=np.float32)
+    if original.shape != shuffled.shape:
+        return False
+    for _, start, stop in _segment_slices(decoded, sequences):
+        source_rows = sorted(row.tobytes() for row in original[start:stop])
+        control_rows = sorted(row.tobytes() for row in shuffled[start:stop])
+        if source_rows != control_rows:
+            return False
+    return True
+
+
+def object_memory_predictions(
+    skeleton: np.ndarray,
+    rgb_probabilities: np.ndarray,
+    availability: np.ndarray,
+    sequences: list[dict],
+) -> np.ndarray:
+    """Refine only the object inside each frozen Take/Put-down prediction run."""
+
+    skeleton = np.asarray(skeleton, dtype=np.int64)
+    probabilities = np.asarray(rgb_probabilities, dtype=np.float32)
+    availability = np.asarray(availability, dtype=bool)
+    if (
+        skeleton.ndim != 1
+        or probabilities.shape != (len(skeleton), 14)
+        or availability.shape != skeleton.shape
+        or not np.isfinite(probabilities).all()
+    ):
+        raise ValueError("object-memory inputs do not align")
+    output = skeleton.copy()
+    for _, start, stop in _segment_slices(skeleton, sequences):
+        family = CLASS_TO_FAMILY.get(int(skeleton[start]))
+        if family is None:
+            continue
+        class_ids = np.asarray(VERB_FAMILIES[family], dtype=np.int64)
+        memory = np.zeros(len(class_ids), dtype=np.float64)
+        observed = False
+        for row in range(start, stop):
+            if availability[row]:
+                memory += probabilities[row, class_ids]
+                observed = True
+            if observed:
+                output[row] = int(class_ids[int(np.argmax(memory))])
+    return output
+
+
+def _recording_vector(sequences: list[dict], length: int) -> np.ndarray:
+    recordings = np.empty(length, dtype="U7")
+    for sequence in sequences:
+        recordings[sequence["start"] : sequence["stop"]] = sequence["recording"]
+    return recordings
+
+
+def _metric_row(labels, predictions, recordings, contract):
+    result = structured_component_metrics(labels, predictions, recordings, contract)
+    diagnostic = result["object_diagnostic"]
+    tuple_row = result["decomposed_meta_action_tuple"]["pooled"]
+    accuracy = diagnostic["object_accuracy_given_correct_verb"]
+    if accuracy is None or tuple_row["macro_f1"] is None:
+        raise ValueError("Phase 27 metric slice has no supported object updates")
+    return {
+        "eligible_updates": diagnostic["eligible_updates"],
+        "correct_verb_updates": diagnostic["correct_verb_updates"],
+        "object_accuracy_given_correct_verb": accuracy,
+        "same_verb_object_confusion": 1.0 - accuracy,
+        "exact_tuple_accuracy": tuple_row["accuracy"],
+        "exact_tuple_macro_f1": tuple_row["macro_f1"],
+    }
+
+
