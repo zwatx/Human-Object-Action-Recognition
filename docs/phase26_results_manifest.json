@@ -1,0 +1,93 @@
+{
+  "artifact": {
+    "bytes": 191180,
+    "path": "outputs/phase26/structured_state_s0.npz",
+    "sha256": "8ba4496bf83018cc333db131e5db05172f1297ddd3713d1455a0e4f3cdcf605e"
+  },
+  "artifact_version": 1,
+  "counts": {
+    "interval_order_repairs": 1,
+    "predicted_non_background_updates": 1551,
+    "recordings": 3,
+    "updates": 2090,
+    "usable_non_background_updates": 1203
+  },
+  "decision": "stop_r7_diagnostic_only",
+  "immutability": {
+    "artifact_boundary_sha256": "39168d38b3da6fc3de25c899dad5e6cc894b02f7b3784048ff5eb99f80b35a2a",
+    "artifact_class_sha256": "f1b13fe12019f9619b143b69e7ccda884e8ab0486949701d4519f2161e061a18",
+    "artifact_completion_event_sha256": "60293156460c09f52c45951fcbd80e9e3eabb04f44ef619cc69997968ef4084c",
+    "boundary_probabilities_identical": true,
+    "class_ids_identical": true,
+    "class_probabilities_identical": true,
+    "completion_events_identical": true,
+    "source_boundary_sha256": "39168d38b3da6fc3de25c899dad5e6cc894b02f7b3784048ff5eb99f80b35a2a",
+    "source_class_sha256": "f1b13fe12019f9619b143b69e7ccda884e8ab0486949701d4519f2161e061a18",
+    "source_completion_event_sha256": "60293156460c09f52c45951fcbd80e9e3eabb04f44ef619cc69997968ef4084c"
+  },
+  "inputs": [
+    {
+      "bytes": 127721,
+      "path": "docs/inhard_structured_contract_v1.json",
+      "sha256": "ee8a7c8dc1c949dba1cffec349103c2bfc4195d616b5f1ecb20b1b9c095c0673"
+    },
+    {
+      "bytes": 165993,
+      "path": "outputs/phase25/registered_cpu_eval_s0/progress_predictions.npz",
+      "sha256": "a8fb89751218d7b74f096d75fa330d8c4724905216b04d77fb1d4c8de6cec41d"
+    },
+    {
+      "bytes": 6924,
+      "path": "outputs/phase25/registered_cpu_eval_s0/progress_report.json",
+      "sha256": "3294fa7b795cd809b3348ccbf1bcc1f31ea1177e44a162ac80774c1350507247"
+    },
+    {
+      "bytes": 4499,
+      "path": "outputs/phase25/three_seed_gate.json",
+      "sha256": "4ec28b891354a17707fd2139b47e0059d3aaf8f86b1a4a75a398aa78fdfc3b48"
+    }
+  ],
+  "latency": {
+    "device": "cpu",
+    "median_per_update_us": 11.083841626794257,
+    "median_total_ms": 23.165228999999997,
+    "p95_total_ms": 25.2660939,
+    "repetitions": 10,
+    "scope": "structured readout only; source inference excluded"
+  },
+  "metrics": {
+    "completion_f1": 0.7293354943273906,
+    "interval_coverage": 0.7513846153846154,
+    "interval_mean_width": 0.6377741694450378,
+    "non_background_usable_coverage": 0.7756286266924565,
+    "object_accuracy_given_correct_verb": 0.8490566037735849,
+    "phase_macro_f1": 0.4661766108720125,
+    "progress_mae": 0.24858203530311584,
+    "remaining_mae_seconds": 1.5133110284805298,
+    "tuple_macro_f1": 0.382630663570076,
+    "verb_macro_f1": 0.5897640741689102
+  },
+  "phase": 26,
+  "phase25_gate": {
+    "all_gates_passed": false,
+    "decision": "stop_causal_progress",
+    "path": "outputs/phase25/three_seed_gate.json",
+    "sha256": "4ec28b891354a17707fd2139b47e0059d3aaf8f86b1a4a75a398aa78fdfc3b48"
+  },
+  "promotion_authorized": false,
+  "protocol": {
+    "protected_final_opened": false,
+    "recordings": [
+      "P13_R02",
+      "P14_R01",
+      "P14_R02"
+    ],
+    "selection_opened": false,
+    "source_role": "calibration",
+    "subjects": [
+      "P13",
+      "P14"
+    ]
+  },
+  "status": "complete_diagnostic_baseline"
+}
