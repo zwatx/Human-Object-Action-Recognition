@@ -398,3 +398,15 @@ def structured_state_metrics(
     )
     completion = _completion_metrics_by_recording(
         arrays["target_completion"],
+        arrays["completion_event"].astype(bool),
+        arrays["recordings"],
+        completion_tolerance,
+    )
+    return {
+        "components": structured_component_metrics(
+            labels, predictions, arrays["recordings"], contract
+        ),
+        "phase": phase,
+        "progress": {**regression, "interval": interval},
+        "completion_event": completion,
+    }
