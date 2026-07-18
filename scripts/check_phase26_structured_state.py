@@ -198,3 +198,103 @@ def validate_manifest(root: Path, manifest: object) -> dict:
             "artifact_class_sha256",
             "source_boundary_sha256",
             "artifact_boundary_sha256",
+            "source_completion_event_sha256",
+            "artifact_completion_event_sha256",
+        }
+        or immutability["class_ids_identical"] is not True
+        or immutability["class_probabilities_identical"] is not True
+        or immutability["boundary_probabilities_identical"] is not True
+        or immutability["completion_events_identical"] is not True
+        or immutability["source_class_sha256"] != immutability["artifact_class_sha256"]
+        or immutability["source_boundary_sha256"]
+        != immutability["artifact_boundary_sha256"]
+        or immutability["source_completion_event_sha256"]
+        != immutability["artifact_completion_event_sha256"]
+        or any(
+            not SHA_PATTERN.fullmatch(immutability[name])
+            for name in (
+                "source_class_sha256",
+                "artifact_class_sha256",
+                "source_boundary_sha256",
+                "artifact_boundary_sha256",
+                "source_completion_event_sha256",
+                "artifact_completion_event_sha256",
+            )
+        )
+    ):
+        raise ValueError("Phase 26 temporal immutability evidence drifted")
+    return {
+        "updates": counts["updates"],
+        "promotion_authorized": False,
+        "portable": True,
+    }
+
+
+def validate_local_artifact(root: Path, manifest: dict) -> dict:
+    artifact_path = root / manifest["artifact"]["path"]
+    source_path = root / manifest["inputs"][1]["path"]
+    if sha256_file(artifact_path) != manifest["artifact"]["sha256"]:
+        raise ValueError("Phase 26 local artifact bytes drifted")
+    if sha256_file(source_path) != manifest["inputs"][1]["sha256"]:
+        raise ValueError("Phase 26 local Phase 25 source bytes drifted")
+    source = load_phase25_predictions(source_path)
+    contract = load_contract(root / manifest["inputs"][0]["path"])
+    with np.load(artifact_path, allow_pickle=False) as values:
+        if set(values.files) != NPZ_KEYS:
+            raise ValueError("Phase 26 NPZ fields drifted")
+        if any(values[name].dtype.kind == "O" for name in values.files):
+            raise ValueError("Phase 26 NPZ contains pickle-dependent object arrays")
+        artifact = {name: np.asarray(values[name]) for name in values.files}
+    rows = len(source["decoded_class_ids"])
+    vector_names = NPZ_KEYS - {
+        "artifact_version",
+        "state_schema",
+        "source_class_probabilities",
+    }
+    if any(artifact[name].shape != (rows,) for name in vector_names):
+        raise ValueError("Phase 26 NPZ vector shapes drifted")
+    if artifact["source_class_probabilities"].shape != (rows, 14):
+        raise ValueError("Phase 26 source class-probability shape drifted")
+    recordings = expand_recordings(
+        source["sequence_starts"],
+        source["sequence_stops"],
+        source["sequence_recordings"],
+        rows,
+    )
+    decoded = source["decoded_class_ids"].astype(np.int64, copy=False)
+    confidence = source["class_probabilities"][np.arange(rows), decoded]
+    readout_lower = np.minimum(source["progress_lower"], source["progress"])
+    readout_upper = np.maximum(source["progress_upper"], source["progress"])
+    state = build_structured_state(
+        contract,
+        recordings=recordings,
+        timestamps_seconds=source["update_frames"].astype(np.float64) / 30.0,
+        class_ids=decoded,
+        class_confidence=confidence,
+        boundary_probabilities=source["boundary_probabilities"],
+        progress_mean=source["progress"],
+        progress_lower=readout_lower,
+        progress_upper=readout_upper,
+        remaining_seconds=source["remaining_seconds"],
+        completion_probabilities=source["completion_probabilities"],
+        completion_events=source["completion_events"],
+    )
+    expected = state_arrays(
+        state,
+        decoded,
+        source["class_probabilities"],
+        source["boundary_probabilities"],
+        source["completion_events"],
+        source["progress"],
+        source["progress_lower"],
+        source["progress_upper"],
+        source["remaining_seconds"],
+    )
+    for name in NPZ_KEYS:
+        equal = (
+            np.array_equal(artifact[name], expected[name], equal_nan=True)
+            if artifact[name].dtype.kind in {"f", "c"}
+            else np.array_equal(artifact[name], expected[name])
+        )
+        if not equal:
+            raise ValueError(f"Phase 26 structured field drifted: {name}")
