@@ -498,3 +498,103 @@ def run_screen(args) -> dict:
     )
     shuffle_rows_preserved = posterior_rows_preserved_within_segments(
         rgb_probabilities, shuffled_probabilities, skeleton, sequences
+    )
+    if not shuffle_rows_preserved:
+        raise ValueError("Phase 27 segment shuffle moved posterior rows across segments")
+    shuffled = object_memory_predictions(
+        skeleton, shuffled_probabilities, availability, sequences
+    )
+    missing = object_memory_predictions(
+        skeleton, rgb_probabilities, np.zeros_like(availability), sequences
+    )
+
+    family_immutable = True
+    for candidate in (ordered, shuffled):
+        for base, refined in zip(skeleton, candidate):
+            if int(base) not in CLASS_TO_FAMILY:
+                family_immutable &= int(base) == int(refined)
+            else:
+                family_immutable &= (
+                    CLASS_TO_FAMILY[int(base)] == CLASS_TO_FAMILY.get(int(refined))
+                )
+    controls = {
+        "temporal_decoded_bytes_identical": (
+            _array_sha256(skeleton) == _array_sha256(temporal_snapshot)
+        ),
+        "boundary_probability_bytes_identical": (
+            _array_sha256(phase25["boundary_probabilities"])
+            == _array_sha256(boundary_probability_snapshot)
+        ),
+        "boundary_target_bytes_identical": (
+            _array_sha256(phase25["boundary_targets"])
+            == _array_sha256(boundary_target_snapshot)
+        ),
+        "missing_rgb_equals_skeleton": np.array_equal(missing, skeleton),
+        "verb_family_immutable": bool(family_immutable),
+    }
+    recordings = _recording_vector(sequences, len(skeleton))
+    contract = load_contract(Path(args.contract))
+    metrics = {
+        "skeleton": score_predictions(
+            phase25["target_class_ids"], skeleton, recordings, contract
+        ),
+        "ordered_memory": score_predictions(
+            phase25["target_class_ids"], ordered, recordings, contract
+        ),
+        "segment_shuffle": score_predictions(
+            phase25["target_class_ids"], shuffled, recordings, contract
+        ),
+    }
+    deltas, gates = gate_rows(metrics, controls)
+    passed = sum(gates.values())
+    failed = len(gates) - passed
+    decision = (
+        "continue_object_memory_bounded_screen"
+        if failed == 0
+        else "stop_object_memory_at_existing_evidence_screen"
+    )
+    manifest = {
+        "artifact_version": ARTIFACT_VERSION,
+        "experiment": EXPERIMENT,
+        "status": "screen_passed" if failed == 0 else "complete_negative_result",
+        "decision": decision,
+        "protocol": {
+            "source_role": "calibration",
+            "subjects": list(CALIBRATION_SUBJECTS),
+            "recordings": list(CALIBRATION_RECORDINGS),
+            "updates": len(skeleton),
+            "selection_arrays_opened": False,
+            "protected_final_arrays_opened": False,
+            "protected_final_media_opened": False,
+            "new_extraction_performed": False,
+        },
+        "candidate": {
+            **model_provenance,
+            "memory": "causal_cumulative_posterior_within_frozen_predicted_segment",
+            "allowed_verb_families": {
+                name: list(values) for name, values in VERB_FAMILIES.items()
+            },
+            "temporal_source": "phase25_frozen_decoded_class_ids",
+        },
+        "controls": {
+            "segment_shuffle": {
+                "kind": "deterministic_within_frozen_predicted_segment",
+                "seed": CONTROL_SEED,
+                "same_posterior_rows": bool(shuffle_rows_preserved),
+            },
+            "identity": controls,
+        },
+        "metrics": metrics,
+        "deltas": deltas,
+        "gate_checks": {**gates, "passed": passed, "failed": failed, "total": len(gates)},
+        "input_sha256": {
+            "phase24_contract": sha256_file(Path(args.contract)),
+            "phase25_calibration": sha256_file(progress_path),
+            "phase25_config": sha256_file(progress_root / "config.json"),
+            "phase25_sequence_index": sha256_file(progress_root / "sequence_index.json"),
+            "rgb_config": model_provenance["config_sha256"],
+            "rgb_checkpoint": model_provenance["checkpoint_sha256"],
+            "rgb_normalization": model_provenance["normalization_sha256"],
+            "calibration_rgb": rgb_provenance,
+            "temporal_decoded_array": _array_sha256(skeleton),
+            "boundary_probability_array": _array_sha256(
