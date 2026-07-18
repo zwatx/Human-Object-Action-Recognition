@@ -98,3 +98,103 @@
         "exact_tuple_macro_f1": 0.3380508132499405
       },
       "by_subject": {
+        "P13": {
+          "eligible_updates": 129,
+          "correct_verb_updates": 45,
+          "object_accuracy_given_correct_verb": 0.9777777777777777,
+          "same_verb_object_confusion": 0.022222222222222254,
+          "exact_tuple_accuracy": 0.34108527131782945,
+          "exact_tuple_macro_f1": 0.28674516908212555
+        },
+        "P14": {
+          "eligible_updates": 277,
+          "correct_verb_updates": 167,
+          "object_accuracy_given_correct_verb": 0.7365269461077845,
+          "same_verb_object_confusion": 0.26347305389221554,
+          "exact_tuple_accuracy": 0.44404332129963897,
+          "exact_tuple_macro_f1": 0.34986780548142404
+        }
+      }
+    },
+    "segment_shuffle": {
+      "pooled": {
+        "eligible_updates": 406,
+        "correct_verb_updates": 212,
+        "object_accuracy_given_correct_verb": 0.7735849056603774,
+        "same_verb_object_confusion": 0.2264150943396226,
+        "exact_tuple_accuracy": 0.4039408866995074,
+        "exact_tuple_macro_f1": 0.33450790545656894
+      },
+      "by_subject": {
+        "P13": {
+          "eligible_updates": 129,
+          "correct_verb_updates": 45,
+          "object_accuracy_given_correct_verb": 0.9777777777777777,
+          "same_verb_object_confusion": 0.022222222222222254,
+          "exact_tuple_accuracy": 0.34108527131782945,
+          "exact_tuple_macro_f1": 0.28674516908212555
+        },
+        "P14": {
+          "eligible_updates": 277,
+          "correct_verb_updates": 167,
+          "object_accuracy_given_correct_verb": 0.718562874251497,
+          "same_verb_object_confusion": 0.281437125748503,
+          "exact_tuple_accuracy": 0.4332129963898917,
+          "exact_tuple_macro_f1": 0.3460375351000351
+        }
+      }
+    }
+  },
+  "deltas": {
+    "by_subject": {
+      "P13": {
+        "object_accuracy_vs_skeleton": 0.0888888888888889,
+        "same_verb_confusion_reduction_vs_skeleton": 0.0888888888888889,
+        "object_accuracy_vs_segment_shuffle": 0.0
+      },
+      "P14": {
+        "object_accuracy_vs_skeleton": -0.10179640718562866,
+        "same_verb_confusion_reduction_vs_skeleton": -0.10179640718562866,
+        "object_accuracy_vs_segment_shuffle": 0.017964071856287456
+      }
+    },
+    "pooled_exact_tuple_f1_vs_skeleton": -0.044579850320135506
+  },
+  "gate_checks": {
+    "object_accuracy_both_subjects_at_least_plus_0_05": false,
+    "same_verb_confusion_both_subjects_at_least_minus_0_03": false,
+    "pooled_exact_tuple_f1_at_least_plus_0_02": false,
+    "ordered_beats_shuffle_both_subjects_at_least_plus_0_03": false,
+    "temporal_and_boundary_bytes_identical": true,
+    "missing_rgb_equals_skeleton": true,
+    "verb_family_immutable": true,
+    "passed": 3,
+    "failed": 4,
+    "total": 7
+  },
+  "input_sha256": {
+    "phase24_contract": "ee8a7c8dc1c949dba1cffec349103c2bfc4195d616b5f1ecb20b1b9c095c0673",
+    "phase25_calibration": "c64d44a9bedea1d86a291f273e8c58290dcaeef328a47ff8c9fad22499a090fe",
+    "phase25_config": "84a17bdec672e5d482ce0e59274fb0ce2710e78696754dd370e0c57b5ff0243b",
+    "phase25_sequence_index": "69c8a2bc0df5568508ee15d9cfd443c233965bd0b6b8490e3db40360a70f8038",
+    "rgb_config": "9c46a5db3a7e182db2d4644b18adc5e778c6cde11ae5918e41383359c19caed1",
+    "rgb_checkpoint": "cbcfe3ad1ee224dd933d666153cc5e40c0d4099227ae5383dcc9fd207b38f675",
+    "rgb_normalization": "353a89683934beda693f7f606bdfbcda7e0e4ac6e0a5ffad54ac37b1355f143b",
+    "calibration_rgb": {
+      "P13_R02": {
+        "artifact_sha256": "284619ef1ae8a222397f75f97976052fcf93a1fbc2932d77676ba75d5c821126",
+        "sidecar_sha256": "cf14f97d164675edd1baca944f61750cdd857858fc4863ca4e255180836fd303",
+        "updates": 912
+      },
+      "P14_R01": {
+        "artifact_sha256": "cacfaa3124f6bd87f8159e4d09999ff7f328d897bedcec215b9501de783725f1",
+        "sidecar_sha256": "8f24b10319271099300f4558848601faa2cbca2831807cc0bc2ad82c2dd08b59",
+        "updates": 649
+      },
+      "P14_R02": {
+        "artifact_sha256": "e100943a8f0c5337a7f7c74d5fa54e718a5d996b1610aa6a361b410586c595d2",
+        "sidecar_sha256": "5669144506aff91e0a57867a948788e6c13ad4ef74672c29f0307e347dedaa51",
+        "updates": 529
+      }
+    },
+    "temporal_decoded_array": "402c0aa3d3f81c2a50510dcd40b17fc9a6164e335ea2bbcfc0953a67a7701be1",
