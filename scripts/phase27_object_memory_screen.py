@@ -598,3 +598,38 @@ def run_screen(args) -> dict:
             "calibration_rgb": rgb_provenance,
             "temporal_decoded_array": _array_sha256(skeleton),
             "boundary_probability_array": _array_sha256(
+                phase25["boundary_probabilities"]
+            ),
+            "boundary_target_array": _array_sha256(phase25["boundary_targets"]),
+        },
+    }
+    atomic_write_json(Path(args.out), manifest)
+    return manifest
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--progress", default="data/phase25_progress_dev_s0/calibration.npz"
+    )
+    parser.add_argument("--local-rgb", default="data/phase21_local_rgb")
+    parser.add_argument("--rgb-run", default="outputs/phase21/n3_ordered_cls_s0")
+    parser.add_argument("--contract", default="docs/inhard_structured_contract_v1.json")
+    parser.add_argument("--out", default="docs/phase27_results_manifest.json")
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--batch-size", type=int, default=128)
+    args = parser.parse_args()
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
+    manifest = run_screen(args)
+    print(json.dumps({
+        "decision": manifest["decision"],
+        "metrics": manifest["metrics"],
+        "deltas": manifest["deltas"],
+        "gate_checks": manifest["gate_checks"],
+    }, indent=2))
+    print("wrote", args.out)
+
+
+if __name__ == "__main__":
+    main()
