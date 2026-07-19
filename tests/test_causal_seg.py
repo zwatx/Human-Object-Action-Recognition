@@ -171,6 +171,25 @@ class CausalSegmentationTests(unittest.TestCase):
         )
         self.assertEqual(state.shape, (1, 12, 8))
 
+    def test_streamed_hidden_features_match_full_recording_without_logit_drift(self):
+        torch.manual_seed(11)
+        model = CausalTCN(num_classes=4, input_dim=8, hidden_dim=6, dropout=0.0)
+        model.eval()
+        embeddings = torch.randn(1, 41, 8)
+        full_class, full_boundary, full_features = model.forward_with_features(embeddings)
+        state = None
+        class_parts, boundary_parts, feature_parts = [], [], []
+        for start, stop in ((0, 9), (9, 22), (22, 41)):
+            class_part, boundary_part, feature_part, state = (
+                model.forward_stream_with_features(embeddings[:, start:stop], state)
+            )
+            class_parts.append(class_part)
+            boundary_parts.append(boundary_part)
+            feature_parts.append(feature_part)
+        self.assertTrue(torch.allclose(full_class, torch.cat(class_parts, dim=1)))
+        self.assertTrue(torch.allclose(full_boundary, torch.cat(boundary_parts, dim=1)))
+        self.assertTrue(torch.allclose(full_features, torch.cat(feature_parts, dim=1)))
+
     def test_real_warmup_chunk_matches_full_recording_body(self):
         torch.manual_seed(2)
         embeddings = torch.randn(60, 8)

@@ -217,6 +217,16 @@ class CausalTCN(nn.Module):
         boundary_logits = self.boundary_head(x).squeeze(1)
         return class_logits, boundary_logits
 
+    def forward_with_features(self, embeddings):
+        """Return registered logits plus the frozen causal hidden sequence."""
+
+        x = self._encode(embeddings)
+        return (
+            self.class_head(x).transpose(1, 2),
+            self.boundary_head(x).squeeze(1),
+            x.transpose(1, 2),
+        )
+
     def forward_with_typed(self, embeddings):
         """Return registered outputs plus three independent transition logits."""
 
@@ -244,6 +254,27 @@ class CausalTCN(nn.Module):
         length = embeddings.shape[1]
         next_state = combined[:, -self.memory_updates :].detach()
         return class_logits[:, -length:], boundary_logits[:, -length:], next_state
+
+    def forward_stream_with_features(self, embeddings, state=None):
+        """Stream registered logits and hidden features with the same raw state."""
+
+        if state is not None:
+            if state.ndim != 3 or state.shape[0] != embeddings.shape[0]:
+                raise ValueError("state must have shape (B,S,D) with the same batch")
+            if state.shape[-1] != self.input_dim or state.shape[1] > self.memory_updates:
+                raise ValueError("state has an incompatible feature or history dimension")
+            combined = torch.cat([state, embeddings], dim=1)
+        else:
+            combined = embeddings
+        class_logits, boundary_logits, features = self.forward_with_features(combined)
+        length = embeddings.shape[1]
+        next_state = combined[:, -self.memory_updates :].detach()
+        return (
+            class_logits[:, -length:],
+            boundary_logits[:, -length:],
+            features[:, -length:],
+            next_state,
+        )
 
     def forward_stream_with_typed(self, embeddings, state=None):
         if state is not None:
