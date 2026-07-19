@@ -98,3 +98,56 @@
     <li><strong>Freeze the candidate.</strong> Reproduce the P11/P12 grid, require the registered winner and internal pre-gate, then fit one deterministic table on all FIT recordings and bind its artifact to the source cache.</li>
     <li><strong>Open development calibration once.</strong> Evaluate P13 and P14 against elapsed isotonic, predicted-class duration, and the class-age ablation. Do not tune after seeing these results.</li>
     <li><strong>Integrate the decision.</strong> Write a portable manifest and checker, update the experiment index and repository validator, publish the actual result, and leave selection/protected-final closed unless every gate passes.</li>
+  </ol>
+
+  <h2>Decision gates</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Gate</th><th>Pass condition</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td>Internal FIT pre-gate</td><td>At least 5% lower progress MAE and 0.05 s lower remaining MAE than elapsed isotonic on P11/P12.</td><td>Only a pass permits P13/P14 evaluation.</td></tr>
+      <tr><td>Existing-clock promotion</td><td>On both P13 and P14: at least 15% progress-MAE improvement and 0.15 s remaining-MAE improvement over the best existing causal clock.</td><td>A failure stops the line without selection or protected-final access.</td></tr>
+      <tr><td>Boundary contribution</td><td>On both subjects: at least 0.01 relative progress-MAE improvement and 0.02 s remaining-MAE improvement over the class-age ablation.</td><td>A failure means boundary evidence did not justify the added state.</td></tr>
+      <tr><td>Temporal validity</td><td>Post-decode monotonic violation rate below 2%, with source temporal outputs byte-identical to the frozen cache.</td><td>A failure invalidates the operational interpretation.</td></tr>
+      <tr><td>Uncertainty sanity</td><td>FIT-derived 80% progress intervals cover 75–90% on each subject; width is reported and never tuned on P13/P14.</td><td>A failure blocks promotion even if point errors improve.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Risks &amp; mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Sparse state cells make the table memorize FIT recordings.</td><td>medium</td><td>Require support, expose coverage and fallback rates, and judge only on held-out subjects.</td></tr>
+      <tr><td>The lookup form improves while boundary conditioning adds nothing.</td><td>medium</td><td>Freeze and evaluate a class-age ablation with its own subject-level gate.</td></tr>
+      <tr><td>Calibration results leak into tuning.</td><td>low</td><td>Publish this registration first, save the full internal grid, and make the evaluation command read a frozen artifact.</td></tr>
+      <tr><td>Progress estimates move backward within an action.</td><td>medium</td><td>Apply causal per-segment monotonic decoding and report pre/post violations.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification</h2>
+  <ul>
+    <li>Focused unit and protocol tests cover table behavior, split boundaries, hash binding, and independent gate recomputation.</li>
+    <li>The FIT command reproduces the registered P11/P12 winner before producing the frozen artifact.</li>
+    <li>The calibration command reports P13 and P14 separately and stops before any downstream split when a gate fails.</li>
+    <li>The full test suite and repository validator pass with a focused diff.</li>
+  </ul>
+
+  <h2>Checkpoint 1 self-review</h2>
+  <p>The scope is one deterministic baseline on existing Phase 25 causal outputs. It adds no backbone, label, or protected-split access. The review caught and corrected FIT-holdout leakage before implementation: v1's exploratory figures are explicitly withdrawn, every corrected model excludes P11/P12 during the screen, and the full grid and new 2-bin/minimum-10 winner are frozen before calibration. A boundary ablation prevents a generic table improvement from being misreported as boundary evidence.</p>
+
+  <h2>Completed result</h2>
+  <p>The corrected candidate cleared the FIT pre-gate but stopped at P13/P14. It was slightly worse than the best causal clock for progress on both subjects, missed the remaining-time gate on both subjects, failed the boundary-remaining ablation on both subjects, and produced only 55.1% and 56.7% coverage for FIT-derived 80% intervals. Three of twelve subject-gate rows passed, so selection and protected final remain unopened.</p>
+  <p>The implementation is preserved as a compact negative baseline with strict split validation, source-hash binding, byte-identical temporal outputs, an independently recomputed portable manifest, and focused protocol tests. The final decision is <code>stop_at_calibration</code>; no post-calibration tuning was performed.</p>
+
+  <h2>Final verification</h2>
+  <ul>
+    <li>464 unit tests passed with zero failures, errors, or skips.</li>
+    <li>The repository-portable validator passed with 13 indexed experiments and 29 portable evidence files.</li>
+    <li>The Phase 31 checker recomputed 3 passed and 9 failed gate rows while confirming selection and protected final stayed closed.</li>
+  </ul>
+
+  <h2>Checkpoint 4 self-review</h2>
+  <p>The diff stays within the registered baseline, tests, and evidence integration. The negative decision follows the frozen thresholds without a rescue branch. The only correction to the original registration is documented as a pre-calibration protocol repair, and every final claim is reproducible from the portable manifest.</p>
+</article>
+</main>
+</body>
+</html>
