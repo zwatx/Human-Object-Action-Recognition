@@ -24,8 +24,8 @@ class RepositoryValidationTest(unittest.TestCase):
 
     def test_repository_experiment_index_is_portable(self):
         result = validate_experiment_index(ROOT, self.index)
-        self.assertEqual(result["experiments"], 5)
-        self.assertGreaterEqual(result["portable_files"], 9)
+        self.assertEqual(result["experiments"], 13)
+        self.assertGreaterEqual(result["portable_files"], 29)
 
     def test_index_path_escape_is_rejected(self):
         changed = copy.deepcopy(self.index)

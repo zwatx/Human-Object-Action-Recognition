@@ -13,6 +13,14 @@ from pathlib import Path
 
 from check_phase16_manifest import validate_manifest as validate_phase16_manifest
 from check_phase23_gate import validate_manifest as validate_phase23_manifest
+from check_phase24_contract import validate_manifest as validate_phase24_manifest
+from check_phase25_manifest import validate_manifest as validate_phase25_manifest
+from check_phase26_structured_state import validate_manifest as validate_phase26_manifest
+from check_phase27_object_memory_gate import validate_manifest as validate_phase27_manifest
+from check_phase28_usefulness_pregate import validate_manifest as validate_phase28_manifest
+from check_phase29_protected_final_decision import validate_manifest as validate_phase29_manifest
+from check_phase30_evidence_hardening import validate_manifest as validate_phase30_manifest
+from check_phase31_manifest import validate_manifest as validate_phase31_manifest
 from har.evidence import EvidenceError, confined_path
 
 
@@ -158,12 +166,41 @@ def main() -> None:
     phase21 = json.loads((root / "docs/phase21_results_manifest.json").read_text())
     phase22 = json.loads((root / "docs/phase22_results_manifest.json").read_text())
     phase23 = json.loads((root / "docs/phase23_results_manifest.json").read_text())
+    phase24_path = root / "docs/phase24_results_manifest.json"
+    phase24 = json.loads(phase24_path.read_text())
+    phase25_path = root / "docs/phase25_results_manifest.json"
+    phase25 = json.loads(phase25_path.read_text())
+    phase26 = json.loads((root / "docs/phase26_results_manifest.json").read_text())
+    phase27_path = root / "docs/phase27_results_manifest.json"
+    phase27 = json.loads(phase27_path.read_text())
+    phase28_path = root / "docs/phase28_results_manifest.json"
+    phase28 = json.loads(phase28_path.read_text())
+    phase29 = json.loads((root / "docs/phase29_results_manifest.json").read_text())
+    phase30 = json.loads((root / "docs/phase30_results_manifest.json").read_text())
+    phase31 = json.loads((root / "docs/phase31_results_manifest.json").read_text())
+    contract_path = root / "docs/inhard_structured_contract_v1.json"
     result = {
         "experiment_index": validate_experiment_index(root, index),
         "phase16": validate_phase16_manifest(phase16),
         "phase21": validate_phase21_manifest(phase21),
         "phase22": validate_phase22_manifest(phase22),
         "phase23": validate_phase23_manifest(phase23),
+        "phase24": validate_phase24_manifest(root, phase24, contract_path),
+        "phase25": validate_phase25_manifest(phase25),
+        "phase26": validate_phase26_manifest(root, phase26),
+        "phase27": validate_phase27_manifest(phase27),
+        "phase28": validate_phase28_manifest(root, phase28),
+        "phase29": validate_phase29_manifest(
+            root,
+            phase29,
+            phase24_path=phase24_path,
+            contract_path=contract_path,
+            phase25_path=phase25_path,
+            phase27_path=phase27_path,
+            phase28_path=phase28_path,
+        ),
+        "phase30": validate_phase30_manifest(root, phase30),
+        "phase31": validate_phase31_manifest(root, phase31),
     }
     run_portable_checker(root, "check_paper_results.py")
     run_portable_checker(root, "check_phase15_gate.py")
