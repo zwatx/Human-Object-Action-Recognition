@@ -198,3 +198,81 @@ def _resolve_pointer(value: Any, pointer: str) -> Any:
     return current
 
 
+def _format_claim(value: Any, formatter: str) -> str:
+    if formatter == "string" and isinstance(value, str):
+        return value
+    if formatter == "integer" and type(value) is int:
+        return str(value)
+    if formatter in {"fixed3", "fixed6"} and type(value) in {int, float}:
+        digits = int(formatter[-1])
+        return f"{float(value):.{digits}f}"
+    raise EvidenceError(f"claim value is incompatible with formatter {formatter!r}")
+
+
+def validate_narrative_claims(root: Path, registry: dict) -> dict[str, int]:
+    """Recompute visible Markdown claim tokens from their JSON manifests."""
+
+    root = Path(root).resolve()
+    _exact(
+        registry,
+        {"artifact_version", "phase", "marker_format", "claims"},
+        "Phase 30 narrative registry",
+    )
+    if (
+        registry["artifact_version"] != 1
+        or registry["phase"] != 30
+        or registry["marker_format"] != "har-claim-v1"
+        or not isinstance(registry["claims"], list)
+    ):
+        raise EvidenceError("Phase 30 narrative registry identity drifted")
+
+    claims = registry["claims"]
+    ids: list[str] = []
+    documents: list[str] = []
+    for claim in claims:
+        claim = _exact(
+            claim,
+            {"id", "document", "manifest", "pointer", "formatter"},
+            "Phase 30 narrative claim",
+        )
+        claim_id = claim["id"]
+        if not isinstance(claim_id, str) or CLAIM_ID.fullmatch(claim_id) is None:
+            raise EvidenceError(f"invalid narrative claim id: {claim_id!r}")
+        if claim["document"] not in DOCUMENT_MANIFESTS:
+            raise EvidenceError(f"unregistered narrative document: {claim['document']!r}")
+        if claim["manifest"] != DOCUMENT_MANIFESTS[claim["document"]]:
+            raise EvidenceError(f"narrative manifest mismatch for {claim_id}")
+        if claim["formatter"] not in FORMATTERS:
+            raise EvidenceError(f"unregistered narrative formatter for {claim_id}")
+        ids.append(claim_id)
+        documents.append(claim["document"])
+
+    if len(set(ids)) != len(ids):
+        raise EvidenceError("duplicate narrative claim id")
+    counts = Counter(documents)
+    if set(counts) != set(DOCUMENT_MANIFESTS) or any(value < 2 for value in counts.values()):
+        raise EvidenceError("each Phase 24-29 narrative requires at least two claims")
+
+    registered_ids = set(ids)
+    for document_path in DOCUMENT_MANIFESTS:
+        document = confined_path(root, document_path, kind="file")
+        text = document.read_text()
+        start_ids = re.findall(r"<!-- har-claim:start ([a-z0-9-]+) -->", text)
+        end_ids = re.findall(r"<!-- har-claim:end ([a-z0-9-]+) -->", text)
+        expected_ids = {claim["id"] for claim in claims if claim["document"] == document_path}
+        if Counter(start_ids) != Counter(expected_ids) or Counter(end_ids) != Counter(expected_ids):
+            raise EvidenceError(f"narrative marker set drifted for {document_path}")
+
+    for claim in claims:
+        document = confined_path(root, claim["document"], kind="file").read_text()
+        manifest_path = confined_path(root, claim["manifest"], kind="file")
+        manifest = json.loads(manifest_path.read_text())
+        expected = _format_claim(_resolve_pointer(manifest, claim["pointer"]), claim["formatter"])
+        start = f"<!-- har-claim:start {claim['id']} -->"
+        end = f"<!-- har-claim:end {claim['id']} -->"
+        visible = document.split(start, 1)[1].split(end, 1)[0].strip()
+        if visible != expected:
+            raise EvidenceError(
+                f"narrative claim drift for {claim['id']}: expected {expected!r}, got {visible!r}"
+            )
+    return {"documents": len(DOCUMENT_MANIFESTS), "claims": len(registered_ids)}
