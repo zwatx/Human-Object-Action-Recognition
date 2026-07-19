@@ -98,3 +98,18 @@
   "gate_checks": {
     "passed": 3,
     "failed": 9,
+    "total": 12,
+    "subjects_passed": 0,
+    "subjects_total": 2
+  },
+  "frozen_identity": {
+    "class_probabilities_identical": true,
+    "boundary_probabilities_identical": true
+  },
+  "inputs": [
+    {
+      "path": "docs/phase25_results_manifest.json",
+      "sha256": "90893f8f992734d30b7f7aaa6335e21e626d19780a6c87c3507123ed4105fa57"
+    }
+  ]
+}
