@@ -198,3 +198,74 @@ def predict_residual_life(
     ):
         raise ValueError("residual-life recording slices are invalid")
 
+    bins = int(table["boundary_bins"])
+    age_bins = np.rint(age / float(table["cadence_seconds"])).astype(np.int64)
+    boundary_bins = np.minimum((boundary * bins).astype(np.int64), bins - 1)
+    levels = table["levels"]
+    progress = np.zeros(len(decoded), dtype=np.float32)
+    remaining = np.zeros(len(decoded), dtype=np.float32)
+    lower = np.zeros(len(decoded), dtype=np.float32)
+    upper = np.zeros(len(decoded), dtype=np.float32)
+    fallback = Counter()
+
+    for index in range(len(decoded)):
+        if decoded[index] == background_id:
+            fallback["background_zero"] += 1
+            continue
+        candidates = []
+        if use_boundary:
+            candidates.append((
+                "class_age_boundary",
+                _key(decoded[index], age_bins[index], boundary_bins[index]),
+            ))
+        candidates.extend((
+            ("class_age", _key(decoded[index], age_bins[index])),
+            ("age", _key(age_bins[index])),
+        ))
+        cell = None
+        for level, key in candidates:
+            cell = levels[level].get(key)
+            if cell is not None:
+                fallback[level] += 1
+                break
+        if cell is None:
+            cell = levels["global"]
+            fallback["global"] += 1
+        progress[index] = cell["progress_median"]
+        remaining[index] = cell["remaining_median_seconds"]
+        lower[index] = cell["progress_q10"]
+        upper[index] = cell["progress_q90"]
+
+    raw_progress = progress.copy()
+    pre_violations = []
+    post_violations = []
+    for start, stop in zip(starts, stops):
+        start, stop = int(start), int(stop)
+        local_decoded = decoded[start:stop]
+        pre_violations.append(
+            monotonic_violation_rate(progress[start:stop], local_decoded, background_id)
+        )
+        progress[start:stop] = monotonic_progress(
+            progress[start:stop], local_decoded, background_id
+        )
+        lower[start:stop] = monotonic_progress(
+            lower[start:stop], local_decoded, background_id
+        )
+        upper[start:stop] = monotonic_progress(
+            upper[start:stop], local_decoded, background_id
+        )
+        post_violations.append(
+            monotonic_violation_rate(progress[start:stop], local_decoded, background_id)
+        )
+    lower = np.minimum(lower, progress)
+    upper = np.maximum(upper, progress)
+    return {
+        "progress": progress,
+        "raw_progress": raw_progress,
+        "remaining_seconds": remaining,
+        "progress_lower": lower,
+        "progress_upper": upper,
+        "fallback_counts": dict(sorted(fallback.items())),
+        "recording_pre_violation_rates": pre_violations,
+        "recording_post_violation_rates": post_violations,
+    }
