@@ -98,3 +98,62 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, int | bool | str]
     inventory_result = validate_source_inventory(
         root, json.loads((root / "docs/phase28_source_inventory.json").read_text())
     )
+    narrative_result = validate_narrative_claims(
+        root, json.loads((root / "docs/phase30_narrative_claims_v1.json").read_text())
+    )
+    phase28_result = validate_phase28(root, loaded["phase28"])
+    phase29_result = validate_phase29(
+        root,
+        loaded["phase29"],
+        phase24_path=root / "docs/phase24_results_manifest.json",
+        contract_path=root / "docs/inhard_structured_contract_v1.json",
+        phase25_path=root / "docs/phase25_results_manifest.json",
+        phase27_path=root / "docs/phase27_results_manifest.json",
+        phase28_path=root / "docs/phase28_results_manifest.json",
+    )
+    expected_checks = {
+        "source_inventory_bound": inventory_result["proposal_receipt_bound"] is True,
+        "narrative_claims_recompute": narrative_result["documents"] == 6,
+        "phase28_pregate_unchanged": phase28_result["pregate_passes"] is False,
+        "phase29_closeout_unchanged": (
+            phase29_result["protected_final_authorized"] is False
+            and phase29_result["decision"] == UPSTREAM_DECISIONS["phase29"]
+        ),
+    }
+    checks = _exact(
+        manifest["gate_checks"],
+        {*expected_checks, "passed", "failed", "total"},
+        "gate checks",
+    )
+    if any(type(checks[name]) is not bool for name in expected_checks):
+        raise EvidenceError("Phase 30 gate rows must be boolean")
+    if {name: checks[name] for name in expected_checks} != expected_checks:
+        raise EvidenceError("Phase 30 gate rows drifted")
+    passed = sum(expected_checks.values())
+    failed = len(expected_checks) - passed
+    if (checks["passed"], checks["failed"], checks["total"]) != (passed, failed, len(expected_checks)):
+        raise EvidenceError("Phase 30 gate counts drifted")
+    if failed:
+        raise EvidenceError("Phase 30 evidence hardening is incomplete")
+    return {
+        "sources": inventory_result["sources"],
+        "narrative_claims": narrative_result["claims"],
+        "passed": passed,
+        "protected_final_opened": False,
+        "decision": manifest["decision"],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--manifest", default="docs/phase30_results_manifest.json")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    result = validate_manifest(root, json.loads((root / args.manifest).read_text()))
+    print(json.dumps(result, indent=2))
+    print("PASS: Phase 30 binds the audit sources and visible narrative claims")
+
+
+if __name__ == "__main__":
+    main()
