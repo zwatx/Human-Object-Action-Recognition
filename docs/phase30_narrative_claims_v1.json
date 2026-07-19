@@ -1,0 +1,19 @@
+{
+  "artifact_version": 1,
+  "phase": 30,
+  "marker_format": "har-claim-v1",
+  "claims": [
+    {"id": "phase24-decision", "document": "docs/phase24_results.md", "manifest": "docs/phase24_results_manifest.json", "pointer": "/decision", "formatter": "string"},
+    {"id": "phase24-fine-labels", "document": "docs/phase24_results.md", "manifest": "docs/phase24_results_manifest.json", "pointer": "/counts/fine_labels", "formatter": "integer"},
+    {"id": "phase25-decision", "document": "docs/phase25_results.md", "manifest": "docs/phase25_results_manifest.json", "pointer": "/decision", "formatter": "string"},
+    {"id": "phase25-gates-passed", "document": "docs/phase25_results.md", "manifest": "docs/phase25_results_manifest.json", "pointer": "/gate_checks/passed", "formatter": "integer"},
+    {"id": "phase26-decision", "document": "docs/phase26_results.md", "manifest": "docs/phase26_results_manifest.json", "pointer": "/decision", "formatter": "string"},
+    {"id": "phase26-completion-f1", "document": "docs/phase26_results.md", "manifest": "docs/phase26_results_manifest.json", "pointer": "/metrics/completion_f1", "formatter": "fixed6"},
+    {"id": "phase27-decision", "document": "docs/phase27_results.md", "manifest": "docs/phase27_results_manifest.json", "pointer": "/decision", "formatter": "string"},
+    {"id": "phase27-gates-passed", "document": "docs/phase27_results.md", "manifest": "docs/phase27_results_manifest.json", "pointer": "/gate_checks/passed", "formatter": "integer"},
+    {"id": "phase28-decision", "document": "docs/phase28_results.md", "manifest": "docs/phase28_results_manifest.json", "pointer": "/decision", "formatter": "string"},
+    {"id": "phase28-gates-passed", "document": "docs/phase28_results.md", "manifest": "docs/phase28_results_manifest.json", "pointer": "/gate_checks/passed", "formatter": "integer"},
+    {"id": "phase29-decision", "document": "docs/phase29_results.md", "manifest": "docs/phase29_results_manifest.json", "pointer": "/decision", "formatter": "string"},
+    {"id": "phase29-preconditions-passed", "document": "docs/phase29_results.md", "manifest": "docs/phase29_results_manifest.json", "pointer": "/precondition_gate/passed", "formatter": "integer"}
+  ]
+}
