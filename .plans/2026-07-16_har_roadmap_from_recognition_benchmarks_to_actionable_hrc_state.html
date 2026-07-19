@@ -98,3 +98,103 @@
   <div class="tbl-scroll"><table class="data">
     <thead><tr><th>Workstream</th><th>Result</th><th>Evidence-backed decision</th></tr></thead>
     <tbody>
+      <tr><td>R5 · Phase 24 contract</td><td>complete · passed</td><td>Frozen 102 operation-qualified fine labels, 21 ambiguous fine-to-meta mappings, and eight learned Take/Put tuples. Actor is fixed; task step is unsupported.</td></tr>
+      <tr><td>R6 · Phase 25 progress</td><td>complete negative result · 6/12 rows passed</td><td>Three-seed progress gains were 3.0% on P13 and 7.6% on P14, below the 15% gate. The one-shot completion decoder also failed its improvement rows, so the head stays unpromoted.</td></tr>
+      <tr><td>R7 · Phase 26 structured state</td><td>complete diagnostic baseline</td><td>One pickle-free artifact reproduces 2,090 updates and all component metrics; promotion is forbidden because R6 failed.</td></tr>
+      <tr><td>R8 · Phase 27 object memory</td><td>complete negative result · 3/7 rows passed</td><td>P13 object accuracy improved 0.089, P14 regressed 0.102, and pooled tuple F1 fell 0.045. No new RGB extraction opened.</td></tr>
+      <tr><td>R9 · Phase 28 usefulness</td><td>closed · dataset limitation</td><td>No independent assist/wait/avoid/no-action labels or frozen expert scenario specification exist; derived targets remain plumbing-only.</td></tr>
+      <tr><td>R10 · Phase 29 final decision</td><td>complete gated closeout</td><td>Zero of three required workstreams passed, so P02/P05/P06/P07 were not opened and no final evaluation or post-final tuning ran.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Why the roadmap needs a new phase</h2>
+  <p>The prior pipeline roadmap is complete. Phase 16 promoted the causal temporal family, Phase 22 showed that denser updates improve latency and short-action recall but fragment segments, and Phase 23 showed that a frozen R3D-18 full-scene representation is weaker than the existing ordered image baseline. Those results close the previous R0–R4 sequence; repeating cadence tuning, frozen video screens, crop grids, broad skeleton architectures, or generic fusion would ignore registered negative evidence.</p>
+
+  <p>The summer proposal asks a richer question: who is doing what, with which object, and at what action state, under real-time HRC constraints. The repository has most of the pieces, but in separate evidence tracks. Trimmed recognition has strong object-aware factorized fusion; continuous recognition has a promoted causal skeleton TCN; the early progress head demonstrated useful phase tracking but never became an operational streaming state model. The next contribution is the bridge between those pieces, not another isolated benchmark row.</p>
+
+  <h2>Proposal alignment and limits</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Proposal claim</th><th>Repository evidence</th><th>Roadmap response</th></tr></thead>
+    <tbody>
+      <tr><td>Who</td><td>InHARD contains one active worker per recording; subject identity is metadata, not a learned multi-person assignment task.</td><td>Emit a fixed actor role and state the limit. A learned “who” claim requires a multi-person dataset and stays outside this internship scope.</td></tr>
+      <tr><td>Action / verb</td><td>Trimmed ST-GCN and causal Phase 16 TCN are established; larger graph, pooling, MAMP, and subject-adversarial branches did not promote.</td><td>Keep the settled temporal family and expose a verb-family output instead of reopening backbone search.</td></tr>
+      <tr><td>Object</td><td>Frozen hand-region DINO features reduce same-verb object confusion in trimmed clips, but live continuous RGB fusion and localized RGB did not improve segment F1 enough to promote.</td><td>Use causal, visibility-aware object memory only after the temporal model chooses the verb family; object evidence must not alter segment boundaries.</td></tr>
+      <tr><td>Action progress / state</td><td>The Phase 1 progress head reached 0.105–0.111 normalized-progress MAE and roughly 73–75% four-state accuracy, but it was evaluated on trimmed clips and the “done” bucket was a sigmoid-threshold artifact. Phase 16 now supplies causal onset/offset and boundary evidence.</td><td>Estimate continuous percent complete and remaining time from the causal stream, include uncertainty, derive readable phases from that estimate, and keep completion as an offset event.</td></tr>
+      <tr><td>Real-time deployment</td><td>Model-only latency exists, while image extraction, encoder time, missing RGB, and end-to-end decision delay are not measured together.</td><td>Make causal provenance, end-to-end latency, abstention, and degraded-modality behavior part of the promotion gate.</td></tr>
+      <tr><td>Transformer method</td><td>The strongest streaming result is a simpler ST-GCN plus causal TCN, and the bounded video screen failed.</td><td>Revise the proposal language to “spatio-temporal multimodal modeling”; treat a Transformer as a candidate only when it answers a registered hypothesis.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Target system contract</h2>
+  <div class="fig-scroll">
+    <svg viewBox="0 0 780 190" role="img" aria-label="Causal structured recognition pipeline from sensors to robot decision proxy">
+      <rect x="18" y="52" width="116" height="66" rx="5" fill="#0d0d0d" stroke="#333"/><text x="76" y="76" text-anchor="middle" fill="#ededed" font-size="12">Causal sensors</text><text x="76" y="96" text-anchor="middle" fill="#6b6b6b" font-size="11">pose + optional RGB</text>
+      <path d="M134 85 H164" stroke="#4e9bfa"/><path d="M159 80 L166 85 L159 90" fill="none" stroke="#4e9bfa"/>
+      <rect x="166" y="52" width="132" height="66" rx="5" fill="#0d0d0d" stroke="#333"/><text x="232" y="76" text-anchor="middle" fill="#ededed" font-size="12">Settled temporal core</text><text x="232" y="96" text-anchor="middle" fill="#6b6b6b" font-size="11">verb · boundary · confidence</text>
+      <path d="M298 85 H328" stroke="#4e9bfa"/><path d="M323 80 L330 85 L323 90" fill="none" stroke="#4e9bfa"/>
+      <rect x="330" y="42" width="150" height="86" rx="5" fill="#0d0d0d" stroke="#333"/><text x="405" y="66" text-anchor="middle" fill="#ededed" font-size="12">Structured state</text><text x="405" y="87" text-anchor="middle" fill="#6b6b6b" font-size="11">actor · verb · object</text><text x="405" y="104" text-anchor="middle" fill="#6b6b6b" font-size="11">progress · uncertainty · event</text>
+      <path d="M480 85 H510" stroke="#4e9bfa"/><path d="M505 80 L512 85 L505 90" fill="none" stroke="#4e9bfa"/>
+      <rect x="512" y="52" width="118" height="66" rx="5" fill="#0d0d0d" stroke="#333"/><text x="571" y="76" text-anchor="middle" fill="#ededed" font-size="12">Decision proxy</text><text x="571" y="96" text-anchor="middle" fill="#6b6b6b" font-size="11">assist · wait · avoid</text>
+      <path d="M630 85 H660" stroke="#4e9bfa"/><path d="M655 80 L662 85 L655 90" fill="none" stroke="#4e9bfa"/>
+      <rect x="662" y="52" width="100" height="66" rx="5" fill="#0d0d0d" stroke="#333"/><text x="712" y="76" text-anchor="middle" fill="#ededed" font-size="12">Evaluation</text><text x="712" y="96" text-anchor="middle" fill="#6b6b6b" font-size="11">safe · early · useful</text>
+      <text x="390" y="160" text-anchor="middle" fill="#6b6b6b" font-size="11">Object evidence may refine the noun within a chosen verb family; it may not rewrite temporal boundaries.</text>
+    </svg>
+  </div>
+  <p>The per-update output should be a versioned record, not only a class logit: <code>{timestamp, actor_role, verb_family, object_class, progress_mean, progress_interval, remaining_time_sec, action_phase, event, confidence, abstain_reason}</code>. Exact-tuple metrics matter, but each component must also be scored separately so a strong action label cannot hide an unusable object or progress estimate.</p>
+
+  <h3>What “progress through the action” means</h3>
+  <p>During an active action, the system should expose a causal 0–100% estimate and an uncertainty interval at every update. The training target can be normalized elapsed position between annotated onset and offset, but deployment never sees the future offset; the scientific test is whether observed motion improves on a causal clock that knows only elapsed time and typical class duration. Starting, ongoing, and finishing remain useful display states derived from the continuous estimate, while completed is a momentary detected event.</p>
+  <div class="fig-scroll">
+    <svg viewBox="0 0 780 130" role="img" aria-label="Illustrative action progress estimate with uncertainty and completion event">
+      <text x="44" y="30" fill="#ededed" font-size="12">take component</text>
+      <line x1="44" y1="70" x2="630" y2="70" stroke="#333" stroke-width="8" stroke-linecap="round"/>
+      <line x1="44" y1="70" x2="407" y2="70" stroke="#4e9bfa" stroke-width="8" stroke-linecap="round"/>
+      <line x1="325" y1="70" x2="483" y2="70" stroke="#4e9bfa" stroke-opacity="0.28" stroke-width="22" stroke-linecap="round"/>
+      <circle cx="407" cy="70" r="8" fill="#ededed"/>
+      <text x="44" y="102" fill="#6b6b6b" font-size="11">onset · 0%</text>
+      <text x="407" y="48" text-anchor="middle" fill="#ededed" font-size="12">62% complete</text>
+      <text x="407" y="102" text-anchor="middle" fill="#6b6b6b" font-size="11">80% interval: 48–75%</text>
+      <line x1="660" y1="50" x2="660" y2="90" stroke="#ededed"/>
+      <text x="678" y="65" fill="#ededed" font-size="11">completion</text>
+      <text x="678" y="82" fill="#6b6b6b" font-size="11">event</text>
+    </svg>
+  </div>
+  <p>Report normalized-progress MAE, remaining-time MAE, monotonic violations, uncertainty coverage and width, and error by action class and duration. A single percent without an interval would look precise while hiding the large duration variation that makes online progress difficult.</p>
+
+  <h2>Value ranking</h2>
+  <p>This ranking scores expected value, evidence leverage, time to answer, and risk reduction. It does not override dependencies: R10 scores highly because a protected-final result is valuable, but it still executes last.</p>
+  <div class="tbl-scroll"><table class="data" id="priority-table">
+    <thead><tr><th>Rank</th><th>Workstream</th><th>Default score</th><th>Decision unlocked</th></tr></thead>
+    <tbody>
+      <tr data-key="contract" data-value="5" data-evidence="5" data-speed="5" data-risk="5"><td class="rank">1</td><td>R5 · Structured-label and evaluation contract</td><td class="score">5.00</td><td>Determines what the current data can honestly support before training.</td></tr>
+      <tr data-key="state" data-value="5" data-evidence="5" data-speed="4" data-risk="4"><td class="rank">2</td><td>R6 · Causal action-progress and state baseline</td><td class="score">4.55</td><td>Produces percent complete, remaining time, uncertainty, readable phases, and a completion event.</td></tr>
+      <tr data-key="deploy" data-value="4" data-evidence="5" data-speed="3" data-risk="5"><td class="rank">3</td><td>R10 · Deployment freeze and protected-final evaluation</td><td class="score">4.31</td><td>Produces one defensible end-to-end result after every development choice is frozen.</td></tr>
+      <tr data-key="structured" data-value="5" data-evidence="4" data-speed="3" data-risk="4"><td class="rank">4</td><td>R7 · Unified causal structured baseline</td><td class="score">4.13</td><td>Measures the actual gap between separate strong tracks and one useful output.</td></tr>
+      <tr data-key="utility" data-value="5" data-evidence="4" data-speed="3" data-risk="4"><td class="rank">5</td><td>R9 · Downstream HRC decision benchmark</td><td class="score">4.13</td><td>Shows whether richer recognition changes what the robot should do and when.</td></tr>
+      <tr data-key="object" data-value="5" data-evidence="3" data-speed="2" data-risk="3"><td class="rank">6</td><td>R8 · Visibility-aware object memory</td><td class="score">3.44</td><td>Tests whether proven trimmed object cues can survive online without fragmenting actions.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Local priority tuner</h3>
+  <p class="muted">Adjust the weights to explore emphasis. The published plan keeps the default ranking readable because hosted scripts are disabled.</p>
+  <div class="controls">
+    <div class="control-row"><label for="weight-value">Proposal / HRC value</label><input id="weight-value" type="range" min="0" max="5" value="5"><output for="weight-value">5</output></div>
+    <div class="control-row"><label for="weight-evidence">Evidence leverage</label><input id="weight-evidence" type="range" min="0" max="5" value="4"><output for="weight-evidence">4</output></div>
+    <div class="control-row"><label for="weight-speed">Time to answer</label><input id="weight-speed" type="range" min="0" max="5" value="3"><output for="weight-speed">3</output></div>
+    <div class="control-row"><label for="weight-risk">Risk reduction</label><input id="weight-risk" type="range" min="0" max="5" value="4"><output for="weight-risk">4</output></div>
+    <button id="copy-roadmap" type="button">Copy roadmap as Markdown</button>
+  </div>
+
+  <h2>Implementation sequence and stop gates</h2>
+  <ol>
+    <li><strong>R5 · Freeze the structured contract before modeling.</strong> Audit the 13 meta-actions and 102 operation-qualified InHARD fine labels into actor role, verb family, object, task step, and support level. Mark labels as directly observed, derived, ambiguous, or unsupported. Define component metrics, support-conditioned exact-tuple metrics, calibration, abstention, and per-recording aggregation. Unsupported objects must be <code>unknown</code> or <code>none</code>; easy nulls and the fixed actor field cannot inflate the learned-performance score. Preserve the existing subject roles and add no new selection access.<br><strong>Done when:</strong> every evaluated label has a deterministic mapping and provenance; ambiguous labels are excluded or grouped by a declared rule; the evaluator fails on missing/unknown mappings; “who” is explicitly fixed rather than presented as a learned result.</li>
+    <li><strong>R6 · Estimate causal action progress, not only state buckets.</strong> Reuse the frozen Phase 16 embeddings and onset/offset annotations. First establish two causal baselines: elapsed time alone and elapsed time divided by the fit-set median duration for the predicted action. Then train one small head to predict normalized percent complete, remaining seconds, and an 80% uncertainty interval from observed motion; apply a registered monotonic decoder and do not change the temporal backbone. Starting, ongoing, and finishing are derived for readability, while completion remains a separate offset event. The target is derived from segment timing, so the claim is observation-conditioned progress estimation beyond a causal duration prior—not discovery of a new semantic label.<br><strong>Promotion gate:</strong> three-seed normalized-progress MAE improves at least 15% relative to the best causal clock on both calibration subjects; remaining-time MAE improves by at least 0.15 s; monotonic violations stay below 2%; the registered 80% interval achieves 75–90% empirical coverage with width reported; completion-event F1 improves at least 0.03 over boundary-only; action F1@50 and edit cannot fall by more than 0.005 and 0.5 points. Stop after seed 0 if progress MAE improves less than 5% and remaining-time MAE improves less than 0.05 s.</li>
+    <li><strong>R7 · Build the unified structured skeleton baseline.</strong> Add a readout that emits actor role, verb family, object-bearing action label, continuous progress, progress interval, remaining time, phase, completion event, confidence, and abstention from the settled temporal system. Report verb F1, object accuracy given the correct verb, progress and remaining-time error, phase macro-F1, completion-event F1, exact-tuple F1, latency, and coverage. This baseline is intentionally allowed to expose weak object identity; its job is to quantify the integration gap without spending RGB work.<br><strong>Done when:</strong> one compact prediction artifact reproduces every component and joint metric; shuffled timestamps and invalid mappings fail; the reference temporal metrics reproduce within numerical tolerance.</li>
+    <li><strong>R8 · Test visibility-aware object memory, not another fusion model.</strong> First run a no-new-extraction screen using existing ordered RGB evidence on the object-supported Take/Put-down families. Open new strictly causal hand-region extraction only if an immutable-boundary posterior improves support-conditioned object metrics over skeleton-only and segment shuffle. The full candidate may sample registered visibility moments and maintain an object posterior across the active segment, but it may choose only among objects within the temporal model’s selected verb family; it cannot change onset, offset, background, or verb-family predictions. Report object accuracy conditioned on both the ground-truth verb and the predicted verb so upstream verb errors remain visible.<br><strong>Selection gate:</strong> object accuracy given the correct verb +0.05 and same-verb object confusion −0.03 on both calibration subjects; support-conditioned exact-tuple F1 +0.02; ordered memory beats segment shuffle by at least 0.03 object accuracy; temporal predictions are byte-identical; RGB-unavailable output equals the skeleton baseline. Stop at the existing-evidence screen if immutable boundaries or the shuffle margin fails, and stop the full bounded screen if either of the final two controls fails.</li>
+    <li><strong>R9 · Evaluate decision usefulness only with an independent target.</strong> Before scoring a policy, obtain an expert-reviewed scenario specification or independently labeled assist/wait/avoid/no-action targets, including enough cases where the same coarse action requires different decisions because object or phase differs. A target deterministically generated from the evaluated structured fields may be used to test software plumbing, but it cannot support a usefulness claim. If the pre-gate passes, compare decisions driven by coarse action labels, the structured skeleton baseline, and the structured object-memory candidate; score decision macro-F1, unsafe false intervention, missed assist, time-to-correct-decision, abstention coverage, and action churn. This remains an offline replay benchmark, not robot-control validation.<br><strong>Pre-gate:</strong> target provenance is independent of model outputs, reviewers agree on the decision rule, and the evaluation set contains enough same-label/different-decision pairs to estimate the benefit of object or phase. <strong>Promotion gate:</strong> decision macro-F1 +0.05 over the coarse-label policy; median time-to-correct-decision at least 0.15 s earlier; unsafe false intervention no worse; at least 80% coverage at the frozen confidence threshold. If the pre-gate fails, close R9 as a dataset limitation.</li>
+    <li><strong>R10 · Freeze, stress, and evaluate once.</strong> Freeze mappings, heads, thresholds, decision rules, and manifests before opening P02/P05/P06/P07. Measure full sensor-decode, crop, encoder, model, decoder, and policy latency; inject RGB dropout and delayed frames; verify causality and long-recording stability; then run one protected-final evaluation. No post-final tuning or replacement branch is allowed.<br><strong>Done when:</strong> a portable manifest binds code/config/data roles/predictions to hashes; final component, exact-tuple, decision, calibration, latency, and degradation metrics regenerate from compact artifacts; the proposal and paper distinguish development from protected-final evidence.</li>
+  </ol>
+
+  <h2>Suggested eight-week internship shape</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Weeks</th><th>Primary work</th><th>Concrete deliverable</th></tr></thead>
