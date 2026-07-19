@@ -218,6 +218,91 @@
         "status": "failed",
         "decision": "stop_causal_progress"
       }
+    },
+    {
+      "id": "phase26_unified_structured_state",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase26_build_structured_state.py",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase26_structured_state.py"
+      ],
+      "inputs": [
+        "docs/inhard_structured_contract_v1.json",
+        "outputs/phase25/registered_cpu_eval_s0/progress_predictions.npz",
+        "outputs/phase25/registered_cpu_eval_s0/progress_report.json",
+        "outputs/phase25/three_seed_gate.json"
+      ],
+      "outputs": [
+        "outputs/phase26/structured_state_s0.npz",
+        "docs/phase26_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase26_results.md",
+        "docs/phase26_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "verb_macro_f1": 0.5897640741689102,
+        "tuple_macro_f1": 0.382630663570076,
+        "progress_mae": 0.24858203530311584
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "stop_r7_diagnostic_only"
+      }
+    },
+    {
+      "id": "phase27_object_memory_existing_evidence",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase27_object_memory_screen.py",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase27_object_memory_gate.py"
+      ],
+      "inputs": [
+        "data/phase21_local_rgb",
+        "data/phase25_progress_dev_s0/calibration.npz"
+      ],
+      "outputs": [
+        "docs/phase27_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase27_results.md",
+        "docs/phase27_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "p13_object_accuracy_delta": 0.0888888888888889,
+        "p14_object_accuracy_delta": -0.10179640718562866,
+        "pooled_tuple_macro_f1_delta": -0.044579850320135506
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "stop_object_memory_at_existing_evidence_screen"
+      }
+    },
+    {
+      "id": "phase28_hrc_usefulness_pregate",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase28_usefulness_pregate.py"
+      ],
+      "inputs": [
+        "docs/phase28_results_manifest.json"
+      ],
+      "outputs": [
+        "docs/phase28_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase28_results.md",
+        "docs/phase28_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "independent_target_examples": 0,
+        "same_label_different_decision_pairs": 0,
+        "pregate_rows_passed": 0
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "close_r9_dataset_limitation"
+      }
     }
   ]
 }
