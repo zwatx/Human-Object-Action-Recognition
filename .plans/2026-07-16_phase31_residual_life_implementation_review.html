@@ -98,3 +98,22 @@
       <tr><td>Split leakage</td><td>Controlled</td><td>The fit command opens only <code>fit.npz</code>; the evaluator requires a frozen fit report before reading calibration; selection/final files are rejected.</td></tr>
       <tr><td>Model complexity</td><td>Low</td><td>The candidate is a deterministic four-level lookup with no dependency or backbone change.</td></tr>
       <tr><td>Claim inflation</td><td>Controlled</td><td>The class-age ablation separates table-form benefit from boundary contribution, and the result is reported as a stopped pre-gate.</td></tr>
+      <tr><td>Evidence drift</td><td>Controlled</td><td>Source hashes, byte-identical temporal outputs, strict schemas, and independent gate recomputation fail closed.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification</h2>
+  <ul>
+    <li>The corrected FIT screen reproduced a 10.1% progress improvement and 0.087-second remaining improvement on P11/P12.</li>
+    <li>The Phase 31 checker recomputed 3 passed and 9 failed calibration rows with selection and protected final unopened.</li>
+    <li>All 464 repository tests passed with zero failures, errors, or skips.</li>
+    <li>The repository validator passed with 13 experiments and 29 portable evidence files.</li>
+    <li><code>git diff --check</code> passed, and the Phase 31 changes add no dependency or unrelated refactor.</li>
+  </ul>
+
+  <h2>Residual limitations</h2>
+  <p>The worktree contains the broader uncommitted Phase 24–31 roadmap implementation, so Phase 31 is not isolated in a commit. That is a reviewability concern for eventual version-control handoff, but it does not affect the verified result. Scientifically, Phase 31 closes this boundary-conditioned lookup hypothesis only; a future progress line would need independent targets or a materially different signal, not tuning this table against P13/P14.</p>
+</article>
+</main>
+</body>
+</html>
