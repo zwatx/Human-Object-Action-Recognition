@@ -156,6 +156,68 @@
         "status": "failed",
         "decision": "stop_video_representation"
       }
+    },
+    {
+      "id": "phase24_structured_label_contract",
+      "status": "complete_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase24_build_structured_contract.py --check",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase24_contract.py"
+      ],
+      "inputs": [
+        "data/InHARD/Online/InHARD.csv",
+        "data/processed_xsubject/classes.json"
+      ],
+      "outputs": [
+        "docs/inhard_structured_contract_v1.json",
+        "docs/phase24_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase24_results.md",
+        "docs/phase24_results_manifest.json",
+        "docs/inhard_structured_contract_v1.json"
+      ],
+      "reference_metrics": {
+        "operation_qualified_fine_labels": 102,
+        "ambiguous_fine_to_meta_mappings": 21,
+        "learned_tuple_classes": 8
+      },
+      "gate": {
+        "status": "passed",
+        "decision": "open_r6_progress_baselines"
+      }
+    },
+    {
+      "id": "phase25_causal_action_progress",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase25_cache_progress.py --device cpu",
+        "for seed in 0 1 2; do PYTHONPATH=src:scripts .venv/bin/python scripts/phase25_train_progress.py --seed $seed --device cpu --out outputs/phase25/registered_cpu_progress_s$seed; done",
+        "for seed in 0 1 2; do PYTHONPATH=src:scripts .venv/bin/python scripts/phase25_eval_progress.py --run outputs/phase25/registered_cpu_progress_s$seed --out outputs/phase25/registered_cpu_eval_s$seed --device cpu; done",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase25_progress_gate.py --reports outputs/phase25/registered_cpu_eval_s0/progress_report.json outputs/phase25/registered_cpu_eval_s1/progress_report.json outputs/phase25/registered_cpu_eval_s2/progress_report.json --out outputs/phase25/three_seed_gate.json",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase25_manifest.py"
+      ],
+      "inputs": [
+        "data/phase18_embeddings_dev_s0",
+        "outputs/phase18/skeleton_tcn_s0/best.pt"
+      ],
+      "outputs": [
+        "outputs/phase25/three_seed_gate.json",
+        "docs/phase25_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase25_results.md",
+        "docs/phase25_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "p13_progress_relative_improvement": 0.029983868318178796,
+        "p14_progress_relative_improvement": 0.07638946033499096,
+        "gate_rows_passed": 6
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "stop_causal_progress"
+      }
     }
   ]
 }
