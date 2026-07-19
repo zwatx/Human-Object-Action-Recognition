@@ -298,3 +298,47 @@ def validate_manifest(
         all_passed
         or failed == 0
         or manifest["status"] != "complete_gated_closeout"
+        or manifest["decision"] != "close_without_protected_final_evaluation"
+        or interpretation["classification"] != "correct_gated_closeout"
+        or _boolean(
+            interpretation["missing_execution"],
+            "closeout_interpretation.missing_execution",
+        )
+        is not False
+        or interpretation["reason"] != "required_development_preconditions_failed"
+    ):
+        raise EvidenceError("Phase 29 closeout decision drifted")
+    return {
+        "passed": passed,
+        "failed": failed,
+        "protected_final_authorized": False,
+        "decision": manifest["decision"],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--manifest", default="docs/phase29_results_manifest.json")
+    parser.add_argument("--phase24", default="docs/phase24_results_manifest.json")
+    parser.add_argument("--contract", default="docs/inhard_structured_contract_v1.json")
+    parser.add_argument("--phase25", default="docs/phase25_results_manifest.json")
+    parser.add_argument("--phase27", default="docs/phase27_results_manifest.json")
+    parser.add_argument("--phase28", default="docs/phase28_results_manifest.json")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    result = validate_manifest(
+        root,
+        json.loads((root / args.manifest).read_text()),
+        phase24_path=root / args.phase24,
+        contract_path=root / args.contract,
+        phase25_path=root / args.phase25,
+        phase27_path=root / args.phase27,
+        phase28_path=root / args.phase28,
+    )
+    print(json.dumps(result, indent=2))
+    print("PASS: Phase 29 correctly closes without protected-final evaluation")
+
+
+if __name__ == "__main__":
+    main()
