@@ -198,3 +198,98 @@ def fit_phase31(data: Path, out: Path) -> dict:
         FROZEN_MIN_SUPPORT,
     ):
         raise ValueError("Phase 31 strict FIT screen no longer reproduces the registered winner")
+    table, _, candidate_metrics = candidates[
+        (FROZEN_BOUNDARY_BINS, FROZEN_MIN_SUPPORT)
+    ]
+    ablation = _predict(table, arrays, use_boundary=False)
+    ablation_metrics = regression_metrics(
+        arrays["target_progress"],
+        arrays["target_remaining_seconds"],
+        ablation["progress"],
+        ablation["remaining_seconds"],
+        evaluation_mask,
+    )
+    progress_improvement = (
+        isotonic_metrics["progress_mae"] - candidate_metrics["progress_mae"]
+    ) / isotonic_metrics["progress_mae"]
+    remaining_improvement = (
+        isotonic_metrics["remaining_mae_seconds"]
+        - candidate_metrics["remaining_mae_seconds"]
+    )
+    pre_gate = {
+        "progress_relative_improvement": float(progress_improvement),
+        "remaining_improvement_seconds": float(remaining_improvement),
+        "progress_pass": bool(
+            progress_improvement >= MIN_PROGRESS_RELATIVE_IMPROVEMENT
+        ),
+        "remaining_pass": bool(
+            remaining_improvement >= MIN_REMAINING_IMPROVEMENT_SECONDS
+        ),
+    }
+    pre_gate["passed"] = pre_gate["progress_pass"] and pre_gate["remaining_pass"]
+    if not pre_gate["passed"]:
+        raise ValueError("Phase 31 candidate failed the registered internal FIT pre-gate")
+
+    frozen_table = _fit_table(
+        arrays,
+        np.ones(len(arrays["decoded_class_ids"]), dtype=bool),
+        FROZEN_BOUNDARY_BINS,
+        FROZEN_MIN_SUPPORT,
+    )
+    out.mkdir(parents=True, exist_ok=True)
+    table_path = out / "residual_life_table.json"
+    atomic_write_json(table_path, frozen_table)
+    report = {
+        "artifact_version": 1,
+        "phase": 31,
+        "experiment": "phase31_boundary_conditioned_residual_life",
+        "status": "fit_candidate_frozen",
+        "protocol": {
+            "protocol_id": PROTOCOL_ID,
+            "fit_subjects": sorted(FIT_SUBJECTS),
+            "internal_train_subjects": sorted(FIT_SUBJECTS - INTERNAL_HOLDOUT_SUBJECTS),
+            "internal_holdout_subjects": sorted(INTERNAL_HOLDOUT_SUBJECTS),
+            "calibration_opened": False,
+            "selection_opened": False,
+            "protected_final_opened": False,
+        },
+        "registered_candidate": {
+            "boundary_bins": FROZEN_BOUNDARY_BINS,
+            "min_support": FROZEN_MIN_SUPPORT,
+        },
+        "internal_holdout": {
+            "rows": int(evaluation_mask.sum()),
+            "elapsed_isotonic": isotonic_metrics,
+            "candidate": candidate_metrics,
+            "class_age_ablation": ablation_metrics,
+            "pre_gate": pre_gate,
+        },
+        "grid": grid,
+        "provenance": {
+            "cache_config_sha256": sha256_file(data / "config.json"),
+            "cache_sequence_index_sha256": sha256_file(data / "sequence_index.json"),
+            "fit_artifact_sha256": sha256_file(data / "fit.npz"),
+            "table_sha256": sha256_file(table_path),
+            "cache_protocol": cache_config["protocol"],
+        },
+    }
+    atomic_write_json(out / "fit_report.json", report)
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", default="data/phase25_progress_dev_s0")
+    parser.add_argument("--out", default="outputs/phase31")
+    args = parser.parse_args()
+    report = fit_phase31(Path(args.data), Path(args.out))
+    gate = report["internal_holdout"]["pre_gate"]
+    print(
+        "PASS: Phase 31 FIT candidate frozen "
+        f"({gate['progress_relative_improvement']:.1%} progress, "
+        f"{gate['remaining_improvement_seconds']:.3f}s remaining improvement)"
+    )
+
+
+if __name__ == "__main__":
+    main()
