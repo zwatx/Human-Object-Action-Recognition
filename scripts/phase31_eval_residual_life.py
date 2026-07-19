@@ -198,3 +198,103 @@ def evaluate_phase31(data: Path, fit: Path, out: Path) -> dict:
                 clock_progress_improvement
                 >= MIN_CLOCK_PROGRESS_RELATIVE_IMPROVEMENT
             ),
+            "clock_remaining": bool(
+                clock_remaining_improvement
+                >= MIN_CLOCK_REMAINING_IMPROVEMENT_SECONDS
+            ),
+            "boundary_progress": bool(
+                boundary_progress_improvement
+                >= MIN_BOUNDARY_PROGRESS_RELATIVE_IMPROVEMENT
+            ),
+            "boundary_remaining": bool(
+                boundary_remaining_improvement
+                >= MIN_BOUNDARY_REMAINING_IMPROVEMENT_SECONDS
+            ),
+            "monotonic": bool(
+                decoded_violation_rate < MAX_MONOTONIC_VIOLATION_RATE
+            ),
+            "interval_80": bool(
+                MIN_INTERVAL_COVERAGE
+                <= interval["coverage"]
+                <= MAX_INTERVAL_COVERAGE
+            ),
+        }
+        reports[subject] = {
+            "updates": int(subject_mask.sum()),
+            "controls": controls,
+            "best_control": {
+                "progress_mae": best_progress[0],
+                "progress_source": best_progress[1],
+                "remaining_mae_seconds": best_remaining[0],
+                "remaining_source": best_remaining[1],
+            },
+            "candidate": candidate_metrics,
+            "class_age_ablation": ablation_metrics,
+            "clock_improvement": {
+                "progress_relative": float(clock_progress_improvement),
+                "remaining_seconds": float(clock_remaining_improvement),
+            },
+            "boundary_contribution": {
+                "progress_relative": float(boundary_progress_improvement),
+                "remaining_seconds": float(boundary_remaining_improvement),
+            },
+            "monotonic": {
+                "raw_violation_rate": recording_violation_rate(
+                    candidate["raw_progress"], arrays, subject
+                ),
+                "decoded_violation_rate": decoded_violation_rate,
+            },
+            "interval_80": interval,
+            "gates": {**gates, "passed": all(gates.values())},
+        }
+
+    out.mkdir(parents=True, exist_ok=True)
+    prediction_path = out / "residual_life_predictions.npz"
+    _atomic_save_npz(
+        prediction_path,
+        artifact_version=np.int64(1),
+        progress=candidate["progress"],
+        raw_progress=candidate["raw_progress"],
+        remaining_seconds=candidate["remaining_seconds"],
+        progress_lower=candidate["progress_lower"],
+        progress_upper=candidate["progress_upper"],
+        ablation_progress=ablation["progress"],
+        ablation_remaining_seconds=ablation["remaining_seconds"],
+        class_probabilities=arrays["class_probabilities"],
+        boundary_probabilities=arrays["boundary_probabilities"],
+        decoded_class_ids=decoded,
+        target_progress=arrays["target_progress"],
+        target_remaining_seconds=arrays["target_remaining_seconds"],
+        active_mask=active_targets,
+        sequence_starts=arrays["sequence_starts"],
+        sequence_stops=arrays["sequence_stops"],
+        sequence_recordings=arrays["sequence_recordings"],
+        background_id=np.int64(background_id),
+    )
+    with np.load(prediction_path, allow_pickle=False) as saved:
+        frozen_identity = validate_frozen_identity(
+            arrays["class_probabilities"],
+            arrays["boundary_probabilities"],
+            np.asarray(saved["class_probabilities"]),
+            np.asarray(saved["boundary_probabilities"]),
+        )
+    passed = all(row["gates"]["passed"] for row in reports.values())
+    decision = "promote_to_selection" if passed else "stop_at_calibration"
+    report = {
+        "artifact_version": 1,
+        "phase": 31,
+        "experiment": "phase31_boundary_conditioned_residual_life",
+        "status": "complete_promoted" if passed else "complete_not_promoted",
+        "decision": decision,
+        "subjects": reports,
+        "gate_thresholds": {
+            "clock_progress_relative_improvement": MIN_CLOCK_PROGRESS_RELATIVE_IMPROVEMENT,
+            "clock_remaining_improvement_seconds": MIN_CLOCK_REMAINING_IMPROVEMENT_SECONDS,
+            "boundary_progress_relative_improvement": MIN_BOUNDARY_PROGRESS_RELATIVE_IMPROVEMENT,
+            "boundary_remaining_improvement_seconds": MIN_BOUNDARY_REMAINING_IMPROVEMENT_SECONDS,
+            "max_monotonic_violation_rate": MAX_MONOTONIC_VIOLATION_RATE,
+            "interval_coverage_range": [MIN_INTERVAL_COVERAGE, MAX_INTERVAL_COVERAGE],
+        },
+        "gate_summary": {
+            "passed": sum(
+                value
