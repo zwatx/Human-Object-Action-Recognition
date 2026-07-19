@@ -98,3 +98,103 @@ def validate_source_inventory(root: Path, inventory: dict) -> dict[str, int | bo
         or proposal["role"] != "motivation_only"
         or proposal["decision_examples_mentioned"] != ["assist", "wait", "avoid"]
         or proposal["independent_labeled_examples"] != 0
+        or proposal["frozen_expert_scenario_spec"] is not False
+        or proposal["reviewer_agreement_recorded"] is not False
+    ):
+        raise EvidenceError("Phase 28 proposal interpretation drifted")
+
+    annotations = _exact(
+        sources[1],
+        {
+            "id",
+            "kind",
+            "receipt",
+            "role",
+            "decision_target_fields",
+            "independent_labeled_examples",
+            "reviewer_agreement_recorded",
+        },
+        "Phase 28 InHARD annotation source",
+    )
+    annotation_receipt = _exact(
+        annotations["receipt"],
+        {"basename", "bytes", "sha256", "schema_fields"},
+        "Phase 28 InHARD annotation receipt",
+    )
+    if annotation_receipt != INHARD_ANNOTATION_RECEIPT:
+        raise EvidenceError("Phase 28 registered InHARD annotation receipt drifted")
+    if (
+        annotations["kind"] != "external_source_receipt"
+        or annotations["role"] != "raw_annotation_schema"
+        or annotations["decision_target_fields"] != []
+        or annotations["independent_labeled_examples"] != 0
+        or annotations["reviewer_agreement_recorded"] is not False
+    ):
+        raise EvidenceError("Phase 28 InHARD annotation interpretation drifted")
+
+    expected_roles = {
+        "inhard_structured_contract": "annotation_schema",
+        "phase1_gap_analysis": "research_analysis",
+        "phase21_result_evidence": "recognition_experiment_evidence",
+    }
+    for row in sources[2:]:
+        row = _exact(
+            row,
+            {"id", "kind", "path", "bytes", "sha256", "role", "decision_target_fields", "independent_labeled_examples", "reviewer_agreement_recorded"},
+            "Phase 28 repository source",
+        )
+        source_id = row["id"]
+        if row["kind"] != "repository_file" or row["role"] != expected_roles[source_id]:
+            raise EvidenceError(f"Phase 28 source role drifted for {source_id}")
+        if (
+            row["decision_target_fields"] != []
+            or row["independent_labeled_examples"] != 0
+            or row["reviewer_agreement_recorded"] is not False
+        ):
+            raise EvidenceError(f"Phase 28 unsupported target evidence claimed by {source_id}")
+        if (
+            isinstance(row["bytes"], bool)
+            or not isinstance(row["bytes"], int)
+            or row["bytes"] <= 0
+            or not isinstance(row["sha256"], str)
+            or SHA256_PATTERN.fullmatch(row["sha256"]) is None
+        ):
+            raise EvidenceError(f"Phase 28 invalid source receipt for {source_id}")
+        path = confined_path(root, row["path"], kind="file")
+        if path.stat().st_size != row["bytes"] or sha256_file(path) != row["sha256"]:
+            raise EvidenceError(f"Phase 28 source bytes drifted for {source_id}")
+
+    conclusion = _exact(
+        inventory["conclusion"],
+        {
+            "independent_target_artifact_found",
+            "frozen_expert_scenario_spec_found",
+            "reviewer_agreement_found",
+            "same_label_different_decision_pairs",
+            "pregate_can_open",
+        },
+        "Phase 28 source inventory conclusion",
+    )
+    if conclusion != {
+        "independent_target_artifact_found": False,
+        "frozen_expert_scenario_spec_found": False,
+        "reviewer_agreement_found": False,
+        "same_label_different_decision_pairs": 0,
+        "pregate_can_open": False,
+    }:
+        raise EvidenceError("Phase 28 source inventory conclusion drifted")
+    return {"sources": len(sources), "proposal_receipt_bound": True}
+
+
+def _resolve_pointer(value: Any, pointer: str) -> Any:
+    if not isinstance(pointer, str) or not pointer.startswith("/"):
+        raise EvidenceError(f"invalid narrative JSON pointer: {pointer!r}")
+    current = value
+    for raw in pointer[1:].split("/"):
+        key = raw.replace("~1", "/").replace("~0", "~")
+        if not isinstance(current, dict) or key not in current:
+            raise EvidenceError(f"narrative JSON pointer does not resolve: {pointer}")
+        current = current[key]
+    return current
+
+
