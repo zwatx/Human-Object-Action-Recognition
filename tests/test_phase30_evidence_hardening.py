@@ -98,3 +98,12 @@ class Phase30EvidenceHardeningTest(unittest.TestCase):
             with self.assertRaisesRegex(EvidenceError, "marker set drifted"):
                 validate_narrative_claims(root, self.registry)
 
+    def test_phase30_input_hash_drift_is_rejected(self):
+        changed = copy.deepcopy(self.manifest)
+        changed["inputs"][0]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(EvidenceError, "artifact drift"):
+            validate_manifest(ROOT, changed)
+
+
+if __name__ == "__main__":
+    unittest.main()
