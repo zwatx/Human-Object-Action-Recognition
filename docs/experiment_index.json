@@ -303,6 +303,100 @@
         "status": "failed",
         "decision": "close_r9_dataset_limitation"
       }
+    },
+    {
+      "id": "phase29_protected_final_decision",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase29_protected_final_decision.py"
+      ],
+      "inputs": [
+        "docs/phase24_results_manifest.json",
+        "docs/phase25_results_manifest.json",
+        "docs/phase27_results_manifest.json",
+        "docs/phase28_results_manifest.json"
+      ],
+      "outputs": [
+        "docs/phase29_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase29_results.md",
+        "docs/phase29_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "required_preconditions_passed": 0,
+        "protected_final_arrays_opened": 0,
+        "protected_final_evaluations_run": 0
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "close_without_protected_final_evaluation"
+      }
+    },
+    {
+      "id": "phase30_evidence_hardening",
+      "status": "complete_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase30_evidence_hardening.py"
+      ],
+      "inputs": [
+        "docs/phase24_results_manifest.json",
+        "docs/phase25_results_manifest.json",
+        "docs/phase26_results_manifest.json",
+        "docs/phase27_results_manifest.json",
+        "docs/phase28_results_manifest.json",
+        "docs/phase29_results_manifest.json",
+        "docs/phase28_source_inventory.json",
+        "docs/phase30_narrative_claims_v1.json"
+      ],
+      "outputs": [
+        "docs/phase30_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase30_results.md",
+        "docs/phase30_results_manifest.json",
+        "docs/phase28_source_inventory.json",
+        "docs/phase30_narrative_claims_v1.json"
+      ],
+      "reference_metrics": {
+        "audit_sources_bound": 5,
+        "narrative_claims_recomputed": 12,
+        "protected_final_artifacts_opened": 0
+      },
+      "gate": {
+        "status": "passed",
+        "decision": "retain_gated_closeout_with_hardened_evidence"
+      }
+    },
+    {
+      "id": "phase31_boundary_conditioned_residual_life",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase31_fit_residual_life.py",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase31_eval_residual_life.py",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase31_manifest.py"
+      ],
+      "inputs": [
+        "data/phase25_progress_dev_s0",
+        "docs/phase25_results_manifest.json"
+      ],
+      "outputs": [
+        "outputs/phase31/evaluation_report.json",
+        "docs/phase31_results_manifest.json"
+      ],
+      "portable_evidence": [
+        "docs/phase31_results.md",
+        "docs/phase31_results_manifest.json"
+      ],
+      "reference_metrics": {
+        "p13_progress_relative_improvement": -0.004851076718270023,
+        "p14_progress_relative_improvement": -0.008600027701440135,
+        "gate_rows_passed": 3
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "stop_at_calibration"
+      }
     }
   ]
 }
