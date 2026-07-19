@@ -19,15 +19,20 @@ row. Its preselected age-boundary refinement is the historical xsubject streamin
 reference at 0.3601 F1@50, 0.3398 macro-F1, and 53.55 edit across three seeds. The
 later temporal-pooling, temporal-RGB, long-tail, CTR-GCN, BlockGC, MAMP,
 subject-adversarial, and localized-RGB branches all completed their development
-gates without earning promotion. New experiments use the protected subject roles;
-the Phase 16 result remains explicitly identified as a frozen historical contract.
+gates without earning promotion. The actionable-state roadmap is also complete:
+it froze an honest structured contract and reproducible unified readout, while the
+progress, object-memory, and downstream-usefulness gates stopped before protected-
+final access. A final boundary-conditioned residual-life pre-gate also stopped on
+P13/P14 without opening selection or protected final. The Phase 16 result remains
+the frozen streaming reference.
 
 ## Dataset
 
 [InHARD](https://github.com/vhavard/InHARD) (Dallel et al., IEEE ICHMS 2020) — industrial
-assembly with a UR10 cobot. 16 subjects, 38 recordings, **13 meta-action classes** and 74
-fine-grained low-level actions, ~4,800 action segments. Skeleton modality: Perception Neuron
-mocap at ~120 Hz, 59-joint BVH.
+assembly with a UR10 cobot. 16 subjects, 38 recordings, **13 meta-action classes** and
+102 operation-qualified fine labels in the checked source annotations, ~4,800 action
+segments. The often-repeated count of 74 low-level actions does not match this source
+schema. Skeleton modality: Perception Neuron mocap at ~120 Hz, 59-joint BVH.
 
 The original trimmed baseline uses the **official cross-recording split**
 (`S_train`=26 recordings / `S_val`=12 recordings) with the authors'
@@ -65,7 +70,15 @@ their named `check_phase*_gate.py` scripts.
 | Phase 16 causal temporal segmentation | complete; temporal family promoted | `docs/phase16_results_manifest.json` |
 | Accuracy-recovery architecture campaign | complete negative result | `.plans/2026-07-14_har_accuracy_recovery_final_closeout_review.html` |
 | Phase 21 localized RGB | complete negative result | `docs/phase21_results_manifest.json` |
-| Current implementation roadmap | active | `.plans/2026-07-15_har_pipeline_consolidation_and_next_evidence_gate.html` |
+| Phase 24 structured-label contract | complete; contract frozen | `docs/phase24_results_manifest.json` |
+| Phase 25 causal action progress | complete negative result | `docs/phase25_results_manifest.json` |
+| Phase 26 unified structured state | complete diagnostic baseline | `docs/phase26_results_manifest.json` |
+| Phase 27 object-memory screen | complete negative result | `docs/phase27_results_manifest.json` |
+| Phase 28 HRC usefulness pre-gate | closed; dataset limitation | `docs/phase28_results_manifest.json` |
+| Phase 29 protected-final decision | complete gated closeout; final unopened | `docs/phase29_results_manifest.json` |
+| Phase 30 evidence hardening | complete; provenance and narrative claims bound | `docs/phase30_results_manifest.json` |
+| Phase 31 boundary-conditioned residual life | complete negative result; stopped at calibration | `docs/phase31_results_manifest.json` |
+| Actionable-state research roadmap | complete | `.plans/2026-07-16_har_roadmap_from_recognition_benchmarks_to_actionable_hrc_state.html` |
 
 ### Reproducible setup and checks
 
@@ -90,7 +103,7 @@ force-added to a manifest-backed evidence package.
 `docs/experiment_index.json` is the compact pipeline index. It records each active
 or completed experiment's status, commands, inputs, outputs, reference metrics,
 portable evidence, and gate decision. `scripts/validate_repository.py` checks that
-index, recomputes the Phase 16 and Phase 21 manifest decisions, validates every
+index, recomputes the Phase 16 and Phase 21–31 portable decisions, validates every
 paper result mapping, and reproduces the compact Phase 15 gate from tracked files.
 The synthetic smoke exercises the real prepare, train, evaluate, environment,
 one-shot claim, receipt, path-confinement, and hash-validation contracts on CPU.
