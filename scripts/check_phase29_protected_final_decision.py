@@ -198,3 +198,103 @@ def validate_manifest(
     }
     for workstream, (
         phase,
+        path,
+        file_path,
+        upstream,
+        result,
+        decision,
+        counts,
+    ) in expected_external.items():
+        row = _exact(
+            outcomes[workstream],
+            {"source", "phase", "decision", "gate_checks", "passed"},
+            f"{workstream} outcome",
+        )
+        _source(
+            row["source"],
+            root=root,
+            expected_path=path,
+            expected_file=file_path,
+            location=f"{workstream} source",
+        )
+        _counts(row["gate_checks"], counts, f"{workstream} gate checks")
+        if (
+            row["phase"] != phase
+            or row["decision"] != upstream["decision"]
+            or row["decision"] != decision
+            or row["gate_checks"] != {
+                "passed": result["passed"],
+                "failed": result["failed"],
+                "total": counts[2],
+            }
+            or _boolean(row["passed"], f"{workstream}.passed") is not False
+        ):
+            raise EvidenceError(f"Phase 29 {workstream} outcome drifted")
+
+    derived_outcomes = {
+        workstream: bool(outcomes[workstream]["passed"])
+        for workstream in WORKSTREAMS
+    }
+    all_passed = all(derived_outcomes.values())
+    gate = _exact(
+        manifest["precondition_gate"],
+        {
+            "required_workstreams",
+            "outcomes",
+            "all_passed",
+            "passed",
+            "failed",
+            "total",
+        },
+        "precondition gate",
+    )
+    passed = sum(derived_outcomes.values())
+    failed = len(derived_outcomes) - passed
+    if (
+        gate["required_workstreams"] != list(WORKSTREAMS)
+        or gate["outcomes"] != derived_outcomes
+        or _boolean(gate["all_passed"], "precondition_gate.all_passed")
+        is not all_passed
+        or (gate["passed"], gate["failed"], gate["total"])
+        != (passed, failed, len(derived_outcomes))
+    ):
+        raise EvidenceError("Phase 29 protected-final precondition gate drifted")
+
+    protected = _exact(
+        manifest["protected_final"],
+        {
+            "subjects",
+            "evaluation_authorized",
+            "arrays_opened",
+            "media_opened",
+            "final_evaluation_run",
+            "post_final_tuning_performed",
+        },
+        "protected final",
+    )
+    if protected["subjects"] != PROTECTED_FINAL_SUBJECTS:
+        raise EvidenceError("Phase 29 protected-final subject list drifted")
+    access_claims = (
+        "evaluation_authorized",
+        "arrays_opened",
+        "media_opened",
+        "final_evaluation_run",
+        "post_final_tuning_performed",
+    )
+    if any(
+        _boolean(protected[name], f"protected_final.{name}") is not False
+        for name in access_claims
+    ):
+        raise EvidenceError(
+            "Phase 29 failed preconditions cannot authorize protected-final access"
+        )
+
+    interpretation = _exact(
+        manifest["closeout_interpretation"],
+        {"classification", "missing_execution", "reason"},
+        "closeout interpretation",
+    )
+    if (
+        all_passed
+        or failed == 0
+        or manifest["status"] != "complete_gated_closeout"
