@@ -198,3 +198,72 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, int | str | bool]
             - row["candidate"]["progress_mae"]
         ) / row["class_age_ablation"]["progress_mae"]
         remaining_boundary = (
+            row["class_age_ablation"]["remaining_mae_seconds"]
+            - row["candidate"]["remaining_mae_seconds"]
+        )
+        expected = {
+            "clock_progress": progress_clock >= thresholds["clock_progress_relative_improvement"],
+            "clock_remaining": remaining_clock >= thresholds["clock_remaining_improvement_seconds"],
+            "boundary_progress": progress_boundary >= thresholds["boundary_progress_relative_improvement"],
+            "boundary_remaining": remaining_boundary >= thresholds["boundary_remaining_improvement_seconds"],
+            "monotonic": row["decoded_monotonic_violation_rate"] < thresholds["max_monotonic_violation_rate"],
+            "interval_80": thresholds["interval_coverage_min"] <= row["interval_coverage"] <= thresholds["interval_coverage_max"],
+        }
+        gates = _exact(row["gates"], GATE_NAMES, f"{subject} gates")
+        if any(type(value) is not bool for value in gates.values()) or gates != expected:
+            raise EvidenceError(f"Phase 31 {subject} gate rows drifted")
+        all_gates.extend(gates.values())
+        subjects_passed += all(gates.values())
+
+    checks = _exact(
+        manifest["gate_checks"],
+        {"passed", "failed", "total", "subjects_passed", "subjects_total"},
+        "gate checks",
+    )
+    passed = sum(all_gates)
+    failed = len(all_gates) - passed
+    if checks != {
+        "passed": passed,
+        "failed": failed,
+        "total": len(all_gates),
+        "subjects_passed": subjects_passed,
+        "subjects_total": len(subjects),
+    } or failed == 0:
+        raise EvidenceError("Phase 31 gate counts or negative decision drifted")
+
+    identity = _exact(
+        manifest["frozen_identity"],
+        {"class_probabilities_identical", "boundary_probabilities_identical"},
+        "frozen identity",
+    )
+    if any(type(value) is not bool or not value for value in identity.values()):
+        raise EvidenceError("Phase 31 frozen temporal identity drifted")
+    records = manifest["inputs"]
+    if not isinstance(records, list) or [row.get("path") for row in records] != [
+        "docs/phase25_results_manifest.json"
+    ]:
+        raise EvidenceError("Phase 31 portable input drifted")
+    validate_artifact_records(root, records)
+    return {
+        "passed": passed,
+        "failed": failed,
+        "subjects_passed": subjects_passed,
+        "selection_opened": False,
+        "protected_final_opened": False,
+        "decision": manifest["decision"],
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--manifest", default="docs/phase31_results_manifest.json")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    result = validate_manifest(root, json.loads((root / args.manifest).read_text()))
+    print(json.dumps(result, indent=2))
+    print("PASS: Phase 31 stops at calibration with selection and protected final unopened")
+
+
+if __name__ == "__main__":
+    main()
