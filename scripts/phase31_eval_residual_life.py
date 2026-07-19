@@ -298,3 +298,65 @@ def evaluate_phase31(data: Path, fit: Path, out: Path) -> dict:
         "gate_summary": {
             "passed": sum(
                 value
+                for row in reports.values()
+                for key, value in row["gates"].items()
+                if key != "passed"
+            ),
+            "failed": sum(
+                not value
+                for row in reports.values()
+                for key, value in row["gates"].items()
+                if key != "passed"
+            ),
+            "subjects_passed": sum(row["gates"]["passed"] for row in reports.values()),
+            "subjects_total": len(reports),
+        },
+        "frozen_identity": frozen_identity,
+        "fallback_counts": candidate["fallback_counts"],
+        "protocol": {
+            "protocol_id": cache_config["protocol"]["protocol_id"],
+            "fit_report_status": fit_report["status"],
+            "accessed_roles": ["calibration"],
+            "calibration_used_for_training_or_checkpointing": False,
+            "selection_opened": False,
+            "protected_final_opened": False,
+        },
+        "source": {
+            "cache_config_sha256": sha256_file(data / "config.json"),
+            "calibration_artifact_sha256": sha256_file(data / "calibration.npz"),
+            "clock_sha256": sha256_file(data / "clock.json"),
+            "fit_report_sha256": sha256_file(fit / "fit_report.json"),
+            "table_sha256": sha256_file(fit / "residual_life_table.json"),
+        },
+        "prediction_artifact": {
+            "path": prediction_path.name,
+            "sha256": sha256_file(prediction_path),
+            "updates": len(decoded),
+        },
+    }
+    atomic_write_json(out / "evaluation_report.json", report)
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", default="data/phase25_progress_dev_s0")
+    parser.add_argument("--fit", default="outputs/phase31")
+    parser.add_argument("--out", default="outputs/phase31")
+    args = parser.parse_args()
+    report = evaluate_phase31(Path(args.data), Path(args.fit), Path(args.out))
+    print(json.dumps({
+        subject: {
+            "candidate": row["candidate"],
+            "clock_improvement": row["clock_improvement"],
+            "boundary_contribution": row["boundary_contribution"],
+            "interval_80": row["interval_80"],
+            "gates": row["gates"],
+        }
+        for subject, row in report["subjects"].items()
+    }, indent=2))
+    print(f"{report['decision']}: {report['gate_summary']}")
+
+
+if __name__ == "__main__":
+    main()
