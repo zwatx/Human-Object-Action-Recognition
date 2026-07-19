@@ -1,0 +1,97 @@
+{
+  "artifact_version": 1,
+  "phase": 29,
+  "experiment": "phase29_protected_final_decision",
+  "status": "complete_gated_closeout",
+  "decision": "close_without_protected_final_evaluation",
+  "foundation": {
+    "source": {
+      "manifest_path": "docs/phase24_results_manifest.json",
+      "manifest_sha256": "81e708763467432ae16147b1e401629cded37f2aca4bd337dc793a2ecb1f0d4c"
+    },
+    "decision": "open_r6_progress_baselines",
+    "contract_frozen": true
+  },
+  "workstream_outcomes": {
+    "R6": {
+      "source": {
+        "manifest_path": "docs/phase25_results_manifest.json",
+        "manifest_sha256": "90893f8f992734d30b7f7aaa6335e21e626d19780a6c87c3507123ed4105fa57"
+      },
+      "phase": 25,
+      "decision": "stop_causal_progress",
+      "gate_checks": {
+        "passed": 6,
+        "failed": 6,
+        "total": 12
+      },
+      "frozen_identity": {
+        "class_probabilities_identical": true,
+        "boundary_probabilities_identical": true
+      },
+      "passed": false
+    },
+    "R8": {
+      "source": {
+        "manifest_path": "docs/phase27_results_manifest.json",
+        "manifest_sha256": "3d96be4cd6655b9d4d8443cc0bfe2df872b0031d8e5a0b9542517e8086ee7960"
+      },
+      "phase": 27,
+      "decision": "stop_object_memory_at_existing_evidence_screen",
+      "gate_checks": {
+        "passed": 3,
+        "failed": 4,
+        "total": 7
+      },
+      "passed": false
+    },
+    "R9": {
+      "source": {
+        "manifest_path": "docs/phase28_results_manifest.json",
+        "manifest_sha256": "8535c387aad42597bb86e69b81c82219ba0dbb40fa6a9e2a9498a593f576d06e"
+      },
+      "phase": 28,
+      "decision": "close_r9_dataset_limitation",
+      "gate_checks": {
+        "passed": 0,
+        "failed": 4,
+        "total": 4
+      },
+      "passed": false
+    }
+  },
+  "precondition_gate": {
+    "required_workstreams": [
+      "R6",
+      "R8",
+      "R9"
+    ],
+    "outcomes": {
+      "R6": false,
+      "R8": false,
+      "R9": false
+    },
+    "all_passed": false,
+    "passed": 0,
+    "failed": 3,
+    "total": 3
+  },
+  "protected_final": {
+    "subjects": [
+      "P02",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "evaluation_authorized": false,
+    "arrays_opened": false,
+    "media_opened": false,
+    "final_evaluation_run": false,
+    "post_final_tuning_performed": false
+  },
+  "closeout_interpretation": {
+    "classification": "correct_gated_closeout",
+    "missing_execution": false,
+    "reason": "required_development_preconditions_failed"
+  }
+}
