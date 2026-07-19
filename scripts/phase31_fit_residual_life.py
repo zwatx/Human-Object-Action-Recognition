@@ -98,3 +98,103 @@ def load_fit_arrays(data: Path) -> dict[str, np.ndarray | int]:
     return arrays
 
 
+def subject_row_mask(arrays: dict, subjects: frozenset[str]) -> np.ndarray:
+    mask = np.zeros(len(arrays["decoded_class_ids"]), dtype=bool)
+    for start, stop, recording in zip(
+        arrays["sequence_starts"],
+        arrays["sequence_stops"],
+        arrays["sequence_recordings"],
+    ):
+        if str(recording)[:3] in subjects:
+            mask[int(start) : int(stop)] = True
+    return mask
+
+
+def _fit_table(arrays: dict, fit_mask: np.ndarray, bins: int, support: int) -> dict:
+    return fit_residual_life_table(
+        arrays["decoded_class_ids"],
+        arrays["decoded_age_seconds"],
+        arrays["boundary_probabilities"],
+        arrays["target_progress"],
+        arrays["target_remaining_seconds"],
+        arrays["active_mask"],
+        fit_mask,
+        boundary_bins=bins,
+        min_support=support,
+    )
+
+
+def _predict(table: dict, arrays: dict, use_boundary: bool = True) -> dict:
+    return predict_residual_life(
+        table,
+        arrays["decoded_class_ids"],
+        arrays["decoded_age_seconds"],
+        arrays["boundary_probabilities"],
+        arrays["sequence_starts"],
+        arrays["sequence_stops"],
+        int(arrays["background_id"]),
+        use_boundary=use_boundary,
+    )
+
+
+def fit_phase31(data: Path, out: Path) -> dict:
+    data, out = Path(data), Path(out)
+    cache_config, _ = validate_cache(data)
+    arrays = load_fit_arrays(data)
+    holdout = subject_row_mask(arrays, INTERNAL_HOLDOUT_SUBJECTS)
+    if not holdout.any() or holdout.all():
+        raise ValueError("Phase 31 internal FIT holdout is invalid")
+    internal_train = ~holdout
+    evaluation_mask = holdout & arrays["active_mask"].astype(bool)
+
+    isotonic = fit_isotonic_clock(
+        arrays["decoded_age_seconds"][internal_train],
+        arrays["target_progress"][internal_train],
+        arrays["target_remaining_seconds"][internal_train],
+        arrays["active_mask"][internal_train],
+    )
+    isotonic_progress, isotonic_remaining = apply_isotonic_clock(
+        arrays["decoded_age_seconds"], isotonic
+    )
+    isotonic_metrics = regression_metrics(
+        arrays["target_progress"],
+        arrays["target_remaining_seconds"],
+        isotonic_progress,
+        isotonic_remaining,
+        evaluation_mask,
+    )
+
+    grid = []
+    candidates = {}
+    for bins in BOUNDARY_BIN_GRID:
+        for support in MIN_SUPPORT_GRID:
+            table = _fit_table(arrays, internal_train, bins, support)
+            prediction = _predict(table, arrays)
+            metrics = regression_metrics(
+                arrays["target_progress"],
+                arrays["target_remaining_seconds"],
+                prediction["progress"],
+                prediction["remaining_seconds"],
+                evaluation_mask,
+            )
+            row = {
+                "boundary_bins": bins,
+                "min_support": support,
+                **metrics,
+            }
+            grid.append(row)
+            candidates[(bins, support)] = (table, prediction, metrics)
+    winner = min(
+        grid,
+        key=lambda row: (
+            row["progress_mae"],
+            row["remaining_mae_seconds"],
+            row["boundary_bins"],
+            row["min_support"],
+        ),
+    )
+    if (winner["boundary_bins"], winner["min_support"]) != (
+        FROZEN_BOUNDARY_BINS,
+        FROZEN_MIN_SUPPORT,
+    ):
+        raise ValueError("Phase 31 strict FIT screen no longer reproduces the registered winner")
