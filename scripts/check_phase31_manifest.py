@@ -98,3 +98,103 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, int | str | bool]
         "background_output": "zero",
     }:
         raise EvidenceError("Phase 31 registered candidate drifted")
+
+    holdout = _exact(
+        manifest["internal_holdout"],
+        {
+            "eligible",
+            "elapsed_isotonic",
+            "candidate",
+            "progress_relative_improvement",
+            "remaining_improvement_seconds",
+            "pre_gate_passed",
+        },
+        "internal holdout",
+    )
+    for name in ("elapsed_isotonic", "candidate"):
+        _exact(
+            holdout[name],
+            {"progress_mae", "remaining_mae_seconds"},
+            f"internal {name}",
+        )
+    progress_improvement = (
+        holdout["elapsed_isotonic"]["progress_mae"]
+        - holdout["candidate"]["progress_mae"]
+    ) / holdout["elapsed_isotonic"]["progress_mae"]
+    remaining_improvement = (
+        holdout["elapsed_isotonic"]["remaining_mae_seconds"]
+        - holdout["candidate"]["remaining_mae_seconds"]
+    )
+    if (
+        holdout["eligible"] != 2549
+        or abs(holdout["progress_relative_improvement"] - progress_improvement) > 1e-12
+        or abs(holdout["remaining_improvement_seconds"] - remaining_improvement) > 1e-12
+        or holdout["pre_gate_passed"] is not (
+            progress_improvement >= 0.05 and remaining_improvement >= 0.05
+        )
+        or holdout["pre_gate_passed"] is not True
+    ):
+        raise EvidenceError("Phase 31 internal FIT pre-gate drifted")
+
+    thresholds = _exact(
+        manifest["gate_thresholds"],
+        {
+            "clock_progress_relative_improvement",
+            "clock_remaining_improvement_seconds",
+            "boundary_progress_relative_improvement",
+            "boundary_remaining_improvement_seconds",
+            "max_monotonic_violation_rate",
+            "interval_coverage_min",
+            "interval_coverage_max",
+        },
+        "thresholds",
+    )
+    if thresholds != {
+        "clock_progress_relative_improvement": 0.15,
+        "clock_remaining_improvement_seconds": 0.15,
+        "boundary_progress_relative_improvement": 0.01,
+        "boundary_remaining_improvement_seconds": 0.02,
+        "max_monotonic_violation_rate": 0.02,
+        "interval_coverage_min": 0.75,
+        "interval_coverage_max": 0.9,
+    }:
+        raise EvidenceError("Phase 31 registered thresholds drifted")
+
+    subjects = manifest["subjects"]
+    if not isinstance(subjects, dict) or set(subjects) != SUBJECTS:
+        raise EvidenceError("Phase 31 calibration subjects drifted")
+    all_gates = []
+    subjects_passed = 0
+    for subject, row in subjects.items():
+        _exact(
+            row,
+            {
+                "candidate",
+                "class_age_ablation",
+                "best_control",
+                "decoded_monotonic_violation_rate",
+                "interval_coverage",
+                "interval_mean_width",
+                "gates",
+            },
+            f"{subject} result",
+        )
+        for name in ("candidate", "class_age_ablation", "best_control"):
+            _exact(
+                row[name],
+                {"progress_mae", "remaining_mae_seconds"},
+                f"{subject} {name}",
+            )
+        progress_clock = (
+            row["best_control"]["progress_mae"]
+            - row["candidate"]["progress_mae"]
+        ) / row["best_control"]["progress_mae"]
+        remaining_clock = (
+            row["best_control"]["remaining_mae_seconds"]
+            - row["candidate"]["remaining_mae_seconds"]
+        )
+        progress_boundary = (
+            row["class_age_ablation"]["progress_mae"]
+            - row["candidate"]["progress_mae"]
+        ) / row["class_age_ablation"]["progress_mae"]
+        remaining_boundary = (
