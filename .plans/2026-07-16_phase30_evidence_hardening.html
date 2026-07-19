@@ -98,3 +98,40 @@
     <li><strong>Bind the Phase 28 audit inputs.</strong> Create a compact inventory that records the exact proposal DOCX digest, the InHARD annotation digest and schema fields, the structured-contract digest, and the relevant repository analysis/results sources. Record what each source supports and explicitly that motivating language is not an independent target artifact.</li>
     <li><strong>Validate source availability honestly.</strong> Repository sources must exist, remain confined to the repository, and match their hashes. The external proposal receipt must preserve basename, byte count, and SHA-256 without requiring an absolute user path in portable validation.</li>
     <li><strong>Bind visible narrative claims.</strong> Add paired claim markers around critical decisions and counts in <code>docs/phase24_results.md</code> through <code>docs/phase29_results.md</code>. The checker resolves each JSON pointer against its manifest, formats the value through a registered formatter, and compares it with the visible text between the markers.</li>
+    <li><strong>Integrate the evidence spine.</strong> Add the Phase 30 checker to repository validation, the experiment index, focused tests, README evidence map, and a portable result manifest. Negative tests must reject source-byte drift, forged proposal receipts, missing markers, duplicate markers, wrong pointers, and visible-value drift.</li>
+  </ol>
+
+  <h2>Acceptance criteria</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Area</th><th>Required evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Phase 28 inventory</td><td>Every audited source has an explicit role, path or external receipt, SHA-256, byte count, and supported-field conclusion.</td></tr>
+      <tr><td>Narrative claims</td><td>At least one decision and the primary count or metric for each Phase 24–29 narrative recomputes from its source manifest.</td></tr>
+      <tr><td>Isolation</td><td>Selection and protected-final artifacts remain unopened; Phase 30 reads only tracked evidence plus the already-reviewed proposal receipt.</td></tr>
+      <tr><td>Portability</td><td>The repository validator succeeds without the external DOCX being present because its immutable receipt, not its local absolute path, is the portable evidence.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Risks &amp; mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Hashing general documentation makes harmless prose edits break the audit</td><td>medium</td><td>Bind only exact sources used for the Phase 28 conclusion and keep the semantic conclusion in the inventory.</td></tr>
+      <tr><td>Claim markers make Markdown noisy</td><td>low</td><td>Use HTML comments around short visible tokens so rendered documents remain unchanged.</td></tr>
+      <tr><td>The source inventory is mistaken for new independent labels</td><td>medium</td><td>Preserve the 0/4 pre-gate and state in both schema and checker that proposal language and recognition annotations cannot satisfy target independence.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification</h2>
+  <pre class="code">PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase30_evidence_hardening.py
+PYTHONPATH=src:scripts .venv/bin/python -m unittest tests.test_phase30_evidence_hardening -v
+PYTHONPATH=src:scripts .venv/bin/python scripts/validate_repository.py
+PYTHONPATH=src:scripts .venv/bin/python -m unittest discover -s tests -p 'test_*.py' -q
+git diff --check</pre>
+
+  <h2>Open questions</h2>
+  <p>None for this increment. Obtaining independent HRC-decision labels remains a separate research/data-collection decision and is intentionally outside Phase 30.</p>
+</article>
+</main>
+</body>
+</html>
