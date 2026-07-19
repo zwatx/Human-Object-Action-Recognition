@@ -1,0 +1,100 @@
+{
+  "artifact_version": 1,
+  "phase": 31,
+  "experiment": "phase31_boundary_conditioned_residual_life",
+  "status": "complete_not_promoted",
+  "decision": "stop_at_calibration",
+  "protocol": {
+    "protocol_id": "inhard_subject_dev_v1",
+    "fit_subjects": ["P01", "P03", "P04", "P08", "P09", "P10", "P11", "P12"],
+    "internal_holdout_subjects": ["P11", "P12"],
+    "calibration_subjects": ["P13", "P14"],
+    "selection_arrays_opened": false,
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false
+  },
+  "registered_candidate": {
+    "name": "boundary_conditioned_residual_life_table",
+    "boundary_bins": 2,
+    "min_support": 10,
+    "fallback": ["class_age_boundary", "class_age", "age", "global"],
+    "background_output": "zero"
+  },
+  "internal_holdout": {
+    "eligible": 2549,
+    "elapsed_isotonic": {
+      "progress_mae": 0.20002245903015137,
+      "remaining_mae_seconds": 1.4305148124694824
+    },
+    "candidate": {
+      "progress_mae": 0.179778590798378,
+      "remaining_mae_seconds": 1.3433111906051636
+    },
+    "progress_relative_improvement": 0.10120797599394485,
+    "remaining_improvement_seconds": 0.08720362186431885,
+    "pre_gate_passed": true
+  },
+  "gate_thresholds": {
+    "clock_progress_relative_improvement": 0.15,
+    "clock_remaining_improvement_seconds": 0.15,
+    "boundary_progress_relative_improvement": 0.01,
+    "boundary_remaining_improvement_seconds": 0.02,
+    "max_monotonic_violation_rate": 0.02,
+    "interval_coverage_min": 0.75,
+    "interval_coverage_max": 0.9
+  },
+  "subjects": {
+    "P13": {
+      "candidate": {
+        "progress_mae": 0.269135057926178,
+        "remaining_mae_seconds": 2.338683843612671
+      },
+      "class_age_ablation": {
+        "progress_mae": 0.27155306935310364,
+        "remaining_mae_seconds": 2.344034433364868
+      },
+      "best_control": {
+        "progress_mae": 0.2678357660770416,
+        "remaining_mae_seconds": 2.3855111598968506
+      },
+      "decoded_monotonic_violation_rate": 0.0,
+      "interval_coverage": 0.5505464480874317,
+      "interval_mean_width": 0.4645785689353943,
+      "gates": {
+        "clock_progress": false,
+        "clock_remaining": false,
+        "boundary_progress": false,
+        "boundary_remaining": false,
+        "monotonic": true,
+        "interval_80": false
+      }
+    },
+    "P14": {
+      "candidate": {
+        "progress_mae": 0.2651965916156769,
+        "remaining_mae_seconds": 0.8624486327171326
+      },
+      "class_age_ablation": {
+        "progress_mae": 0.2745354175567627,
+        "remaining_mae_seconds": 0.8661253452301025
+      },
+      "best_control": {
+        "progress_mae": 0.2629353404045105,
+        "remaining_mae_seconds": 1.0106570720672607
+      },
+      "decoded_monotonic_violation_rate": 0.0,
+      "interval_coverage": 0.5666293393057111,
+      "interval_mean_width": 0.43236979842185974,
+      "gates": {
+        "clock_progress": false,
+        "clock_remaining": false,
+        "boundary_progress": true,
+        "boundary_remaining": false,
+        "monotonic": true,
+        "interval_80": false
+      }
+    }
+  },
+  "gate_checks": {
+    "passed": 3,
+    "failed": 9,
