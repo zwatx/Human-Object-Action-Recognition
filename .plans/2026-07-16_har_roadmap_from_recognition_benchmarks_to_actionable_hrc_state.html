@@ -198,3 +198,97 @@
   <h2>Suggested eight-week internship shape</h2>
   <div class="tbl-scroll"><table class="data">
     <thead><tr><th>Weeks</th><th>Primary work</th><th>Concrete deliverable</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>R5 contract and label-support audit</td><td>Versioned ontology, mapping audit, metric specification, frozen data roles.</td></tr>
+      <tr><td>2–3</td><td>R6 action-progress baseline</td><td>Causal clock controls plus percent-complete, remaining-time, uncertainty, phase, and completion-event reports.</td></tr>
+      <tr><td>4</td><td>R7 unified structured baseline</td><td>One prediction schema and evaluator spanning verb, object, progress, phase, event, and confidence.</td></tr>
+      <tr><td>5–6</td><td>R8 bounded object-memory screen</td><td>Ordered, shuffled, missing-RGB controls and a hard go/stop decision.</td></tr>
+      <tr><td>7</td><td>R9 decision utility and deployment stress</td><td>Offline assist/wait/avoid benchmark plus end-to-end latency and dropout report.</td></tr>
+      <tr><td>8</td><td>R10 freeze or closeout</td><td>Protected-final result only if all gates are frozen; otherwise a complete negative-result package.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Proposal updates worth making</h2>
+  <ul>
+    <li>Replace architecture-first wording with research questions: whether observed motion can estimate continuous action progress beyond a causal duration prior, whether structured outputs improve object identity, and whether those outputs support downstream HRC decisions.</li>
+    <li>Separate trimmed recognition, development-streaming, and protected-final claims. The repository already enforces this distinction, and the proposal should make it visible.</li>
+    <li>Add exact outputs and metrics: normalized-progress MAE, remaining-time MAE, uncertainty coverage, monotonicity, component F1, exact-tuple F1, object accuracy given verb, phase/event F1, segment F1@50, edit, onset latency, calibration, unsafe intervention, and end-to-end latency.</li>
+    <li>State the dataset limits directly: InHARD cannot validate learned multi-person “who,” and object-instance identity may be invisible or absent from the annotations.</li>
+    <li>Treat the Transformer as an implementation option, not the contribution. The contribution is causal structured HRC state with controlled evidence and useful decisions.</li>
+  </ul>
+
+  <h2>Explicit non-goals</h2>
+  <ul>
+    <li>No new graph backbone, MAMP variant, subject-adversarial loss, adaptive-cadence threshold sweep, R3D-18 retry, localized crop grid, or generic late-fusion branch without a new registered hypothesis.</li>
+    <li>No claim of autonomous robot safety from offline recognition. The decision benchmark is a reproducible proxy that identifies whether hardware integration is justified.</li>
+    <li>No protected-final access for ontology construction, debugging, threshold choice, model selection, or policy design.</li>
+    <li>No claim that a fixed single-worker dataset solves actor assignment or general multi-human collaboration.</li>
+  </ul>
+
+  <h2>Risks and mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>The ontology merely decomposes labels and creates no new learning problem</td><td>medium</td><td>Call derived fields derived, score each component honestly, and make the research question about online state/object evidence and decision utility.</td></tr>
+      <tr><td>Object memory repeats failed continuous RGB work</td><td>medium</td><td>Keep temporal and verb-family predictions immutable; require ordered-vs-shuffled evidence and an RGB-unavailable identity control before selection.</td></tr>
+      <tr><td>The progress head learns only a class-duration clock</td><td>medium</td><td>Compare against elapsed-time and class-duration priors, split results by class/duration, and claim progress learning only if observed motion improves both percent-complete and remaining-time error.</td></tr>
+      <tr><td>Completion labels are circular</td><td>medium</td><td>Define completion as an offset event with a tolerance window, separate it from continuous progress, and report both detection and calibration.</td></tr>
+      <tr><td>The policy benchmark is circular or arbitrary</td><td>medium</td><td>Require independent expert-reviewed targets and same-label/different-decision cases; derived targets can validate plumbing but cannot establish usefulness.</td></tr>
+      <tr><td>The plan spends the final split too early</td><td>low</td><td>Require a signed manifest of mappings, thresholds, checkpoints, and policy rules before the one-shot final claim.</td></tr>
+      <tr><td>Eight weeks is insufficient for R8–R10</td><td>medium</td><td>R5–R7 form a complete minimum contribution; R8 is a bounded go/stop screen, and R9–R10 can close with negative or dataset-limitation evidence.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Repository verification spine</h2>
+  <pre class="code">PYTHONPATH=src:scripts .venv/bin/python -m unittest discover \
+  -s tests -p 'test_*.py' -v
+PYTHONPATH=src:scripts .venv/bin/python scripts/validate_repository.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/smoke_pipeline.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase16_manifest.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase22_gate.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase23_gate.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase24_contract.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase25_manifest.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase26_structured_state.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase27_object_memory_gate.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase28_usefulness_pregate.py
+PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase29_protected_final_decision.py
+git diff --check</pre>
+  <p>Each new phase should add one compact manifest checker to <code>validate_repository.py</code>, plus focused tests for the structured schema, mapping coverage, temporal immutability, modality fallback, and gate recomputation. Large media, checkpoints, and feature caches remain outside Git.</p>
+
+  <h2>Decision</h2>
+  <p>Close this roadmap without protected-final evaluation. R5 and R7 produced the honest contract and unified diagnostic artifact; R6, R8, and R9 failed the evidence needed for promotion, so R10 correctly preserved the final split. Reopen only when new independent decision labels or a preregistered progress hypothesis changes the failed preconditions.</p>
+
+  <script>
+  (() => {
+    const keys = ["value", "evidence", "speed", "risk"];
+    const sliders = keys.map(key => document.getElementById(`weight-${key}`));
+    const body = document.querySelector("#priority-table tbody");
+    const update = () => {
+      sliders.forEach(slider => slider.nextElementSibling.value = slider.value);
+      const weights = Object.fromEntries(sliders.map(slider => [slider.id.replace("weight-", ""), Number(slider.value)]));
+      const denominator = Object.values(weights).reduce((sum, value) => sum + value, 0) || 1;
+      const rows = [...body.querySelectorAll("tr")];
+      rows.forEach(row => {
+        const score = keys.reduce((sum, key) => sum + Number(row.dataset[key]) * weights[key], 0) / denominator;
+        row.dataset.score = score.toFixed(3);
+        row.querySelector(".score").textContent = score.toFixed(2);
+      });
+      rows.sort((left, right) => Number(right.dataset.score) - Number(left.dataset.score));
+      rows.forEach((row, index) => { row.querySelector(".rank").textContent = index + 1; body.appendChild(row); });
+    };
+    sliders.forEach(slider => slider.addEventListener("input", update));
+    document.getElementById("copy-roadmap").addEventListener("click", async event => {
+      const lines = ["# HAR actionable-state roadmap", "", ...[...body.querySelectorAll("tr")].map(row => `${row.querySelector(".rank").textContent}. ${row.children[1].textContent} — score ${row.querySelector(".score").textContent}`)];
+      await navigator.clipboard.writeText(lines.join("\n"));
+      const original = event.currentTarget.textContent;
+      event.currentTarget.textContent = "Copied";
+      setTimeout(() => event.currentTarget.textContent = original, 1200);
+    });
+    update();
+  })();
+  </script>
+</article>
+</main>
+</body>
+</html>
