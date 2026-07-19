@@ -98,3 +98,103 @@ def fit_residual_life_table(
         counts = Counter(
             tuple(int(values[index]) for values in level_arrays)
             for index in np.flatnonzero(selected)
+        )
+        result = {}
+        for parts in sorted(counts):
+            if counts[parts] < min_support:
+                continue
+            cell_mask = selected.copy()
+            for values, part in zip(level_arrays, parts):
+                cell_mask &= values == part
+            result[_key(*parts)] = _cell(progress, remaining, cell_mask)
+        return result
+
+    return {
+        "artifact_version": ARTIFACT_VERSION,
+        "model": "boundary_conditioned_residual_life_table",
+        "boundary_bins": int(boundary_bins),
+        "min_support": int(min_support),
+        "cadence_seconds": float(cadence_seconds),
+        "fit_rows": int(selected.sum()),
+        "levels": {
+            "class_age_boundary": build((decoded, age_bins, boundary_bin)),
+            "class_age": build((decoded, age_bins)),
+            "age": build((age_bins,)),
+            "global": _cell(progress, remaining, selected),
+        },
+    }
+
+
+def _validate_table(table: dict[str, Any]) -> None:
+    if set(table) != {
+        "artifact_version",
+        "model",
+        "boundary_bins",
+        "min_support",
+        "cadence_seconds",
+        "fit_rows",
+        "levels",
+    }:
+        raise ValueError("residual-life table fields drifted")
+    if (
+        table["artifact_version"] != ARTIFACT_VERSION
+        or table["model"] != "boundary_conditioned_residual_life_table"
+        or table["boundary_bins"] < 2
+        or table["min_support"] < 1
+        or table["cadence_seconds"] <= 0
+        or table["fit_rows"] < 1
+    ):
+        raise ValueError("residual-life table identity or configuration drifted")
+    levels = table["levels"]
+    if not isinstance(levels, dict) or set(levels) != {
+        "class_age_boundary", "class_age", "age", "global"
+    }:
+        raise ValueError("residual-life table levels drifted")
+    required = {
+        "count", "progress_median", "remaining_median_seconds",
+        "progress_q10", "progress_q90",
+    }
+    cells = [levels["global"]]
+    for level in ("class_age_boundary", "class_age", "age"):
+        if not isinstance(levels[level], dict):
+            raise ValueError("residual-life table level is not an object")
+        cells.extend(levels[level].values())
+    for cell in cells:
+        if not isinstance(cell, dict) or set(cell) != required:
+            raise ValueError("residual-life cell fields drifted")
+        values = [cell[name] for name in required if name != "count"]
+        if cell["count"] < 1 or not np.isfinite(values).all():
+            raise ValueError("residual-life cell values are invalid")
+        if not 0 <= cell["progress_q10"] <= cell["progress_q90"] <= 1:
+            raise ValueError("residual-life interval bounds are invalid")
+
+
+def predict_residual_life(
+    table: dict[str, Any],
+    decoded_class_ids,
+    age_seconds,
+    boundary_probabilities,
+    sequence_starts,
+    sequence_stops,
+    background_id: int,
+    *,
+    use_boundary: bool = True,
+) -> dict[str, Any]:
+    """Predict causally and decode progress monotonically per recording."""
+
+    _validate_table(table)
+    decoded, age, boundary = _aligned_inputs(
+        decoded_class_ids, age_seconds, boundary_probabilities
+    )
+    starts = np.asarray(sequence_starts, dtype=np.int64)
+    stops = np.asarray(sequence_stops, dtype=np.int64)
+    if (
+        starts.shape != stops.shape
+        or not len(starts)
+        or starts[0] != 0
+        or stops[-1] != len(decoded)
+        or not np.array_equal(starts[1:], stops[:-1])
+        or np.any(stops <= starts)
+    ):
+        raise ValueError("residual-life recording slices are invalid")
+
