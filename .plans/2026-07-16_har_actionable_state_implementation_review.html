@@ -98,3 +98,30 @@
       <tr><td>24 · Contract</td><td>passed</td><td>102 operation-qualified labels, 21 ambiguous mappings, and eight learned object-bearing tuples are strict and reproducible.</td></tr>
       <tr><td>25 · Progress</td><td>6/12 gates; stop</td><td>Progress gains and completion-event gains do not justify promotion; frozen temporal outputs remain identical.</td></tr>
       <tr><td>26 · Structured state</td><td>diagnostic only</td><td>The 2,090-update pickle-free artifact reproduces component and joint metrics, including 0.729335 completion-event F1.</td></tr>
+      <tr><td>27 · Object memory</td><td>3/7 gates; stop</td><td>The conservative existing-evidence screen regresses P14 object accuracy and pooled tuple F1, so no new extraction is justified.</td></tr>
+      <tr><td>28 · Usefulness</td><td>0/4 pre-gates; close</td><td>The dataset lacks independent decision targets and same-label/different-decision evidence.</td></tr>
+      <tr><td>29 · Final decision</td><td>0/3 prerequisites</td><td>P02/P05/P06/P07 correctly remain unopened; no final evaluation or post-final tuning is authorized.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification</h2>
+  <ul>
+    <li><code>PYTHONPATH=src:scripts .venv/bin/python -m unittest discover -s tests -p 'test_*.py' -q</code> passed 446 tests.</li>
+    <li><code>PYTHONPATH=src:scripts .venv/bin/python scripts/validate_repository.py</code> recomputed the Phase 16 and Phase 21–29 portable decisions.</li>
+    <li><code>PYTHONPATH=src:scripts .venv/bin/python scripts/smoke_pipeline.py</code> passed the synthetic CPU pipeline.</li>
+    <li>Phase 25, 26, and 29 checkers passed again during the independent final review, and <code>git diff --check</code> passed.</li>
+  </ul>
+
+  <h2>Non-blocking limitations</h2>
+  <ul>
+    <li>Phase 27 reuses P13/P14 evidence involved in the source checkpoint selection. Its negative stop is conservative, but it cannot support promotion or an unbiased generalization claim.</li>
+    <li>Phase 28 records a checked audit assertion rather than a hash-bound inventory of every potential target source. Stronger source binding is required if R9 is reopened.</li>
+    <li>A future docs-to-manifest consistency check would prevent quantitative prose from drifting from regenerated JSON evidence.</li>
+  </ul>
+
+  <h2>Open questions</h2>
+  <p>None for this closeout. The next research decision requires new evidence rather than another iteration on the stopped branches.</p>
+</article>
+</main>
+</body>
+</html>
