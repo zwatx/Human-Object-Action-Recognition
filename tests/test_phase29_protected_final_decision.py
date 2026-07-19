@@ -98,3 +98,34 @@ class Phase29ProtectedFinalDecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(EvidenceError, "R6 source bytes drifted"):
             self.validate(changed)
 
+    def test_phase25_decision_drift_is_rejected(self):
+        changed = copy.deepcopy(self.manifest)
+        changed["workstream_outcomes"]["R6"]["decision"] = "continue_causal_progress"
+        with self.assertRaisesRegex(EvidenceError, "tracked Phase 25 outcome drifted"):
+            self.validate(changed)
+
+    def test_phase25_frozen_identity_drift_is_rejected(self):
+        changed = copy.deepcopy(self.manifest)
+        changed["workstream_outcomes"]["R6"]["frozen_identity"][
+            "boundary_probabilities_identical"
+        ] = False
+        with self.assertRaisesRegex(EvidenceError, "tracked Phase 25 outcome drifted"):
+            self.validate(changed)
+
+    def test_upstream_manifest_hash_is_enforced(self):
+        changed = copy.deepcopy(self.manifest)
+        changed["workstream_outcomes"]["R9"]["source"]["manifest_sha256"] = (
+            "0" * 64
+        )
+        with self.assertRaisesRegex(EvidenceError, "R9 source bytes drifted"):
+            self.validate(changed)
+
+    def test_closeout_cannot_be_called_missing_execution(self):
+        changed = copy.deepcopy(self.manifest)
+        changed["closeout_interpretation"]["missing_execution"] = True
+        with self.assertRaisesRegex(EvidenceError, "closeout decision drifted"):
+            self.validate(changed)
+
+
+if __name__ == "__main__":
+    unittest.main()
