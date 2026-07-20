@@ -14,7 +14,7 @@ from transformers import VideoMAEImageProcessor, VideoMAEModel
 import phase15_stageb_inhard as stageb
 from har.domain_video import ALLOWED_ENCODERS
 from har.evidence import atomic_write_json, sha256_file
-from har.protocol import CALIBRATION_SUBJECTS, FIT_SUBJECTS
+from har.protocol import CALIBRATION_SUBJECTS, FIT_SUBJECTS, SELECTION_SUBJECTS
 from har.rgb import (
     CROP_FPS,
     HAND_FALLBACK,
@@ -44,8 +44,10 @@ def encode_views(model, processor, workspace, wrist, device):
 
 def wrist_clip(frames, indices):
     newest = int(indices[-1])
-    center = causal_glove_center(frames[: newest + 1]) or HAND_FALLBACK
-    return np.stack([square_crop(frames[index], *center) for index in indices])
+    detected = causal_glove_center(frames[: newest + 1])
+    center = detected or HAND_FALLBACK
+    clip = np.stack([square_crop(frames[index], *center) for index in indices])
+    return clip, detected is not None
 
 
 def process_recording(
@@ -57,9 +59,13 @@ def process_recording(
     processor,
     device,
     batch_size,
+    allow_selection=False,
 ):
     metadata = json.loads(sidecar.read_text())
-    if metadata.get("role") not in {"fit", "calibration"}:
+    allowed_roles = {"fit", "calibration"}
+    if allow_selection:
+        allowed_roles.add("selection")
+    if metadata.get("role") not in allowed_roles:
         raise ValueError("Phase 34 may only open fit/calibration media")
     video = Path(metadata["video"]["path"])
     if not video.is_file() or sha256_file(video) != metadata["video"]["sha256"]:
@@ -75,6 +81,7 @@ def process_recording(
     wrist_features = np.zeros((len(ends), dim), dtype=np.float32)
     upper_bounds = np.zeros((len(ends), 2, CLIP_FRAMES), dtype=np.float64)
     available = np.zeros((len(ends), 2), dtype=bool)
+    fresh_detection = np.zeros(len(ends), dtype=bool)
     overlap = CLIP_FRAMES / CROP_FPS + 1.0
     started = time.time()
     for chunk_start in np.arange(0.0, duration, CHUNK_SECONDS):
@@ -94,7 +101,7 @@ def process_recording(
         )
         for start in range(0, len(selected), batch_size):
             rows = selected[start : start + batch_size]
-            workspace, wrist, bounds = [], [], []
+            workspace, wrist, bounds, fresh = [], [], [], []
             for row in rows:
                 indices, upper = causal_clip_indices(
                     float(update_times[row]),
@@ -104,7 +111,9 @@ def process_recording(
                     frames=CLIP_FRAMES,
                 )
                 workspace.append(frames[indices])
-                wrist.append(wrist_clip(frames, indices))
+                current_wrist, current_fresh = wrist_clip(frames, indices)
+                wrist.append(current_wrist)
+                fresh.append(current_fresh)
                 bounds.append(upper)
             workspace_batch, wrist_batch = encode_views(
                 model, processor, workspace, wrist, device
@@ -114,6 +123,7 @@ def process_recording(
             upper_bounds[rows, 0] = bounds
             upper_bounds[rows, 1] = bounds
             available[rows] = True
+            fresh_detection[rows] = fresh
     if not available.all():
         raise ValueError(f"{recording}: dual-view feature coverage is incomplete")
     path = out / f"{recording}.npz"
@@ -128,6 +138,7 @@ def process_recording(
             workspace_features=workspace_features.astype(np.float16),
             wrist_features=wrist_features.astype(np.float16),
             available=available,
+            fresh_detection=fresh_detection,
         )
     atomic_write_json(
         out / f"{recording}.json",
@@ -148,6 +159,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--pretraining-manifest", required=True)
+    parser.add_argument("--selection-gate")
     parser.add_argument("--encoder", choices=sorted(ALLOWED_ENCODERS), required=True)
     parser.add_argument("--local-rgb", default="data/phase21_local_rgb")
     parser.add_argument("--embeddings", required=True)
@@ -166,7 +178,15 @@ def main():
     )
     out.mkdir(parents=True, exist_ok=True)
     index = json.loads((embeddings / "sequence_index.json").read_text())
+    selection_gate = None
+    if args.selection_gate:
+        selection_gate = json.loads(Path(args.selection_gate).read_text())
+        if not selection_gate.get("passed") or not selection_gate.get("fusion_authorized"):
+            raise ValueError("selection media requires a passed Phase 34 fusion gate")
+        selection_gate["artifact_sha256"] = sha256_file(Path(args.selection_gate))
     allowed = FIT_SUBJECTS | CALIBRATION_SUBJECTS
+    if selection_gate:
+        allowed |= SELECTION_SUBJECTS
     all_recordings = [
         row["recording"]
         for row in index["splits"]["train"]
@@ -209,6 +229,7 @@ def main():
                 processor,
                 device,
                 args.batch_size,
+                allow_selection=selection_gate is not None,
             )
         finally:
             if remote:
@@ -230,7 +251,10 @@ def main():
             "decode_fps": CROP_FPS,
             "strictly_trailing": True,
             "cached_recordings": complete,
-            "selection_media_opened": False,
+            "selection_media_opened": selection_gate is not None,
+            "phase34_gate_sha256": (
+                None if selection_gate is None else selection_gate["artifact_sha256"]
+            ),
             "protected_final_media_opened": False,
         },
     )

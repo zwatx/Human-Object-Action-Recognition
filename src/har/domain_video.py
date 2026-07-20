@@ -43,6 +43,23 @@ def validate_cache_config(cache, sequence_index):
     return expected
 
 
+def validate_fusion_cache_config(cache, sequence_index, gate, gate_sha256):
+    """Require a passed Phase 34 gate before selection video is present."""
+
+    expected = [row["recording"] for row in sequence_index["splits"]["train"]]
+    if cache.get("cached_recordings") != expected:
+        raise ValueError("Phase 35 cache must cover every development recording")
+    if not gate.get("passed") or not gate.get("fusion_authorized"):
+        raise ValueError("Phase 35 cache lacks a passed Phase 34 gate")
+    if cache.get("phase34_gate_sha256") != gate_sha256:
+        raise ValueError("Phase 35 cache gate provenance drifted")
+    if cache.get("selection_media_opened") is not True:
+        raise ValueError("Phase 35 cache must declare selection media")
+    if cache.get("protected_final_media_opened") is not False:
+        raise ValueError("Phase 35 cache opened protected-final media")
+    return expected
+
+
 def load_recording_features(path, update_times, feature_dim):
     """Load aligned dual-view features and enforce strict causal timestamps."""
 
@@ -109,4 +126,45 @@ def domain_video_gate(candidate, ordered_cls, history_shuffle, subject_f1):
         "checks": checks,
         "passed": passed,
         "decision": "open_factorized_fusion" if passed else "stop_video_representation",
+    }
+
+
+def shuffle_past_features(features, sequences, seed, history_limit=12):
+    """Replace each noninitial video row with deterministic same-recording history."""
+
+    features = np.asarray(features)
+    result = features.copy()
+    rng = np.random.default_rng(seed)
+    for sequence in sequences:
+        start, stop = int(sequence["start"]), int(sequence["stop"])
+        for current in range(start + 1, stop):
+            candidates = np.arange(max(start, current - history_limit), current)
+            result[current] = features[rng.permutation(candidates)[0]]
+    return result
+
+
+def factorized_fusion_gate(candidate, skeleton, shuffled, missing_exact, subjects):
+    """Apply the registered Phase 35 promotion conditions."""
+
+    deltas = {
+        key: candidate[key] - skeleton[key]
+        for key in ("frame_accuracy", "frame_macro_f1", "f1_50", "edit_score")
+    }
+    checks = {
+        "macro_f1_at_least_plus_0_030": deltas["frame_macro_f1"] >= 0.03,
+        "f1_50_at_least_plus_0_030": deltas["f1_50"] >= 0.03,
+        "edit_no_worse_than_minus_1": deltas["edit_score"] >= -1.0,
+        "frame_accuracy_nonnegative": deltas["frame_accuracy"] >= 0.0,
+        "both_subjects_nonnegative": set(subjects) == set(SELECTION_SUBJECTS)
+        and all(value >= 0 for value in subjects.values()),
+        "shuffle_loses_gain": shuffled["frame_macro_f1"] < candidate["frame_macro_f1"]
+        and shuffled["f1_50"] < candidate["f1_50"],
+        "missing_video_is_exact_skeleton": bool(missing_exact),
+    }
+    passed = all(checks.values())
+    return {
+        "deltas": deltas,
+        "checks": checks,
+        "passed": passed,
+        "decision": "freeze_for_protected_final" if passed else "stop_factorized_fusion",
     }
