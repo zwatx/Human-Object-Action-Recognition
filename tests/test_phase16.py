@@ -20,12 +20,41 @@ from har.protocol import (
     FIT_SUBJECTS,
     PROTOCOL_ID,
     SELECTION_SUBJECTS,
+    clean_protocol_contract,
     protocol_contract,
 )
 from har.causal_seg import CausalTCN
 
 
 class Phase16ScriptTests(unittest.TestCase):
+    def test_clean_embedding_accepts_calibration_checkpoint_only(self):
+        index = {
+            "splits": {
+                "train": [],
+                "val": [],
+            }
+        }
+        cursor = 0
+        for subject in (*sorted(FIT_SUBJECTS), *sorted(CALIBRATION_SUBJECTS), *sorted(SELECTION_SUBJECTS)):
+            index["splits"]["train"].append(
+                {"recording": f"{subject}_R01", "start": cursor, "stop": cursor + 1}
+            )
+            cursor += 1
+        cursor = 0
+        for subject in sorted(FINAL_SUBJECTS):
+            index["splits"]["val"].append(
+                {"recording": f"{subject}_R01", "start": cursor, "stop": cursor + 1}
+            )
+            cursor += 1
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "config.json").write_text(
+                json.dumps({"protocol": clean_protocol_contract(index)})
+            )
+            phase16_train_tcn.validate_development_embedding(
+                {"source_run": str(run)}, clean=True
+            )
+
     def test_c0_gate_rejects_protected_final_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
