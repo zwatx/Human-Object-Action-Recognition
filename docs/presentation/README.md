@@ -20,7 +20,7 @@ Figures 7–10 use one synchronized IKEA ASM recording rather than illustrative 
 A concise real-data sequence is:
 
 1. **Figure 7 — same verb, different parts:** real “pick up leg” and “pick up shelf” frames from the same recording, with detected joints overlaid.
-2. **Figure 8 — temporal motion:** six real moments from “pick up shelf” combined as a long exposure, with pose history and wrist paths.
+2. **Figure 8 — temporal motion:** three separated real moments from “pick up shelf,” each with one pose overlay, so the change from start to contact to lift stays readable.
 3. **Figure 5 — model architecture:** the theoretical ST-GCN and DINOv2 feature-fusion diagram.
 4. **Figure 10 — appearance input:** the exact eight hand-region crops produced for “pick up leg” and “pick up shelf.”
 5. **Figure 6 — project history and results:** the research progression and headline metrics.

@@ -164,50 +164,26 @@ def figure_07_same_verb(frames: dict[int, Image.Image], pose: np.ndarray) -> Non
     save(fig, "07_real_same_verb_different_parts")
 
 
-def temporal_composite(frames: list[Image.Image], poses: list[np.ndarray]) -> Image.Image:
-    stack = np.stack([np.asarray(frame, dtype=np.float32) for frame in frames])
-    composite = Image.fromarray(np.clip(stack.mean(axis=0), 0, 255).astype(np.uint8)).convert("RGBA")
-    representative = [0, 2, 4, 5]
-    colors = ["#B8CBE6", "#7398CB", "#3E6CAB", "#244F8A"]
-    for pose_index, color in zip(representative, colors):
-        joints = poses[pose_index]
-        composite = Image.alpha_composite(composite, pose_layer(composite.size, joints, color, alpha=205))
-
-    trail = Image.new("RGBA", composite.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(trail, "RGBA")
-    for wrist, color in ((9, ORANGE), (10, YELLOW)):
-        points = [tuple(joints[wrist, :2]) for joints in poses if joints[wrist, 2] >= 4.0]
-        if len(points) > 1:
-            rgb = tuple(round(value * 255) for value in mpl.colors.to_rgb(color))
-            draw.line(points, fill=rgb + (245,), width=10, joint="curve")
-            for x, y in points:
-                draw.ellipse((x - 8, y - 8, x + 8, y + 8), fill=rgb + (245,))
-    return Image.alpha_composite(composite, trail).convert("RGB")
-
-
 def figure_08_temporal(frames: dict[int, Image.Image], pose: np.ndarray) -> None:
     fig, ax = canvas(
-        "Temporal context means watching the pose change",
-        "This long-exposure view combines six real moments from one “pick up shelf” segment.",
+        "Temporal context means comparing separated moments",
+        "Three real poses from one “pick up shelf” segment make the motion readable at a glance.",
     )
-    selected_images = [frames[frame_id] for frame_id in TEMPORAL_FRAMES]
-    selected_poses = [pose[frame_id] for frame_id in TEMPORAL_FRAMES]
-    composite = temporal_composite(selected_images, selected_poses)
-    add_photo_axes(fig, (0.055, 0.18, 0.67, 0.59), composite, BLUE)
-
-    for y, frame_id, label in zip((0.58, 0.365, 0.15),
-                                  (TEMPORAL_FRAMES[0], TEMPORAL_FRAMES[3], TEMPORAL_FRAMES[-1]),
-                                  ("START", "MIDDLE", "END")):
-        image = overlay_pose(frames[frame_id], pose[frame_id])
-        add_photo_axes(fig, (0.76, y, 0.185, 0.18), image, BLUE)
-        ax.text(0.745, y + 0.09, label, ha="right", va="center", fontsize=11,
+    milestones = [
+        (TEMPORAL_FRAMES[0], "START"),
+        (TEMPORAL_FRAMES[3], "CONTACT"),
+        (TEMPORAL_FRAMES[-1], "LIFT"),
+    ]
+    for x, (frame_id, label) in zip((0.075, 0.375, 0.675), milestones):
+        image = focused_pose_frame(frames[frame_id], pose[frame_id])
+        add_photo_axes(fig, (x, 0.22, 0.25, 0.54), image, BLUE)
+        ax.text(x + 0.125, 0.79, label, ha="center", fontsize=13,
                 fontweight="bold", color=BLUE)
-
-    ax.text(0.39, 0.135, "wrist paths", ha="center", fontsize=12, fontweight="bold", color=ORANGE)
-    ax.annotate("", xy=(0.57, 0.115), xytext=(0.22, 0.115),
-                arrowprops={"arrowstyle": "->", "lw": 2.5, "color": ORANGE})
-    ax.text(0.76, 0.08, "55 annotated frames sampled as 64 pose steps", ha="center",
-            fontsize=13, fontweight="bold", color=GREEN)
+    for start, end in ((0.325, 0.375), (0.625, 0.675)):
+        ax.annotate("", xy=(end - 0.008, 0.49), xytext=(start + 0.008, 0.49),
+                    arrowprops={"arrowstyle": "->", "lw": 2.8, "color": ORANGE})
+    ax.text(0.5, 0.13, "The clip is resampled into 64 pose steps before ST-GCN.",
+            ha="center", fontsize=14, fontweight="bold", color=GREEN)
     save(fig, "08_real_temporal_motion")
 
 
