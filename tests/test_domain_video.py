@@ -1,0 +1,87 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from har.domain_video import domain_video_gate, load_cache, validate_cache_config
+from har.protocol import CALIBRATION_SUBJECTS, FIT_SUBJECTS
+
+
+def index():
+    recordings = [f"{subject}_R01" for subject in (*sorted(FIT_SUBJECTS), *sorted(CALIBRATION_SUBJECTS))]
+    train = [
+        {"recording": recording, "start": offset, "stop": offset + 2}
+        for offset, recording in zip(range(0, 2 * len(recordings), 2), recordings)
+    ]
+    return {"splits": {"train": train, "val": []}}, recordings
+
+
+class DomainVideoTests(unittest.TestCase):
+    def test_cache_rejects_missing_domain_pretraining_and_held_out_media(self):
+        sequence_index, recordings = index()
+        cache = {
+            "encoder": "videomae_v2_base",
+            "pretraining_datasets": ["assembly101"],
+            "cached_recordings": recordings,
+            "selection_media_opened": False,
+            "protected_final_media_opened": False,
+            "views": ["workspace", "wrist"],
+            "strictly_trailing": True,
+            "feature_dim": 3,
+        }
+        self.assertEqual(validate_cache_config(cache, sequence_index), recordings)
+        with self.assertRaisesRegex(ValueError, "Assembly101"):
+            validate_cache_config({**cache, "pretraining_datasets": []}, sequence_index)
+        with self.assertRaisesRegex(ValueError, "selection media"):
+            validate_cache_config({**cache, "selection_media_opened": True}, sequence_index)
+
+    def test_cache_loader_concatenates_views_and_rejects_future_frames(self):
+        sequence_index, recordings = index()
+        times = {recording: np.array([1.0, 2.0]) for recording in recordings}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = {
+                "encoder": "videomae_v2_base",
+                "pretraining_datasets": ["assembly101"],
+                "cached_recordings": recordings,
+                "selection_media_opened": False,
+                "protected_final_media_opened": False,
+                "views": ["workspace", "wrist"],
+                "strictly_trailing": True,
+                "feature_dim": 3,
+            }
+            (root / "cache_config.json").write_text(json.dumps(config))
+            for recording in recordings:
+                np.savez(
+                    root / f"{recording}.npz",
+                    workspace_features=np.ones((2, 3)),
+                    wrist_features=np.full((2, 3), 2.0),
+                    update_rgb_times=times[recording],
+                    frame_time_upper_bounds=np.array([[[0.5], [0.5]], [[1.5], [1.5]]]),
+                    available=np.ones((2, 2), dtype=bool),
+                )
+            features, _ = load_cache(root, sequence_index, times)
+            self.assertEqual(features.shape, (2 * len(recordings), 6))
+            np.testing.assert_array_equal(features[0], [1, 1, 1, 2, 2, 2])
+            bad = root / f"{recordings[0]}.npz"
+            with np.load(bad) as values:
+                arrays = {name: values[name] for name in values.files}
+            arrays["frame_time_upper_bounds"][0, 0, 0] = 1.1
+            np.savez(bad, **arrays)
+            with self.assertRaisesRegex(ValueError, "future video"):
+                load_cache(root, sequence_index, times)
+
+    def test_gate_requires_representation_and_shuffle_gains(self):
+        ordered = {"frame_macro_f1": 0.4, "f1_50": 0.5}
+        shuffled = {"frame_macro_f1": 0.42, "f1_50": 0.51}
+        candidate = {"frame_macro_f1": 0.44, "f1_50": 0.54}
+        subjects = {subject: {"candidate": 0.4, "ordered_cls": 0.4} for subject in CALIBRATION_SUBJECTS}
+        self.assertTrue(domain_video_gate(candidate, ordered, shuffled, subjects)["passed"])
+        candidate["f1_50"] = 0.529
+        self.assertFalse(domain_video_gate(candidate, ordered, shuffled, subjects)["passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()
