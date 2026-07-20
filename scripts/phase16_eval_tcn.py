@@ -28,7 +28,6 @@ from har.train import get_device
 
 
 BOUNDARY_THRESHOLD = 0.5
-BOUNDARY_TOLERANCE_UPDATES = 1
 DECODER_SUSTAIN = 2
 DECODER_REFRACTORY = 1
 EVAL_CHUNK_UPDATES = 24
@@ -69,9 +68,17 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     config = json.loads((run / "config.json").read_text())
-    if config.get("memory_updates") != MEMORY_UPDATES:
-        raise ValueError("temporal run does not use the registered memory")
     embedding_config = json.loads((data / "embedding_config.json").read_text())
+    update_stride = int(config.get("update_stride", UPDATE_STRIDE))
+    memory_updates = int(config.get("memory_updates", MEMORY_UPDATES))
+    window_frames = int(embedding_config.get("window", WINDOW_FRAMES))
+    if int(embedding_config.get("stride", UPDATE_STRIDE)) != update_stride:
+        raise ValueError("temporal run and embeddings use different update grids")
+    boundary_tolerance_updates = max(1, round(15 / update_stride))
+    decoder_sustain = int(config.get("decoder_sustain_updates", DECODER_SUSTAIN))
+    decoder_refractory = int(
+        config.get("decoder_refractory_updates", DECODER_REFRACTORY)
+    )
     index = json.loads((data / "sequence_index.json").read_text())
     development_protocol = None
     if args.split == "selection":
@@ -113,6 +120,7 @@ def main():
         dropout=config["dropout"],
         dilations=config["dilations"],
         kernel_size=config["kernel_size"],
+        expected_memory_updates=memory_updates,
     ).to(device)
     model.load_state_dict(torch.load(run / "best.pt", map_location=device))
     model.eval()
@@ -151,11 +159,11 @@ def main():
         len(action_classes),
         family_of,
         background_id,
-        update_stride=UPDATE_STRIDE,
-        sustain=DECODER_SUSTAIN,
+        update_stride=update_stride,
+        sustain=decoder_sustain,
         boundary_threshold=BOUNDARY_THRESHOLD,
-        boundary_tolerance_updates=BOUNDARY_TOLERANCE_UPDATES,
-        decoder_refractory_updates=DECODER_REFRACTORY,
+        boundary_tolerance_updates=boundary_tolerance_updates,
+        decoder_refractory_updates=decoder_refractory,
     )
 
     flat_class_probabilities = np.concatenate(class_probability_sequences)
@@ -165,9 +173,9 @@ def main():
             boundary_aware_decode(
                 class_probabilities,
                 boundary_probabilities,
-                sustain=DECODER_SUSTAIN,
+                sustain=decoder_sustain,
                 boundary_threshold=BOUNDARY_THRESHOLD,
-                refractory_updates=DECODER_REFRACTORY,
+                refractory_updates=decoder_refractory,
             )
             for class_probabilities, boundary_probabilities in zip(
                 class_probability_sequences, boundary_probability_sequences
@@ -233,16 +241,17 @@ def main():
         "split": (
             "train_subject_selection" if args.split == "selection" else "xsubject"
         ),
-        "window": WINDOW_FRAMES,
-        "stride": UPDATE_STRIDE,
-        "causal_memory_updates": MEMORY_UPDATES,
-        "sustain": 2,
+        "window": window_frames,
+        "stride": update_stride,
+        "causal_memory_updates": memory_updates,
+        "causal_memory_frames": memory_updates * update_stride,
+        "sustain": decoder_sustain,
         "thresholds": [0.0],
         "boundary_tol_sec": 0.5,
-        "boundary_tolerance_updates": BOUNDARY_TOLERANCE_UPDATES,
+        "boundary_tolerance_updates": boundary_tolerance_updates,
         "boundary_threshold": BOUNDARY_THRESHOLD,
-        "decoder_sustain": DECODER_SUSTAIN,
-        "decoder_refractory_updates": DECODER_REFRACTORY,
+        "decoder_sustain": decoder_sustain,
+        "decoder_refractory_updates": decoder_refractory,
         "recordings": len(sequences),
         "source_artifact_version": int(embedding_config["artifact_version"]),
         "source_checkpoint_sha256": embedding_config["source_checkpoint_sha256"],
