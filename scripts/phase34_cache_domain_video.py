@@ -198,3 +198,43 @@ def main():
             raise RuntimeError("under 20 GB free; refusing development video fetch")
         try:
             if remote:
+                archive_start, _ = stageb.locate_target(f"Online/RGB/{recording}.mp4")
+                stageb.fetch_block([recording])
+            process_recording(
+                recording,
+                local_rgb / f"{recording}.json",
+                local_rgb / f"{recording}.npz",
+                out,
+                model,
+                processor,
+                device,
+                args.batch_size,
+            )
+        finally:
+            if remote:
+                Path(metadata["video"]["path"]).unlink(missing_ok=True)
+                stageb.reset_volumes()
+    complete = [row for row in all_recordings if (out / f"{row}.npz").is_file()]
+    atomic_write_json(
+        out / "cache_config.json",
+        {
+            "artifact_version": 1,
+            "experiment": "phase34_domain_video",
+            "encoder": args.encoder,
+            "checkpoint": str(checkpoint),
+            "checkpoint_manifest_sha256": sha256_file(Path(args.pretraining_manifest)),
+            "pretraining_datasets": pretraining["datasets"],
+            "feature_dim": int(model.config.hidden_size),
+            "views": ["workspace", "wrist"],
+            "clip_frames": CLIP_FRAMES,
+            "decode_fps": CROP_FPS,
+            "strictly_trailing": True,
+            "cached_recordings": complete,
+            "selection_media_opened": False,
+            "protected_final_media_opened": False,
+        },
+    )
+
+
+if __name__ == "__main__":
+    main()
