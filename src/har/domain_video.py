@@ -98,3 +98,15 @@ def domain_video_gate(candidate, ordered_cls, history_shuffle, subject_f1):
     checks = {
         "macro_f1_vs_ordered_cls_at_least_plus_0_030": deltas["macro_f1_vs_ordered_cls"] >= 0.03,
         "f1_50_vs_ordered_cls_at_least_plus_0_030": deltas["f1_50_vs_ordered_cls"] >= 0.03,
+        "beats_history_shuffle_on_both_metrics": deltas["macro_f1_vs_history_shuffle"] > 0
+        and deltas["f1_50_vs_history_shuffle"] > 0,
+        "both_calibration_subjects_nonnegative": set(subject_f1) == set(CALIBRATION_SUBJECTS)
+        and all(values["candidate"] >= values["ordered_cls"] for values in subject_f1.values()),
+    }
+    passed = all(checks.values())
+    return {
+        "deltas": deltas,
+        "checks": checks,
+        "passed": passed,
+        "decision": "open_factorized_fusion" if passed else "stop_video_representation",
+    }
