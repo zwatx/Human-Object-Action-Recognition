@@ -20,10 +20,12 @@ from har.causal_seg import (
 )
 from har.protocol import (
     CALIBRATION_SUBJECTS,
+    CLEAN_PROTOCOL_ID,
     FINAL_SUBJECTS,
     FIT_SUBJECTS,
     PROTOCOL_ID,
     SELECTION_SUBJECTS,
+    clean_protocol_contract,
     protocol_contract,
     protocol_partitions,
     validate_split_array_lengths,
@@ -63,10 +65,12 @@ def load_split(data, split, sequences):
     ), boundaries
 
 
-def load_training_folds(data, sequence_index, development_protocol=False):
+def load_training_folds(
+    data, sequence_index, development_protocol=False, clean_development_protocol=False
+):
     """Load historical train/val data or fit/selection rows from train only."""
 
-    if not development_protocol:
+    if not (development_protocol or clean_development_protocol):
         train_dataset, train_boundaries = load_split(
             data, "train", sequence_index["splits"]["train"]
         )
@@ -83,22 +87,28 @@ def load_training_folds(data, sequence_index, development_protocol=False):
         "train",
     )
     fit = partitions["fit"]
-    selection = partitions["selection"]
+    checkpoint = partitions[
+        "calibration" if clean_development_protocol else "selection"
+    ]
     return (
         RecordingChunkDataset(
             embeddings, labels, boundaries, fit["sequences"],
             warmup=MEMORY_UPDATES, body=CHUNK_BODY_UPDATES,
         ),
         RecordingChunkDataset(
-            embeddings, labels, boundaries, selection["sequences"],
+            embeddings, labels, boundaries, checkpoint["sequences"],
             warmup=MEMORY_UPDATES, body=CHUNK_BODY_UPDATES,
         ),
         boundaries[fit["indices"]],
-        protocol_contract(sequence_index),
+        (
+            clean_protocol_contract(sequence_index)
+            if clean_development_protocol
+            else protocol_contract(sequence_index)
+        ),
     )
 
 
-def validate_development_embedding(embedding_config):
+def validate_development_embedding(embedding_config, clean=False):
     """Reject embeddings produced by an encoder outside the clean protocol."""
 
     source_run = Path(embedding_config.get("source_run", ""))
@@ -108,12 +118,12 @@ def validate_development_embedding(embedding_config):
         raise ValueError("development embedding source config is unavailable") from exc
     source_protocol = source_config.get("protocol", {})
     expected = {
-        "protocol_id": PROTOCOL_ID,
+        "protocol_id": CLEAN_PROTOCOL_ID if clean else PROTOCOL_ID,
         "fit_subjects": sorted(FIT_SUBJECTS),
         "calibration_subjects": sorted(CALIBRATION_SUBJECTS),
         "selection_subjects": sorted(SELECTION_SUBJECTS),
         "final_subjects": sorted(FINAL_SUBJECTS),
-        "checkpoint_role": "selection",
+        "checkpoint_role": "calibration" if clean else "selection",
         "final_used_for_training_or_checkpointing": False,
     }
     if any(source_protocol.get(key) != value for key, value in expected.items()):
@@ -166,7 +176,14 @@ def main():
         action="store_true",
         help="fit frozen subjects and checkpoint on P15/P16 without loading val",
     )
+    parser.add_argument(
+        "--clean-development-protocol",
+        action="store_true",
+        help="fit frozen subjects and checkpoint on P13/P14 calibration only",
+    )
     args = parser.parse_args()
+    if args.development_protocol and args.clean_development_protocol:
+        parser.error("development protocol modes are mutually exclusive")
     if args.epochs < 1:
         parser.error("--epochs must be positive")
 
@@ -178,14 +195,18 @@ def main():
     embedding_config = json.loads((data / "embedding_config.json").read_text())
     if not embedding_config.get("encoder_frozen"):
         raise ValueError("Phase 16 temporal training requires frozen embeddings")
-    if args.development_protocol:
-        validate_development_embedding(embedding_config)
+    if args.development_protocol or args.clean_development_protocol:
+        validate_development_embedding(
+            embedding_config, clean=args.clean_development_protocol
+        )
     classes = json.loads((data / "classes.json").read_text())
     if len(classes) != 14 or classes[-1]["label"] != "background":
         raise ValueError("Phase 16 class contract drifted")
     index = json.loads((data / "sequence_index.json").read_text())
     train_dataset, val_dataset, train_boundaries, development_contract = (
-        load_training_folds(data, index, args.development_protocol)
+        load_training_folds(
+            data, index, args.development_protocol, args.clean_development_protocol
+        )
     )
     positives = float(train_boundaries.sum())
     if positives <= 0:
@@ -237,7 +258,7 @@ def main():
         "epochs": args.epochs,
         "boundary_pos_weight": boundary_pos_weight,
         "checkpoint_metric": (
-            "selection_class_ce_plus_weighted_boundary_bce"
+            f"{development_contract['checkpoint_role']}_class_ce_plus_weighted_boundary_bce"
             if development_contract is not None
             else "val_class_ce_plus_weighted_boundary_bce"
         ),

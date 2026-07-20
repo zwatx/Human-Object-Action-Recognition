@@ -12,7 +12,7 @@ import torch
 from har.causal_seg import UPDATE_STRIDE, WINDOW_FRAMES
 from har.evaluate import load_model
 from har.model import SPATIAL_OPERATORS
-from har.protocol import PROTOCOL_ID
+from har.protocol import CLEAN_PROTOCOL_ID, PROTOCOL_ID
 from har.train import get_device
 
 
@@ -50,7 +50,14 @@ def main():
         action="store_true",
         help="cache train embeddings only from a clean selection checkpoint",
     )
+    parser.add_argument(
+        "--clean-development-protocol",
+        action="store_true",
+        help="cache a calibration-checkpointed clean development encoder",
+    )
     args = parser.parse_args()
+    if args.development_protocol and args.clean_development_protocol:
+        parser.error("development protocol modes are mutually exclusive")
 
     data = Path(args.data)
     run = Path(args.run)
@@ -68,10 +75,16 @@ def main():
     if spatial_operator not in SPATIAL_OPERATORS:
         raise ValueError(f"unsupported spatial operator: {spatial_operator}")
     run_protocol = run_config.get("protocol")
-    if args.development_protocol and (
+    protocol_id = (
+        CLEAN_PROTOCOL_ID if args.clean_development_protocol else PROTOCOL_ID
+    )
+    checkpoint_role = (
+        "calibration" if args.clean_development_protocol else "selection"
+    )
+    if (args.development_protocol or args.clean_development_protocol) and (
         not isinstance(run_protocol, dict)
-        or run_protocol.get("protocol_id") != PROTOCOL_ID
-        or run_protocol.get("checkpoint_role") != "selection"
+        or run_protocol.get("protocol_id") != protocol_id
+        or run_protocol.get("checkpoint_role") != checkpoint_role
         or run_protocol.get("final_used_for_training_or_checkpointing") is not False
     ):
         raise ValueError(
@@ -89,7 +102,8 @@ def main():
         raise ValueError("endpoint run parameter_count does not match its checkpoint")
     if len(classes) != 14 or classes[-1]["label"] != "background":
         raise ValueError("Phase 16 requires 13 actions plus final background class")
-    splits = ("train",) if args.development_protocol else ("train", "val")
+    development = args.development_protocol or args.clean_development_protocol
+    splits = ("train",) if development else ("train", "val")
     for split in splits:
         with np.load(data / f"{split}.npz", allow_pickle=False) as values:
             windows = np.asarray(values["X"])
@@ -123,8 +137,8 @@ def main():
         "embedding_dim": 256,
         "window": WINDOW_FRAMES,
         "stride": UPDATE_STRIDE,
-        "protocol": run_protocol if args.development_protocol else None,
-        "final_split_cached": not args.development_protocol,
+        "protocol": run_protocol if development else None,
+        "final_split_cached": not development,
         "sequence_index_sha256": checkpoint_sha256(data / "sequence_index.json"),
     }
     (out / "embedding_config.json").write_text(json.dumps(config, indent=2))

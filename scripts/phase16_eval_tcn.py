@@ -18,7 +18,12 @@ from har.causal_seg import (
 )
 from har.stream_eval import load_family_map
 from har.stream_reporting import aggregate_stream_predictions
-from har.protocol import SELECTION_SUBJECTS, protocol_contract
+from har.protocol import (
+    CLEAN_PROTOCOL_ID,
+    SELECTION_SUBJECTS,
+    clean_protocol_contract,
+    protocol_contract,
+)
 from har.train import get_device
 
 
@@ -38,7 +43,12 @@ def sha256(path):
 
 
 def validate_selection_protocol(config, embedding_config, sequence_index):
-    expected = protocol_contract(sequence_index)
+    protocol_id = (config.get("protocol") or {}).get("protocol_id")
+    expected = (
+        clean_protocol_contract(sequence_index)
+        if protocol_id == CLEAN_PROTOCOL_ID
+        else protocol_contract(sequence_index)
+    )
     if config.get("protocol") != expected or embedding_config.get("protocol") != expected:
         raise ValueError("selection evaluation requires a clean development run")
     return expected
