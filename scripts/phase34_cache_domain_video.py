@@ -149,11 +149,11 @@ def process_recording(
         {
             "artifact_version": 1,
             "recording": recording,
-            "role": metadata["role"],
+            "role": role,
             "updates": len(ends),
             "processing_seconds": time.time() - started,
             "artifact_sha256": sha256_file(path),
-            "source_video_sha256": metadata["video"]["sha256"],
+            "source_video_sha256": video_sha256,
             "strictly_trailing": True,
         },
     )
@@ -164,8 +164,10 @@ def main():
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--pretraining-manifest", required=True)
     parser.add_argument("--selection-gate")
+    parser.add_argument("--protected-final-freeze")
     parser.add_argument("--encoder", choices=sorted(ALLOWED_ENCODERS), required=True)
     parser.add_argument("--local-rgb", default="data/phase21_local_rgb")
+    parser.add_argument("--rgb-dir", default="data/InHARD/Online/RGB")
     parser.add_argument("--embeddings", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--batch-size", type=int, default=2)
@@ -177,6 +179,8 @@ def main():
     pretraining = json.loads(Path(args.pretraining_manifest).read_text())
     if "assembly101" not in pretraining.get("datasets", []):
         raise ValueError("pretraining manifest must include Assembly101")
+    if args.selection_gate and args.protected_final_freeze:
+        parser.error("selection and protected-final authorization are exclusive")
     local_rgb, embeddings, out = map(
         Path, (args.local_rgb, args.embeddings, args.out)
     )
@@ -188,14 +192,28 @@ def main():
         if not selection_gate.get("passed") or not selection_gate.get("fusion_authorized"):
             raise ValueError("selection media requires a passed Phase 34 fusion gate")
         selection_gate["artifact_sha256"] = sha256_file(Path(args.selection_gate))
-    allowed = FIT_SUBJECTS | CALIBRATION_SUBJECTS
-    if selection_gate:
-        allowed |= SELECTION_SUBJECTS
-    all_recordings = [
-        row["recording"]
-        for row in index["splits"]["train"]
-        if row["recording"][:3] in allowed
-    ]
+    final_freeze = None
+    if args.protected_final_freeze:
+        final_freeze = json.loads(Path(args.protected_final_freeze).read_text())
+        if not (
+            final_freeze.get("passed") is True
+            and final_freeze.get("protected_final_authorized") is True
+            and final_freeze.get("allowed_evaluations") == 1
+            and final_freeze.get("evaluation_count") == 0
+            and final_freeze.get("protected_final_opened") is False
+        ):
+            raise ValueError("protected-final media requires an authorized freeze")
+    if final_freeze:
+        entries = index["splits"]["val"]
+        allowed = FINAL_SUBJECTS
+    else:
+        entries = index["splits"]["train"]
+        allowed = FIT_SUBJECTS | CALIBRATION_SUBJECTS
+        if selection_gate:
+            allowed |= SELECTION_SUBJECTS
+    entries = [row for row in entries if row["recording"][:3] in allowed]
+    entry_by_recording = {row["recording"]: row for row in entries}
+    all_recordings = [row["recording"] for row in entries]
     recordings = all_recordings
     if args.recordings:
         unknown = set(args.recordings) - set(all_recordings)
@@ -209,12 +227,39 @@ def main():
     device = torch.device(args.device)
     model = model.to(device).eval()
     model.requires_grad_(False)
+    embedding_config = json.loads((embeddings / "embedding_config.json").read_text())
+    source_data = Path(embedding_config["source_data"])
+    if final_freeze:
+        freeze_path = Path(args.protected_final_freeze)
+        write_once_json(
+            freeze_path.with_name(f"{freeze_path.stem}_access_claim.json"),
+            {
+                "artifact_version": 1,
+                "status": "claimed",
+                "phase37_freeze_sha256": sha256_file(freeze_path),
+                "scope": "protected_final_video_and_skeleton_cache",
+            },
+        )
     for recording in recordings:
         if (out / f"{recording}.npz").is_file():
             print(f"{recording}: already cached", flush=True)
             continue
-        metadata = json.loads((local_rgb / f"{recording}.json").read_text())
-        video = Path(metadata["video"]["path"])
+        entry = entry_by_recording[recording]
+        if final_freeze:
+            with np.load(source_data / entry["stream"], allow_pickle=False) as values:
+                ends = np.asarray(values["ends"], dtype=np.int64)
+                frame_time = float(values["bvh_frame_time_seconds"])
+                step = int(values["bvh_decimation_step"])
+            update_times = stageb.rgb_times_for_ends(ends, step, frame_time)
+            role = "final"
+            video = Path(args.rgb_dir) / f"{recording}.mp4"
+        else:
+            metadata = json.loads((local_rgb / f"{recording}.json").read_text())
+            with np.load(local_rgb / f"{recording}.npz", allow_pickle=False) as values:
+                ends = np.asarray(values["ends"], dtype=np.int64)
+                update_times = np.asarray(values["update_rgb_times"], dtype=np.float64)
+            role = metadata["role"]
+            video = Path(metadata["video"]["path"])
         remote = not video.is_file()
         if remote and not args.fetch_missing:
             raise FileNotFoundError(f"{recording}: use --fetch-missing")
@@ -226,18 +271,21 @@ def main():
                 stageb.fetch_block([recording])
             process_recording(
                 recording,
-                local_rgb / f"{recording}.json",
-                local_rgb / f"{recording}.npz",
+                role,
+                video,
+                sha256_file(video),
+                ends,
+                update_times,
                 out,
                 model,
                 processor,
                 device,
                 args.batch_size,
-                allow_selection=selection_gate is not None,
+                allow_selection=selection_gate is not None or final_freeze is not None,
             )
         finally:
             if remote:
-                Path(metadata["video"]["path"]).unlink(missing_ok=True)
+                video.unlink(missing_ok=True)
                 stageb.reset_volumes()
     complete = [row for row in all_recordings if (out / f"{row}.npz").is_file()]
     atomic_write_json(
@@ -259,7 +307,12 @@ def main():
             "phase34_gate_sha256": (
                 None if selection_gate is None else selection_gate["artifact_sha256"]
             ),
-            "protected_final_media_opened": False,
+            "protected_final_media_opened": final_freeze is not None,
+            "phase37_freeze_sha256": (
+                None
+                if final_freeze is None
+                else sha256_file(Path(args.protected_final_freeze))
+            ),
         },
     )
 
