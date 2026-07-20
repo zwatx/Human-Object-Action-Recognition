@@ -56,6 +56,14 @@ class TrainingResumeTests(unittest.TestCase):
             self.assertEqual(len(selection[0]), len(SELECTION_SUBJECTS))
             self.assertEqual(contract["checkpoint_role"], "selection")
 
+            with patch("har.train.load_split", return_value=arrays):
+                fit, calibration, contract = load_training_arrays(
+                    root, clean_development_protocol=True
+                )
+            self.assertEqual(len(fit[0]), len(FIT_SUBJECTS))
+            self.assertEqual(len(calibration[0]), len(CALIBRATION_SUBJECTS))
+            self.assertEqual(contract["checkpoint_role"], "calibration")
+
     def test_invocation_stop_epoch_limits_chunk_without_exceeding_total(self):
         self.assertEqual(invocation_stop_epoch(5, 60, 1), 6)
         self.assertEqual(invocation_stop_epoch(59, 60, 3), 60)

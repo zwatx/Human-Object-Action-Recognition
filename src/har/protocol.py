@@ -6,6 +6,7 @@ import numpy as np
 
 
 PROTOCOL_ID = "inhard_subject_dev_v1"
+CLEAN_PROTOCOL_ID = "inhard_subject_dev_v2"
 
 FIT_SUBJECTS = frozenset(
     {"P01", "P03", "P04", "P08", "P09", "P10", "P11", "P12"}
@@ -125,6 +126,20 @@ def protocol_contract(sequence_index):
         "checkpoint_role": "selection",
         "final_used_for_training_or_checkpointing": False,
     }
+
+
+def clean_protocol_contract(sequence_index):
+    """Return the Phase 32 contract with calibration-only checkpointing."""
+
+    contract = protocol_contract(sequence_index)
+    contract.update(
+        {
+            "protocol_id": CLEAN_PROTOCOL_ID,
+            "checkpoint_role": "calibration",
+            "selection_used_for_training_or_checkpointing": False,
+        }
+    )
+    return contract
 
 
 def sequence_indices(sequences, subjects):

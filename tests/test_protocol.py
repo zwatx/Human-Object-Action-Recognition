@@ -10,6 +10,7 @@ from har.protocol import (
     SELECTION_SUBJECTS,
     candidate_fit_and_selection_indices,
     candidate_fit_and_selection_sequences,
+    clean_protocol_contract,
     protocol_contract,
     protocol_partitions,
     sequence_indices,
@@ -73,6 +74,11 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(contract["protocol_id"], PROTOCOL_ID)
         self.assertEqual(contract["checkpoint_role"], "selection")
         self.assertFalse(contract["final_used_for_training_or_checkpointing"])
+
+        clean = clean_protocol_contract(index)
+        self.assertEqual(clean["protocol_id"], "inhard_subject_dev_v2")
+        self.assertEqual(clean["checkpoint_role"], "calibration")
+        self.assertFalse(clean["selection_used_for_training_or_checkpointing"])
 
     def test_candidate_fit_excludes_calibration_subjects(self):
         sequences = sequence_index()["splits"]["train"]

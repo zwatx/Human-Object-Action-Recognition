@@ -16,6 +16,7 @@ from .augment import LEVELS, augment
 from .graph import Graph
 from .model import SPATIAL_OPERATORS, STGCN, load_class_families
 from .protocol import (
+    clean_protocol_contract,
     protocol_contract,
     protocol_partitions,
     validate_split_array_lengths,
@@ -40,10 +41,15 @@ def load_split(data_dir, split, with_progress=False):
     return X, y, torch.from_numpy(z["prog"]), torch.from_numpy(z["prog_mask"])
 
 
-def load_training_arrays(data_dir, with_progress=False, development_protocol=False):
+def load_training_arrays(
+    data_dir,
+    with_progress=False,
+    development_protocol=False,
+    clean_development_protocol=False,
+):
     """Load historical train/val arrays or subject-disjoint development folds."""
 
-    if not development_protocol:
+    if not (development_protocol or clean_development_protocol):
         return (
             load_split(data_dir, "train", with_progress),
             load_split(data_dir, "val", with_progress),
@@ -58,11 +64,16 @@ def load_training_arrays(data_dir, with_progress=False, development_protocol=Fal
         sequence_index["splits"]["train"], values, "train"
     )
     fit = partitions["fit"]["indices"]
-    selection = partitions["selection"]["indices"]
+    checkpoint_role = "calibration" if clean_development_protocol else "selection"
+    checkpoint = partitions[checkpoint_role]["indices"]
     return (
         tuple(value[fit] for value in values),
-        tuple(value[selection] for value in values),
-        protocol_contract(sequence_index),
+        tuple(value[checkpoint] for value in values),
+        (
+            clean_protocol_contract(sequence_index)
+            if clean_development_protocol
+            else protocol_contract(sequence_index)
+        ),
     )
 
 
@@ -180,6 +191,7 @@ def _resume_contracts_match(stored, expected):
             "adaptive_graph": False,
             "spatial_operator": "stgcn",
             "development_protocol": False,
+            "clean_development_protocol": False,
         }
         return expected == {**stored, **legacy_defaults}
 
@@ -232,6 +244,9 @@ def training_resume_contract(args, out, development_contract=None):
         "adaptive_graph": args.adaptive_graph,
         "spatial_operator": args.spatial_operator,
         "development_protocol": args.development_protocol,
+        "clean_development_protocol": getattr(
+            args, "clean_development_protocol", False
+        ),
     }
     if development_contract is not None:
         contract["protocol_id"] = development_contract["protocol_id"]
@@ -278,6 +293,11 @@ def main():
         action="store_true",
         help="fit frozen train subjects and checkpoint on P15/P16 without loading val",
     )
+    ap.add_argument(
+        "--clean-development-protocol",
+        action="store_true",
+        help="fit frozen subjects and checkpoint on P13/P14 calibration only",
+    )
     # Pre-registered class-imbalance control (Phase 1). These are the control that
     # quantifies how much of Gap 1 is imbalance vs. object ambiguity, NOT a Gap-1 fix.
     ap.add_argument("--logit-adjust", type=float, default=0.0,
@@ -322,6 +342,8 @@ def main():
         args.save_state or args.resume_state
     ):
         raise SystemExit("--epochs-this-invocation requires --save-state or --resume-state")
+    if args.development_protocol and args.clean_development_protocol:
+        raise SystemExit("development protocol modes are mutually exclusive")
     try:
         invocation_stop_epoch(0, args.epochs, args.epochs_this_invocation)
     except ValueError as exc:
@@ -343,8 +365,8 @@ def main():
         raise SystemExit("--augment and --progress-head are not supported together")
     if args.duration_feature and not args.rgb_features:
         raise SystemExit("--duration-feature requires --rgb-features (fusion layer)")
-    if args.development_protocol and args.rgb_features:
-        raise SystemExit("--development-protocol currently supports skeleton-only training")
+    if (args.development_protocol or args.clean_development_protocol) and args.rgb_features:
+        raise SystemExit("development protocols currently support skeleton-only training")
     if args.class_balanced_loss and (args.balanced_sampler or args.logit_adjust):
         raise SystemExit("--class-balanced-loss conflicts with --balanced-sampler/--logit-adjust")
     if args.skeleton_streams and not args.stream_format:
@@ -370,6 +392,7 @@ def main():
         args.data,
         with_progress=args.progress_head,
         development_protocol=args.development_protocol,
+        clean_development_protocol=args.clean_development_protocol,
     )
     if args.progress_head:
         Xtr, ytr, prog_tr, prog_mask_tr = train_values
