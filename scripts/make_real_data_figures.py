@@ -22,7 +22,7 @@ POSE = ROOT / "data" / "ikea_asm" / "pose_dev3_vitpose" / f"{SCAN.replace('/', '
 PROCESSED = ROOT / "data" / "ikea_asm" / "processed_vitpose_smooth"
 CROPS = ROOT / "data" / "ikea_asm" / "rgb_crops" / SCAN.replace("/", "__")
 
-PAPER = "#FBF8EF"
+PAPER = "#FFFFFF"
 INK = "#25272B"
 MUTED = "#696B70"
 BLUE = "#2F67B1"
