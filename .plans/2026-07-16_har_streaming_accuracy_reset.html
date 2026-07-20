@@ -198,3 +198,42 @@
   <h2>Open questions</h2>
   <ul>
     <li>Can the project use Assembly101 under its CC BY-NC 4.0 license and obtain 2–4 TB of fast working storage?</li>
+    <li>Is one 80 GB GPU available for 100–300 hours, or should Phase 32/33 run locally before requesting it?</li>
+    <li>If Phase 35 shows a real but unstable gain, is new synchronized subject capture feasible, including consent and annotation?</li>
+  </ul>
+</article>
+</main>
+<script>
+(() => {
+  const body = document.querySelector('#priority-table tbody');
+  const radios = document.querySelectorAll('input[name="resource"]');
+  function score(row, resource) {
+    return Math.round(20 * (0.40 * Number(row.dataset[resource]) + 0.30 * Number(row.dataset.impact) + 0.25 * Number(row.dataset.evidence) - 0.05 * Number(row.dataset.risk)));
+  }
+  function rerank(resource) {
+    const rows = Array.from(body.querySelectorAll('tr'));
+    rows.forEach(row => row._score = score(row, resource));
+    rows.sort((a, b) => b._score - a._score || a.cells[1].textContent.localeCompare(b.cells[1].textContent));
+    rows.forEach((row, index) => {
+      row.cells[0].textContent = String(index + 1);
+      row.querySelector('.score').textContent = String(row._score);
+      body.appendChild(row);
+    });
+  }
+  radios.forEach(radio => radio.addEventListener('change', event => rerank(event.target.value)));
+  document.getElementById('copy-priorities').addEventListener('click', async () => {
+    const resource = document.querySelector('input[name="resource"]:checked').value;
+    const lines = [`# HAR accuracy priorities — ${resource}`, ''];
+    Array.from(body.querySelectorAll('tr')).forEach(row => lines.push(`${row.cells[0].textContent}. ${row.cells[1].textContent} — priority ${row.cells[3].textContent}`));
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      document.getElementById('copy-status').textContent = 'Copied.';
+    } catch (_) {
+      document.getElementById('copy-status').textContent = 'Clipboard unavailable; select the table manually.';
+    }
+  });
+  rerank('single');
+})();
+</script>
+</body>
+</html>
