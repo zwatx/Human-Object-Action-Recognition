@@ -98,3 +98,77 @@ def main():
                     skeleton,
                     rgb,
                     boundaries,
+                    current_available,
+                    current_fresh,
+                    reliability_skeleton_probabilities=skeleton_reliability,
+                    reliability_rgb_probabilities=rgb,
+                )
+                if args.force_missing_video:
+                    missing_exact &= torch.equal(fused, skeleton)
+            class_sequences.append(fused.cpu().numpy())
+            boundary_sequences.append(boundaries.cpu().numpy())
+            gate_weights.append(weights.cpu().numpy())
+    source_data = Path(cache_config["source_data"])
+    family_of = load_family_map(source_data, classes[:-1])
+    metrics, per_recording = aggregate_stream_predictions(
+        source_data,
+        sequences,
+        class_sequences,
+        boundary_sequences,
+        boundary_targets,
+        len(classes) - 1,
+        family_of,
+        len(classes) - 1,
+        update_stride=cache_config["stride"],
+        sustain=cache_config["decoder_sustain_updates"],
+        boundary_tolerance_updates=cache_config["boundary_tolerance_updates"],
+        decoder_refractory_updates=cache_config["decoder_refractory_updates"],
+    )
+    flat_classes = np.concatenate(class_sequences)
+    flat_boundaries = np.concatenate(boundary_sequences)
+    lengths = [row["stop"] - row["start"] for row in sequences]
+    selected_labels = np.concatenate([labels[row["start"] : row["stop"]] for row in sequences])
+    prediction_path = out / "stream_predictions.npz"
+    with prediction_path.open("wb") as handle:
+        np.savez_compressed(
+            handle,
+            artifact_version=np.int64(1),
+            class_probabilities=flat_classes.astype(np.float32),
+            boundary_probabilities=flat_boundaries.astype(np.float32),
+            fusion_weights=np.concatenate(gate_weights).astype(np.float32),
+            decoded_class_ids=np.concatenate(
+                [
+                    boundary_aware_decode(
+                        c,
+                        b,
+                        sustain=cache_config["decoder_sustain_updates"],
+                        refractory_updates=cache_config["decoder_refractory_updates"],
+                    )
+                    for c, b in zip(class_sequences, boundary_sequences)
+                ]
+            ).astype(np.int64),
+            target_class_ids=selected_labels.astype(np.int64),
+            sequence_starts=np.cumsum([0] + lengths[:-1], dtype=np.int64),
+            sequence_stops=np.cumsum(lengths, dtype=np.int64),
+            sequence_recordings=np.asarray([row["recording"] for row in sequences]),
+        )
+    report = {
+        "artifact_version": 1,
+        "experiment": "phase35_factorized_causal_fusion",
+        "mode": args.mode,
+        "shuffle_video": args.shuffle_video,
+        "force_missing_video": args.force_missing_video,
+        "missing_video_exact_skeleton": missing_exact,
+        "split": "train_subject_selection",
+        "selection_subjects": sorted(SELECTION_SUBJECTS),
+        "protected_final_opened": False,
+        "prediction_sha256": sha256_file(prediction_path),
+        "metrics": [metrics],
+        "per_recording": per_recording,
+    }
+    (out / "stream_report.json").write_text(json.dumps(report, indent=2))
+    print(json.dumps(metrics, indent=2))
+
+
+if __name__ == "__main__":
+    main()
