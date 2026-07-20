@@ -69,18 +69,14 @@ def process_recording(
     batch_size,
     allow_selection=False,
 ):
-    metadata = json.loads(sidecar.read_text())
     allowed_roles = {"fit", "calibration"}
     if allow_selection:
-        allowed_roles.add("selection")
-    if metadata.get("role") not in allowed_roles:
-        raise ValueError("Phase 34 may only open fit/calibration media")
-    video = Path(metadata["video"]["path"])
-    if not video.is_file() or sha256_file(video) != metadata["video"]["sha256"]:
+        allowed_roles.update(("selection", "final"))
+    if role not in allowed_roles:
+        raise ValueError("video role is not authorized for this cache")
+    video = Path(video)
+    if not video.is_file() or sha256_file(video) != video_sha256:
         raise ValueError(f"{recording}: source video is missing or drifted")
-    with np.load(source, allow_pickle=False) as values:
-        ends = np.asarray(values["ends"], dtype=np.int64)
-        update_times = np.asarray(values["update_rgb_times"], dtype=np.float64)
     info = ffprobe(video)
     duration = float(info["duration"])
     crop = view_crop(int(info["width"]), int(info["height"]), "overhead")
