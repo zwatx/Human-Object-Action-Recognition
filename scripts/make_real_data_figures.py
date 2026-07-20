@@ -263,23 +263,21 @@ def load_crop_row(row: int) -> list[Image.Image]:
 
 def figure_10_crops(leg_crops: list[Image.Image], shelf_crops: list[Image.Image]) -> None:
     fig, ax = canvas(
-        "DINOv2 sees eight real crops around the hands",
-        "The crop sequence preserves the part appearance that the pose stream cannot identify.",
+        "Three milestones make the hand crops readable",
+        "The model encodes eight samples; this presentation view shows reach, contact, and lift.",
     )
+    selected = [0, 4, 7]
     rows = [(0.49, "PICK UP — LEG", leg_crops, BLUE),
             (0.205, "PICK UP — SHELF", shelf_crops, ORANGE)]
+    for x, label in zip((0.32, 0.53, 0.74), ("REACH", "CONTACT", "LIFT")):
+        ax.text(x + 0.065, 0.77, label, ha="center", fontsize=11,
+                fontweight="bold", color=MUTED)
     for y, label, images, color in rows:
         ax.text(0.055, y + 0.09, label, ha="left", va="center", fontsize=13,
                 fontweight="bold", color=color)
-        for index, image in enumerate(images):
-            x = 0.20 + index * 0.094
-            cax = add_photo_axes(fig, (x, y, 0.082, 0.19), image, color)
-            cax.set_title(str(index + 1), fontsize=8, color=MUTED, pad=2)
-    ax.text(0.20, 0.125, "early", ha="left", fontsize=10, color=MUTED)
-    ax.text(0.858, 0.125, "late", ha="right", fontsize=10, color=MUTED)
-    ax.annotate("", xy=(0.858, 0.155), xytext=(0.20, 0.155),
-                arrowprops={"arrowstyle": "->", "lw": 1.8, "color": MUTED})
-    ax.text(0.53, 0.075, "DINOv2 encodes each crop; the eight features are averaged.",
+        for x, index in zip((0.32, 0.53, 0.74), selected):
+            add_photo_axes(fig, (x, y, 0.13, 0.24), images[index], color)
+    ax.text(0.53, 0.105, "The model still encodes all eight crops; three are shown here for clarity.",
             ha="center", fontsize=14, fontweight="bold", color=GREEN)
     save(fig, "10_real_dinov2_hand_crops")
 

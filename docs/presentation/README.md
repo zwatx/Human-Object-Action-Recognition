@@ -22,7 +22,7 @@ A concise real-data sequence is:
 1. **Figure 7 — same verb, different parts:** real “pick up leg” and “pick up shelf” frames from the same recording, with detected joints overlaid.
 2. **Figure 8 — temporal motion:** three separated real moments from “pick up shelf,” each with one pose overlay, so the change from start to contact to lift stays readable.
 3. **Figure 5 — model architecture:** the theoretical ST-GCN and DINOv2 feature-fusion diagram.
-4. **Figure 10 — appearance input:** the exact eight hand-region crops produced for “pick up leg” and “pick up shelf.”
+4. **Figure 10 — appearance input:** three readable milestones from the exact eight-crop sequences for “pick up leg” and “pick up shelf.” The model still encodes all eight samples.
 5. **Figure 6 — project history and results:** the research progression and headline metrics.
 
 Figure 9 is a useful backup when someone asks what the numerical base pose input looks like. It shows the actual held-out `3 × 64 × 17` pose tensor for the shelf example before S3 derives and appends the bone and velocity channels.
