@@ -57,8 +57,11 @@ def wrist_clip(frames, indices):
 
 def process_recording(
     recording,
-    sidecar,
-    source,
+    role,
+    video,
+    video_sha256,
+    ends,
+    update_times,
     out,
     model,
     processor,
