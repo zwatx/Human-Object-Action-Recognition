@@ -172,6 +172,7 @@ class CausalTCN(nn.Module):
         dilations=TCN_DILATIONS,
         kernel_size=TCN_KERNEL_SIZE,
         typed_transitions=False,
+        expected_memory_updates=MEMORY_UPDATES,
     ):
         super().__init__()
         self.input_dim = input_dim
@@ -180,9 +181,9 @@ class CausalTCN(nn.Module):
         self.dilations = tuple(dilations)
         self.kernel_size = kernel_size
         self.memory_updates = (kernel_size - 1) * sum(self.dilations)
-        if self.memory_updates != MEMORY_UPDATES:
+        if self.memory_updates != expected_memory_updates:
             raise ValueError(
-                f"registered TCN must use {MEMORY_UPDATES} updates of context, "
+                f"TCN must use {expected_memory_updates} updates of context, "
                 f"got {self.memory_updates}"
             )
         self.input_projection = nn.Conv1d(input_dim, hidden_dim, kernel_size=1)
@@ -337,6 +338,26 @@ def masked_temporal_loss(
         class_mean = (class_loss[mask] * weights).sum() / weights.sum()
     boundary_mean = boundary_loss[mask].mean()
     return class_mean + boundary_mean, class_mean, boundary_mean
+
+
+def stable_segment_consistency_loss(class_logits, labels, boundaries, mask):
+    """Penalize probability jitter only between stable adjacent targets."""
+
+    if class_logits.shape[:-1] != labels.shape:
+        raise ValueError("class logits and labels must align")
+    if labels.shape != boundaries.shape or labels.shape != mask.shape:
+        raise ValueError("consistency targets and mask must align")
+    eligible = (
+        mask[:, 1:].bool()
+        & mask[:, :-1].bool()
+        & labels[:, 1:].eq(labels[:, :-1])
+        & boundaries[:, 1:].eq(0)
+    )
+    if not eligible.any():
+        return class_logits.sum() * 0.0
+    probabilities = class_logits.softmax(-1)
+    delta = probabilities[:, 1:] - probabilities[:, :-1]
+    return delta.square().sum(-1)[eligible].mean()
 
 
 def typed_transition_loss(logits, targets, mask, pos_weights):

@@ -26,6 +26,7 @@ from har.causal_seg import (
     typed_transition_targets,
     typed_transition_loss,
     segment_cdf_loss,
+    stable_segment_consistency_loss,
     window_context_buckets,
 )
 from har.stream_reporting import (
@@ -39,6 +40,32 @@ from har.stream_reporting import (
 
 
 class CausalSegmentationTests(unittest.TestCase):
+    def test_dense_tcn_preserves_six_seconds_of_causal_state(self):
+        model = CausalTCN(
+            num_classes=4,
+            input_dim=8,
+            hidden_dim=6,
+            dropout=0.0,
+            dilations=(1, 5, 12),
+            expected_memory_updates=36,
+        )
+        _, _, state = model.forward_stream(torch.randn(1, 40, 8))
+        self.assertEqual(model.memory_updates, 36)
+        self.assertEqual(state.shape, (1, 36, 8))
+
+    def test_consistency_penalizes_jitter_only_inside_stable_segments(self):
+        logits = torch.tensor([[[4.0, 0.0], [0.0, 4.0], [4.0, 0.0]]])
+        labels = torch.tensor([[0, 0, 0]])
+        mask = torch.ones((1, 3), dtype=torch.bool)
+        stable = stable_segment_consistency_loss(
+            logits, labels, torch.zeros((1, 3)), mask
+        )
+        boundary = stable_segment_consistency_loss(
+            logits, labels, torch.tensor([[0.0, 1.0, 1.0]]), mask
+        )
+        self.assertGreater(stable.item(), 0.0)
+        self.assertEqual(boundary.item(), 0.0)
+
     def test_probability_change_boundary_is_causal_and_bounded(self):
         probabilities = np.array(
             [[0.9, 0.1], [0.8, 0.2], [0.1, 0.9]], dtype=np.float32
