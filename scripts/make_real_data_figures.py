@@ -122,10 +122,28 @@ def add_photo_axes(fig: plt.Figure, rect: tuple[float, float, float, float], ima
     return ax
 
 
-def save(fig: plt.Figure, stem: str) -> None:
+def save(fig: plt.Figure, stem: str, *, transparent: bool = False) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / f"{stem}.png", dpi=180)
+    fig.savefig(OUT / f"{stem}.png", dpi=180, transparent=transparent)
     plt.close(fig)
+
+
+def slide_canvas() -> tuple[plt.Figure, plt.Axes]:
+    """Create a wide, transparent asset sized for the deck's figure slot."""
+    fig, ax = plt.subplots(figsize=(14.25, 5))
+    fig.subplots_adjust(0, 0, 1, 1)
+    fig.patch.set_alpha(0)
+    ax.patch.set_alpha(0)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    return fig, ax
+
+
+def focused_pose_frame(image: Image.Image, joints: np.ndarray) -> Image.Image:
+    """Crop the actor and work surface so a single pose remains readable."""
+    annotated = overlay_pose(image, joints)
+    return annotated.crop((650, 90, 1650, 1000))
 
 
 def figure_07_same_verb(frames: dict[int, Image.Image], pose: np.ndarray) -> None:
