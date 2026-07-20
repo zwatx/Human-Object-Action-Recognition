@@ -13,8 +13,13 @@ from transformers import VideoMAEImageProcessor, VideoMAEModel
 
 import phase15_stageb_inhard as stageb
 from har.domain_video import ALLOWED_ENCODERS
-from har.evidence import atomic_write_json, sha256_file
-from har.protocol import CALIBRATION_SUBJECTS, FIT_SUBJECTS, SELECTION_SUBJECTS
+from har.evidence import atomic_write_json, sha256_file, write_once_json
+from har.protocol import (
+    CALIBRATION_SUBJECTS,
+    FINAL_SUBJECTS,
+    FIT_SUBJECTS,
+    SELECTION_SUBJECTS,
+)
 from har.rgb import (
     CROP_FPS,
     HAND_FALLBACK,
