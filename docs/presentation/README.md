@@ -49,7 +49,7 @@ Figure 9 is a useful backup when someone asks what the numerical base pose input
 - Recording: `data/ikea_asm/rgb_dev3/Lack_TV_Bench/0025_black_table_04_02_2019_08_20_13_48/scan_video.avi` (IKEA testing subset).
 - Pose overlay: the aligned COCO-17 ViTPose cache in `data/ikea_asm/pose_dev3_vitpose/`.
 - Figure 7: source frames 198 (`pick up leg`, row 7551) and 2857 (`pick up shelf`, row 7577).
-- Figure 8: source frames 2803, 2814, 2825, 2836, 2847, and 2857 from the annotated `pick up shelf` segment.
+- Figure 8: source frames 2803, 2836, and 2857 from the annotated `pick up shelf` segment. The slide-ready figure uses the same three frames and crops around the actor for legibility.
 - Figure 9: row 7577 from `data/ikea_asm/processed_vitpose_smooth/val.npz`, with shape `3 × 64 × 17` for x position, y position, and confidence.
 - Figure 10: the exact eight cached wrist-region crops for rows 7551 and 7577 under `data/ikea_asm/rgb_crops/`; these crops were localized with the older aligned Keypoint-RCNN pose cache used by the crop pipeline.
 

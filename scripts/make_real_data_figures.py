@@ -187,6 +187,26 @@ def figure_08_temporal(frames: dict[int, Image.Image], pose: np.ndarray) -> None
     save(fig, "08_real_temporal_motion")
 
 
+def figure_08_temporal_slide(frames: dict[int, Image.Image], pose: np.ndarray) -> None:
+    fig, ax = slide_canvas()
+    milestones = [
+        (TEMPORAL_FRAMES[0], "START"),
+        (TEMPORAL_FRAMES[3], "CONTACT"),
+        (TEMPORAL_FRAMES[-1], "LIFT"),
+    ]
+    for x, (frame_id, label) in zip((0.04, 0.365, 0.69), milestones):
+        image = focused_pose_frame(frames[frame_id], pose[frame_id])
+        add_photo_axes(fig, (x, 0.12, 0.27, 0.76), image, BLUE)
+        ax.text(x + 0.135, 0.96, label, ha="center", va="top", fontsize=18,
+                fontweight="bold", color=BLUE)
+    for start, end in ((0.31, 0.365), (0.635, 0.69)):
+        ax.annotate("", xy=(end - 0.01, 0.50), xytext=(start + 0.01, 0.50),
+                    arrowprops={"arrowstyle": "->", "lw": 3.0, "color": ORANGE})
+    ax.text(0.5, 0.025, "one action becomes 64 pose steps", ha="center", va="bottom",
+            fontsize=17, fontweight="bold", color=GREEN)
+    save(fig, "08_real_temporal_motion_slide", transparent=True)
+
+
 def load_pose_clip(row: int) -> np.ndarray:
     meta = json.loads((PROCESSED / "val_meta.json").read_text())
     index = next(i for i, item in enumerate(meta) if item["row"] == row)
@@ -273,6 +293,7 @@ def main() -> None:
     frames = read_video_frames()
     figure_07_same_verb(frames, pose)
     figure_08_temporal(frames, pose)
+    figure_08_temporal_slide(frames, pose)
     figure_09_tensor(frames, pose, load_pose_clip(SHELF_ROW))
     figure_10_crops(load_crop_row(LEG_ROW), load_crop_row(SHELF_ROW))
     print(f"Wrote 4 real-data presentation figures to {OUT}")
