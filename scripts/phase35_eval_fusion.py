@@ -10,8 +10,8 @@ import torch
 
 from har.causal_seg import boundary_aware_decode
 from har.domain_video import shuffle_past_features
-from har.evidence import sha256_file
-from har.protocol import SELECTION_SUBJECTS
+from har.evidence import sha256_file, write_once_json
+from har.protocol import FINAL_SUBJECTS, SELECTION_SUBJECTS
 from har.reliability_fusion import RGBExpert, ReliabilityFusionGate
 from har.stream_eval import load_family_map
 from har.stream_reporting import aggregate_stream_predictions
@@ -27,15 +27,36 @@ def main():
     parser.add_argument("--shuffle-video", action="store_true")
     parser.add_argument("--force-missing-video", action="store_true")
     parser.add_argument("--shuffle-seed", type=int, default=3501)
+    parser.add_argument("--protected-final-freeze")
     parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
     args = parser.parse_args()
+    final_evaluation = args.protected_final_freeze is not None
     if args.mode == "skeleton" and (args.shuffle_video or args.force_missing_video):
         parser.error("video controls require gated mode")
+    if final_evaluation and (
+        args.mode != "gated" or args.shuffle_video or args.force_missing_video
+    ):
+        parser.error("protected final permits only the frozen gated candidate")
     data, run, out = map(Path, (args.data, args.run, args.out))
     out.mkdir(parents=True, exist_ok=True)
     cache_config = json.loads((data / "fusion_config.json").read_text())
     config = json.loads((run / "config.json").read_text())
-    if Path(config.get("data", "")).resolve() != data.resolve():
+    if final_evaluation:
+        freeze_path = Path(args.protected_final_freeze)
+        freeze = json.loads(freeze_path.read_text())
+        if not freeze.get("protected_final_authorized"):
+            raise ValueError("protected final is not authorized")
+        if cache_config.get("phase37_freeze_sha256") != sha256_file(freeze_path):
+            raise ValueError("final cache belongs to a different freeze")
+        if Path(cache_config.get("source_phase35_run", "")).resolve() != run.resolve():
+            raise ValueError("final cache belongs to a different Phase 35 run")
+        if cache_config.get("source_phase35_run_config_sha256") != sha256_file(
+            run / "config.json"
+        ):
+            raise ValueError("frozen Phase 35 config drifted")
+        if cache_config.get("rgb_dim") != config.get("rgb_dim"):
+            raise ValueError("final video feature dimension drifted")
+    elif Path(config.get("data", "")).resolve() != data.resolve():
         raise ValueError("fusion run was trained on different cached experts")
     if config.get("checkpoint_role") != "calibration":
         raise ValueError("Phase 35 run was not checkpointed on calibration")
@@ -43,13 +64,26 @@ def main():
         raise ValueError("Phase 35 run used selection during training")
     classes = json.loads((data / "classes.json").read_text())
     index = json.loads((data / "sequence_index.json").read_text())
-    all_sequences = index["splits"]["train"]
-    sequences = [
-        row for row in all_sequences if row["recording"][:3] in SELECTION_SUBJECTS
-    ]
-    if {row["recording"][:3] for row in sequences} != set(SELECTION_SUBJECTS):
-        raise ValueError("selection split is incomplete")
-    with np.load(data / "train.npz", allow_pickle=False) as values:
+    split = "val" if final_evaluation else "train"
+    all_sequences = index["splits"][split]
+    subjects = FINAL_SUBJECTS if final_evaluation else SELECTION_SUBJECTS
+    sequences = [row for row in all_sequences if row["recording"][:3] in subjects]
+    if {row["recording"][:3] for row in sequences} != set(subjects):
+        raise ValueError("evaluation subject split is incomplete")
+    if final_evaluation:
+        claim_path = freeze_path.with_name(
+            f"{freeze_path.stem}_evaluation_claim.json"
+        )
+        write_once_json(
+            claim_path,
+            {
+                "artifact_version": 1,
+                "status": "claimed",
+                "phase37_freeze_sha256": sha256_file(freeze_path),
+                "allowed_evaluations": 1,
+            },
+        )
+    with np.load(data / f"{split}.npz", allow_pickle=False) as values:
         skeleton_logits = np.asarray(values["skeleton_logits"])
         boundary_logits = np.asarray(values["boundary_logits"])
         rgb_features = np.asarray(values["rgb_features"])
@@ -159,9 +193,11 @@ def main():
         "shuffle_video": args.shuffle_video,
         "force_missing_video": args.force_missing_video,
         "missing_video_exact_skeleton": missing_exact,
-        "split": "train_subject_selection",
-        "selection_subjects": sorted(SELECTION_SUBJECTS),
-        "protected_final_opened": False,
+        "split": "protected_final" if final_evaluation else "train_subject_selection",
+        "selection_subjects": [] if final_evaluation else sorted(SELECTION_SUBJECTS),
+        "final_subjects": sorted(FINAL_SUBJECTS) if final_evaluation else [],
+        "protected_final_opened": final_evaluation,
+        "evaluation_count": 1 if final_evaluation else 0,
         "prediction_sha256": sha256_file(prediction_path),
         "metrics": [metrics],
         "per_recording": per_recording,
