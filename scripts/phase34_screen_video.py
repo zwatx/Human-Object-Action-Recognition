@@ -98,3 +98,64 @@ def main():
         "video_cache_sha256": sha256_file(video_cache / "cache_config.json"),
         "environment": capture_run_environment(),
     }
+    atomic_write_json(out / "config.json", config)
+    raw = {
+        "ordered_cls": data["baseline"],
+        "history_shuffle": data["candidate"],
+        "domain_video": data["candidate"],
+    }
+    reports = {}
+    for arm in ARMS:
+        features = context_summary(
+            raw[arm],
+            data["sequences"],
+            shuffle_history=arm == "history_shuffle",
+        )
+        predictions = probe.train_probe(
+            features, data["labels"], data["boundaries"], fit, args.seed, device
+        )
+        metrics, per_recording = probe.evaluate_arm(
+            data, predictions, calibration, source_data, family_of
+        )
+        report = {
+            "artifact_version": 1,
+            "arm": arm,
+            "split": "train_subject_calibration",
+            "metrics": [metrics],
+            "per_recording": per_recording,
+            "subject_f1_50": {
+                subject: probe.subject_f1(per_recording, subject)
+                for subject in sorted(CALIBRATION_SUBJECTS)
+            },
+            "history": predictions["history"],
+        }
+        atomic_write_json(out / f"{arm}_report.json", report)
+        reports[arm] = report
+    subjects = {
+        subject: {
+            "candidate": reports["domain_video"]["subject_f1_50"][subject],
+            "ordered_cls": reports["ordered_cls"]["subject_f1_50"][subject],
+        }
+        for subject in sorted(CALIBRATION_SUBJECTS)
+    }
+    gate = domain_video_gate(
+        reports["domain_video"]["metrics"][0],
+        reports["ordered_cls"]["metrics"][0],
+        reports["history_shuffle"]["metrics"][0],
+        subjects,
+    )
+    gate.update(
+        {
+            "artifact_version": 1,
+            "experiment": "phase34_domain_video_screen",
+            "subject_f1_50": subjects,
+            "selection_evaluation_authorized": gate["passed"],
+            "fusion_authorized": gate["passed"],
+        }
+    )
+    atomic_write_json(out / "gate.json", gate)
+    print(json.dumps(gate, indent=2))
+
+
+if __name__ == "__main__":
+    main()
