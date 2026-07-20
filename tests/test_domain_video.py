@@ -5,8 +5,15 @@ from pathlib import Path
 
 import numpy as np
 
-from har.domain_video import domain_video_gate, load_cache, validate_cache_config
-from har.protocol import CALIBRATION_SUBJECTS, FIT_SUBJECTS
+from har.domain_video import (
+    domain_video_gate,
+    factorized_fusion_gate,
+    load_cache,
+    validate_cache_config,
+    validate_fusion_cache_config,
+    shuffle_past_features,
+)
+from har.protocol import CALIBRATION_SUBJECTS, FIT_SUBJECTS, SELECTION_SUBJECTS
 
 
 def index():
@@ -19,6 +26,54 @@ def index():
 
 
 class DomainVideoTests(unittest.TestCase):
+    def test_history_shuffle_stays_inside_each_recording(self):
+        features = np.arange(12)[:, None]
+        sequences = ({"start": 0, "stop": 6}, {"start": 6, "stop": 12})
+        shuffled = shuffle_past_features(features, sequences, seed=3)
+        self.assertEqual(shuffled[0, 0], 0)
+        self.assertEqual(shuffled[6, 0], 6)
+        for start, stop in ((0, 6), (6, 12)):
+            for current in range(start + 1, stop):
+                self.assertIn(shuffled[current, 0], range(start, current))
+
+    def test_fusion_gate_requires_every_control(self):
+        skeleton = {
+            "frame_accuracy": 0.6,
+            "frame_macro_f1": 0.5,
+            "f1_50": 0.5,
+            "edit_score": 70.0,
+        }
+        candidate = {
+            "frame_accuracy": 0.61,
+            "frame_macro_f1": 0.54,
+            "f1_50": 0.54,
+            "edit_score": 69.5,
+        }
+        shuffled = {"frame_macro_f1": 0.51, "f1_50": 0.51}
+        subjects = {subject: 0.01 for subject in SELECTION_SUBJECTS}
+        self.assertTrue(
+            factorized_fusion_gate(candidate, skeleton, shuffled, True, subjects)["passed"]
+        )
+        self.assertFalse(
+            factorized_fusion_gate(candidate, skeleton, shuffled, False, subjects)["passed"]
+        )
+
+    def test_selection_cache_requires_passed_bound_gate(self):
+        sequence_index, recordings = index()
+        cache = {
+            "cached_recordings": recordings,
+            "phase34_gate_sha256": "abc",
+            "selection_media_opened": True,
+            "protected_final_media_opened": False,
+        }
+        gate = {"passed": True, "fusion_authorized": True}
+        self.assertEqual(
+            validate_fusion_cache_config(cache, sequence_index, gate, "abc"),
+            recordings,
+        )
+        with self.assertRaisesRegex(ValueError, "passed Phase 34"):
+            validate_fusion_cache_config(cache, sequence_index, {}, "abc")
+
     def test_cache_rejects_missing_domain_pretraining_and_held_out_media(self):
         sequence_index, recordings = index()
         cache = {
