@@ -35,7 +35,12 @@ class Phase16ScriptTests(unittest.TestCase):
             }
         }
         cursor = 0
-        for subject in (*sorted(FIT_SUBJECTS), *sorted(CALIBRATION_SUBJECTS), *sorted(SELECTION_SUBJECTS)):
+        subjects = (
+            *sorted(FIT_SUBJECTS),
+            *sorted(CALIBRATION_SUBJECTS),
+            *sorted(SELECTION_SUBJECTS),
+        )
+        for subject in subjects:
             index["splits"]["train"].append(
                 {"recording": f"{subject}_R01", "start": cursor, "stop": cursor + 1}
             )
@@ -544,6 +549,19 @@ class Phase16ScriptTests(unittest.TestCase):
         self.assertEqual(ends.tolist(), [15, 30])
         self.assertEqual(labels.tolist(), [0, 1])
         self.assertEqual(boundaries.tolist(), [0.0, 1.0])
+
+        _, dense_ends, dense_labels, _ = phase16_prepare.recording_arrays(
+            pos, gt, background_id=2, stride=5
+        )
+        self.assertEqual(dense_ends.tolist(), [5, 10, 15, 20, 25, 30])
+        self.assertEqual(dense_labels.tolist(), [0, 0, 0, 1, 1, 1])
+
+    def test_temporal_grid_preserves_six_second_memory(self):
+        self.assertEqual(phase16_train_tcn.temporal_grid(15), (12, (1, 2, 3)))
+        self.assertEqual(phase16_train_tcn.temporal_grid(10), (18, (1, 2, 6)))
+        self.assertEqual(phase16_train_tcn.temporal_grid(5), (36, (1, 5, 12)))
+        with self.assertRaisesRegex(ValueError, "unsupported temporal stride"):
+            phase16_train_tcn.temporal_grid(7)
 
     def test_embedding_extraction_preserves_update_order(self):
         class FakeModel:

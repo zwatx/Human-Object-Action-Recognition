@@ -45,6 +45,7 @@ def main():
     parser.add_argument("--run", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--update-stride", type=int, default=UPDATE_STRIDE)
     parser.add_argument(
         "--development-protocol",
         action="store_true",
@@ -64,8 +65,11 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     data_config = json.loads((data / "phase16_config.json").read_text())
-    if data_config.get("window") != WINDOW_FRAMES or data_config.get("stride") != UPDATE_STRIDE:
-        raise ValueError("input data does not use the registered Phase 16 grid")
+    if (
+        data_config.get("window") != WINDOW_FRAMES
+        or data_config.get("stride") != args.update_stride
+    ):
+        raise ValueError("input data does not use the requested causal grid")
     run_config = json.loads((run / "config.json").read_text())
     if Path(run_config.get("data", "")).resolve() != data.resolve():
         raise ValueError("endpoint control was not trained on the requested Phase 16 data")
@@ -136,7 +140,7 @@ def main():
         "encoder_frozen": True,
         "embedding_dim": 256,
         "window": WINDOW_FRAMES,
-        "stride": UPDATE_STRIDE,
+        "stride": args.update_stride,
         "protocol": run_protocol if development else None,
         "final_split_cached": not development,
         "sequence_index_sha256": checkpoint_sha256(data / "sequence_index.json"),

@@ -26,8 +26,10 @@ def split_recordings():
     }
 
 
-def recording_arrays(pos, gt, background_id):
-    windows, ends = inhard_windows(pos, WINDOW_FRAMES, UPDATE_STRIDE)
+def recording_arrays(
+    pos, gt, background_id, window=WINDOW_FRAMES, stride=UPDATE_STRIDE
+):
+    windows, ends = inhard_windows(pos, window, stride)
     labels, boundaries = endpoint_targets(gt, ends, background_id)
     return windows, ends, labels, boundaries
 
@@ -41,6 +43,8 @@ def build_split(
     class_map,
     background_id,
     streams_dir,
+    window=WINDOW_FRAMES,
+    stride=UPDATE_STRIDE,
 ):
     all_windows = []
     all_labels = []
@@ -59,7 +63,7 @@ def build_split(
             dataframe[dataframe["File"] == recording], len(pos), step, class_map
         )
         windows, ends, labels, boundaries = recording_arrays(
-            pos, gt, background_id
+            pos, gt, background_id, window, stride
         )
         start = cursor
         cursor += len(ends)
@@ -69,8 +73,8 @@ def build_split(
             artifact_version=np.int64(ARTIFACT_VERSION),
             recording=recording,
             split=split,
-            window=np.int64(WINDOW_FRAMES),
-            stride=np.int64(UPDATE_STRIDE),
+            window=np.int64(window),
+            stride=np.int64(stride),
             bvh_frame_time_seconds=np.float64(frame_time),
             bvh_decimation_step=np.int64(step),
             gt=gt,
@@ -121,7 +125,11 @@ def main():
     parser.add_argument("--source", default=DEFAULT_SOURCE)
     parser.add_argument("--data-root", default="data/InHARD")
     parser.add_argument("--out", default=DEFAULT_OUTPUT)
+    parser.add_argument("--window", type=int, default=WINDOW_FRAMES)
+    parser.add_argument("--stride", type=int, default=UPDATE_STRIDE)
     args = parser.parse_args()
+    if args.window < 1 or args.stride < 1:
+        parser.error("window and stride must be positive")
 
     source = Path(args.source)
     out = Path(args.out)
@@ -156,6 +164,8 @@ def main():
             class_map,
             background_id,
             streams_dir,
+            args.window,
+            args.stride,
         )
         np.savez_compressed(
             out / f"{split}.npz",
@@ -183,8 +193,8 @@ def main():
         "split": "xsubject",
         "source": args.source,
         "data_root": args.data_root,
-        "window": WINDOW_FRAMES,
-        "stride": UPDATE_STRIDE,
+        "window": args.window,
+        "stride": args.stride,
         "label_mode": "endpoint",
         "transition_target": "state_change_since_previous_update_frame0_for_first",
         "background_id": background_id,
