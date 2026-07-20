@@ -45,7 +45,8 @@ LEG_FRAME = 198
 SHELF_ROW = 7577
 SHELF_FRAME = 2857
 TEMPORAL_FRAMES = [2803, 2814, 2825, 2836, 2847, 2857]
-ALL_FRAMES = sorted({LEG_FRAME, SHELF_FRAME, *TEMPORAL_FRAMES})
+COVER_FRAME = 2847
+ALL_FRAMES = sorted({LEG_FRAME, SHELF_FRAME, COVER_FRAME, *TEMPORAL_FRAMES})
 
 
 def configure() -> None:
@@ -282,6 +283,23 @@ def figure_10_crops(leg_crops: list[Image.Image], shelf_crops: list[Image.Image]
     save(fig, "10_real_dinov2_hand_crops")
 
 
+def figure_10_crops_slide(leg_crops: list[Image.Image], shelf_crops: list[Image.Image]) -> None:
+    fig, ax = slide_canvas()
+    selected = [0, 4, 7]
+    columns = (0.30, 0.51, 0.72)
+    for x, label in zip(columns, ("REACH", "CONTACT", "LIFT")):
+        ax.text(x + 0.065, 0.98, label, ha="center", va="top", fontsize=17,
+                fontweight="bold", color=MUTED)
+    rows = [(0.54, "PICK UP — LEG", leg_crops, BLUE),
+            (0.10, "PICK UP — SHELF", shelf_crops, ORANGE)]
+    for y, label, images, color in rows:
+        ax.text(0.03, y + 0.16, label, ha="left", va="center", fontsize=17,
+                fontweight="bold", color=color)
+        for x, index in zip(columns, selected):
+            add_photo_axes(fig, (x, y, 0.13, 0.34), images[index], color)
+    save(fig, "10_real_dinov2_hand_crops_slide", transparent=True)
+
+
 def main() -> None:
     configure()
     for path in (VIDEO, POSE, PROCESSED / "val.npz", CROPS):
@@ -293,8 +311,12 @@ def main() -> None:
     figure_08_temporal(frames, pose)
     figure_08_temporal_slide(frames, pose)
     figure_09_tensor(frames, pose, load_pose_clip(SHELF_ROW))
-    figure_10_crops(load_crop_row(LEG_ROW), load_crop_row(SHELF_ROW))
-    print(f"Wrote 4 real-data presentation figures to {OUT}")
+    leg_crops = load_crop_row(LEG_ROW)
+    shelf_crops = load_crop_row(SHELF_ROW)
+    figure_10_crops(leg_crops, shelf_crops)
+    figure_10_crops_slide(leg_crops, shelf_crops)
+    frames[COVER_FRAME].crop((600, 150, 1800, 825)).save(OUT / "11_real_title_frame.png")
+    print(f"Wrote real-data presentation figures to {OUT}")
 
 
 if __name__ == "__main__":

@@ -52,6 +52,7 @@ Figure 9 is a useful backup when someone asks what the numerical base pose input
 - Figure 8: source frames 2803, 2836, and 2857 from the annotated `pick up shelf` segment. The slide-ready figure uses the same three frames and crops around the actor for legibility.
 - Figure 9: row 7577 from `data/ikea_asm/processed_vitpose_smooth/val.npz`, with shape `3 × 64 × 17` for x position, y position, and confidence.
 - Figure 10: the exact eight cached wrist-region crops for rows 7551 and 7577 under `data/ikea_asm/rgb_crops/`; these crops were localized with the older aligned Keypoint-RCNN pose cache used by the crop pipeline.
+- Figure 11: clean, unannotated source frame 2847 from the same recording for title-slide use.
 
 ## Regeneration
 
