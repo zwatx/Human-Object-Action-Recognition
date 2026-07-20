@@ -98,3 +98,67 @@ def main():
         hidden_dim=temporal_config["hidden_dim"],
         dropout=temporal_config["dropout"],
         dilations=temporal_config["dilations"],
+        kernel_size=temporal_config["kernel_size"],
+        expected_memory_updates=temporal_config["memory_updates"],
+    ).to(device)
+    temporal.load_state_dict(torch.load(temporal_run / "best.pt", map_location=device))
+    temporal.eval()
+    skeleton_logits, boundary_logits = [], []
+    video_features, availability, fresh = [], [], []
+    source_data = Path(temporal_config["embedding_config"]["source_data"])
+    with torch.no_grad():
+        for sequence in sequences:
+            start, stop = int(sequence["start"]), int(sequence["stop"])
+            current = torch.from_numpy(embeddings[start:stop]).unsqueeze(0).to(device)
+            current_class, current_boundary = temporal(current)
+            skeleton_logits.append(current_class[0].cpu().numpy())
+            boundary_logits.append(current_boundary[0].cpu().numpy())
+            path = video_cache / f"{sequence['recording']}.npz"
+            with np.load(path, allow_pickle=False) as values:
+                ends = np.asarray(values["ends"])
+                times = np.asarray(values["update_rgb_times"])
+                current_available = np.asarray(values["available"]).all(1)
+                current_fresh = np.asarray(values["fresh_detection"])
+            with np.load(source_data / sequence["stream"], allow_pickle=False) as stream:
+                if not np.array_equal(ends, np.asarray(stream["ends"])):
+                    raise ValueError("final skeleton and video grids differ")
+            video_features.append(
+                load_recording_features(path, times, video_config["feature_dim"])
+            )
+            availability.append(current_available)
+            fresh.append(current_fresh)
+    arrays = {
+        "skeleton_logits": np.concatenate(skeleton_logits).astype(np.float32),
+        "boundary_logits": np.concatenate(boundary_logits).astype(np.float32),
+        "rgb_features": np.concatenate(video_features).astype(np.float32),
+        "availability": np.concatenate(availability),
+        "fresh_detection": np.concatenate(fresh),
+        "y": labels.astype(np.int64),
+        "boundary": boundaries.astype(np.float32),
+    }
+    with (out / "val.npz").open("wb") as handle:
+        np.savez_compressed(handle, artifact_version=np.int64(1), **arrays)
+    for name in ("classes.json", "sequence_index.json"):
+        shutil.copy(endpoint_data / name, out / name)
+    atomic_write_json(
+        out / "fusion_config.json",
+        {
+            "artifact_version": 1,
+            "experiment": "phase37_protected_final_cache",
+            "source_data": str(source_data),
+            "source_phase35_run": args.phase35_run,
+            "source_phase35_run_config_sha256": sha256_file(phase35_run / "config.json"),
+            "rgb_dim": arrays["rgb_features"].shape[1],
+            "stride": temporal_config["update_stride"],
+            "decoder_sustain_updates": temporal_config["decoder_sustain_updates"],
+            "decoder_refractory_updates": temporal_config["decoder_refractory_updates"],
+            "boundary_tolerance_updates": max(1, round(15 / temporal_config["update_stride"])),
+            "phase37_freeze_sha256": sha256_file(Path(args.freeze)),
+            "protected_final_arrays_opened": True,
+            "evaluation_count": 0,
+        },
+    )
+
+
+if __name__ == "__main__":
+    main()
