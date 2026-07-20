@@ -98,3 +98,50 @@ def main():
                 video_path, cached_times, int(video_config["feature_dim"])
             )
             if len(current_video) != stop - start:
+                raise ValueError(f"{recording}: video and embedding rows differ")
+            video_features.append(current_video)
+            availability.append(current_available)
+            fresh.append(current_fresh)
+            video_hashes[recording] = sha256_file(video_path)
+    arrays = {
+        "skeleton_logits": np.concatenate(skeleton_logits).astype(np.float32),
+        "boundary_logits": np.concatenate(boundary_logits).astype(np.float32),
+        "rgb_features": np.concatenate(video_features).astype(np.float32),
+        "availability": np.concatenate(availability),
+        "fresh_detection": np.concatenate(fresh),
+        "y": labels.astype(np.int64),
+        "boundary": boundaries.astype(np.float32),
+    }
+    with (out / "train.npz").open("wb") as handle:
+        np.savez_compressed(handle, artifact_version=np.int64(1), **arrays)
+    for name in ("classes.json", "sequence_index.json"):
+        shutil.copy(data / name, out / name)
+    atomic_write_json(
+        out / "fusion_config.json",
+        {
+            "artifact_version": 1,
+            "experiment": "phase35_factorized_causal_fusion",
+            "source_embedding_data": args.data,
+            "source_data": embedding_config["source_data"],
+            "source_temporal_run": args.run,
+            "source_temporal_checkpoint_sha256": sha256_file(run / "best.pt"),
+            "rgb_stream": args.video_cache,
+            "rgb_dim": arrays["rgb_features"].shape[1],
+            "num_classes": len(classes),
+            "stride": run_config["update_stride"],
+            "decoder_sustain_updates": run_config["decoder_sustain_updates"],
+            "decoder_refractory_updates": run_config["decoder_refractory_updates"],
+            "boundary_tolerance_updates": max(
+                1, round(15 / run_config["update_stride"])
+            ),
+            "protocol": expected_protocol,
+            "phase34_gate_sha256": sha256_file(gate_path),
+            "rgb_artifact_sha256_by_recording": video_hashes,
+            "final_split_cached": False,
+            "protected_final_arrays_opened": False,
+        },
+    )
+
+
+if __name__ == "__main__":
+    main()
