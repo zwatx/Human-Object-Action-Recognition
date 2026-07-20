@@ -98,3 +98,103 @@ def process_recording(
             for row in rows:
                 indices, upper = causal_clip_indices(
                     float(update_times[row]),
+                    decode_start,
+                    len(frames),
+                    fps=CROP_FPS,
+                    frames=CLIP_FRAMES,
+                )
+                workspace.append(frames[indices])
+                wrist.append(wrist_clip(frames, indices))
+                bounds.append(upper)
+            workspace_batch, wrist_batch = encode_views(
+                model, processor, workspace, wrist, device
+            )
+            workspace_features[rows] = workspace_batch
+            wrist_features[rows] = wrist_batch
+            upper_bounds[rows, 0] = bounds
+            upper_bounds[rows, 1] = bounds
+            available[rows] = True
+    if not available.all():
+        raise ValueError(f"{recording}: dual-view feature coverage is incomplete")
+    path = out / f"{recording}.npz"
+    with path.open("wb") as handle:
+        np.savez_compressed(
+            handle,
+            artifact_version=np.int64(1),
+            recording=recording,
+            ends=ends,
+            update_rgb_times=update_times,
+            frame_time_upper_bounds=upper_bounds,
+            workspace_features=workspace_features.astype(np.float16),
+            wrist_features=wrist_features.astype(np.float16),
+            available=available,
+        )
+    atomic_write_json(
+        out / f"{recording}.json",
+        {
+            "artifact_version": 1,
+            "recording": recording,
+            "role": metadata["role"],
+            "updates": len(ends),
+            "processing_seconds": time.time() - started,
+            "artifact_sha256": sha256_file(path),
+            "source_video_sha256": metadata["video"]["sha256"],
+            "strictly_trailing": True,
+        },
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--pretraining-manifest", required=True)
+    parser.add_argument("--encoder", choices=sorted(ALLOWED_ENCODERS), required=True)
+    parser.add_argument("--local-rgb", default="data/phase21_local_rgb")
+    parser.add_argument("--embeddings", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--batch-size", type=int, default=2)
+    parser.add_argument("--recordings", nargs="*")
+    parser.add_argument("--fetch-missing", action="store_true")
+    parser.add_argument("--device", choices=("cpu", "mps"), default="mps")
+    args = parser.parse_args()
+    checkpoint = Path(args.checkpoint)
+    pretraining = json.loads(Path(args.pretraining_manifest).read_text())
+    if "assembly101" not in pretraining.get("datasets", []):
+        raise ValueError("pretraining manifest must include Assembly101")
+    local_rgb, embeddings, out = map(
+        Path, (args.local_rgb, args.embeddings, args.out)
+    )
+    out.mkdir(parents=True, exist_ok=True)
+    index = json.loads((embeddings / "sequence_index.json").read_text())
+    allowed = FIT_SUBJECTS | CALIBRATION_SUBJECTS
+    all_recordings = [
+        row["recording"]
+        for row in index["splits"]["train"]
+        if row["recording"][:3] in allowed
+    ]
+    recordings = all_recordings
+    if args.recordings:
+        unknown = set(args.recordings) - set(all_recordings)
+        if unknown:
+            raise ValueError(f"requested held-out recordings: {sorted(unknown)}")
+        recordings = [row for row in recordings if row in set(args.recordings)]
+    processor = VideoMAEImageProcessor.from_pretrained(
+        checkpoint, local_files_only=True
+    )
+    model = VideoMAEModel.from_pretrained(checkpoint, local_files_only=True)
+    device = torch.device(args.device)
+    model = model.to(device).eval()
+    model.requires_grad_(False)
+    for recording in recordings:
+        if (out / f"{recording}.npz").is_file():
+            print(f"{recording}: already cached", flush=True)
+            continue
+        metadata = json.loads((local_rgb / f"{recording}.json").read_text())
+        video = Path(metadata["video"]["path"])
+        remote = not video.is_file()
+        if remote and not args.fetch_missing:
+            raise FileNotFoundError(f"{recording}: use --fetch-missing")
+        if remote and shutil.disk_usage(".").free < 20_000_000_000:
+            raise RuntimeError("under 20 GB free; refusing development video fetch")
+        try:
+            if remote:
