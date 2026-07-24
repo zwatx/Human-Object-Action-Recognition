@@ -402,10 +402,10 @@ class AuditTests(unittest.TestCase):
             with self.assertRaisesRegex(audit.AuditError, "duration"):
                 audit.read_csv(path, {"P01_R01"}, bvh)
 
-    def test_csv_rgb_frames_use_official_2997_fps_cadence(self):
+    def test_csv_rgb_frames_use_official_30000_over_1001_fps_cadence(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "InHARD.csv"
-            seconds = 10_000 / 29.97
+            seconds = 10_000 / (30_000 / 1_001)
             bvh_frame = round(seconds / 0.1)
             row = rows_for("P01_R01")[0]
             row.update(
