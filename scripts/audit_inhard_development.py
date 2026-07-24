@@ -28,7 +28,7 @@ TARGET_ACTIONS = {
     11: "Put down component",
 }
 EXPECTED_RECORDINGS = 25
-RGB_FPS = 30.0
+RGB_FPS = 29.97
 DURATION_TOLERANCE_SECONDS = 1e-6
 FRAME_TOLERANCE = 1.0
 DEFAULT_DATA_ROOT = Path("/home/zwatx/datasets/inhard/development")

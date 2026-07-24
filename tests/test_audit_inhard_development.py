@@ -373,6 +373,47 @@ class AuditTests(unittest.TestCase):
                 with self.assertRaisesRegex(audit.AuditError, message):
                     audit.build_audit(root)
 
+    def test_csv_rgb_frames_use_official_2997_fps_cadence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "InHARD.csv"
+            seconds = 10_000 / 29.97
+            bvh_frame = round(seconds / 0.1)
+            row = rows_for("P01_R01")[0]
+            row.update(
+                Action_start_bvh_frame=str(bvh_frame),
+                Action_end_bvh_frame=str(bvh_frame),
+                Action_start_rgb_frame="10000",
+                Action_end_rgb_frame="10000",
+                Action_start_rgb_sec=str(seconds),
+                Action_end_rgb_sec=str(seconds),
+                Duration_sec="0",
+            )
+
+            def write_row():
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.DictWriter(
+                        handle, fieldnames=FIELDS, lineterminator="\n"
+                    )
+                    writer.writeheader()
+                    writer.writerow(row)
+
+            write_row()
+            bvh = {
+                "P01_R01": {
+                    "declared_frames": bvh_frame + 1,
+                    "frame_time_seconds": 0.1,
+                }
+            }
+            grouped, row_count = audit.read_csv(path, {"P01_R01"}, bvh)
+            self.assertEqual(row_count, 1)
+            self.assertEqual(len(grouped["P01_R01"]), 1)
+
+            row["Action_start_rgb_frame"] = "10002"
+            row["Action_end_rgb_frame"] = "10002"
+            write_row()
+            with self.assertRaisesRegex(audit.AuditError, "RGB start"):
+                audit.read_csv(path, {"P01_R01"}, bvh)
+
 
 if __name__ == "__main__":
     unittest.main()
