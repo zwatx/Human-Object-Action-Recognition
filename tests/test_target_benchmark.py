@@ -1,4 +1,6 @@
+import csv
 import hashlib
+import io
 import json
 import unittest
 from pathlib import Path
@@ -65,21 +67,22 @@ class TargetBenchmarkTests(unittest.TestCase):
         )
 
     def test_outputs_are_portable_and_use_generic_language(self):
-        metrics = classification_metrics(
-            np.asarray(TARGET_CLASS_IDS), np.asarray(TARGET_CLASS_IDS)
+        labels = np.asarray(TARGET_CLASS_IDS)
+        condition_names = (
+            "ordered",
+            "localized_cls",
+            "temporal_shuffle",
+            "spatial_permutation",
+            "wrong_object",
         )
+        condition_metrics = {
+            name: classification_metrics(labels, np.roll(labels, index))
+            for index, name in enumerate(condition_names)
+        }
+        metrics = condition_metrics["ordered"]
         interval = {"low": 1.0, "high": 1.0}
         report = {
-            "metrics": {
-                name: metrics
-                for name in (
-                    "ordered",
-                    "localized_cls",
-                    "temporal_shuffle",
-                    "spatial_permutation",
-                    "wrong_object",
-                )
-            },
+            "metrics": condition_metrics,
             "uncertainty": {
                 "resamples": 100,
                 "runs": 4,
@@ -101,13 +104,7 @@ class TargetBenchmarkTests(unittest.TestCase):
                             for class_id in TARGET_CLASS_IDS
                         },
                     }
-                    for name in (
-                        "ordered",
-                        "localized_cls",
-                        "temporal_shuffle",
-                        "spatial_permutation",
-                        "wrong_object",
-                    )
+                    for name in condition_names
                 },
             },
             "paired_comparisons_vs_ordered": {
@@ -168,6 +165,18 @@ class TargetBenchmarkTests(unittest.TestCase):
         first_csv = report_csv(report)
         self.assertEqual(first_csv, report_csv(report))
         self.assertTrue(first_csv.startswith("section,condition,scope"))
+        rows = list(csv.DictReader(io.StringIO(first_csv)))
+        class_rows = [row for row in rows if row["section"] == "class"]
+        self.assertEqual(len(class_rows), 20)
+        self.assertEqual(
+            {row["condition"] for row in class_rows},
+            set(condition_names),
+        )
+        for row in class_rows:
+            expected = report["metrics"][row["condition"]]["per_class"][
+                row["class_id"]
+            ]["f1"]
+            self.assertEqual(float(row["value"]), expected)
 
     def test_build_report_enforces_frozen_evidence_boundary(self):
         with TemporaryDirectory() as directory:

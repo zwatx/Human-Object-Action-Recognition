@@ -507,6 +507,22 @@ def report_csv(report: dict) -> str:
                     "support": metrics["updates"],
                 }
             )
+        for class_id in TARGET_CLASS_IDS:
+            row = metrics["per_class"][str(class_id)]
+            interval = intervals[condition][f"class_{class_id}_f1"]
+            writer.writerow(
+                {
+                    "section": "class",
+                    "condition": condition,
+                    "scope": "calibration",
+                    "class_id": class_id,
+                    "metric": "f1",
+                    "value": row["f1"],
+                    "ci_low": interval["low"],
+                    "ci_high": interval["high"],
+                    "support": row["support"],
+                }
+            )
     for condition, comparison in report[
         "paired_comparisons_vs_ordered"
     ].items():
@@ -539,22 +555,6 @@ def report_csv(report: dict) -> str:
                     "metric": metric,
                     "value": comparison[metric],
                     "support": report["metrics"]["ordered"]["updates"],
-                }
-            )
-        for class_id in TARGET_CLASS_IDS:
-            row = metrics["per_class"][str(class_id)]
-            interval = intervals[condition][f"class_{class_id}_f1"]
-            writer.writerow(
-                {
-                    "section": "class",
-                    "condition": condition,
-                    "scope": "calibration",
-                    "class_id": class_id,
-                    "metric": "f1",
-                    "value": row["f1"],
-                    "ci_low": interval["low"],
-                    "ci_high": interval["high"],
-                    "support": row["support"],
                 }
             )
     for role, classes in report["annotated_segments"]["by_role_and_class"].items():
