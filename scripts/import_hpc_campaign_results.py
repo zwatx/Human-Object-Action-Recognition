@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import shutil
 import stat
 import tempfile
@@ -12,9 +14,6 @@ import zipfile
 from collections import Counter
 from pathlib import Path, PurePosixPath
 from typing import Mapping
-
-from har.evidence import atomic_write_json, sha256_file
-
 
 ARTIFACT_VERSION = 1
 EXPECTED_RECEIPTS = {
@@ -27,6 +26,37 @@ EXPECTED_RECEIPTS = {
 
 class ImportError(ValueError):
     pass
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def atomic_write_json(path: Path, value: object) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            json.dump(value, temporary, indent=2, sort_keys=True)
+            temporary.write("\n")
+            temporary.flush()
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def _safe_member_path(name: str) -> Path:
