@@ -29,7 +29,7 @@ TARGET_ACTIONS = {
 }
 EXPECTED_RECORDINGS = 25
 RGB_FPS = 29.97
-DURATION_TOLERANCE_SECONDS = 1e-6
+DURATION_TOLERANCE_SECONDS = 5e-5
 FRAME_TOLERANCE = 1.0
 DEFAULT_DATA_ROOT = Path("/home/zwatx/datasets/inhard/development")
 DEFAULT_OUTPUT = Path("/home/zwatx/datasets/inhard/analysis/development_readiness.json")

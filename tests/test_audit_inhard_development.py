@@ -373,6 +373,35 @@ class AuditTests(unittest.TestCase):
                 with self.assertRaisesRegex(audit.AuditError, message):
                     audit.build_audit(root)
 
+    def test_csv_duration_tolerance_accepts_float32_tail_but_remains_strict(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "InHARD.csv"
+            row = rows_for("P01_R01")[0]
+
+            def write_duration(value):
+                row["Duration_sec"] = value
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.DictWriter(
+                        handle, fieldnames=FIELDS, lineterminator="\n"
+                    )
+                    writer.writeheader()
+                    writer.writerow(row)
+
+            bvh = {
+                "P01_R01": {
+                    "declared_frames": 10,
+                    "frame_time_seconds": 0.1,
+                }
+            }
+            write_duration("0.10003")
+            grouped, row_count = audit.read_csv(path, {"P01_R01"}, bvh)
+            self.assertEqual(row_count, 1)
+            self.assertEqual(len(grouped["P01_R01"]), 1)
+
+            write_duration("0.100051")
+            with self.assertRaisesRegex(audit.AuditError, "duration"):
+                audit.read_csv(path, {"P01_R01"}, bvh)
+
     def test_csv_rgb_frames_use_official_2997_fps_cadence(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "InHARD.csv"
