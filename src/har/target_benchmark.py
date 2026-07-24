@@ -7,7 +7,6 @@ import hashlib
 import html
 import io
 import json
-import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -150,19 +149,6 @@ def classification_metrics(labels: np.ndarray, predictions: np.ndarray) -> dict:
     }
 
 
-def exact_mcnemar_pvalue(labels: np.ndarray, left: np.ndarray, right: np.ndarray) -> float:
-    left_only = int(((left == labels) & (right != labels)).sum())
-    right_only = int(((left != labels) & (right == labels)).sum())
-    discordant = left_only + right_only
-    if not discordant:
-        return 1.0
-    tail = min(left_only, right_only)
-    probability = sum(
-        math.comb(discordant, count) for count in range(tail + 1)
-    ) / (2**discordant)
-    return float(min(1.0, 2.0 * probability))
-
-
 def paired_comparison(
     labels: np.ndarray, reference: np.ndarray, candidate: np.ndarray
 ) -> dict:
@@ -177,9 +163,6 @@ def paired_comparison(
             (~reference_correct & candidate_correct).sum()
         ),
         "both_wrong": int((~reference_correct & ~candidate_correct).sum()),
-        "exact_mcnemar_pvalue": exact_mcnemar_pvalue(
-            labels, reference, candidate
-        ),
         "macro_f1_delta": (
             classification_metrics(labels, reference)["macro_f1"]
             - classification_metrics(labels, candidate)["macro_f1"]
@@ -524,6 +507,40 @@ def report_csv(report: dict) -> str:
                     "support": metrics["updates"],
                 }
             )
+    for condition, comparison in report[
+        "paired_comparisons_vs_ordered"
+    ].items():
+        interval = report["uncertainty"][
+            "ordered_minus_condition_macro_f1_intervals"
+        ][condition]
+        writer.writerow(
+            {
+                "section": "paired",
+                "condition": condition,
+                "scope": "calibration",
+                "metric": "ordered_minus_condition_macro_f1",
+                "value": comparison["macro_f1_delta"],
+                "ci_low": interval["low"],
+                "ci_high": interval["high"],
+                "support": report["metrics"]["ordered"]["updates"],
+            }
+        )
+        for metric in (
+            "both_correct",
+            "reference_only_correct",
+            "candidate_only_correct",
+            "both_wrong",
+        ):
+            writer.writerow(
+                {
+                    "section": "paired",
+                    "condition": condition,
+                    "scope": "calibration",
+                    "metric": metric,
+                    "value": comparison[metric],
+                    "support": report["metrics"]["ordered"]["updates"],
+                }
+            )
         for class_id in TARGET_CLASS_IDS:
             row = metrics["per_class"][str(class_id)]
             interval = intervals[condition][f"class_{class_id}_f1"]
@@ -612,6 +629,21 @@ def render_html(report: dict) -> str:
                 f"<td>{_pct(conditions['localized_cls']['macro_f1'])}</td>"
                 "</tr>"
             )
+    paired_rows = []
+    paired_intervals = report["uncertainty"][
+        "ordered_minus_condition_macro_f1_intervals"
+    ]
+    for condition, comparison in report["paired_comparisons_vs_ordered"].items():
+        interval = paired_intervals[condition]
+        paired_rows.append(
+            "<tr>"
+            f"<td><code>{html.escape(condition)}</code></td>"
+            f"<td>{comparison['reference_only_correct']}</td>"
+            f"<td>{comparison['candidate_only_correct']}</td>"
+            f"<td>{comparison['macro_f1_delta'] * 100:+.1f}</td>"
+            f"<td>{interval['low'] * 100:+.1f}–{interval['high'] * 100:+.1f}</td>"
+            "</tr>"
+        )
     confusion_blocks = []
     for condition in ("ordered", "localized_cls"):
         matrix = metrics[condition]["confusion_matrix"]
@@ -655,7 +687,7 @@ code{{background:var(--panel);padding:2px 5px;border-radius:4px}} ul{{padding-le
 <div class="card"><span>Calibration updates</span><strong>{metrics['ordered']['updates']}</strong></div>
 <div class="card"><span>Ordered macro-F1</span><strong>{_pct(metrics['ordered']['macro_f1'])}</strong></div>
 <div class="card"><span>Best condition</span><strong>{html.escape(best)}</strong></div>
-<div class="card"><span>Bootstrap runs</span><strong>{report['uncertainty']['runs']}</strong></div>
+<div class="card"><span>Calibration runs</span><strong>{report['uncertainty']['runs']}</strong></div>
 </div></header>
 <section class="warning"><h2>Result</h2>
 <p>The localized crop summary remains stronger than the ordered spatial representation by {abs(delta) * 100:.1f} macro-F1 points. This preserves the earlier negative fusion result; it does not select a model or alter the independent HPC campaign.</p></section>
@@ -665,7 +697,11 @@ code{{background:var(--panel);padding:2px 5px;border-radius:4px}} ul{{padding-le
 <section><h2>Condition comparison</h2><div class="table-wrap"><table>
 <thead><tr><th>Condition</th><th>Macro-F1</th><th>95% interval</th><th>Accuracy</th><th>Verb accuracy</th><th>Object accuracy</th></tr></thead>
 <tbody>{''.join(condition_rows)}</tbody></table></div>
-<p class="muted">Intervals use {report['uncertainty']['resamples']:,} deterministic, class-stratified resamples of contiguous calibration target-update runs.</p></section>
+<p class="muted">Intervals use {report['uncertainty']['resamples']:,} deterministic, class-stratified resamples of contiguous calibration target-update runs. They quantify uncertainty within the observed P13/P14 runs; resampling does not create new independent observations.</p></section>
+<section><h2>Paired comparisons against ordered</h2><div class="table-wrap"><table>
+<thead><tr><th>Condition</th><th>Ordered-only correct</th><th>Condition-only correct</th><th>Macro-F1 delta</th><th>Paired 95% interval</th></tr></thead>
+<tbody>{''.join(paired_rows)}</tbody></table></div>
+<p class="muted">Positive deltas favor the ordered representation. The interval resamples complete target-update runs, preserving local dependence.</p></section>
 <section><h2>Subject and recording breakdown</h2><div class="table-wrap"><table>
 <thead><tr><th>Scope</th><th>Name</th><th>Updates</th><th>Ordered macro-F1</th><th>Localized macro-F1</th></tr></thead>
 <tbody>{''.join(scope_rows)}</tbody></table></div></section>

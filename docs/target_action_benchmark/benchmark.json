@@ -1860,7 +1860,6 @@
       "both_correct": 92,
       "both_wrong": 94,
       "candidate_only_correct": 69,
-      "exact_mcnemar_pvalue": 0.013233607758826317,
       "macro_f1_delta": -0.10962061833946435,
       "reference_only_correct": 42
     },
@@ -1869,7 +1868,6 @@
       "both_correct": 64,
       "both_wrong": 116,
       "candidate_only_correct": 47,
-      "exact_mcnemar_pvalue": 0.0415007887079882,
       "macro_f1_delta": 0.06659333080909763,
       "reference_only_correct": 70
     },
@@ -1878,7 +1876,6 @@
       "both_correct": 33,
       "both_wrong": 122,
       "candidate_only_correct": 41,
-      "exact_mcnemar_pvalue": 5.0560375511591e-07,
       "macro_f1_delta": 0.1851712149868516,
       "reference_only_correct": 101
     },
@@ -1887,7 +1884,6 @@
       "both_correct": 0,
       "both_wrong": 125,
       "candidate_only_correct": 38,
-      "exact_mcnemar_pvalue": 9.475132836761557e-14,
       "macro_f1_delta": 0.2894410846037822,
       "reference_only_correct": 134
     }

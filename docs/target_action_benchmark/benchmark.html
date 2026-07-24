@@ -19,7 +19,7 @@ code{background:var(--panel);padding:2px 5px;border-radius:4px} ul{padding-left:
 <div class="card"><span>Calibration updates</span><strong>297</strong></div>
 <div class="card"><span>Ordered macro-F1</span><strong>40.5%</strong></div>
 <div class="card"><span>Best condition</span><strong>localized_cls</strong></div>
-<div class="card"><span>Bootstrap runs</span><strong>111</strong></div>
+<div class="card"><span>Calibration runs</span><strong>111</strong></div>
 </div></header>
 <section class="warning"><h2>Result</h2>
 <p>The localized crop summary remains stronger than the ordered spatial representation by 11.0 macro-F1 points. This preserves the earlier negative fusion result; it does not select a model or alter the independent HPC campaign.</p></section>
@@ -29,7 +29,11 @@ code{background:var(--panel);padding:2px 5px;border-radius:4px} ul{padding-left:
 <section><h2>Condition comparison</h2><div class="table-wrap"><table>
 <thead><tr><th>Condition</th><th>Macro-F1</th><th>95% interval</th><th>Accuracy</th><th>Verb accuracy</th><th>Object accuracy</th></tr></thead>
 <tbody><tr><td><code>ordered</code></td><td>40.5%</td><td>34.0%–47.3%</td><td>45.1%</td><td>57.9%</td><td>77.1%</td></tr><tr><td><code>localized_cls</code></td><td>51.5%</td><td>44.9%–58.0%</td><td>54.2%</td><td>67.0%</td><td>82.2%</td></tr><tr><td><code>temporal_shuffle</code></td><td>22.0%</td><td>17.2%–27.0%</td><td>24.9%</td><td>50.2%</td><td>53.9%</td></tr><tr><td><code>spatial_permutation</code></td><td>33.9%</td><td>28.5%–39.5%</td><td>37.4%</td><td>57.6%</td><td>66.3%</td></tr><tr><td><code>wrong_object</code></td><td>11.6%</td><td>8.3%–14.9%</td><td>12.8%</td><td>58.2%</td><td>22.6%</td></tr></tbody></table></div>
-<p class="muted">Intervals use 5,000 deterministic, class-stratified resamples of contiguous calibration target-update runs.</p></section>
+<p class="muted">Intervals use 5,000 deterministic, class-stratified resamples of contiguous calibration target-update runs. They quantify uncertainty within the observed P13/P14 runs; resampling does not create new independent observations.</p></section>
+<section><h2>Paired comparisons against ordered</h2><div class="table-wrap"><table>
+<thead><tr><th>Condition</th><th>Ordered-only correct</th><th>Condition-only correct</th><th>Macro-F1 delta</th><th>Paired 95% interval</th></tr></thead>
+<tbody><tr><td><code>localized_cls</code></td><td>42</td><td>69</td><td>-11.0</td><td>-19.1–-2.7</td></tr><tr><td><code>temporal_shuffle</code></td><td>101</td><td>41</td><td>+18.5</td><td>+10.2–+26.7</td></tr><tr><td><code>spatial_permutation</code></td><td>70</td><td>47</td><td>+6.7</td><td>-1.4–+14.4</td></tr><tr><td><code>wrong_object</code></td><td>134</td><td>38</td><td>+28.9</td><td>+20.9–+37.4</td></tr></tbody></table></div>
+<p class="muted">Positive deltas favor the ordered representation. The interval resamples complete target-update runs, preserving local dependence.</p></section>
 <section><h2>Subject and recording breakdown</h2><div class="table-wrap"><table>
 <thead><tr><th>Scope</th><th>Name</th><th>Updates</th><th>Ordered macro-F1</th><th>Localized macro-F1</th></tr></thead>
 <tbody><tr><td>subject</td><td>P13</td><td>89</td><td>36.9%</td><td>55.9%</td></tr><tr><td>subject</td><td>P14</td><td>208</td><td>41.8%</td><td>50.3%</td></tr><tr><td>recording</td><td>P13_R02</td><td>89</td><td>36.9%</td><td>55.9%</td></tr><tr><td>recording</td><td>P14_R01</td><td>126</td><td>44.0%</td><td>51.2%</td></tr><tr><td>recording</td><td>P14_R02</td><td>82</td><td>36.5%</td><td>47.1%</td></tr></tbody></table></div></section>

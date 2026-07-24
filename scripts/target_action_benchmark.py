@@ -54,7 +54,7 @@ def main() -> None:
         json.dumps(report, indent=2, sort_keys=True) + "\n",
     )
     _atomic_write(output / "benchmark.csv", report_csv(report))
-    _atomic_write(output / "benchmark.html", render_html(report))
+    _atomic_write(output / "benchmark.html", render_html(report) + "\n")
     print(
         f"wrote {output}: ordered macro-F1="
         f"{report['metrics']['ordered']['macro_f1']:.4f}, "

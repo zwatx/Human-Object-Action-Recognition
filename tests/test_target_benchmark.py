@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -7,9 +8,9 @@ import numpy as np
 
 from har.target_benchmark import (
     TARGET_CLASS_IDS,
+    build_report,
     classification_metrics,
     cluster_bootstrap,
-    exact_mcnemar_pvalue,
     render_html,
     report_csv,
     target_run_ids,
@@ -42,12 +43,6 @@ class TargetBenchmarkTests(unittest.TestCase):
         self.assertEqual(metrics["error_taxonomy"]["correct"], 1)
         self.assertEqual(sum(map(sum, metrics["confusion_matrix"])), 4)
         self.assertEqual(metrics["per_class"]["9"]["support"], 1)
-
-    def test_exact_mcnemar_uses_two_sided_binomial_tail(self):
-        labels = np.asarray([2, 2, 2, 2])
-        left = np.asarray([2, 2, 2, 2])
-        right = np.asarray([3, 3, 3, 3])
-        self.assertEqual(exact_mcnemar_pvalue(labels, left, right), 0.125)
 
     def test_bootstrap_is_deterministic_and_stratified(self):
         labels = np.repeat(np.asarray(TARGET_CLASS_IDS), 4)
@@ -88,6 +83,15 @@ class TargetBenchmarkTests(unittest.TestCase):
             "uncertainty": {
                 "resamples": 100,
                 "runs": 4,
+                "ordered_minus_condition_macro_f1_intervals": {
+                    name: {"low": 0.0, "high": 0.0}
+                    for name in (
+                        "localized_cls",
+                        "temporal_shuffle",
+                        "spatial_permutation",
+                        "wrong_object",
+                    )
+                },
                 "condition_intervals": {
                     name: {
                         "accuracy": interval,
@@ -105,6 +109,22 @@ class TargetBenchmarkTests(unittest.TestCase):
                         "wrong_object",
                     )
                 },
+            },
+            "paired_comparisons_vs_ordered": {
+                name: {
+                    "both_correct": 4,
+                    "reference_only_correct": 0,
+                    "candidate_only_correct": 0,
+                    "both_wrong": 0,
+                    "macro_f1_delta": 0.0,
+                    "accuracy_delta": 0.0,
+                }
+                for name in (
+                    "localized_cls",
+                    "temporal_shuffle",
+                    "spatial_permutation",
+                    "wrong_object",
+                )
             },
             "support": {
                 "by_role": {
@@ -148,6 +168,123 @@ class TargetBenchmarkTests(unittest.TestCase):
         first_csv = report_csv(report)
         self.assertEqual(first_csv, report_csv(report))
         self.assertTrue(first_csv.startswith("section,condition,scope"))
+
+    def test_build_report_enforces_frozen_evidence_boundary(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            predictions_path = root / "predictions.npz"
+            labels = np.tile(np.asarray(TARGET_CLASS_IDS), 2)
+            recordings = np.asarray(["P13_R01"] * 4 + ["P14_R01"] * 4)
+            conditions = {
+                name: labels.copy()
+                for name in (
+                    "ordered",
+                    "localized_cls",
+                    "temporal_shuffle",
+                    "spatial_permutation",
+                    "wrong_object",
+                )
+            }
+            np.savez_compressed(
+                predictions_path,
+                target_class_ids=np.asarray(TARGET_CLASS_IDS),
+                labels=labels,
+                calibration_indices=np.arange(len(labels)),
+                recordings=recordings,
+                **conditions,
+            )
+
+            stream_root = root / "streams"
+            stream_root.mkdir()
+            sequences = []
+            subjects = (
+                "P01",
+                "P03",
+                "P04",
+                "P08",
+                "P09",
+                "P10",
+                "P11",
+                "P12",
+                "P13",
+                "P14",
+            )
+            for subject in subjects:
+                recording = f"{subject}_R01"
+                np.savez_compressed(
+                    stream_root / f"{recording}.npz",
+                    bvh_frame_time_seconds=np.float64(0.01),
+                    bvh_decimation_step=np.int64(4),
+                )
+                sequences.append(
+                    {
+                        "recording": recording,
+                        "stream": f"streams/{recording}.npz",
+                        "segments": [
+                            {
+                                "class_id": class_id,
+                                "duration_frames": 10 + class_id,
+                            }
+                            for class_id in TARGET_CLASS_IDS
+                        ],
+                    }
+                )
+            sequence_index_path = root / "sequence_index.json"
+            sequence_index_path.write_text(
+                json.dumps({"splits": {"train": sequences, "val": []}}),
+                encoding="utf-8",
+            )
+
+            prediction_sha256 = hashlib.sha256(
+                predictions_path.read_bytes()
+            ).hexdigest()
+            manifest = {
+                "gate": {"decision": "stop_before_target_fusion_screen"},
+                "protocol": {
+                    "calibration_subjects": ["P13", "P14"],
+                    "selection_used_for_fit_checkpoint_or_threshold": False,
+                    "protected_final_used_for_fit_checkpoint_or_threshold": False,
+                },
+                "prediction_artifact": {"sha256": prediction_sha256},
+                "coverage": {"by_role": {}},
+            }
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            report = build_report(
+                predictions_path,
+                manifest_path,
+                sequence_index_path,
+                stream_root,
+                resamples=100,
+            )
+            self.assertEqual(report["uncertainty"]["runs"], 8)
+            self.assertNotIn(
+                "exact_mcnemar_pvalue",
+                report["paired_comparisons_vs_ordered"]["localized_cls"],
+            )
+
+            manifest["gate"]["decision"] = "continue"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "recorded stop decision"):
+                build_report(
+                    predictions_path,
+                    manifest_path,
+                    sequence_index_path,
+                    stream_root,
+                    resamples=100,
+                )
+
+            manifest["gate"]["decision"] = "stop_before_target_fusion_screen"
+            manifest["prediction_artifact"]["sha256"] = "0" * 64
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "frozen probe manifest"):
+                build_report(
+                    predictions_path,
+                    manifest_path,
+                    sequence_index_path,
+                    stream_root,
+                    resamples=100,
+                )
 
 
 if __name__ == "__main__":
