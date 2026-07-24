@@ -144,6 +144,8 @@ def parse_bvh(path: Path) -> dict:
                     if stripped == "MOTION":
                         in_motion = True
                     continue
+                if not stripped and (declared_frames is None or frame_time is None):
+                    continue
                 if declared_frames is None:
                     match = FRAMES_RE.fullmatch(line)
                     if not match:

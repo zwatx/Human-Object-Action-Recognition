@@ -239,6 +239,20 @@ class AuditTests(unittest.TestCase):
             with self.assertRaisesRegex(audit.AuditError, "BVH frame bounds"):
                 audit.build_audit(root)
 
+    def test_bvh_allows_metadata_separators_but_rejects_blank_motion_rows(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "recording.bvh"
+            content = bvh_text().replace(
+                "MOTION\nFrames: 10\n",
+                "MOTION\n \n\t\nFrames: 10\n \n\t\n",
+            )
+            path.write_text(content)
+            self.assertEqual(audit.parse_bvh(path)["declared_frames"], 10)
+
+            path.write_text(content.replace("0 0\n", "0 0\n \n", 1))
+            with self.assertRaisesRegex(audit.AuditError, "empty motion row"):
+                audit.parse_bvh(path)
+
     def test_anvil_count_label_index_failures_and_timing_difference(self):
         mutations = {
             "count": lambda root: ET.parse(
