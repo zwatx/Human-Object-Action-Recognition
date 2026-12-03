@@ -1,0 +1,197 @@
+{
+  "artifact_version": 1,
+  "dellbox_dense_diagnostic": {
+    "all_arms_failed": true,
+    "arm_count": 12,
+    "best_arm": {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.42365983721582934,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.31756421597400775
+          },
+          "P14": {
+            "target_macro_f1": 0.40718161079144666
+          }
+        },
+        "edit_score": 60.16777633039032,
+        "f1_50": 0.387434554973822,
+        "frame_accuracy": 0.5881752988047809,
+        "frame_macro_f1": 0.35466319785711037,
+        "per_class_f1": {
+          "2": 0.5571625344352618,
+          "3": 0.554726368159204,
+          "8": 0.19173859432799015,
+          "9": 0.2204724409448819
+        },
+        "short_action_recall": 0.33183856502242154,
+        "target_macro_f1": 0.38102498446683447
+      },
+      "recipe": {
+        "consistency_weight": 0.0,
+        "stride": 5,
+        "target_weight": 2.0
+      },
+      "recipe_key": "stride5_target2_consistency0",
+      "report_sha256": "21814ea1a85f1f7ddc5ad17c4011dd4425fd8917c171e763e73decebbe1e6fd5"
+    },
+    "decision": "diagnostic_only_no_promotion_authority",
+    "leaderboard": {
+      "bytes": 17252,
+      "path": "docs/model_recovery/dellbox/seed0_diagnostic_leaderboard.json",
+      "sha256": "a0bfc8ab3ce2063f02fcfdff37000ea4ac1484077c19347c24c16a5a03e796c1"
+    },
+    "non_promotable": true,
+    "preflight": {
+      "bytes": 1514,
+      "path": "docs/model_recovery/dellbox/preflight_receipt.json",
+      "sha256": "f52bae768afcb69761b40bab2d017828caa0bd8320ac9d6367b307ba5063df98"
+    },
+    "protected_final_opened": false,
+    "seed": 0
+  },
+  "g0": {
+    "checks": {
+      "dellbox_all_twelve_arms_failed": true,
+      "dellbox_preflight_bound": true,
+      "protected_final_remained_closed": true,
+      "true_s3_all_three_seeds_ineligible": true,
+      "true_s3_archive_inventory_bound": true,
+      "true_s3_baseline_gate_recomputed": true
+    },
+    "next_gate": "g1_window_purity",
+    "passed": true
+  },
+  "g1_window30_seed0": {
+    "artifacts": {
+      "campaign_metrics": {
+        "path": "docs/model_recovery/dellbox/window30_seed0/campaign_metrics.json",
+        "sha256": "789aecee5787f8328aebc643ba064d0bb39b8100651266954b4a1609239eb423"
+      },
+      "comparison_gate": {
+        "path": "docs/model_recovery/dellbox/window30_seed0/comparison_gate.json",
+        "sha256": "ae3083a9f96dc1888aaa61a9bd6b1785a2940e522eca471312cc3bb54fd600ea"
+      },
+      "import_receipt": "docs/model_recovery/dellbox/window30_seed0/import_receipt.json",
+      "label_purity_report": {
+        "bytes": 14473,
+        "path": "docs/model_recovery/window30_vs45_label_purity.json",
+        "sha256": "68b42bca35926bb193212fa0c6ddc6fa84332fbec19372964b404b162c87e434"
+      }
+    },
+    "checks": {
+      "P13_target_macro_f1_delta_gte_0": true,
+      "P14_target_macro_f1_delta_gte_0": false,
+      "background_false_positive_rate_delta_lte_0.02": true,
+      "edit_delta_gte_minus_1": false,
+      "f1_50_delta_gte_0": false,
+      "frame_macro_f1_delta_gte_minus_0.01": false,
+      "target_macro_f1_delta_gte_0.03": false
+    },
+    "decision": "close_current_data_skeleton_development",
+    "deltas": {
+      "P13_target_macro_f1": 0.03818623810966304,
+      "P14_target_macro_f1": -0.09021273002613184,
+      "background_false_positive_rate": -0.006174571989896127,
+      "edit_score": -4.025404271210107,
+      "f1_50": -0.06532620943941497,
+      "frame_macro_f1": -0.06092898635927779,
+      "target_macro_f1": -0.053410477941565615
+    },
+    "label_purity_gate_passed": true,
+    "next_gate": "g2_object_contact_observability_pilot",
+    "non_promotable": true,
+    "passed": false,
+    "protected_final_opened": false,
+    "seed": 0,
+    "seeds_1_2_remain_locked": true
+  },
+  "kind": "har_model_recovery_evidence_ledger",
+  "protected_final_opened": false,
+  "scientific_decision": "The authorized window-30, stride-5 seed-0 run failed its registered comparison gate. Close current-data skeleton development, keep seeds 1-2 locked, and advance only to the G2 object/contact observability pilot.",
+  "true_s3": {
+    "campaign_status": "s3_baseline_not_eligible",
+    "eligible_seed_count": 0,
+    "import_receipt": "docs/model_recovery/true_s3/import_receipt.json",
+    "protected_final_opened": false,
+    "seed_results": [
+      {
+        "candidate_sha256": "e314df95ce01b2a39ba5d941a0729b19f02dc8ed27db2db0828afa5e05502197",
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": true,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": true,
+          "f1_at_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "deltas": {
+          "P13_target_macro_f1": 0.10140599593098981,
+          "P14_target_macro_f1": -0.05512938772453363,
+          "background_false_positive_rate": -0.11843951726073532,
+          "edit_score": 0.24540201266849238,
+          "f1_50": -0.05411218996346856,
+          "frame_macro_f1": -0.022236996590228042
+        },
+        "eligible": false,
+        "reference_sha256": "e48409cddbc1780b956c4216c7c346121b93e28918388c91d72c9323567cdb12",
+        "seed": 0
+      },
+      {
+        "candidate_sha256": "683cc42c0152cae222eb75a582b885fc91ccaaead092d4e0d9590ba658bef952",
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": true,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_at_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "deltas": {
+          "P13_target_macro_f1": 0.02536508813724153,
+          "P14_target_macro_f1": -0.0008847621192639155,
+          "background_false_positive_rate": -0.0036486107213022922,
+          "edit_score": -4.493336622919955,
+          "f1_50": -0.029099686986047035,
+          "frame_macro_f1": -0.0326180173294518
+        },
+        "eligible": false,
+        "reference_sha256": "34aeaad583737e30d531b44e99f21928157e9920cc9e1af04f0ef1df266b75e3",
+        "seed": 1
+      },
+      {
+        "candidate_sha256": "af5578f1b76f86bc611b85e51a4c8cdd750d99dac481333de5b974d9d3848e85",
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": true,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": false,
+          "edit_within_minus_1": true,
+          "f1_at_50_nonnegative_delta": true,
+          "global_macro_f1_within_minus_0_01": true
+        },
+        "deltas": {
+          "P13_target_macro_f1": 0.1070984966158312,
+          "P14_target_macro_f1": -0.008463308233029154,
+          "background_false_positive_rate": 0.037889419028908244,
+          "edit_score": -0.4465292607852831,
+          "f1_50": 0.015321493464626912,
+          "frame_macro_f1": 0.019188966110560257
+        },
+        "eligible": false,
+        "reference_sha256": "8066cf1febdbeb05798fa37c8ee7dd965b5d3efd9a55079677ba85aefafd470c",
+        "seed": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "allowed_subjects": [
+    "P01",
+    "P03",
+    "P04",
+    "P08",
+    "P09",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14"
+  ],
+  "artifact_version": 1,
+  "calibration_subjects": [
+    "P13",
+    "P14"
+  ],
+  "cpu": {
+    "logical": 20,
+    "physical": 14
+  },
+  "dependencies": {
+    "matplotlib": "3.11.0",
+    "numpy": "2.5.0",
+    "pandas": "3.0.3",
+    "python": "3.12.13",
+    "scikit-learn": "1.9.0",
+    "scipy": "1.18.0",
+    "torch": "2.12.1+cpu"
+  },
+  "free_bytes": 367490060288,
+  "kind": "har_window30_seed0_preflight",
+  "matrix_counts": {
+    "calibration": 1,
+    "embedding": 1,
+    "endpoint": 1,
+    "temporal": 1
+  },
+  "non_promotable": true,
+  "package_manifest_sha256": "e185df74109fa11ece93c1b35ca44cccb877d009a34965f48b186f88e777fb0a",
+  "payload": {
+    "files": 31,
+    "manifest_sha256": "da59ee6deff67380456188490eb925d7424d60fff5896ceeb253b61a8467e9d8",
+    "subjects": [
+      "P01",
+      "P03",
+      "P04",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P13",
+      "P14"
+    ]
+  },
+  "preparation_receipt_sha256": "aa43cf7a24a315d6757553317a1ff1987af18a61efe3083f6e3211ce21a7a655",
+  "reference_hashes": {
+    "campaign_metrics.json": "21814ea1a85f1f7ddc5ad17c4011dd4425fd8917c171e763e73decebbe1e6fd5",
+    "stream_report.json": "e29f4635eacdb6e0da297901438ec025c2aa93e32db80f58b7b9bc2939c963a6"
+  },
+  "source_package_receipt_sha256": "3fca58f430d7d95eddeb7f4f5faa1d068bd427210e6eae3bb85c701cfe9ba7c9"
+}

@@ -1,0 +1,26 @@
+{
+  "artifact_version": 1,
+  "artifacts": {
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/calibration/window30_stride5_target2_consistency0_seed0/campaign_metrics.json": "789aecee5787f8328aebc643ba064d0bb39b8100651266954b4a1609239eb423",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/calibration/window30_stride5_target2_consistency0_seed0/stream_report.json": "9332479c1095c60975b23f115d7e09f8f5cbfbefb923a073bcfce039cf40a318"
+  },
+  "command": [
+    "/home/zwatx/code/har-true-s3-cpu-2026-07-27/package/har_hpc/.venv/bin/python",
+    "scripts/evaluate_temporal.py",
+    "--data",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/generated/embeddings/window30_stride5_seed0",
+    "--run",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/temporal/window30_stride5_target2_consistency0_seed0",
+    "--out",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/calibration/window30_stride5_target2_consistency0_seed0",
+    "--split",
+    "calibration",
+    "--seed",
+    "0",
+    "--campaign-metrics-out",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/calibration/window30_stride5_target2_consistency0_seed0/campaign_metrics.json",
+    "--device",
+    "cpu"
+  ],
+  "exit_code": 0
+}

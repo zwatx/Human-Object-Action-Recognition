@@ -1,0 +1,389 @@
+{
+  "artifact_version": 1,
+  "calibration_audit_only": {
+    "source_streams": [
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P13_R02.npz",
+        "sha256": "8d6c2b6c1ab53935cfbc692fd15635093d46d7812042a99a3e76829821048885"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P14_R01.npz",
+        "sha256": "cb479fa80368a36d08d2aa342f14688fb994a06908fd90ab3351200fac0e21cc"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P14_R02.npz",
+        "sha256": "bebeb1bc8aae31dca4268b18cd96fcc65c27b5b8d19844776680ca2f6580a432"
+      }
+    ],
+    "subjects": [
+      "P13",
+      "P14"
+    ],
+    "windows": {
+      "30": {
+        "boundary_alignment_frames": {
+          "maximum_possible_delay": 4,
+          "mean_offset_delay": 2.1835739447971068,
+          "mean_onset_delay": 2.08052424578124
+        },
+        "label_purity_ceiling_mean": 0.6531571218795889,
+        "mixed_action_rate": 0.4900881057268722,
+        "mixed_action_windows": 445,
+        "per_class": {
+          "2": {
+            "label": "Take screwdriver",
+            "label_purity_ceiling_mean": 0.7046583850931677,
+            "mixed_action_rate": 0.37267080745341613,
+            "mixed_action_windows": 120,
+            "target_windows": 322
+          },
+          "3": {
+            "label": "Put down screwdriver",
+            "label_purity_ceiling_mean": 0.7188888888888889,
+            "mixed_action_rate": 0.509090909090909,
+            "mixed_action_windows": 168,
+            "target_windows": 330
+          },
+          "8": {
+            "label": "Take component",
+            "label_purity_ceiling_mean": 0.5622673434856176,
+            "mixed_action_rate": 0.5380710659898477,
+            "mixed_action_windows": 106,
+            "target_windows": 197
+          },
+          "9": {
+            "label": "Put down component",
+            "label_purity_ceiling_mean": 0.30790960451977395,
+            "mixed_action_rate": 0.864406779661017,
+            "mixed_action_windows": 51,
+            "target_windows": 59
+          }
+        },
+        "recordings": 3,
+        "short_target_event_retention": 1.0,
+        "short_target_events": 75,
+        "short_target_events_retained": 75,
+        "stride_frames": 5,
+        "target_event_retention": 1.0,
+        "target_events": 119,
+        "target_events_retained": 119,
+        "target_windows": 908,
+        "window_frames": 30
+      },
+      "45": {
+        "boundary_alignment_frames": {
+          "maximum_possible_delay": 4,
+          "mean_offset_delay": 2.1835739447971068,
+          "mean_onset_delay": 2.08052424578124
+        },
+        "label_purity_ceiling_mean": 0.5059226627508565,
+        "mixed_action_rate": 0.7147577092511013,
+        "mixed_action_windows": 649,
+        "per_class": {
+          "2": {
+            "label": "Take screwdriver",
+            "label_purity_ceiling_mean": 0.5521739130434783,
+            "mixed_action_rate": 0.6055900621118012,
+            "mixed_action_windows": 195,
+            "target_windows": 322
+          },
+          "3": {
+            "label": "Put down screwdriver",
+            "label_purity_ceiling_mean": 0.579057239057239,
+            "mixed_action_rate": 0.7545454545454545,
+            "mixed_action_windows": 249,
+            "target_windows": 330
+          },
+          "8": {
+            "label": "Take component",
+            "label_purity_ceiling_mean": 0.39774393683023124,
+            "mixed_action_rate": 0.751269035532995,
+            "mixed_action_windows": 148,
+            "target_windows": 197
+          },
+          "9": {
+            "label": "Put down component",
+            "label_purity_ceiling_mean": 0.20564971751412428,
+            "mixed_action_rate": 0.9661016949152542,
+            "mixed_action_windows": 57,
+            "target_windows": 59
+          }
+        },
+        "recordings": 3,
+        "short_target_event_retention": 1.0,
+        "short_target_events": 75,
+        "short_target_events_retained": 75,
+        "stride_frames": 5,
+        "target_event_retention": 1.0,
+        "target_events": 119,
+        "target_events_retained": 119,
+        "target_windows": 908,
+        "window_frames": 45
+      }
+    }
+  },
+  "decision_fit": {
+    "source_streams": [
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P01_R01.npz",
+        "sha256": "0d88a13b885630b8e530a0b65223d99179affa6386f5fcf148306a64a1d19751"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P01_R02.npz",
+        "sha256": "12781fcdc384f0bf41d5eb83b5e88fd24450ea9c4983eba0b512f2d8411bd9a2"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P01_R03.npz",
+        "sha256": "3ddd1970a1859edd37169b5055bced100bb381fd4acce24d0d38223e10e317f4"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P03_R01.npz",
+        "sha256": "a7d22113d880a0f6a65e49b0d24cb582d4697dd0ff2c9d3819063502548ad868"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P03_R03.npz",
+        "sha256": "ffc7180e5df37e9f4b87d414b96c09c2d0057289c37c22d521b67bbe57e37771"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P03_R04.npz",
+        "sha256": "311929829f09c66dbff2b2c1be840fac848a7419a6c1712bd6ab0cd25f51316c"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P04_R01.npz",
+        "sha256": "9da31a5a0341f918b687b2f697814d1acafd4728a2c9c90c32cd21726b2ef15e"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P04_R02.npz",
+        "sha256": "85d90ed962c7936de60ecf790f943462edc970f249d8be39b62ce59adaf4cd90"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P08_R01.npz",
+        "sha256": "e3971195dfda2cecd535be133f5ad3552016959a73ab58fee14e4927fda3444e"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P08_R02.npz",
+        "sha256": "259ebfcadf6b07f93cec5475727ba42c2546155fcf963e2f6436c7067e0106d7"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P08_R03.npz",
+        "sha256": "0b6d816458605cf893cbaea1a6f81bbdc97e590347ddd901dde98470b6826713"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P08_R04.npz",
+        "sha256": "1d4072a64822376fa558a705828a4d40916daf6ee28f72d2fa8c2bf48c4cfc31"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P09_R01.npz",
+        "sha256": "34663613680f4eabddaf42905d061d01a3f7642144743d51c42dffe69cb468b5"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P09_R02.npz",
+        "sha256": "e94ee5363d09d15c1209cd8a65014ac7dc3f9a2cc6597994fce28b58016f9c9d"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P09_R03.npz",
+        "sha256": "02a513db417cd08ee6e4a464daa9ff2fc344e9d417a88ae65e2e758465596ce9"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P10_R01.npz",
+        "sha256": "df84545d39b32cec7637c1556b88dd9ee52d3bf2908dc26c107f12fa988a0590"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P10_R02.npz",
+        "sha256": "82f21d03eca5c992ec83a0dba33f1b196dd17db410cec43e71cfb17ba0751552"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P10_R03.npz",
+        "sha256": "02c3343ce1ecbf020150a3b28ceec83f633d7e2b4e87ddd293a20df12e66fe23"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P11_R01.npz",
+        "sha256": "3939bfbf099d153e77c24a9429453bc5d58513db35a546875b49dd0c384cfca5"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P11_R02.npz",
+        "sha256": "603ce2d4b8feb7ebbb4a3c44a3fac630e6ae18e03a45356c66c4b5b006039a75"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P12_R01.npz",
+        "sha256": "09e3fc08b06dff814d62e1fb0924c071faed5004e118dfae4302361444f8ed38"
+      },
+      {
+        "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/streams/P12_R02.npz",
+        "sha256": "3e2175f16278265304eef3a14711872d16c0d9c23c97f119892e64127635e6b9"
+      }
+    ],
+    "subjects": [
+      "P01",
+      "P03",
+      "P04",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "windows": {
+      "30": {
+        "boundary_alignment_frames": {
+          "maximum_possible_delay": 4,
+          "mean_offset_delay": 2.0022078542651087,
+          "mean_onset_delay": 1.9193158317409826
+        },
+        "label_purity_ceiling_mean": 0.6755223233636758,
+        "mixed_action_rate": 0.4758127438231469,
+        "mixed_action_windows": 3659,
+        "per_class": {
+          "2": {
+            "label": "Take screwdriver",
+            "label_purity_ceiling_mean": 0.717970134143255,
+            "mixed_action_rate": 0.3671222475322703,
+            "mixed_action_windows": 967,
+            "target_windows": 2634
+          },
+          "3": {
+            "label": "Put down screwdriver",
+            "label_purity_ceiling_mean": 0.7206677058976357,
+            "mixed_action_rate": 0.5202650038971162,
+            "mixed_action_windows": 1335,
+            "target_windows": 2566
+          },
+          "8": {
+            "label": "Take component",
+            "label_purity_ceiling_mean": 0.6474398625429553,
+            "mixed_action_rate": 0.4556701030927835,
+            "mixed_action_windows": 884,
+            "target_windows": 1940
+          },
+          "9": {
+            "label": "Put down component",
+            "label_purity_ceiling_mean": 0.3606666666666667,
+            "mixed_action_rate": 0.86,
+            "mixed_action_windows": 473,
+            "target_windows": 550
+          }
+        },
+        "recordings": 22,
+        "short_target_event_retention": 1.0,
+        "short_target_events": 583,
+        "short_target_events_retained": 583,
+        "stride_frames": 5,
+        "target_event_retention": 1.0,
+        "target_events": 964,
+        "target_events_retained": 964,
+        "target_windows": 7690,
+        "window_frames": 30
+      },
+      "45": {
+        "boundary_alignment_frames": {
+          "maximum_possible_delay": 4,
+          "mean_offset_delay": 2.0022078542651087,
+          "mean_onset_delay": 1.9193158317409826
+        },
+        "label_purity_ceiling_mean": 0.5406501950585176,
+        "mixed_action_rate": 0.6784135240572171,
+        "mixed_action_windows": 5217,
+        "per_class": {
+          "2": {
+            "label": "Take screwdriver",
+            "label_purity_ceiling_mean": 0.5766556989791614,
+            "mixed_action_rate": 0.5797266514806378,
+            "mixed_action_windows": 1527,
+            "target_windows": 2634
+          },
+          "3": {
+            "label": "Put down screwdriver",
+            "label_purity_ceiling_mean": 0.5865679397246037,
+            "mixed_action_rate": 0.7431800467653936,
+            "mixed_action_windows": 1907,
+            "target_windows": 2566
+          },
+          "8": {
+            "label": "Take component",
+            "label_purity_ceiling_mean": 0.5107445589919817,
+            "mixed_action_rate": 0.6520618556701031,
+            "mixed_action_windows": 1265,
+            "target_windows": 1940
+          },
+          "9": {
+            "label": "Put down component",
+            "label_purity_ceiling_mean": 0.25947474747474747,
+            "mixed_action_rate": 0.9418181818181818,
+            "mixed_action_windows": 518,
+            "target_windows": 550
+          }
+        },
+        "recordings": 22,
+        "short_target_event_retention": 1.0,
+        "short_target_events": 583,
+        "short_target_events_retained": 583,
+        "stride_frames": 5,
+        "target_event_retention": 1.0,
+        "target_events": 964,
+        "target_events_retained": 964,
+        "target_windows": 7690,
+        "window_frames": 45
+      }
+    }
+  },
+  "gate": {
+    "checks": {
+      "class9_label_purity_ceiling_improves_at_least_0_10": true,
+      "mixed_action_rate_reduced_at_least_25_percent": true,
+      "window30_retains_at_least_95_percent_target_events": true
+    },
+    "decision": "authorize_one_seed0_window30_stride5_run",
+    "metrics": {
+      "class9_label_purity_ceiling_delta": 0.10119191919191922,
+      "mixed_action_rate_relative_reduction": 0.2986390645965114,
+      "window30_short_target_event_retention": 1.0,
+      "window30_target_event_retention": 1.0
+    },
+    "passed": true,
+    "training_authorized": true
+  },
+  "kind": "har_window30_vs45_label_purity_gate",
+  "protected_final_opened": false,
+  "protocol": {
+    "audit_only_excluded_from_decision": true,
+    "audit_only_subjects": [
+      "P13",
+      "P14"
+    ],
+    "decision_subjects": [
+      "P01",
+      "P03",
+      "P04",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "endpoint_grid": "stride, 2*stride, ... strictly before timeline end",
+    "excluded_subjects": [
+      "P02",
+      "P05",
+      "P06",
+      "P07",
+      "P15",
+      "P16"
+    ],
+    "label_purity_ceiling": "mean share of each causal trailing window equal to its endpoint target label",
+    "mixed_action_window": "at least two distinct non-background action labels in the causal trailing window",
+    "stride_frames": 5,
+    "target_event_retention": "target segment contains at least one stride-5 causal update",
+    "window_frames": [
+      30,
+      45
+    ]
+  },
+  "selection_subjects_opened": false,
+  "source": {
+    "protected_final_redacted": true,
+    "sequence_index": {
+      "path": "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/sequence_index.json",
+      "sha256": "396fd63cfa81cf39601a15400961cec0839e0de66e3946a1f297d78c8e8d17a7"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+HAR PRESENTATION RECOVERY PACKAGE
+Created: 2026-07-29
+
+DELIVERABLES
+
+HAR_presentation_recovery_2026-07-29.pptx
+SHA-256: fd8444c9d6aad3de0cc3b2b3e8c58d3b5ede8de88ba3c8c0b9db982a20413990
+
+HAR_presentation_recovery_2026-07-29.pdf
+SHA-256: 0ccfc4cbc9bf31607e656be41975aa81d140907b9dce3106e93b3ba2ed7d7269
+
+har-object-skeleton-talk-track.txt
+SHA-256: 30a8bc7844ed9f2f9f91033a716d62cea394eb1752ad82bb7fcc2cf62ec3d8d2
+
+DECK STRUCTURE
+
+12 slides total
+Slides 1–9: core presentation
+Slides 10–12: Q&A appendix
+All 12 slides include speaker notes and source blocks.
+
+SCIENTIFIC BOUNDARY
+
+The registered window-30, stride-5 seed-0 run failed its comparison gate.
+The result is diagnostic and non-promotable.
+Seeds 1–2 remain locked.
+The protected final remains sealed.
+Object/contact observability is the next registered hypothesis, not a confirmed cause.
+
+CANONICAL EVIDENCE
+
+docs/model_recovery/evidence_ledger.json
+docs/model_recovery/window30_vs45_label_purity.json
+docs/model_recovery/dellbox/window30_seed0/comparison_gate.json
+docs/model_recovery/dellbox/window30_seed0/campaign_metrics.json
+docs/model_recovery/object_contact_pilot_protocol.md

@@ -1,0 +1,19 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Object-aware recognition is necessary for human--robot collaboration because
+the same body motion can correspond to different manipulated objects and
+therefore different robotic responses. Our experiments show that localized
+appearance can resolve this ambiguity when the complete interaction is
+observable: hand-region DINOv2 features produced substantial macro-F1 gains on
+trimmed InHARD and IKEA ASM clips. Under online access, however, a small aligned
+gain was also reproduced by temporal-shuffle and wrong-object controls, so it
+could not be attributed to the intended object correspondence. The visibility
+audit explains this boundary: nearly one fifth of reviewed crops did not make
+the object clearly identifiable.
+
+These findings shift the design problem from adding a more expressive merger to
+improving object and contact observability. Until that evidence is reliable,
+the safest multimodal recognizer is one that constrains what appearance may
+change and returns exactly to the skeleton model when visual evidence is
+unavailable or ambiguous.

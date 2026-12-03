@@ -1,0 +1,69 @@
+{
+  "artifact_version": 1,
+  "phase": 38,
+  "experiment": "phase38_pre_hpc_target_action_benchmarks",
+  "status": "complete_not_promoted",
+  "decision": "stop_before_target_fusion_screen",
+  "protocol": {
+    "target_class_ids": [2, 3, 8, 9],
+    "fit_subjects": ["P01", "P03", "P04", "P08", "P09", "P10", "P11", "P12"],
+    "calibration_subjects": ["P13", "P14"],
+    "selection_arrays_opened": false,
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false
+  },
+  "benchmarks": {
+    "b0_target_contract": {
+      "status": "passed",
+      "decision": "pass_freeze_four_coarse_target_classes",
+      "take_pair_segments": {"fit": 516, "calibration": 65, "selection": 83},
+      "put_down_pair_segments": {"fit": 448, "calibration": 54, "selection": 78},
+      "source_linkage_issues": 0
+    },
+    "b1_causal_visibility": {
+      "status": "media_rendered_visibility_not_evaluated",
+      "selected_total": 100,
+      "selected_per_class": 25,
+      "future_frame_violations": 0,
+      "rendered_crops": 100,
+      "source_recordings": 25,
+      "blocker": "human object-identifiability annotations are pending"
+    },
+    "b2_frozen_feature_probe": {
+      "status": "failed",
+      "decision": "stop_before_target_fusion_screen",
+      "ordered_target_macro_f1": 0.4052373525529893,
+      "strongest_control": "localized_cls",
+      "strongest_control_target_macro_f1": 0.5148579708924536,
+      "ordered_minus_strongest_control": -0.10962061833946424,
+      "p13_evidence_delta": -0.18996582980038867,
+      "p14_evidence_delta": -0.0850089977750152
+    },
+    "b3_target_fusion": {
+      "status": "stopped_by_b2_prerequisite",
+      "registered_run_created": false,
+      "fail_closed_prerequisite_verified": true,
+      "implementation_smoke_completed": true,
+      "implementation_smoke_benchmark_eligible": false
+    },
+    "b4_runtime_contract": {
+      "status": "implementation_smoke_passed",
+      "benchmark_eligible": false,
+      "corrected_causal_rgb_contract": true,
+      "missing_rgb_exact_skeleton": true,
+      "p95_ms_per_update_cpu": 0.001262554985914265,
+      "cache_megabytes_per_second": 284.775217332898
+    }
+  },
+  "portable_inputs": [
+    {"path": "docs/phase38_target_contract.json", "sha256": "296518ce4abe683cb157dcc3cdb6d1240fa1c9540b87cd2ded1618414a5cb213"},
+    {"path": "docs/phase38_visibility_audit/visibility_audit_manifest.json", "sha256": "4127f2e538eaae5c243036ac351da87fc14c732eeb031617049c2751702582be"},
+    {"path": "docs/phase38_visibility_audit/visibility_review_media.json", "sha256": "d308ab0be1e23334837587b6dba5706a8efd3a2983d364093481d4d02c69c005"},
+    {"path": "docs/phase38_visibility_audit/visibility_contact_sheet.jpg", "sha256": "dd967688afeeaad6b81201f3f827cb8c73ca79304d31429f865fabbc0718d59f"},
+    {"path": "docs/phase38_visibility_audit/visibility_annotation_review.html", "sha256": "8bd24b5f8eeb90bbefb3eda28002c8292f64608f8ed7f04f924ed8eaa010f9ad"},
+    {"path": "docs/phase38_target_probe_manifest.json", "sha256": "b5a6174142f2444dc316b9082414a5e8721e1acc36adcf67e0ab366d225e8e13"},
+    {"path": "docs/phase38_target_probe_predictions.npz", "sha256": "15800b6fb8a22e06e8094682ec260587a3bd4700b2f7948b9413ff6d9f6117ed"},
+    {"path": "docs/phase38_target_diagnostics.json", "sha256": "40234ce2bd469e5195cd6a5f2e91e72e19f4eb254fdfe7f0a0572eec9f146fa7"},
+    {"path": "docs/phase38_smoke_receipt.json", "sha256": "03c9928d68059fa15a503191868520f0e66ee61125aa04290c02c3b367b108d8"}
+  ]
+}

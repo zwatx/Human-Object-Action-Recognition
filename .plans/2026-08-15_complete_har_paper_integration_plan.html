@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="Complete HAR Paper Integration Plan">
+<meta name="thelab:plan" content="complete-har-paper-integration-plan">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="active">
+<meta name="thelab:tags" content="paper,iros,arbiter,writing">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="2">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/complete-har-paper-integration-plan">
+<!-- Optional owner questions. Add 1–8 entries; each needs 2–8 options. -->
+<script type="application/json" id="thelab-questions">[]</script>
+<title>Complete HAR Paper Integration Plan</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Complete HAR Paper Integration Plan</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v2</td></tr>
+      <tr><td>Status</td><td><span class="status st-active">active</span> · 2026-08-15</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Preserve the mentors' wording and complete the research story by presenting the implemented final learned expert arbiter as a core system contribution, supported by one method subsection, one compact table, and short updates to the abstract, discussion, reproducibility statement, and conclusion.</p>
+
+  <h2>Goal and evidence boundary</h2>
+  <p>The mentor-written abstract and introduction should be the editorial base. The missing scientific endpoint is the final learned expert arbiter: an implemented decision layer that combines the available skeleton and object experts after the earlier factorized stacker and full-class merger. It is part of the completed system and should be described in the Method as such. Its subject-disjoint evaluation on two additional subjects is informative, although it is not an untouched external-test estimate.</p>
+
+  <p>The arbiter compared deterministic arbitration, learned binary expert selection, and multinomial stacking over a strict online skeleton expert and a stronger full-context skeleton expert, optionally using a frozen auxiliary object expert. Direction-specific candidate selection occurred on one subject before evaluation on the other. Pooled evaluation contained 3,357 updates, including 490 target-action updates.</p>
+
+  <h2>Recommendation</h2>
+  <p>Add the arbiter to the main paper, not only supplementary material. It closes the research arc: localized appearance helps trimmed recognition; direct online fusion lacks object-specific attribution; more flexible mergers redistribute errors; a final arbiter recovers a small, correspondence-sensitive target gain but still fails global stability. That is a complete and coherent result.</p>
+
+  <div class="callout"><strong>Final scientific takeaway.</strong> The arbiter should not be presented as another failure. It improved target accuracy and beat the object-shuffle control, showing that learned expert arbitration recovered some object-sensitive value. Its overall-accuracy loss shows why that gain was not yet sufficient for a stable full-label recognizer.</div>
+
+  <h2>Complete research coverage</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Research piece</th><th>Final-paper treatment</th></tr></thead>
+    <tbody>
+      <tr><td>Trimmed InHARD and IKEA ASM</td><td>Keep the mentor wording and the positive macro-F1 results.</td></tr>
+      <tr><td>Online constrained fusion</td><td>Keep the verb-family mass constraint, correspondence controls, and exact missing-appearance fallback.</td></tr>
+      <tr><td>Representation and visibility</td><td>Keep the CLS-versus-ordered result and 81/100 object-identifiability finding.</td></tr>
+      <tr><td>Skeleton/window recovery</td><td>Keep a concise robustness paragraph: joint-bone-velocity and the 30-frame window did not transfer consistently.</td></tr>
+      <tr><td>Factorized stacker</td><td>Name it and report that it exactly matched the strict skeleton baseline.</td></tr>
+      <tr><td>Full-class merger</td><td>Name it and report that it improved over the strict target score but remained below the strongest measured target baseline and reduced overall accuracy.</td></tr>
+      <tr><td>Final learned expert arbiter</td><td>Present it as an implemented method contribution; report the full result, shuffle control, fallback checks, and evaluation boundary.</td></tr>
+      <tr><td>Object/contact pilot</td><td>Keep as future work only; independent annotation and replay were incomplete, so it is not a performance result.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Required paper additions</h2>
+  <ol>
+    <li>Add one arbiter sentence to the mentor abstract.</li>
+    <li>Add a short <em>Final Learned Expert Arbiter</em> method subsection after the primary fusion/decoder method.</li>
+    <li>Replace the vague “learned stackers” sentence in Robustness Checks with a named <em>Learned Integration and Final Arbiter</em> results subsection and one table.</li>
+    <li>Add one interpretive paragraph to Discussion, one reproducibility sentence, and one closing sentence to Conclusion.</li>
+    <li>Add a fifth contribution stating that the completed arbiter combines strict online skeleton, full-context skeleton, and optional object evidence to recover a correspondence-sensitive target gain while exposing a remaining global-stability tradeoff.</li>
+    <li>Use no internal phase or subject identifiers. Say “subject-disjoint evaluation on two additional subjects,” “strict online skeleton,” and “full-context skeleton.”</li>
+  </ol>
+
+  <h2>Exact results to report</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Condition</th><th>Target accuracy</th><th>Overall accuracy</th><th>Interpretation</th></tr></thead>
+    <tbody>
+      <tr><td>Strict online skeleton</td><td>0.6347</td><td>0.6899</td><td>Reference for the first learned stacker.</td></tr>
+      <tr><td>Factorized stacker</td><td>0.6347</td><td>0.6899</td><td>Exactly matched the strict skeleton.</td></tr>
+      <tr><td>Strongest target baseline before full-class merger</td><td>0.6816</td><td>0.6530</td><td>Skeleton-only learned calibration baseline.</td></tr>
+      <tr><td>Full-class merger</td><td>0.6735</td><td>0.6446</td><td>Below the strongest target baseline; overall accuracy also remained lower than the strict skeleton.</td></tr>
+      <tr><td>Full-context skeleton</td><td>0.8184</td><td>0.8552</td><td>Reference for the final arbiter.</td></tr>
+      <tr><td>Final learned expert arbiter</td><td>0.8306</td><td>0.8097</td><td>+0.0122 target accuracy, -0.0456 overall accuracy.</td></tr>
+      <tr><td>Arbiter with shuffled object evidence</td><td>0.8000</td><td>0.8088</td><td>Below aligned arbitration, supporting correspondence sensitivity.</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The arbiter also reproduced the registered missing-expert fallback paths exactly. It satisfied the target, subject-floor, shuffle, convergence, and fallback conditions, but failed the overall-accuracy floor.</p>
+
+  <h2>Ready-to-paste additions</h2>
+
+  <h3>Abstract sentence</h3>
+  <pre class="code">In subject-disjoint evaluation on two additional subjects, the final learned expert arbiter increased target accuracy from $0.8184$ to $0.8306$ and outperformed an object-shuffle control, but reduced overall accuracy from $0.8552$ to $0.8097$. This tradeoff shows that stronger expert arbitration can recover object-sensitive target gains without yet providing stable full-label recognition.</pre>
+
+  <h3>Contribution bullet</h3>
+  <pre class="code">\item We develop a learned expert arbiter that combines strict online skeleton,
+full-context skeleton, and optional object evidence. The completed arbiter
+recovers a correspondence-sensitive target gain while revealing the remaining
+tradeoff between object-aware correction and stability across the full label
+space.</pre>
+
+  <h3>Method subsection</h3>
+  <pre class="code">\subsection{Final Learned Expert Arbiter}
+The completed system includes a learned expert arbiter designed to recover
+complementary information from the available recognition streams. The arbiter
+received predictions
+from a strict online skeleton expert and a stronger full-context skeleton expert,
+with optional features from a frozen auxiliary object expert. We compared
+deterministic arbitration, learned binary expert selection, and regularized
+multinomial stacking. In each evaluation direction, candidate selection and
+calibration used recordings from one subject before the selected
+configuration was evaluated on the other. The pooled evaluation contained 3,357
+updates, including 490 target-action updates.</pre>
+
+  <h3>Results subsection</h3>
+  <pre class="code">\subsection{Learned Integration and Final Arbiter}
+The first learned factorized stacker exactly matched the strict skeleton
+reference at $0.6347$ target accuracy and $0.6899$ overall accuracy. A full-class
+merger reached $0.6735$ target accuracy, but remained below the strongest
+measured target baseline of $0.6816$ and reduced overall accuracy to $0.6446$.
+
+The final arbiter produced the clearest evidence that the experts contained
+complementary information. Relative to the full-context skeleton, it increased
+target accuracy from $0.8184$ to $0.8306$. Shuffling the object evidence reduced
+target accuracy to $0.8000$, so the aligned result depended on the learned
+correspondence rather than recording context alone. However, overall accuracy
+fell from $0.8552$ to $0.8097$, below the pre-specified stability floor. The
+registered missing-expert fallbacks remained exact. The arbiter therefore
+recovered a correspondence-sensitive target gain, but not a stable improvement
+over the complete label space.</pre>
+
+  <h3>Compact LaTeX table</h3>
+  <pre class="code">\begin{table*}[t]
+\centering
+\caption{Subject-disjoint evaluation of the learned integration methods on
+3,357 updates, including 490 target-action updates.}
+\label{tab:learned-integration}
+\small
+\begin{tabular}{lrrl}
+\toprule
+Condition &amp; Target acc. &amp; Overall acc. &amp; Interpretation \\
+\midrule
+Strict online skeleton &amp; .6347 &amp; .6899 &amp; Initial reference \\
+Factorized stacker &amp; .6347 &amp; .6899 &amp; Matched reference \\
+Full-class merger &amp; .6735 &amp; .6446 &amp; Below strongest target baseline \\
+Full-context skeleton &amp; .8184 &amp; .8552 &amp; Arbiter reference \\
+Final learned expert arbiter &amp; .8306 &amp; .8097 &amp; Target gain, global tradeoff \\
+Shuffled-object arbiter &amp; .8000 &amp; .8088 &amp; Correspondence control \\
+\bottomrule
+\end{tabular}
+\end{table*}</pre>
+
+  <h3>Discussion paragraph</h3>
+  <pre class="code">The learned integration studies refine the negative online-fusion result. Greater
+model flexibility did not uniformly improve recognition, but the final arbiter
+did recover a correspondence-sensitive target gain that disappeared under object
+shuffling. Its simultaneous overall-accuracy loss shows that the remaining problem
+is not a total absence of complementary evidence; it is learning when to use that
+evidence without reallocating errors to the rest of the label space.</pre>
+
+  <h3>Limitations sentence</h3>
+  <pre class="code">The final arbiter was implemented and evaluated with subject-disjoint,
+two-direction testing on two additional subjects. Because those subjects also
+supported candidate selection within the protocol, the reported metrics establish
+the behavior of the completed arbiter but are not an untouched external
+generalization estimate.</pre>
+
+  <h3>Conclusion sentence</h3>
+  <pre class="code">The final arbiter completed this progression by recovering a small,
+correspondence-sensitive target gain, while its overall-accuracy tradeoff showed
+that selective object-aware improvement had not yet become stable full-label
+recognition.</pre>
+
+  <h2>Verification</h2>
+  <ul>
+    <li>Arbiter values come from <code>outputs/result_arbiter_single_reviewer_20260731/report.json</code>: 3,357 rows, 490 target rows, target 0.818367 → 0.830612, overall 0.855228 → 0.809651, shuffled target 0.800000.</li>
+    <li>The arbiter report records exact fallback checks and confirms that no untouched final subjects were accessed.</li>
+    <li>Stacker values come from <code>outputs/learned_merger_single_reviewer_20260731/report.json</code>.</li>
+    <li>Full-class merger values come from <code>outputs/full_class_merger_single_reviewer_20260731/report.json</code>.</li>
+    <li>After insertion, rebuild the IEEE PDF, inspect all pages, and verify every reported value against the saved reports.</li>
+  </ul>
+
+  <h2>Completion criterion</h2>
+  <p>The paper encompasses the completed research when a reader can follow the full progression from trimmed appearance gains, through constrained online fusion and observability, through recovery attempts, to learned stackers, the full-class merger, and the implemented final learned expert arbiter—without encountering internal phase names or mistaking its subject-disjoint evaluation for an untouched external generalization claim.</p>
+</article>
+</main>
+</body>
+</html>

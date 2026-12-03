@@ -1,0 +1,85 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_visibility_media_receipt",
+  "manifest_sha256": "a4192983d5fab6c515293413640fecd29d4f886209e3a0d2d5bf3aaed2ec50f8",
+  "recording": "P14_R02",
+  "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+  "render_profile": "causal_context_4x320_v1",
+  "crops": [
+    {
+      "sample_id": "P14_R02-u00508-c2",
+      "review_id": "R-98371A4AF8B3",
+      "sha256": "3555f7d38b3bf34efedc19c213f5b52579da440b2d26e6bdd597f17277b3eebf"
+    },
+    {
+      "sample_id": "P14_R02-u00287-c2",
+      "review_id": "R-779E9CD3A218",
+      "sha256": "f27875d967f7e7fde497abcfe7f913d903be503cef287cb66a1775611615314e"
+    },
+    {
+      "sample_id": "P14_R02-u00172-c2",
+      "review_id": "R-1BBB9DBCCE65",
+      "sha256": "6ca3f250cfcb017534b470b83f3a43b87f39d21ef1411fbc4164436c7b66bf7b"
+    },
+    {
+      "sample_id": "P14_R02-u00171-c2",
+      "review_id": "R-1D8EF0127363",
+      "sha256": "aa6e44046d3b1e6748dabdaf15f41735965bb432a51e3024bf58f122db5bd4a2"
+    },
+    {
+      "sample_id": "P14_R02-u00464-c2",
+      "review_id": "R-F009AED6D02D",
+      "sha256": "a60b1e88d0365a98ff19d8c84f8766dc41d3f06492dc933df52d71a6ec70ff8e"
+    },
+    {
+      "sample_id": "P14_R02-u00170-c2",
+      "review_id": "R-03322908269A",
+      "sha256": "01a57d9fcd48d12eda3b5ce071a89eaf4fe3f84eba59dd7d647ad52d4b455d64"
+    },
+    {
+      "sample_id": "P14_R02-u00179-c3",
+      "review_id": "R-95667DE630FF",
+      "sha256": "d93a623207bd6274d66def65ede44dee80759035802fc8deca916b45e5465f8a"
+    },
+    {
+      "sample_id": "P14_R02-u00065-c3",
+      "review_id": "R-A7F717831F6E",
+      "sha256": "ac00705bc043c1042489ae0de48736cc644ef734b33a3546a242f8fcb2aaad67"
+    },
+    {
+      "sample_id": "P14_R02-u00423-c8",
+      "review_id": "R-8B652BC923D9",
+      "sha256": "32385e1fa33953b4cebf441919fb5f1e34d97f0d8a3445cab25c5aeaf11ea22c"
+    },
+    {
+      "sample_id": "P14_R02-u00323-c8",
+      "review_id": "R-1720EAA6513D",
+      "sha256": "e668482be5eb6c8316845a39162413cf0effe7aa9d8c3cdc36411c5049bc3176"
+    },
+    {
+      "sample_id": "P14_R02-u00037-c8",
+      "review_id": "R-8D69A2707E60",
+      "sha256": "34e385d0ea465ec9cc6bbc324644f0cfa55ae0f289abc04a83cd12372698a963"
+    },
+    {
+      "sample_id": "P14_R02-u00492-c9",
+      "review_id": "R-D9A49A64BDFE",
+      "sha256": "9eedf98cf0b731f7a5c1b9a25bba1a9ea9ea4aae44b773844a58ae862a619865"
+    },
+    {
+      "sample_id": "P14_R02-u00371-c9",
+      "review_id": "R-639A63607EC3",
+      "sha256": "2d269aeb687ef390b7dfd5163a55cef8d34c7089c48d5d11c48181fb58c5b188"
+    },
+    {
+      "sample_id": "P14_R02-u00015-c9",
+      "review_id": "R-FA34DCE05D5F",
+      "sha256": "2014cf37508faedbb38a5de8ca16948084f72b6c58f9467094f136d7db98a22d"
+    },
+    {
+      "sample_id": "P14_R02-u00491-c9",
+      "review_id": "R-8398484BAE1F",
+      "sha256": "051319cd04f81f92672ebe111aaeb28aa864b5c25158a6590c3b23ee32a3b893"
+    }
+  ]
+}

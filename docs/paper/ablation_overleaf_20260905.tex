@@ -1,0 +1,156 @@
+\subsection{Controlled Component Ablation}
+\label{sec:component-ablation}
+
+\begingroup
+\clubpenalty=10000
+\widowpenalty=10000
+\brokenpenalty=10000
+
+We evaluate four design choices: fusion weighting, reliability cues, output
+decoding, and expert composition. Online comparisons use identical P13/P14
+calibration rows and cached appearance features, with three lightweight fitting
+seeds per frozen backbone. Target macro-F1 includes false positives from all
+2,090 updates. These subjects also informed backbone checkpoint selection, so
+the results measure development sensitivity rather than independent
+generalization. All declared weights are reported; no model is selected from
+these ablations.
+
+\paragraph{Fusion weighting and reliability}
+Table~\ref{tab:component-ablation} extends the controls in
+Table~\ref{tab:primary-fusion}. Removing all four reliability inputs and refitting
+an intercept-only gate lowers target macro-F1 from $0.5485$ to $0.5354$.
+This measures freshness, boundary, skeleton entropy, and appearance confidence
+jointly. Increasing the fixed appearance weight from $0.1$ to $0.9$ reduces
+macro-F1 from $0.5496$ to $0.4017$. Compared with family-constrained mixing at the same $0.5$ weight,
+unrestricted averaging slightly improves pooled F1 but reduces P13 macro-F1
+from $0.4283$ to $0.3217$, exposing a subject-level tradeoff. Table entries average three fits;
+target-F1 seed variation is zero at the reported precision. Appearance-only
+controls retain skeleton boundary timing. Forced missingness tests exact
+fallback, since appearance is available on every cached row.
+
+\begin{table}[tb]
+    \centering
+    \caption{Fusion weighting and reliability ablation (backbone 0).
+    F1 denotes macro-F1.}
+    \label{tab:component-ablation}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrr}
+        \toprule
+        Condition & Target F1 & Global F1 \\
+        \midrule
+        Skeleton only & 0.5418 & 0.4621 \\
+        Full learned fusion & 0.5485 & 0.4737 \\
+        \midrule
+        Fixed family weight 0.1 & 0.5496 & 0.4740 \\
+        Fixed family weight 0.3 & 0.5363 & 0.4696 \\
+        Fixed family weight 0.5 & 0.5351 & 0.4687 \\
+        Fixed family weight 0.7 & 0.4746 & 0.4547 \\
+        Fixed family weight 0.9 & 0.4017 & 0.4342 \\
+        \midrule
+        Intercept-only gate & 0.5354 & 0.4696 \\
+        Unrestricted class average (0.5) & 0.5437 & 0.4887 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Output decoding}
+Table~\ref{tab:decoder-ablation} replaces the output decoder with per-update
+argmax while retaining the skeleton temporal backbone and frozen probabilities.
+Target macro-F1 improves by $5.45$ percentage points for skeleton and $5.66$ for
+fusion, but edit scores decrease. Appearance adds only $0.67$ points with
+decoding and $0.88$ without it. The large argmax gain is therefore shared by the
+motion baseline and comes with poorer segment structure.
+
+\begin{table}[tb]
+    \centering
+    \caption{Output-decoder ablation (backbone 0).
+    F1 denotes macro-F1; edit uses a 0--100 scale.}
+    \label{tab:decoder-ablation}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        Condition & Target F1 & Global F1 & Edit \\
+        \midrule
+        Skeleton + decoder & 0.5418 & 0.4621 & 65.62 \\
+        Skeleton + argmax & 0.5963 & 0.5028 & 63.27 \\
+        Fusion + decoder & 0.5485 & 0.4737 & 66.03 \\
+        Fusion + argmax & 0.6051 & 0.5097 & 64.05 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Backbone sensitivity}
+Table~\ref{tab:backbone-ablation} repeats the comparison across three existing,
+independently trained endpoint--temporal checkpoint pairs, each with three
+nested fusion fits. Decoded fusion changes target macro-F1 by $+0.67$, $+0.54$,
+and $-2.19$ percentage points. The backbone means are $0.5155$ for skeleton and
+$0.5123$ for fusion: the original gain is not consistent across training seeds.
+The full gate exceeds the intercept-only gate for each backbone, but fusion
+has no consistent advantage over skeleton alone. The nested fits do not add
+independent backbones, and all three checkpoint pairs used P13/P14 selection.
+
+\begin{table}[tb]
+    \centering
+    \caption{Target macro-F1 across three backbone seeds.}
+    \label{tab:backbone-ablation}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{crrrr}
+        \toprule
+        & \multicolumn{2}{c}{With decoder} & \multicolumn{2}{c}{Argmax} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        Seed & Skeleton & Fusion & Skeleton & Fusion \\
+        \midrule
+        0 & 0.5418 & 0.5485 & 0.5963 & 0.6051 \\
+        1 & 0.4906 & 0.4960 & 0.5715 & 0.5731 \\
+        2 & 0.5142 & 0.4923 & 0.5856 & 0.5728 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Expert composition}
+Table~\ref{tab:expert-ablation} removes each expert's predictions and reliability
+features, then refits a fixed stacker ($C=0.1$, target weight $4$, seed $7$).
+Four conditions in two P15/P16 directions give eight fits; fitting and
+temperature calibration use the opposite subject from evaluation. The full
+condition includes all three experts, whereas the historical arbiter in
+Table~\ref{tab:arbiter-results} selected object features in only one direction.
+The full-context expert is not strictly online.
+
+\begin{table}[tb]
+    \centering
+    \caption{Expert-removal ablation on P15/P16 (\%).
+    Target F1 uses target-labeled updates only.}
+    \label{tab:expert-ablation}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        Condition & Target acc. & Target F1 & All acc. \\
+        \midrule
+        Full three-expert stacker & 83.27 & 84.29 & 81.08 \\
+        Without strict skeleton & 86.73 & 88.60 & 81.68 \\
+        Without full-context & 69.39 & 72.02 & 65.50 \\
+        Without object expert & 83.67 & 83.90 & 80.79 \\
+        \midrule
+        Full-context alone & 81.84 & 84.64 & 85.52 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Removing full-context skeleton lowers target accuracy from $83.27\%$ to
+$69.39\%$; removing strict skeleton raises it to $86.73\%$ on the pooled data
+and improves both subjects. Object removal raises target accuracy slightly but
+lowers target macro-F1. Thus not every expert contributes an additive benefit,
+and full-context skeleton alone retains the strongest overall accuracy.
+
+This separate protocol contains 3,357 updates, including 490 target updates.
+Its target macro-F1 uses only target-labeled rows, so it cannot be compared
+directly with the online tables. P15/P16 outcomes and historical upstream
+selection have already been inspected; this is exploratory sensitivity
+conditional on frozen experts. Neither study opens protected final-test data.
+
+\endgroup
+

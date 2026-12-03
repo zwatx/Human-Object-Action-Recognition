@@ -1,0 +1,80 @@
+{
+  "artifact_version": 1,
+  "scope": "causal_inhard_development_calibration",
+  "protected_final_opened": false,
+  "promotion": "none",
+  "counts": {
+    "fit_heads": 81,
+    "fit_endpoints": 9,
+    "calibration_updates": 2090,
+    "target_class_support": {
+      "2": 105,
+      "3": 109,
+      "8": 65,
+      "9": 18
+    }
+  },
+  "verification": {
+    "conditions": 201,
+    "recording_metric_rows": 603,
+    "metrics": "scikit-learn confusion and F1, independent frame segment matching and onset reconstruction"
+  },
+  "training_seconds": {
+    "heads_sum_of_fit_durations": 2068.093044776004,
+    "endpoint_sum_of_epoch_durations": 42734.31489396095
+  },
+  "endpoint_best_epochs": {
+    "joint_s0": 48,
+    "joint_bone_velocity_s0": 39,
+    "joint_adjusted_ce_s0": 56,
+    "joint_s1": 59,
+    "joint_bone_velocity_s1": 38,
+    "joint_adjusted_ce_s1": 52,
+    "joint_s2": 39,
+    "joint_bone_velocity_s2": 38,
+    "joint_adjusted_ce_s2": 39
+  },
+  "reference_metrics": {
+    "decoder_argmax_target_macro_f1": 0.5844800265066635,
+    "decoder_prior_target_macro_f1": 0.6061927384410124,
+    "decoder_prior_target_macro_f1_delta": 0.02171271193434887,
+    "decoder_prior_background_fpr_delta": 0.017401066516980073,
+    "temporal_pointwise_target_macro_f1": 0.5370877785342105,
+    "temporal_long_tcn_target_macro_f1": 0.5892178413136732,
+    "temporal_aligned_minus_delayed_target_macro_f1": -0.01378301616630172,
+    "endpoint_joint_target_macro_f1": 0.5039578471852802,
+    "endpoint_joint_bone_velocity_target_macro_f1": 0.5330991084952479,
+    "endpoint_joint_adjusted_ce_target_macro_f1": 0.4506634656283155
+  },
+  "cached_tcn": {
+    "long_tcn_median_p95_ms": {
+      "recomputed": 0.58845865,
+      "cached": 0.12862259999999998
+    },
+    "state_float_elements": {
+      "recomputed": 3072,
+      "cached": 1536
+    },
+    "matched_raw_and_historical_decoded_heads": 81,
+    "max_logit_absolute_difference": 7.62939453125e-06
+  },
+  "environment": {
+    "portable_checks_and_mps_python": "3.13.11",
+    "dellbox_head_python": "3.12.13",
+    "dellbox_head_torch": "2.12.1+cpu"
+  },
+  "sha256": {
+    "configs/causal_decoder_benchmark_20261125.json": "3c05ded312bb56494cd015b5f5927089a7245acd4e09a01cc53a06a5445579ae",
+    "configs/causal_endpoint_benchmark_20261125.json": "0c47b5a2121d35ca4909cc52e5b4afd3f57f621bd2ea79bbd18715623d5cb7db",
+    "configs/causal_temporal_benchmark_20261125.json": "36648ab2fbb3fa250a36304447d9f96d6e8f937b76c1cf186619f42fd502e4c7",
+    "outputs/causal_benchmark_20261125/backbone_reconstruction_verification.json": "598fb50d0b1054dea177e66dedaa7da577101ef54b15b367a2d3dd6fa43622a2",
+    "outputs/causal_benchmark_20261125/cached_tcn_decoder_verification.json": "02c68fc64a5e130537422f460090a4513e205f747c8fc79d3daa2d36ed84d9ea",
+    "outputs/causal_benchmark_20261125/cached_tcn_latency.json": "b9bedd6390925b246d0308029607ea2ddfb9849f3db0f6409f557dd6e2971f1a",
+    "outputs/causal_benchmark_20261125/endpoint_eval/predictions.npz": "fd8a93d79c1554337da5659bfb4ccfb122e751b1f3718a62c75fd49fb1c38054",
+    "outputs/causal_benchmark_20261125/endpoint_eval/report.json": "c0b6fa3a80ba6f987d9bd71885d4cd19b26e1aa02249fc4a8bf71e20d366cba6",
+    "outputs/causal_benchmark_20261125/final/metrics.csv": "a1cf1a3e39ff283a60445270e2614d55d72481520739152b4cf4a2f7648ab30f",
+    "outputs/causal_benchmark_20261125/final/summary.json": "cb7ec2bfc124c5f6cb5416c34f6e06699f5a3a1695f07c2c914f9a48e079f57a",
+    "outputs/causal_benchmark_20261125/temporal/predictions.npz": "58979ea7daf107e4dbc5080ea7245ce387d16e88bc6a368a17f9cb5ed9656f29",
+    "outputs/causal_benchmark_20261125/temporal/report.json": "5d0a1ad1114198b48a79181f136babb69456a1f1b87f4d51b7888c41c7e31f23"
+  }
+}

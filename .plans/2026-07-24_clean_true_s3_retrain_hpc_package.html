@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="Clean True-S3 Retrain and HPC Package Integration">
+<meta name="thelab:plan" content="clean-true-s3-retrain-and-hpc-package-integration">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="active">
+<meta name="thelab:tags" content="har,hpc,s3,fusion">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/clean-true-s3-retrain-and-hpc-package-integration">
+<title>Clean True-S3 Retrain and HPC Package Integration</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Clean True-S3 Retrain and HPC Package Integration</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
+      <tr><td>Status</td><td><span class="status st-active">active</span> · 2026-07-24</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Add a clean joint+bone+velocity skeleton lane and its localized-appearance screen to tomorrow’s resumable B40 campaign, while keeping all optimizer, checkpoint, and evaluation decisions inside the development protocol.</p>
+
+  <div class="callout"><strong>Status:</strong> approved by Zachary on 2026-07-24. Tonight’s presentation benchmark uses the already-clean dense-joint skeleton checkpoint plus localized CLS. It can provide immediate evidence, but it is not a true-S3 result and does not close the missing-checkpoint gap described here.</div>
+
+  <h2>Decision and evidence gap</h2>
+  <p>The repository has an older InHARD S3 checkpoint, but it was selected under a retired split. It cannot support a current claim. The returned clean HPC checkpoint is dense-joint only, so relabeling it as S3 would be scientifically wrong. Tomorrow’s package should train a new S3 encoder with <strong>joint, bone, and velocity channels feeding one ST-GCN</strong>, then evaluate the matching temporal and localized-appearance paths under the current development protocol.</p>
+  <p>The package update should be additive. The existing dense-skeleton campaign remains available as a reference; the new S3 lane gets its own immutable inputs, run state, logs, checkpoints, calibration reports, and collection summary.</p>
+
+  <h2>Data and split contract</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Role</th><th>Use</th><th>Allowed behavior</th></tr></thead>
+    <tbody>
+      <tr><td>Fit</td><td>P01, P03, P04, P08, P09, P10, P11, and P12 development recordings</td><td>Optimizer updates, normalization, class weighting, and deterministic fit-internal checkpoint selection.</td></tr>
+      <tr><td>Calibration</td><td>P13 and P14 development recordings</td><td>One evaluation per frozen seed for S3 and fusion gates. No optimizer, scheduler, threshold, or checkpoint update.</td></tr>
+      <tr><td>Protected final</td><td>P15/P16 winner-only; P02/P05/P06/P07 closed</td><td>Absent from this package and never opened by this job. A later, separately authorized winner claim is required.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Inputs are 45-frame stride-15 skeleton windows, endpoint labels, boundary targets, the skeleton graph, and the 25 allowed causal localized-CLS caches projected to the registered 64-dimensional two-slot representation. The package contains no source video and no protected-final arrays or media.</p>
+
+  <h2>Training and evaluation flow</h2>
+  <figure>
+    <div class="fig-scroll">
+      <svg viewBox="0 0 980 260" role="img" aria-label="True S3 training and localized appearance evaluation flow">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b6b6b"></path>
+          </marker>
+        </defs>
+        <rect x="20" y="62" width="160" height="92" rx="6" fill="#0d0d0d" stroke="#333"></rect>
+        <text x="100" y="92" text-anchor="middle" fill="#ededed" font-size="14">45-frame skeleton</text>
+        <text x="100" y="116" text-anchor="middle" fill="#a1a1a1" font-size="12">joint · bone · velocity</text>
+        <text x="100" y="138" text-anchor="middle" fill="#a1a1a1" font-size="12">fit only</text>
+        <line x1="180" y1="108" x2="240" y2="108" stroke="#6b6b6b" marker-end="url(#arrow)"></line>
+        <rect x="240" y="42" width="180" height="132" rx="6" fill="#0d0d0d" stroke="#4e9bfa"></rect>
+        <text x="330" y="78" text-anchor="middle" fill="#ededed" font-size="14">S3 ST-GCN</text>
+        <text x="330" y="102" text-anchor="middle" fill="#a1a1a1" font-size="12">seeds 0 · 1 · 2</text>
+        <text x="330" y="124" text-anchor="middle" fill="#a1a1a1" font-size="12">fit-internal checkpointing</text>
+        <text x="330" y="146" text-anchor="middle" fill="#a1a1a1" font-size="12">exact resume state</text>
+        <line x1="420" y1="108" x2="480" y2="108" stroke="#6b6b6b" marker-end="url(#arrow)"></line>
+        <rect x="480" y="42" width="180" height="132" rx="6" fill="#0d0d0d" stroke="#4e9bfa"></rect>
+        <text x="570" y="78" text-anchor="middle" fill="#ededed" font-size="14">Causal temporal model</text>
+        <text x="570" y="102" text-anchor="middle" fill="#a1a1a1" font-size="12">frozen S3 embeddings</text>
+        <text x="570" y="124" text-anchor="middle" fill="#a1a1a1" font-size="12">180-frame memory</text>
+        <text x="570" y="146" text-anchor="middle" fill="#a1a1a1" font-size="12">class + boundary scores</text>
+        <line x1="660" y1="108" x2="720" y2="108" stroke="#6b6b6b" marker-end="url(#arrow)"></line>
+        <rect x="720" y="24" width="235" height="168" rx="6" fill="#0d0d0d" stroke="#4e9bfa"></rect>
+        <text x="837" y="58" text-anchor="middle" fill="#ededed" font-size="14">Localized-CLS fusion screen</text>
+        <text x="837" y="84" text-anchor="middle" fill="#a1a1a1" font-size="12">S3 · appearance · ordered fusion</text>
+        <text x="837" y="106" text-anchor="middle" fill="#a1a1a1" font-size="12">shuffle · wrong-object · missing</text>
+        <text x="837" y="134" text-anchor="middle" fill="#a1a1a1" font-size="12">P13/P14 calibration only</text>
+        <text x="837" y="158" text-anchor="middle" fill="#ededed" font-size="12">pass or recorded negative result</text>
+        <text x="490" y="232" text-anchor="middle" fill="#6b6b6b" font-size="12">No protected-final claim, evaluation, or data in this job.</text>
+      </svg>
+    </div>
+    <figcaption>One causal, resumable S3 lane feeding the same evidence-controlled localized-appearance screen.</figcaption>
+  </figure>
+
+  <h2>Checkpoint and resume policy</h2>
+  <ol>
+    <li><strong>Freeze the fit-internal split.</strong> Define a deterministic recording-level inner validation subset inside the fit role. P13/P14 cannot select epochs, weights, thresholds, or hyperparameters.</li>
+    <li><strong>Train three S3 endpoint encoders.</strong> Use seeds 0, 1, and 2; joint+bone+velocity input; at most 60 epochs; 15-epoch minimum; ten-checkpoint patience; and class-balanced target weighting already supported by the training code.</li>
+    <li><strong>Persist exact state.</strong> Save model, optimizer, scheduler, sampler, RNG, epoch, best score, and early-stop counters. Resume only when the input manifest, recipe, and state hashes match.</li>
+    <li><strong>Cache once per encoder.</strong> Produce one immutable fit/calibration embedding cache per seed, then reuse it for the seed’s causal temporal model and fusion screen.</li>
+    <li><strong>Freeze before calibration.</strong> After training completes, write a seed freeze receipt. Only the frozen checkpoint may score P13/P14, and it may do so once for the registered report.</li>
+  </ol>
+
+  <h2>Localized-CLS fusion contract</h2>
+  <p>For each S3 seed, align the frozen skeleton class and boundary probabilities with the same-update, two-slot localized CLS representation. The fusion correction is gated by availability and freshness. When appearance is unavailable, the fused probability vector and decoded output must reproduce the S3 output exactly.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Condition</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>S3 only</td><td>Per-seed motion baseline.</td></tr>
+      <tr><td>Appearance only</td><td>Measures object evidence without skeleton motion.</td></tr>
+      <tr><td>Ordered fusion</td><td>Candidate using causal, time-aligned appearance.</td></tr>
+      <tr><td>Within-recording shuffle</td><td>Tests whether temporal order carries the claimed gain.</td></tr>
+      <tr><td>Wrong-object swap</td><td>Tests whether object identity carries the claimed gain.</td></tr>
+      <tr><td>Forced missing</td><td>Proves exact S3 fallback at probability and decoded-output levels.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Proposed HPC payload additions</h2>
+  <p>Zachary approved this manifest on 2026-07-24. Implementation and archive validation may proceed in the HAR <code>target-action-benchmark</code> worktree.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Packaged path</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>data/s3_stride15/</td><td>Fit and calibration 45/15 windows, per-recording streams, labels, graph metadata, and an exhaustive payload manifest. No protected-final rows.</td></tr>
+      <tr><td>data/localized_cls/</td><td>Projected 64-dimensional two-slot CLS arrays, availability/freshness bits, recording slices, target support, and source receipts for exactly 25 allowed recordings.</td></tr>
+      <tr><td>repo/scripts/train_s3.py</td><td>Thin registered wrapper over the existing endpoint trainer with <code>joint,bone,vel</code>, fit-internal checkpointing, CUDA selection, and exact resume.</td></tr>
+      <tr><td>repo/scripts/cache_s3.py</td><td>Frozen S3 embedding and probability cache creation with input/checkpoint hashes.</td></tr>
+      <tr><td>repo/scripts/run_fusion_screen.py</td><td>Three-seed localized-CLS screen, negative controls, metrics, and immutable acceptance report.</td></tr>
+      <tr><td>repo/scripts/campaign_runner.py</td><td>New <code>s3-train</code>, <code>s3-screen</code>, <code>status</code>, and <code>collect</code> orchestration while preserving existing campaign commands.</td></tr>
+      <tr><td>run_campaign.sh</td><td>Durable entry point with explicit scratch root, run root, log root, resume mode, and nonzero failure propagation.</td></tr>
+      <tr><td>main.ipynb</td><td>Packaged-path-only notebook cells for preflight, S3 execution, status, collection, and download.</td></tr>
+      <tr><td>BUNDLE_MANIFEST.json</td><td>Expected run counts, file sizes and hashes, resource assumptions, protected-data assertions, and exact output inventory.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Packaged names remain generic. The archive contains no README or Markdown file, no smoke artifact, no numbered-stage terminology, no standalone checksum deliverable, and no Lab file.</p>
+
+  <h2>Outputs, logs, and operator contract</h2>
+  <pre class="code">har_hpc/
+  runs/s3/seed{0,1,2}/endpoint/{best.pt,last.pt,train_state.pt,config.json,history.json}
+  runs/s3/seed{0,1,2}/temporal/{best.pt,last.pt,train_state.pt,config.json,history.json}
+  runs/s3/seed{0,1,2}/calibration/{predictions.npz,metrics.json,claim.json}
+  runs/s3/fusion/{seed0.json,seed1.json,seed2.json,summary.json}
+  logs/{preflight.log,s3_seed0.log,s3_seed1.log,s3_seed2.log,fusion.log,collect.log}
+  campaign_status.json</pre>
+  <p>Every completed artifact is immutable. Partial jobs resume from validated state; a hash or recipe mismatch fails closed into a new run directory. <code>status</code> reports planned, running, complete, failed, and resumable units without mutating them. <code>collect</code> validates every expected artifact before producing the download directory.</p>
+
+  <h2>Acceptance gates</h2>
+  <h3>S3 baseline eligibility</h3>
+  <ul>
+    <li>All three seeds complete with finite metrics and exact fit/calibration isolation receipts.</li>
+    <li>Against the clean dense-joint calibration reference: global macro-F1 no worse than −0.01, F1@50 nonnegative, edit within −1, background false-positive increase at most 0.02, and neither calibration subject loses target macro-F1.</li>
+    <li>A failed S3 eligibility gate records a valid negative result and stops the fusion claim; it does not weaken thresholds.</li>
+  </ul>
+  <h3>Localized-appearance eligibility</h3>
+  <ul>
+    <li>Median target macro-F1 improves by at least +0.05 over S3 alone, and same-family wrong-object confusion falls at least 20% for both verb families.</li>
+    <li>Both calibration subjects are nonnegative; global macro-F1 is within −0.02; edit is within −2.</li>
+    <li>Ordered fusion strictly beats both within-recording shuffle and wrong-object controls.</li>
+    <li>Forced-missing probability vectors and decoded outputs exactly equal S3.</li>
+  </ul>
+
+  <h2>Verification before archive approval</h2>
+  <ol>
+    <li>Run focused tests for stream derivation, recording roles, fit-internal checkpointing, CUDA selection, resume equivalence, calibration one-shot claims, control gates, and exact fallback.</li>
+    <li>Run the repository’s complete test suite plus a CPU fixture that expands the three-seed S3/fusion matrix without making scientific claims.</li>
+    <li>Build the package into a temporary directory only, validate file names and text exclusions, inspect the notebook’s resolved paths, and reject path traversal, unexpected files, or protected subjects.</li>
+    <li>Run preflight in dry-run mode and verify the expected counts: three S3 endpoint runs, three S3 temporal runs, three fusion seeds, six conditions per seed, and zero protected-final evaluations.</li>
+    <li>Send Zachary the exact temporary manifest, source diff, run count, estimated disk/time envelope, and remaining limitations. Create the final ZIP only after his explicit confirmation.</li>
+  </ol>
+
+  <h2>Resource assumptions</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Resource</th><th>Planning assumption</th><th>Preflight rule</th></tr></thead>
+    <tbody>
+      <tr><td>GPU</td><td>One NVIDIA B40-compatible CUDA device; S3 adds input channels but remains a small ST-GCN/TCN workload.</td><td>Require CUDA, supported native architecture, and at least 24 GB available device memory.</td></tr>
+      <tr><td>CPU/RAM</td><td>16 CPU cores and 64 GB RAM for extraction, loaders, and report collection.</td><td>Fail before training if memory or worker capacity is below the declared job request.</td></tr>
+      <tr><td>Scratch</td><td>50 GB free for extracted inputs, three resumable seeds, caches, logs, and collection.</td><td>Require the declared headroom after extraction; never delete another run automatically.</td></tr>
+      <tr><td>Wall time</td><td>Request 12 hours; expected 4–8 hours is an estimate until seed 0 timing is observed.</td><td>After seed 0, record measured throughput and projected completion without changing the recipe.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Risks &amp; mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Calibration leakage through checkpointing</td><td>medium</td><td>Use a deterministic fit-internal validation split; make P13/P14 read-only until seed freeze.</td></tr>
+      <tr><td>S3 underperforms dense skeleton on InHARD</td><td>medium</td><td>Keep the dense reference immutable, report the negative result, and stop the fusion claim if eligibility fails.</td></tr>
+      <tr><td>Localized appearance helps by shortcut rather than object identity</td><td>medium</td><td>Require both shuffle and wrong-object controls to lose the ordered gain.</td></tr>
+      <tr><td>Blackwell/CUDA environment mismatch</td><td>medium</td><td>Preflight device capability and exact dependency pins before any model state is created.</td></tr>
+      <tr><td>Wall-time interruption</td><td>medium</td><td>Persist full resumable state at every checkpoint and make completed artifacts immutable.</td></tr>
+      <tr><td>Package silently contains protected material</td><td>low</td><td>Build from an explicit 25-recording allowlist, reject all other subjects, and validate both archive paths and serialized recording fields.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Approval gate</h2>
+  <div class="callout"><strong>Required before final ZIP creation:</strong> Zachary approves the proposed file manifest, source diff, run matrix, resource envelope, and the explicit exclusion of protected-final data. Until then, implementation may prepare and validate source changes and a temporary staging tree, but it may not create the final archive or submit a job.</div>
+
+  <h2>Open questions</h2>
+  <ul>
+    <li>Confirm the scheduler request format and whether the B40 node exposes one or multiple GPUs; the scientific run matrix does not depend on multi-GPU availability.</li>
+    <li>Confirm whether tomorrow’s package should retain the existing dense 36-arm campaign alongside the new S3 lane or ship the S3 lane as the only runnable campaign. The recommendation is to retain both, because the dense reference makes the S3 result interpretable.</li>
+  </ul>
+</article>
+</main>
+</body>
+</html>

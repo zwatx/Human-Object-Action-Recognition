@@ -1,0 +1,7 @@
+{
+  "artifact_version": 1,
+  "kind": "object_detector_screen",
+  "status": "stopped_visibility_not_passed",
+  "passed": false,
+  "visibility_gate_sha256": "de35a7276299209beec6316d6016d3cb3a08389c7fb87f9946325c1729ce8d23"
+}

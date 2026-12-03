@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-07-28T19:22:01.823116+00:00",
+  "source_format": "markdown",
+  "rendered_formats": [
+    "docx",
+    "pdf"
+  ],
+  "page_count": 15,
+  "protected_final_data_used": false,
+  "true_s3_result_claimed": true,
+  "detector_result_claimed": false,
+  "latest_screen_primary_report_present": true,
+  "artifacts": [
+    {
+      "path": "docs/paper/current_manuscript.md",
+      "bytes": 31843,
+      "sha256": "43adc5ce9c1788dc1445a79477ce3b9d9753922f78d7c18b235089ae363289cf"
+    },
+    {
+      "path": "docs/paper/current_evidence_manifest.json",
+      "bytes": 8276,
+      "sha256": "d5947d4ea69ed361110fe3bb2d0c5149f21692676f07aaac3bc7827a50352207"
+    },
+    {
+      "path": "docs/paper/current_manuscript.docx",
+      "bytes": 642981,
+      "sha256": "303478711e820928731e2c2001d54390018a2099554c4d3037f086d937b2d25b"
+    },
+    {
+      "path": "docs/paper/current_manuscript.pdf",
+      "bytes": 721569,
+      "sha256": "a4fb6c9fe96f40f5a641202d22dcde044314f69bc369c07cc96586b5a0d7717b"
+    },
+    {
+      "path": "docs/paper/fig_current_architecture.svg",
+      "bytes": 6075,
+      "sha256": "a0eb670b25e6e6a699f68b0f6dddaa27e2e6ad66a8e7a82f1c79549dbb45f85b"
+    },
+    {
+      "path": "docs/paper/fig_current_architecture.png",
+      "bytes": 239603,
+      "sha256": "c9965b8b6435fc5784c7290e4006d2dbf28faf2b0cde057057d21fdef764f016"
+    },
+    {
+      "path": "docs/paper/fig_protocol_boundary.svg",
+      "bytes": 5122,
+      "sha256": "1e22b29f16ef0e85ce3135da9f1de78793d73d045f856107996b77cdbc841b2e"
+    },
+    {
+      "path": "docs/paper/fig_protocol_boundary.png",
+      "bytes": 207307,
+      "sha256": "35b6f6669a8d377b290e98e333f3b8b18fea1ef2a2f8aed77690934d85a6d178"
+    },
+    {
+      "path": "docs/paper/fig_negative_result.svg",
+      "bytes": 4266,
+      "sha256": "cbd6916873f0e00b3ce48e58f9bb46c2001b4883eaa32767d119a3bd97f79c59"
+    },
+    {
+      "path": "docs/paper/fig_negative_result.png",
+      "bytes": 168539,
+      "sha256": "ac539063a8ea58b76ddbfae7d842b0134c3d85e68186d97cc29a53f81c43ccdc"
+    }
+  ]
+}

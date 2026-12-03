@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "har_g2a_session_manifest_v2",
+  "title": "G2-A closed-session manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "subject",
+    "session",
+    "recording_id",
+    "scene_id",
+    "schedule_sha256",
+    "rgb_capture",
+    "skeleton_capture",
+    "source_timestamps",
+    "monotonic_capture_clock",
+    "camera_transform",
+    "skeleton_transform",
+    "frame_rates",
+    "dropped_frames",
+    "synchronization",
+    "causal_visibility_checked",
+    "raw_capture_hashes"
+  ],
+  "properties": {
+    "schema_version": {"const": 2},
+    "status": {"const": "complete"},
+    "subject": {"enum": ["N01", "N02"]},
+    "session": {"const": "session_01"},
+    "recording_id": {"type": "string", "minLength": 1},
+    "scene_id": {"type": "string", "minLength": 1},
+    "schedule_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "rgb_capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "layout", "path", "frame_count", "width", "height"],
+      "properties": {
+        "format": {"const": "mp4_video_v1"},
+        "layout": {"const": "single_camera_rgb_v1"},
+        "path": {"type": "string", "pattern": "^rgb/.+\\.mp4$"},
+        "frame_count": {"type": "integer", "minimum": 1},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1}
+      }
+    },
+    "skeleton_capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "path", "frame_count"],
+      "properties": {
+        "format": {"const": "bvh_v1"},
+        "path": {"type": "string", "pattern": "^skeleton/.+\\.bvh$"},
+        "frame_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "source_timestamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rgb", "skeleton"],
+      "properties": {
+        "rgb": {"$ref": "#/$defs/timestamps"},
+        "skeleton": {"$ref": "#/$defs/timestamps"}
+      }
+    },
+    "monotonic_capture_clock": {"const": true},
+    "camera_transform": {"type": ["object", "array"]},
+    "skeleton_transform": {"type": ["object", "array"]},
+    "frame_rates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rgb", "skeleton"],
+      "properties": {
+        "rgb": {"type": "number", "exclusiveMinimum": 0},
+        "skeleton": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "dropped_frames": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rgb", "skeleton"],
+      "properties": {
+        "rgb": {"type": "integer", "minimum": 0},
+        "skeleton": {"type": "integer", "minimum": 0}
+      }
+    },
+    "synchronization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe", "pulse_observed", "rgb_pulse_frame",
+        "skeleton_pulse_frame", "residual_seconds"
+      ],
+      "properties": {
+        "recipe": {"const": "pulse_frame_anchor_v1"},
+        "pulse_observed": {"const": true},
+        "rgb_pulse_frame": {"type": "integer", "minimum": 0},
+        "skeleton_pulse_frame": {"type": "integer", "minimum": 0},
+        "residual_seconds": {"type": "number", "minimum": 0, "maximum": 0.02}
+      }
+    },
+    "causal_visibility_checked": {"const": true},
+    "raw_capture_hashes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/hash_record"}
+    }
+  },
+  "$defs": {
+    "timestamps": {
+      "type": "array",
+      "minItems": 2,
+      "items": {"type": "number", "minimum": 0}
+    },
+    "hash_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

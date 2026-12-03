@@ -1,0 +1,34 @@
+{
+  "artifact_version": 1,
+  "dataset": "InHARD",
+  "visible_internal_identifiers": false,
+  "selection": "Each same-verb pair uses real causal hand-region frames from one participant and recording; the four-class overview combines the two pairs.",
+  "figures": [
+    "similar_motion_different_action_labels",
+    "take_same_motion_different_object",
+    "put_down_same_motion_different_object",
+    "take_temporal_same_motion_different_object"
+  ],
+  "examples": {
+    "take_screwdriver": {
+      "sample_id": "P08_R02-u00529-c2",
+      "source_path": "docs/phase38_visibility_audit/context_frames/R-86A3B0E16A65-f3.jpg",
+      "label": "Take screwdriver"
+    },
+    "take_component": {
+      "sample_id": "P08_R02-u00669-c8",
+      "source_path": "docs/phase38_visibility_audit/context_frames/R-BFF35B88F1E9-f3.jpg",
+      "label": "Take component"
+    },
+    "put_down_screwdriver": {
+      "sample_id": "P14_R01-u00486-c3",
+      "source_path": "docs/phase38_visibility_audit/context_frames/R-55A5BC4D476F-f3.jpg",
+      "label": "Put down screwdriver"
+    },
+    "put_down_component": {
+      "sample_id": "P14_R01-u00444-c9",
+      "source_path": "docs/phase38_visibility_audit/context_frames/R-52DD5F60AC06-f3.jpg",
+      "label": "Put down component"
+    }
+  }
+}

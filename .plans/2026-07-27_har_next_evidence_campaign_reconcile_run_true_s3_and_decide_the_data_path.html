@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="HAR Next Evidence Campaign — Reconcile, Run True-S3, and Decide the Data Path">
+<meta name="thelab:plan" content="har-next-evidence-campaign-reconcile-run-true-s3-and-decide-the-data-path">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="active">
+<meta name="thelab:tags" content="har,research,hpc,s3,evidence">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="">
+<meta name="thelab:hosted-url" content="">
+<title>HAR Next Evidence Campaign — Reconcile, Run True-S3, and Decide the Data Path</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+  .jump {
+    display: flex; flex-wrap: wrap; gap: 8px 16px;
+    margin: 20px 0 8px; padding: 14px 0;
+    border-top: 1px solid #222; border-bottom: 1px solid #222;
+    font-size: 12.5px;
+  }
+  .jump a { color: #8ab4e8; }
+  .eyebrow {
+    margin: 30px 0 8px; color: #6b6b6b; font-size: 11px;
+    font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .verdict {
+    border: 1px solid #2a2a2a; border-left: 3px solid #67aaf9;
+    border-radius: 0 8px 8px 0; padding: 18px 20px; margin: 22px 0;
+    background: #0d0d0d;
+  }
+  .verdict p:last-child, .callout p:last-child { margin-bottom: 0; }
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid #222; border-radius: 8px; overflow: hidden;
+    margin: 18px 0 24px;
+  }
+  .metric {
+    padding: 14px 16px; min-height: 96px;
+    border-right: 1px solid #222; background: #0c0c0c;
+  }
+  .metric:last-child { border-right: 0; }
+  .metric .value {
+    display: block; color: #ededed; font-size: 22px;
+    font-weight: 620; letter-spacing: -0.02em; line-height: 1.2;
+  }
+  .metric .label {
+    display: block; color: #777; font-size: 11.5px;
+    line-height: 1.35; margin-top: 7px;
+  }
+  .tag {
+    display: inline-block; padding: 2px 8px; border: 1px solid #333;
+    border-radius: 999px; color: #aaa; font-size: 10.5px;
+    letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .tag-pass { border-color: #29533c; color: #82c79b; }
+  .tag-stop { border-color: #5a3333; color: #e29292; }
+  .tag-next { border-color: #31537a; color: #8abcf1; }
+  .tag-hold { border-color: #5a5030; color: #d8be73; }
+  .stage {
+    border: 1px solid #222; border-radius: 8px; padding: 18px 20px;
+    margin: 14px 0; background: #0c0c0c;
+  }
+  .stage-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; margin-bottom: 8px;
+  }
+  .stage h3 { margin: 0; font-size: 15px; }
+  .stage p:last-child, .stage ul:last-child { margin-bottom: 0; }
+  .stage-meta { color: #6b6b6b; font-size: 12px; }
+  .criteria {
+    display: grid; grid-template-columns: 150px 1fr;
+    gap: 7px 16px; margin-top: 12px; font-size: 13.5px;
+  }
+  .criteria dt { color: #ededed; font-weight: 600; }
+  .criteria dd { color: #999; }
+  .explorer {
+    border: 1px solid #2d2d2d; border-radius: 8px;
+    background: #0c0c0c; padding: 20px; margin: 18px 0 24px;
+  }
+  .explorer-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+  }
+  .field label {
+    display: block; color: #d7d7d7; font-size: 12px;
+    font-weight: 600; margin-bottom: 6px;
+  }
+  .field select {
+    width: 100%; appearance: none; color: #d7d7d7; background: #121212;
+    border: 1px solid #333; border-radius: 6px; padding: 9px 11px;
+    font: inherit; font-size: 13px;
+  }
+  .field select:focus, button:focus-visible {
+    outline: 2px solid #67aaf9; outline-offset: 2px;
+  }
+  .decision-output {
+    margin-top: 18px; padding: 16px; border: 1px solid #31537a;
+    border-radius: 6px; background: #0d1218;
+  }
+  .decision-output .next-label {
+    color: #79b6f4; font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.09em; text-transform: uppercase;
+  }
+  .decision-output strong {
+    display: block; margin-top: 4px; font-size: 15px;
+  }
+  .decision-output p { margin: 6px 0 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  button {
+    border: 1px solid #3a3a3a; border-radius: 6px; background: #151515;
+    color: #d5d5d5; padding: 8px 12px; font: inherit; font-size: 12.5px;
+    cursor: pointer;
+  }
+  button:hover { background: #1d1d1d; border-color: #555; }
+  .small { color: #6b6b6b; font-size: 12px; }
+  .compact li { margin: 2px 0; }
+  .source-list li { margin-bottom: 9px; }
+  .source-list span { color: #747474; }
+  .flow-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  @media (max-width: 700px) {
+    .metric-grid, .explorer-grid { grid-template-columns: 1fr 1fr; }
+    .metric:nth-child(2) { border-right: 0; }
+    .metric:nth-child(-n+2) { border-bottom: 1px solid #222; }
+    .criteria { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (max-width: 470px) {
+    .wrap { padding: 28px 16px 72px; }
+    .metric-grid, .explorer-grid { grid-template-columns: 1fr; }
+    .metric { border-right: 0; border-bottom: 1px solid #222; }
+    .metric:last-child { border-bottom: 0; }
+    .stage-head { display: block; }
+    .stage-head .tag { margin-top: 8px; }
+  }
+  @media print {
+    body { background: #fff; color: #333; }
+    .wrap { max-width: none; padding: 0; }
+    h1, h2, h3, strong, table.data td:first-child { color: #111; }
+    .jump, .explorer, .actions { display: none; }
+    .stage, .metric-grid, .verdict, .callout { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR Next Evidence Campaign — Reconcile, Run True-S3, and Decide the Data Path</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Version</td><td id="thelab-version">unpublished</td></tr>
+      <tr><td>Status</td><td><span class="status st-active">active</span> · 2026-07-27</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">The next move is one evidence-hardening pass followed by one bounded true-S3 campaign. Its result decides whether InHARD supports a stronger motion model, a conditional appearance test, or a clean stop and a new-data proposal.</p>
+
+  <nav class="jump" aria-label="Plan sections">
+    <a href="#verdict">Verdict</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#research">Research synthesis</a>
+    <a href="#hazards">Blockers</a>
+    <a href="#decision">Decision path</a>
+    <a href="#work">Work packages</a>
+    <a href="#gates">Registered gates</a>
+    <a href="#operations">Execution</a>
+    <a href="#verification">Verification</a>
+    <a href="#sources">Sources</a>
+  </nav>
+
+  <p class="eyebrow">Decision memo · 27 July 2026</p>
+  <section class="verdict" id="verdict">
+    <p><strong>Recommendation:</strong> do not start another architecture sweep, detector experiment, or protected-final evaluation. First reconcile the evidence ledger and build a dedicated, fail-closed importer for <code>s3_results.zip</code>; then run the already-registered three-seed true-S3 campaign exactly once on the intended HPC environment.</p>
+    <p>If true-S3 misses its all-seed calibration gate, close model development on the current InHARD protocol and choose between publishing the bounded negative result or collecting data with visible object states and more independent subjects. If true-S3 passes, allow the runner's already-conditional localized-CLS screen; that result either closes multimodal fusion on this dataset or freezes one candidate for a separately authorized protected-final decision.</p>
+  </section>
+
+  <div class="callout">
+    <p><strong>What this plan does not authorize:</strong> HPC submission, replacement of a Drive artifact, opening protected-final data, or changing registered thresholds. Each is a separate state-changing decision.</p>
+  </div>
+
+  <h2 id="scope">Research scope and decision standard</h2>
+  <p>This plan combines five kinds of evidence: the original research proposal; the repository's current plans, manuscript, experiment records, code paths, tests, and dirty working tree; direct inspection of the current HPC archives; a read-only implementation audit; and primary research on fine-grained skeleton, hand–object, multimodal, calibration, and clustered-evaluation methods. Published findings are treated as evidence about methods under their own data contracts, not as proof that a method will transfer to InHARD.</p>
+  <p>The decision standard is deliberately narrow: the next experiment must answer a named scientific question, preserve the causal development protocol, return an independently verifiable artifact, and have a stopping rule. A larger model is not progress if object evidence is absent, subject-level uncertainty is weak, or the returned archive cannot be imported reproducibly.</p>
+
+  <h2 id="evidence">Current evidence, reconciled</h2>
+  <div class="metric-grid" aria-label="Key evidence metrics">
+    <div class="metric"><span class="value">0.4259</span><span class="label">Phase 32 three-seed selection macro-F1; protocol-valid reference, not a protected-final result</span></div>
+    <div class="metric"><span class="value">0.5037</span><span class="label">Phase 32 mean F1@50; +0.0125 versus the prior clean reference</span></div>
+    <div class="metric"><span class="value">−0.1096</span><span class="label">Ordered appearance minus localized-CLS target macro-F1 in the Phase 38 probe</span></div>
+    <div class="metric"><span class="value">81 / 100</span><span class="label">Causal crops judged object-identifiable after context repair; the strict 100/100 detector prerequisite failed</span></div>
+  </div>
+
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Lane</th><th>Best current evidence</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>Dense skeleton reference</td><td>Phase 32 returned three seeds: accuracy 0.6154, macro-F1 0.4259, F1@50 0.5037, edit 66.11. The registered gate opened the dense-skeleton experiment.</td><td><span class="tag tag-pass">valid reference</span></td></tr>
+      <tr><td>Ordered appearance representation</td><td>0.4052 target macro-F1 versus 0.5149 for localized CLS; deltas were negative on both P13 and P14, with a descriptive exact McNemar <em>p</em> = 0.0132.</td><td><span class="tag tag-stop">closed</span></td></tr>
+      <tr><td>Object detector</td><td>Human-reviewed context repair ended with 81 yes, 15 no, 4 uncertain, and 0 pending. The registered all-visible criterion failed.</td><td><span class="tag tag-stop">closed</span></td></tr>
+      <tr><td>Dense + localized CLS</td><td>An untracked three-seed report now records +0.0067 target macro-F1, below the registered +0.05 gate and behind negative controls; exact missing-modality fallback passed. Its provenance and hashes are not yet bound into the evidence manifest.</td><td><span class="tag tag-stop">negative; validate lineage</span></td></tr>
+      <tr><td>True-S3</td><td>Joint + bone + velocity retraining, temporal modeling, freezing, calibration, conditional fusion, and result collection are implemented and packaged. No scientific result exists.</td><td><span class="tag tag-next">next experiment</span></td></tr>
+      <tr><td>Protected final</td><td>No current true-S3, detector, or target-fusion evaluation has opened it.</td><td><span class="tag tag-hold">sealed</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the Phase 32 result means</h3>
+  <p>The three-seed baseline is a credible selection-stage reference because it completed the registered development protocol and improved F1@50 and edit while staying close on accuracy and macro-F1. It does not establish a better model: its gate only authorized the dense-skeleton follow-up, and P15/P16 have already influenced model-family selection, so they cannot later be relabeled as untouched winner-only evidence.</p>
+
+  <h3>What the appearance results mean</h3>
+  <p>The current data do contain some localized visual signal, but the richer ordered representation lost to the simpler localized-CLS control and the later fusion screen missed its causal gate. Nineteen of one hundred reviewed crops remained negative or uncertain even after context repair, so the registered all-visible prerequisite failed and a detector benchmark is not currently justified.</p>
+
+  <h3>What remains genuinely unknown</h3>
+  <p>True-S3 is the one material unrun hypothesis. Bone and velocity streams may improve motion separability enough to stabilize the two target verb families, or they may add little under this dataset's subject and recording limits. The package is structurally ready, but the evidence lifecycle is not: the repository can collect a returned archive yet cannot currently validate and import that new archive through a dedicated true-S3 path.</p>
+
+  <h2 id="proposal">Alignment with the original proposal</h2>
+  <p>The proposal aims at temporally robust, object-aware, deployment-oriented recognition that can tell “who is doing what, with which object, and under what task context,” while staying practical under occlusion, limited views, domain shift, and small datasets. The repository has learned that InHARD supports a rigorous causal action-recognition study, but it has not yet supported the full object-and-progress system described in the proposal.</p>
+  <p>The deliverable should therefore be framed honestly: the current contribution is an evidence-gated causal recognition pipeline, a bounded test of richer skeleton dynamics, and controlled negative results for two appearance routes. If the last bounded test fails, the correct next scientific contribution is a data-contract result—showing which object states are unobservable and what a suitable HRC dataset must add—rather than forcing the proposal's complete system onto incompatible evidence.</p>
+
+  <h2 id="research">Research synthesis: what transfers and what does not</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Research finding</th><th>Transfer to HAR</th><th>Decision consequence</th></tr></thead>
+    <tbody>
+      <tr><td>Object-aware skeleton models can improve fine-grained assembly recognition when object category, position, or graph nodes are actually available.</td><td>Partial. InHARD's current causal crops do not satisfy a universal object-visibility contract, and no validated detector cache exists.</td><td>Do not add object nodes or detector fusion until a new observation contract supplies reliable object evidence.</td></tr>
+      <tr><td>HandFormer-style designs combine high-rate hand pose with sparse RGB effectively on datasets built around hand–object interactions.</td><td>Conceptually strong, empirically unproven here. Assembly101 and H2O contain explicit hand/object views and much broader training support.</td><td>Use this as the preferred design family only after a new-data decision, not as the next InHARD sweep.</td></tr>
+      <tr><td>VideoMAE V2, InternVideo2, SigLIP 2, and related pretrained visual encoders offer stronger temporal, dense, and localization representations.</td><td>They can improve representation quality, but none creates object pixels that the causal camera view hides. They also increase compute and tuning degrees of freedom.</td><td>Do not spend HPC on a visual backbone zoo under the failed visibility contract.</td></tr>
+      <tr><td>MotionBERT, InfoGCN variants, and cross-dataset skeleton pretraining improve motion representations and transfer.</td><td>Directionally relevant, but a wholesale architecture change would confound the known pipeline with pretraining, parameter count, and protocol changes.</td><td>Run the already-packaged joint + bone + velocity test first; consider external pretraining only in a new, separately registered study.</td></tr>
+      <tr><td>Temporal segmentation methods such as MS-TCN, FACT, and recent contrastive segmentation work improve boundary and sequence modeling.</td><td>The repository already has a causal temporal stage and has tested many sequence variants. Offline or future-aware methods would change the deployment claim.</td><td>Keep the causal temporal recipe frozen for this campaign.</td></tr>
+      <tr><td>Calibration and selective classification can make HRC outputs safer by abstaining under uncertainty.</td><td>Relevant to deployment, but P13/P14 provide only two calibration subjects and three recordings, which is too little for a broad population claim.</td><td>Report per-seed, per-subject, and per-recording behavior descriptively; reserve reliability claims for a larger independent cohort.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Ranked next hypotheses</h3>
+  <ol>
+    <li><strong>True-S3 motion representation.</strong> It is already registered, bounded, causal, and directly tests whether bone and velocity streams recover fine-grained motion evidence without reopening the object problem.</li>
+    <li><strong>Conditional localized-CLS fusion.</strong> It is allowed only if every true-S3 seed clears the baseline gate; the existing runner already enforces this dependency and includes shuffle, wrong-object, and exact-missing controls.</li>
+    <li><strong>New observation and label contract.</strong> If true-S3 or conditional fusion fails, collect more independent subjects, views that visibly expose object state, hand–object contact/state labels, and downstream robot-action targets before testing HandFormer-like or parameter-efficient video models.</li>
+    <li><strong>External skeleton or video pretraining.</strong> This belongs to a later registered benchmark after the current causal question closes; introducing it now would make a negative or positive result hard to attribute.</li>
+  </ol>
+
+  <h2 id="hazards">Pre-run blockers and evidence hazards</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Hazard</th><th>Observed state</th><th>Required resolution</th></tr></thead>
+    <tbody>
+      <tr><td>Missing true-S3 importer</td><td><code>hpc/collect_s3_results.py</code> creates <code>s3_results.zip</code>, but <code>scripts/import_hpc_campaign_results.py</code> validates the older six-endpoint / 36-temporal campaign.</td><td>Build a dedicated importer before launch; validate archive structure, hashes, receipts, run counts, protocol roles, and recomputed gates.</td></tr>
+      <tr><td>Stale S3 execution paths</td><td><code>scripts/build_s3_hpc_payload.py</code> and the directly runnable <code>hpc/run_s3_recovery.sh</code> emit obsolete <code>fusion-input --caches</code> and <code>validate-fusion-result</code> commands. The current campaign uses per-seed <code>--cache</code>, <code>--freeze</code>, <code>--seed</code>, then <code>aggregate-fusion</code>.</td><td>Declare <code>scripts/build_hpc_campaign_bundle.py</code> plus <code>hpc/run_s3_campaign.sh</code> canonical; make both stale paths refuse or delegate and update their tests.</td></tr>
+      <tr><td>Archive/directory name collision</td><td>The live ZIP is a 196,538,914-byte true-S3 bundle, while the same-named extracted directory is an older dense 6/36 campaign.</td><td>Extract into a new empty, checksum-named directory; never validate or run the existing same-named directory.</td></tr>
+      <tr><td>Remote artifact identity unknown</td><td>The local live ZIP hash is <code>ebc38f2f…ca981</code>, which differs from earlier recorded hashes. The connected Drive identity could not locate the filename or known file revision.</td><td>Re-hash immediately before transfer and verify the remote staged hash and manifest using an account with access; never infer identity from the filename.</td></tr>
+      <tr><td>Evidence ledger drift</td><td><code>docs/phase38_results.md</code> still says human B1 annotations are pending, but the later visibility gate is complete at 81/15/4/0. P15/P16 role language also drifts across plans and code.</td><td>Write one current evidence ledger, mark superseded instructions, and preserve the most conservative subject-role interpretation.</td></tr>
+      <tr><td>Unbound primary fusion report</td><td><code>docs/paper/appearance_skeleton_screen_report.json</code> now exists as an untracked three-seed report and says all-seed acceptance failed, but the manuscript evidence manifest still says the primary report is absent.</td><td>Validate its frozen-input hashes, protocol roles, generation recipe, completeness, and protected-data boundary; then bind its digest into the evidence manifest. Until that succeeds, keep +0.0067 secondary.</td></tr>
+      <tr><td>Working-tree ambiguity</td><td>The repository contains 18 modified tracked files and many untracked plans, scripts, tests, artifacts, and bundles.</td><td>Inventory ownership and provenance before implementation; do not clean, reformat, or overwrite unrelated work.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout">
+    <p><strong>Artifact observation, not a permanent identifier:</strong> on 27 July 2026, <code>HAR_B40_CAMPAIGN_2026-07-22.zip</code> hashed to <code>ebc38f2feca9f487b5eafe5f121ebffffab074c58e8cc21e00ae420cfe6ca981</code>. The manifest declares 20,246 rows, 25 development recordings, three endpoint runs, three temporal runs, three fusion seeds × six conditions, and zero protected-final evaluations. The preflight must record a fresh hash because the file is untracked and may change.</p>
+  </div>
+
+  <h2 id="decision">Decision architecture</h2>
+  <figure>
+    <div class="fig-scroll">
+      <svg viewBox="0 0 980 420" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">HAR next evidence campaign decision flow</title>
+        <desc id="flow-desc">The flow starts with evidence reconciliation and importer validation, proceeds to a gated true-S3 campaign, and branches to stop, conditional fusion, new data, or a separately authorized protected-final decision.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#5f7895"></path>
+          </marker>
+        </defs>
+        <rect width="980" height="420" fill="#0c0c0c"></rect>
+        <g fill="#121212" stroke="#333" stroke-width="1.2">
+          <rect x="30" y="54" width="160" height="76" rx="7"></rect>
+          <rect x="240" y="54" width="170" height="76" rx="7"></rect>
+          <rect x="462" y="54" width="160" height="76" rx="7"></rect>
+          <rect x="675" y="54" width="170" height="76" rx="7"></rect>
+          <rect x="675" y="235" width="170" height="76" rx="7"></rect>
+          <rect x="430" y="235" width="190" height="76" rx="7"></rect>
+          <rect x="80" y="235" width="250" height="76" rx="7"></rect>
+        </g>
+        <g stroke="#5f7895" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+          <path d="M190 92 H240"></path>
+          <path d="M410 92 H462"></path>
+          <path d="M622 92 H675"></path>
+          <path d="M760 130 V235"></path>
+          <path d="M675 273 H620"></path>
+          <path d="M462 115 C390 150, 318 188, 270 235"></path>
+          <path d="M430 273 H330"></path>
+        </g>
+        <g class="flow-label" text-anchor="middle">
+          <text x="110" y="83" fill="#ededed" font-size="13" font-weight="600">Reconcile evidence</text>
+          <text x="110" y="104" fill="#858585" font-size="11">roles · reports · plans</text>
+          <text x="325" y="83" fill="#ededed" font-size="13" font-weight="600">Harden lifecycle</text>
+          <text x="325" y="104" fill="#858585" font-size="11">builder · importer · hash</text>
+          <text x="542" y="83" fill="#ededed" font-size="13" font-weight="600">Run true-S3</text>
+          <text x="542" y="104" fill="#858585" font-size="11">3 seeds · frozen S3 gate</text>
+          <text x="760" y="83" fill="#ededed" font-size="13" font-weight="600">Conditional fusion</text>
+          <text x="760" y="104" fill="#858585" font-size="11">only if all S3 seeds pass</text>
+          <text x="760" y="264" fill="#ededed" font-size="13" font-weight="600">Freeze one candidate</text>
+          <text x="760" y="285" fill="#858585" font-size="11">separate final authorization</text>
+          <text x="525" y="264" fill="#ededed" font-size="13" font-weight="600">Close current model lane</text>
+          <text x="525" y="285" fill="#858585" font-size="11">retain valid negative evidence</text>
+          <text x="205" y="258" fill="#ededed" font-size="13" font-weight="600">Choose data path</text>
+          <text x="205" y="279" fill="#858585" font-size="11">new subjects · visible states · robot labels</text>
+          <text x="205" y="296" fill="#858585" font-size="11">or publish bounded negative result</text>
+          <text x="655" y="170" fill="#77b9f5" font-size="10.5">PASS</text>
+          <text x="385" y="170" fill="#d99494" font-size="10.5">FAIL</text>
+          <text x="645" y="260" fill="#d99494" font-size="10.5">FAIL</text>
+          <text x="641" y="76" fill="#77b9f5" font-size="10.5">PASS</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Every branch has a stop condition. No branch automatically opens protected-final data.</figcaption>
+  </figure>
+
+  <h3>Interactive decision explorer</h3>
+  <p class="small">This local control does not change repository or external state. It makes the next authorized action explicit and exports a decision snapshot for a handoff.</p>
+  <section class="explorer" aria-labelledby="explorer-title">
+    <h3 id="explorer-title" class="sr-only">Decision explorer</h3>
+    <div class="explorer-grid">
+      <div class="field">
+        <label for="ledger-state">Evidence ledger</label>
+        <select id="ledger-state">
+          <option value="pending">Contradictions unresolved</option>
+          <option value="complete">Reconciled and frozen</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="importer-state">True-S3 importer</label>
+        <select id="importer-state">
+          <option value="missing">Missing or unverified</option>
+          <option value="ready">Adversarial tests pass</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="hpc-state">HPC run authority</label>
+        <select id="hpc-state">
+          <option value="no">Not explicitly authorized</option>
+          <option value="yes">Authorized and preflight passed</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s3-state">True-S3 baseline result</label>
+        <select id="s3-state">
+          <option value="not-run">Not run</option>
+          <option value="pass">All three seeds pass</option>
+          <option value="fail">At least one seed fails</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fusion-state">Conditional fusion result</label>
+        <select id="fusion-state">
+          <option value="not-run">Not run</option>
+          <option value="pass">All three seeds pass</option>
+          <option value="fail">At least one seed fails</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="data-state">New observable-object dataset</label>
+        <select id="data-state">
+          <option value="no">No registered collection</option>
+          <option value="yes">Feasible and registered</option>
+        </select>
+      </div>
+    </div>
+    <div class="decision-output" aria-live="polite">
+      <span class="next-label">Recommended next action</span>
+      <strong id="next-action">WP0 — reconcile the evidence ledger.</strong>
+      <p id="next-reason">Resolve subject-role, report, plan, and artifact identity drift before changing code or spending compute.</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="copy-snapshot">Copy decision snapshot</button>
+      <button type="button" id="reset-explorer">Reset</button>
+      <span id="copy-status" class="small" role="status"></span>
+    </div>
+  </section>
+
+  <h2 id="work">Work packages</h2>
+
+  <section class="stage">
+    <div class="stage-head"><h3>WP0 · Freeze one current evidence ledger</h3><span class="tag tag-next">now · blocker</span></div>
+    <p>Reconcile the repository before implementation so later results have one interpretable lineage. Preserve the dirty tree and treat every untracked artifact as user-owned until provenance is known.</p>
+    <dl class="criteria">
+      <dt>Touch</dt><dd><code>docs/experiment_index.json</code>, Phase 38 results/manifest, manuscript evidence manifest, and the active/superseded plan map.</dd>
+      <dt>Resolve</dt><dd>Mark B1 annotation work complete at 81/15/4/0; state that P15/P16 have already served selection; validate and bind the new untracked dense + localized-CLS report, keeping +0.0067 secondary until its lineage is proven.</dd>
+      <dt>Deliver</dt><dd>A machine-readable evidence ledger that names every claim, source artifact, protocol role, hash, status, and allowed next use.</dd>
+      <dt>Done when</dt><dd>Repository validation rejects contradictory active instructions and every manuscript claim resolves to an existing primary artifact or an explicit limitation.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>WP1 · Make the true-S3 round trip fail closed</h3><span class="tag tag-next">now · blocker</span></div>
+    <p>Repair the lifecycle before launching compute. Keep the current campaign recipe unchanged; the work is bundle identity, safe extraction, result validation, and import.</p>
+    <dl class="criteria">
+      <dt>Canonical build</dt><dd>Use <code>scripts/build_hpc_campaign_bundle.py</code> and <code>hpc/run_s3_campaign.sh</code>. Retire, guard, or delegate both <code>scripts/build_s3_hpc_payload.py</code> and <code>hpc/run_s3_recovery.sh</code> so neither can emit obsolete commands.</dd>
+      <dt>New importer</dt><dd>Add a dedicated true-S3 importer that accepts exactly one <code>s3_output/</code> archive root, validates path safety and duplicate names before extraction, requires <code>recovery_receipt.json</code>, <code>campaign_summary.json</code>, all baseline artifacts, and the fusion artifacts implied by final status, verifies every embedded receipt and hash, recomputes baseline/fusion/final status, and writes immutable imported evidence.</dd>
+      <dt>Adversarial tests</dt><dd>Reject traversal, absolute paths, links, duplicate members, unexpected files, missing seeds, mismatched freezes, modified reports, protected-final claims, and a result status inconsistent with recomputed gates.</dd>
+      <dt>Round-trip fixture</dt><dd>Build a small synthetic valid result archive, collect it, import it, and prove the recomputed summary is byte-stable. This fixture is engineering evidence, not a scientific result.</dd>
+      <dt>Done when</dt><dd>The clean local round trip passes, a tampered archive fails without partial import, and only the canonical campaign builder and runner remain runnable.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>WP2 · Bind and preflight the HPC package</h3><span class="tag tag-hold">after WP0–1</span></div>
+    <p>Create a new preflight receipt at the moment of execution. The filename is only a label; the archive hash, internal manifest hash, payload hash, source hashes, and intended scheduler request define the job.</p>
+    <dl class="criteria">
+      <dt>Extraction</dt><dd>Use a new empty directory derived from the archive hash. Never reuse <code>HAR_B40_CAMPAIGN_2026-07-22/</code>, which currently contains an older campaign.</dd>
+      <dt>Identity</dt><dd>Record the fresh local SHA-256, verify the remote staged SHA-256 matches, and inspect <code>har_hpc/BUNDLE_MANIFEST.json</code> after transfer.</dd>
+      <dt>Environment</dt><dd>Require exactly PyTorch <code>2.12.1+cu130</code>, CUDA runtime <code>13.0</code>, a Blackwell-class device capability ≥ 10.0, a native kernel for the device's reported <code>sm_*</code> architecture, at least 24 GB available GPU memory, 16 CPU cores, 64 GB RAM, 50 GB scratch, and a 12-hour allocation. Treat the 4–8 hour runtime as an estimate until seed 0 measures throughput.</dd>
+      <dt>Authority</dt><dd>Obtain explicit HPC submission authorization after presenting the exact hash, run matrix, resource request, protected-data exclusion, and importer test result.</dd>
+      <dt>Done when</dt><dd>Preflight passes on the actual node and creates no model state if any identity, environment, role, or resource check fails.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>WP3 · Run the registered true-S3 campaign</h3><span class="tag tag-hold">one bounded run</span></div>
+    <p>Execute the packaged <code>har_hpc/run_s3_campaign.sh</code> (source path <code>hpc/run_s3_campaign.sh</code>) without changing recipes or thresholds. The campaign trains three joint + bone + velocity endpoint seeds, trains the causal temporal stage from each seed, freezes each lineage, and performs one registered S3 baseline evaluation on P13/P14 per frozen seed.</p>
+    <dl class="criteria">
+      <dt>Fit only</dt><dd>Checkpoint and early stopping use the deterministic fit-internal split. The S3 baseline use of P13/P14 cannot affect epochs, optimizer, scheduler, thresholds, model selection, or recovery behavior.</dd>
+      <dt>Seeds</dt><dd>Run seeds 0, 1, and 2; preserve full resumable state and immutable completed receipts. A failed or interrupted unit resumes only after its state matches the registered recipe and hashes.</dd>
+      <dt>Gate</dt><dd>Recompute all six S3 checks for every seed. If any seed fails, finalize <code>s3_baseline_not_eligible</code> and do not create fusion evidence.</dd>
+      <dt>Done when</dt><dd>The collector emits one immutable <code>s3_results.zip</code> with a complete campaign summary and <code>protected_final_opened: false</code>.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>WP4 · Run localized CLS only when S3 earns it</h3><span class="tag tag-hold">conditional</span></div>
+    <p>The runner already enforces this dependency. If and only if all three S3 seeds pass, build per-seed fusion inputs from the frozen temporal caches and run the six registered conditions on P13/P14: skeleton only, appearance only, ordered fused, within-recording appearance shuffle, wrong-object substitution, and forced missing.</p>
+    <dl class="criteria">
+      <dt>No new search</dt><dd>Keep the localized-CLS feature, fusion recipe, six conditions, and thresholds fixed. Do not revive the ordered grid representation or detector branch.</dd>
+      <dt>Calibration reuse</dt><dd>This is a second, separately preregistered use of P13/P14 after the S3 baseline gate. It is valid only because the branch, fusion recipe, controls, and thresholds were frozen before either evaluation; neither baseline results nor fusion results may change S3 checkpoints or the fusion recipe.</dd>
+      <dt>Causal controls</dt><dd>Ordered fusion must beat shuffle and wrong-object controls, while forced-missing probability vectors and decoded outputs must exactly match skeleton-only output.</dd>
+      <dt>All seeds</dt><dd>A single failing fusion seed makes the campaign <code>fusion_not_eligible</code>; do not average away subject or seed failures.</dd>
+      <dt>Done when</dt><dd>The campaign summary is either <code>fusion_eligible</code> or <code>fusion_not_eligible</code>, with all hashes and control reports present.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>WP5 · Import, analyze, and choose the next research program</h3><span class="tag tag-hold">result-dependent</span></div>
+    <p>Preserve the returned ZIP unchanged, import through the new verifier, and update the evidence ledger and manuscript only from validated artifacts. Report seed, recording, and subject behavior before any aggregate claim.</p>
+    <dl class="criteria">
+      <dt>If S3 fails</dt><dd>Close the current model lane. Either publish the bounded negative result or register a new-data study with more independent subjects, object-state visibility, hand–object contact/state labels, and operational robot-assistance targets.</dd>
+      <dt>If S3 passes and fusion fails</dt><dd>Retain true-S3 as the motion result, close appearance fusion on current InHARD, and do not substitute a detector or larger visual encoder post hoc.</dd>
+      <dt>If both pass</dt><dd>Freeze exactly one candidate and write a separate protected-final decision memo. Do not tune on P13/P14 again, and do not open the protected set automatically.</dd>
+      <dt>Reporting</dt><dd>Give per-seed, per-subject, and per-recording deltas. With two calibration subjects and three recordings, label uncertainty analyses descriptive and avoid population-level reliability claims.</dd>
+      <dt>Done when</dt><dd>The result, including a valid negative, has a reproducible claim map, immutable lineage, manuscript update, and an explicit next/no-next decision.</dd>
+    </dl>
+  </section>
+
+  <h2 id="gates">Registered gates: do not change after the run starts</h2>
+  <h3>True-S3 baseline eligibility — every check, every seed</h3>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Metric</th><th>Required relative to the matching dense calibration reference</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Global macro-F1</td><td>No worse than −0.01</td><td>Prevents a target-only gain from masking broad class degradation.</td></tr>
+      <tr><td>F1@50</td><td>Nonnegative delta</td><td>Requires segment quality to improve or hold.</td></tr>
+      <tr><td>Edit</td><td>No worse than −1.0</td><td>Limits sequence-order degradation.</td></tr>
+      <tr><td>Background false positives</td><td>Increase ≤ 0.02</td><td>Prevents higher action recall from creating an unsafe activity bias.</td></tr>
+      <tr><td>P13 target macro-F1</td><td>Nonnegative delta</td><td>Rejects a gain driven only by P14.</td></tr>
+      <tr><td>P14 target macro-F1</td><td>Nonnegative delta</td><td>Rejects a gain driven only by P13.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Localized-appearance eligibility — every check, every seed</h3>
+  <ul>
+    <li>Target macro-F1 improves by at least <strong>+0.05</strong> over true-S3 alone.</li>
+    <li>Same-family wrong-object confusion falls by at least <strong>20%</strong> for both Take and Put-down families.</li>
+    <li>Target macro-F1 delta is nonnegative for each evaluation subject.</li>
+    <li>Global macro-F1 stays within <strong>−0.02</strong> and edit stays within <strong>−2.0</strong>.</li>
+    <li>Ordered fused target macro-F1 strictly beats both within-recording appearance shuffle and wrong-object substitution.</li>
+    <li>Forced-missing probabilities and decoded outputs exactly equal skeleton-only output.</li>
+  </ul>
+  <p>A gate failure is a completed scientific result. It does not trigger threshold relaxation, an extra seed, a replacement model, or protected-final evaluation.</p>
+
+  <h2 id="operations">Execution and handoff protocol</h2>
+  <ol>
+    <li><strong>Freeze the pre-run record.</strong> Save the clean evidence ledger, canonical source hashes, test receipt, archive SHA-256, internal manifest SHA-256, run matrix, node request, and explicit authorization together.</li>
+    <li><strong>Stage by content identity.</strong> Transfer the archive, compare local and remote SHA-256, extract into a new empty checksum-named directory, and run environment/preflight checks before model state exists.</li>
+    <li><strong>Run one registered campaign.</strong> Use the packaged entrypoint and its resumable state. Do not edit the extracted source, notebook, thresholds, or reference reports on the cluster.</li>
+    <li><strong>Collect without interpretation.</strong> Let the packaged collector create <code>s3_results.zip</code>; record its hash and retain the original returned bytes before opening or copying its members.</li>
+    <li><strong>Import through a clean boundary.</strong> Validate archive names and structure before extraction, recompute receipts and gates, import into a new immutable result directory, then compare the imported summary with the cluster summary.</li>
+    <li><strong>Write the decision once.</strong> Update the evidence ledger, manuscript, and plan status from the validated result, including the stopped branch. Any new experiment requires a new registration.</li>
+  </ol>
+
+  <h3>Resource and schedule envelope</h3>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Window</th><th>Work</th><th>Exit criterion</th></tr></thead>
+    <tbody>
+      <tr><td>Day 0–1</td><td>WP0 evidence reconciliation and WP1 importer/builder hardening.</td><td>Round-trip and adversarial importer tests pass; stale execution path is closed.</td></tr>
+      <tr><td>Day 2</td><td>Rebuild or bind the canonical archive, inspect manifest, validate locally, stage, and preflight the actual HPC node.</td><td>Local and remote hashes match; scheduler/environment receipt passes; run is explicitly authorized.</td></tr>
+      <tr><td>HPC window</td><td>Three true-S3 endpoint/temporal seeds; conditional fusion only after baseline eligibility.</td><td>Collector emits a complete immutable archive. Plan for 12 hours; revise only the estimate after seed 0, not the recipe.</td></tr>
+      <tr><td>Day 3 after return</td><td>Preserve, import, recompute, analyze, and update the claim ledger/manuscript.</td><td>One of the three result branches is recorded with no unresolved artifact mismatch.</td></tr>
+      <tr><td>Next study</td><td>Only if the result selects it: protected-final memo or new-data protocol.</td><td>Separate authorization and registration; no automatic continuation.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Do not do next</h3>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Tempting move</th><th>Why it is deferred</th><th>Evidence that can reopen it</th></tr></thead>
+    <tbody>
+      <tr><td>Detector + skeleton fusion</td><td>The strict causal visibility prerequisite failed, and no detector benchmark followed.</td><td>A new observation contract with high object-state visibility and an independently validated detector cache.</td></tr>
+      <tr><td>Video backbone/model zoo</td><td>It adds compute and selection freedom without repairing missing causal object evidence.</td><td>A registered data study or a narrowly scoped backbone question with untouched evaluation subjects.</td></tr>
+      <tr><td>Another temporal architecture sweep</td><td>The current question is whether richer skeleton streams help under the frozen causal temporal recipe.</td><td>True-S3 closes and a new protocol names a distinct temporal hypothesis.</td></tr>
+      <tr><td>Progress/residual-life prediction</td><td>The current labels and evidence do not yet support the proposal's downstream robot-assistance state claims.</td><td>Operational outcome labels, task-stage definitions, and an external evaluation cohort.</td></tr>
+      <tr><td>Protected-final evaluation</td><td>No frozen winner has earned that use, and opening it cannot be undone.</td><td>Both registered gates pass and a separate final-evaluation memo is approved.</td></tr>
+      <tr><td>Extra seeds or threshold changes after failure</td><td>They turn a registered gate into post-hoc search.</td><td>A new preregistered experiment with a new evidence role, never a patch to this campaign.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="verification">Verification matrix and definition of done</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Layer</th><th>Required check</th><th>Failure behavior</th></tr></thead>
+    <tbody>
+      <tr><td>Repository</td><td>Focused tests, full relevant suite, static compilation, repository validation, and focused diff inspection.</td><td>Do not build or stage the archive.</td></tr>
+      <tr><td>Bundle</td><td>Fresh SHA-256, ZIP integrity, unique safe paths, exact manifest inventory, source hashes, payload hashes, no protected-final content.</td><td>Reject and rebuild in a new temporary directory.</td></tr>
+      <tr><td>Remote staging</td><td>Local/remote hash equality and post-extraction manifest equality on the actual execution host.</td><td>Do not run setup or training.</td></tr>
+      <tr><td>Environment</td><td>CUDA architecture/device, memory, CPU/RAM, scratch, dependency pins, write permissions, and dry-run counts.</td><td>Exit before the first checkpoint.</td></tr>
+      <tr><td>Training lineage</td><td>Seed, config, fit-internal split, checkpoint, cache, temporal state, and freeze hashes agree; P13/P14 appear only after freeze in the fixed baseline gate and its preregistered conditional fusion branch.</td><td>Quarantine the run directory; never overwrite it.</td></tr>
+      <tr><td>Result import</td><td>Validate archive before extraction, recompute all hashes and gates, compare final statuses, and prove protected-final remained sealed.</td><td>Preserve the returned ZIP but create no imported claim.</td></tr>
+      <tr><td>Scientific report</td><td>Per-seed, subject, recording, and aggregate results; all controls; limitations; exact branch decision; claim-to-artifact map.</td><td>Keep manuscript status “awaiting validated result.”</td></tr>
+    </tbody>
+  </table></div>
+
+  <p><strong>This campaign is done</strong> when the evidence record is internally consistent, the canonical package completes a verified round trip, one registered true-S3 campaign returns and imports cleanly, its exact decision branch is written into the manuscript and evidence ledger, and no unearned protected-final or object-detection claim appears. A valid negative result satisfies this definition.</p>
+
+  <h2 id="risks">Risks and mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Returned results cannot be trusted or imported</td><td>high until WP1</td><td>Implement and adversarially test the dedicated importer before submission; preserve original result bytes.</td></tr>
+      <tr><td>Wrong archive or stale extracted directory runs</td><td>medium</td><td>Bind the job to hashes and extract only into a new empty checksum-named directory.</td></tr>
+      <tr><td>Calibration leakage through checkpointing</td><td>medium</td><td>Use fit-internal early stopping, freeze every seed, run the baseline gate once, and allow only the separately frozen conditional fusion evaluation; neither result can change either recipe.</td></tr>
+      <tr><td>Small subject count is mistaken for generalization</td><td>high</td><td>Report subject/recording breakdowns and descriptive uncertainty; require new subjects for population claims.</td></tr>
+      <tr><td>A negative result triggers post-hoc model search</td><td>medium</td><td>Precommit the branch table and treat failure as completion.</td></tr>
+      <tr><td>Fusion gain comes from nuisance context</td><td>medium</td><td>Require shuffle and wrong-object controls plus exact missing fallback on every seed.</td></tr>
+      <tr><td>HPC interruption or Blackwell mismatch</td><td>medium</td><td>Preflight the real node, request 12 hours, checkpoint full resumable state, and fail closed on recipe drift.</td></tr>
+      <tr><td>User-owned work is overwritten during cleanup</td><td>medium</td><td>Make surgical edits only, inventory provenance, and avoid broad formatting, cleanup, or staging.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="open">Decisions that remain with Zachary</h2>
+  <ul>
+    <li><strong>HPC authority:</strong> approve the exact package hash, node request, and one registered campaign only after WP0–1 pass.</li>
+    <li><strong>Artifact access:</strong> identify the account or transfer path that can verify the currently staged Drive/HPC artifact; the connected Drive identity could not see it.</li>
+    <li><strong>Negative branch investment:</strong> if true-S3 fails, choose between finishing the negative-results paper on the current evidence or funding a new multi-subject, visible-object data collection. The plan recommends the paper first unless the collection can satisfy the new observation contract.</li>
+  </ul>
+
+  <h2 id="sources">Selected primary sources</h2>
+  <ul class="source-list">
+    <li><a href="https://s-shamil.github.io/HandFormer/">HandFormer: Keypoint Transformer for Monocular 3D Pose and Action Recognition</a> and the <a href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/01025.pdf">ECCV 2024 paper</a>. <span>High-rate hand pose plus sparse RGB on hand–object datasets.</span></li>
+    <li><a href="https://assembly-101.github.io/">Assembly101 dataset</a> and its <a href="https://openaccess.thecvf.com/content/CVPR2022/html/Sener_Assembly101_A_Large-Scale_Multi-View_Video_Dataset_for_Understanding_Procedural_Activities_CVPR_2022_paper.html">CVPR 2022 paper</a>. <span>Large-scale multi-view procedural actions with explicit hand/object context.</span></li>
+    <li><a href="https://arxiv.org/abs/2306.05844">Exploiting Object Information for Human Skeleton-Based Action Recognition</a>. <span>Object-aware gains rely on explicit object information.</span></li>
+    <li><a href="https://openaccess.thecvf.com/content/WACV2024/html/Shiota_Egocentric_Action_Recognition_by_Capturing_Hand-Object_Contact_and_Object_State_WACV_2024_paper.html">Egocentric Action Recognition by Capturing Hand–Object Contact and Object State</a>. <span>Supports collecting contact/state evidence when action identity depends on the manipulated object.</span></li>
+    <li><a href="https://openaccess.thecvf.com/content/CVPR2024/html/Liu_TACO_Benchmarking_Generalizable_Bimanual_Tool-ACtion-Object_Understanding_CVPR_2024_paper.html">TACO: Benchmarking Generalizable Bimanual Tool–Action–Object Understanding</a>. <span>Shows the value of compositional tool/action/object evaluation under generalization.</span></li>
+    <li><a href="https://motionbert.github.io/">MotionBERT</a>, <a href="https://arxiv.org/abs/2310.10547">InfoGCN++</a>, and <a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/a78f142aec481e68c75276756e0a0d91-Abstract-Conference.html">cross-dataset skeleton recognition at NeurIPS 2024</a>. <span>Relevant future representation directions after the current S3 question closes.</span></li>
+    <li><a href="https://openaccess.thecvf.com/content/CVPR2023/html/Wang_VideoMAE_V2_Scaling_Video_Masked_Autoencoders_With_Dual_Masking_CVPR_2023_paper.html">VideoMAE V2</a>, <a href="https://arxiv.org/abs/2403.15377">InternVideo2</a>, and <a href="https://arxiv.org/abs/2502.14786">SigLIP 2</a>. <span>Strong pretrained visual representation families, deferred because they do not repair the current visibility contract.</span></li>
+    <li><a href="https://ojs.aaai.org/index.php/AAAI/article/view/32792">Stitch, Contrast, and Segment</a> and <a href="https://openaccess.thecvf.com/content/ACCV2024/html/Bian_Class-Aware_Contrastive_Learning_for_Fine-Grained_Skeleton-Based_Action_Recognition_ACCV_2024_paper.html">Class-Aware Contrastive Learning for Fine-Grained Skeleton-Based Action Recognition</a>. <span>Useful future segmentation and class-separation ideas, not reasons to expand this campaign.</span></li>
+    <li><a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a>, <a href="https://proceedings.neurips.cc/paper_files/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html">Selective Classification for Deep Neural Networks</a>, and <a href="https://doi.org/10.3368/jhr.50.2.317">A Practitioner's Guide to Cluster-Robust Inference</a>. <span>Motivate honest calibration, abstention, and clustered reporting while exposing why two calibration subjects cannot support broad reliability claims.</span></li>
+  </ul>
+
+  <p class="small">Local evidence inspected for this plan includes the original Summer Intern Research Proposal, Phase 32 returned result summary, Phase 38 result and visibility records, the current manuscript and evidence manifest, the new untracked appearance screen report, the true-S3 campaign source/runner/collector, both recovery paths, current bundle manifests, archive hashes, repository tests, and all active plan files. No protected-final data were opened, no HPC job was submitted, and no external artifact was changed while producing this plan.</p>
+</article>
+</main>
+<script>
+  (() => {
+    const ids = [
+      "ledger-state", "importer-state", "hpc-state",
+      "s3-state", "fusion-state", "data-state"
+    ];
+    const fields = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+    const action = document.getElementById("next-action");
+    const reason = document.getElementById("next-reason");
+    const status = document.getElementById("copy-status");
+
+    function recommendation() {
+      const ledger = fields["ledger-state"].value;
+      const importer = fields["importer-state"].value;
+      const hpc = fields["hpc-state"].value;
+      const s3 = fields["s3-state"].value;
+      const fusion = fields["fusion-state"].value;
+      const data = fields["data-state"].value;
+
+      if (ledger !== "complete") {
+        return [
+          "WP0 — reconcile the evidence ledger.",
+          "Resolve subject-role, report, plan, and artifact identity drift before changing code or spending compute."
+        ];
+      }
+      if (importer !== "ready") {
+        return [
+          "WP1 — implement and adversarially test the true-S3 importer.",
+          "The campaign should not launch until its returned archive can be validated, recomputed, and imported without trusting cluster-side summaries."
+        ];
+      }
+      if (s3 === "fail") {
+        if (data === "yes") {
+          return [
+            "Register the new-data study; close the current model lane.",
+            "True-S3 failed its precommitted gate, so further InHARD model search stops. The next experiment must add independent subjects and observable object states."
+          ];
+        }
+        return [
+          "Stop model development and finish the bounded negative-result paper.",
+          "True-S3 failed and no viable new observation contract exists. Preserve the result, state the limitation, and do not substitute another model post hoc."
+        ];
+      }
+      if (hpc !== "yes" && s3 === "not-run") {
+        return [
+          "Request explicit HPC authorization after package preflight.",
+          "The evidence and importer are ready, but submission remains a separate state-changing action tied to the exact archive hash and node request."
+        ];
+      }
+      if (s3 === "not-run") {
+        return [
+          "WP3 — run the registered three-seed true-S3 campaign.",
+          "Use the canonical checksum-bound package and frozen runner. Each frozen seed gets one S3 baseline evaluation; the separately preregistered fusion evaluation runs only if all three pass."
+        ];
+      }
+      if (s3 === "pass" && fusion === "not-run") {
+        return [
+          "WP4 — run the already-registered conditional localized-CLS screen.",
+          "All S3 seeds earned the fusion test. Keep the six conditions, thresholds, and exact-missing fallback unchanged."
+        ];
+      }
+      if (s3 === "pass" && fusion === "fail") {
+        if (data === "yes") {
+          return [
+            "Freeze the S3-only result and move object recognition to the new-data protocol.",
+            "Motion improved, but current localized appearance did not. Close InHARD fusion and test hand–object methods only where the observation contract supports them."
+          ];
+        }
+        return [
+          "Freeze the S3-only result and close current multimodal fusion.",
+          "The motion result stands, but the causal appearance lane failed. Update the manuscript and stop without a detector or backbone substitution."
+        ];
+      }
+      return [
+        "Freeze one candidate; write a separate protected-final decision memo.",
+        "Both development gates passed. Do not tune again or open protected-final data automatically; first approve the exact frozen lineage and final claim."
+      ];
+    }
+
+    function render() {
+      const [next, why] = recommendation();
+      action.textContent = next;
+      reason.textContent = why;
+      status.textContent = "";
+    }
+
+    function snapshot() {
+      const rows = ids.map((id) => {
+        const field = fields[id];
+        return `${field.previousElementSibling.textContent}: ${field.options[field.selectedIndex].text}`;
+      });
+      return [
+        "HAR next-evidence decision snapshot — 2026-07-27",
+        ...rows,
+        `Recommended next action: ${action.textContent}`,
+        `Reason: ${reason.textContent}`,
+        "Protected-final authorization: not granted by this snapshot"
+      ].join("\n");
+    }
+
+    async function copySnapshot() {
+      const text = snapshot();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      status.textContent = "Copied.";
+    }
+
+    function reset() {
+      ids.forEach((id) => {
+        fields[id].selectedIndex = 0;
+      });
+      render();
+    }
+
+    ids.forEach((id) => fields[id].addEventListener("change", render));
+    document.getElementById("copy-snapshot").addEventListener("click", copySnapshot);
+    document.getElementById("reset-explorer").addEventListener("click", reset);
+    render();
+  })();
+</script>
+</body>
+</html>

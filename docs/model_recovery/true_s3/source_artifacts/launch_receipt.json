@@ -1,0 +1,29 @@
+{
+  "artifact_version": 1,
+  "status": "passed",
+  "created_at_utc": "2026-07-27T15:59:29.167527+00:00",
+  "python": "/lustre/nvwulf/home/fangao/.conda/envs/HRC_Zach/bin/python3.12",
+  "torch": "2.12.1+cu130",
+  "torch_cuda_runtime": "13.0",
+  "node": "v24.16.0",
+  "device": "cuda:0",
+  "device_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "capability": [
+    12,
+    0
+  ],
+  "native_arch": "sm_120",
+  "gpu_free_bytes": 98859286528,
+  "gpu_total_bytes": 101975851008,
+  "cpu_count": 64,
+  "ram_bytes": 540805226496,
+  "disk_free_bytes": {
+    "work_root": 376062246113280,
+    "project_root": 376062246113280
+  },
+  "planned_endpoint_runs": 3,
+  "planned_temporal_runs": 3,
+  "planned_fusion_seeds": 3,
+  "planned_conditions_per_seed": 6,
+  "protected_final_evaluations": 0
+}

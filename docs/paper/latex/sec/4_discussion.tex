@@ -1,0 +1,45 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+The experiments identify object observability, rather than fusion capacity, as
+the central online limitation. Localized appearance produced substantial gains
+when the complete interaction was visible, and the simpler CLS descriptor
+outperformed a richer ordered representation under online access. Yet nearly
+one fifth of reviewed online crops did not make the manipulated object clearly
+identifiable. A larger merger cannot recover information that the camera and
+crop policy do not provide.
+
+The attribution controls make this boundary measurable. Within-recording
+shuffle preserves the subject, workstation, camera, and recording context while
+breaking update-level timing. Wrong-object substitution preserves the verb
+family while contradicting object identity. Because both conditions exceeded
+aligned fusion, the $0.0067$ aligned gain can be reproduced without the intended
+object correspondence. Hand pose, crop composition, material, lighting, or
+session context may still be useful correlates, but usefulness is not the same
+as object-specific evidence.
+
+This distinction matters for HRC. A robot may use an object-aware action label
+to decide what part to offer, whether a tool exchange is complete, or when to
+remain outside the workspace. A context-driven correction that appears helpful
+on average can still fail when the worker, camera, or workstation changes. By
+preserving verb-family mass and returning exactly to the skeleton path under
+missing appearance, the proposed fusion rule limits that risk even when the
+visual branch does not earn object-specific trust.
+
+Several limitations keep the conclusion narrow. The online evaluation contains
+two calibration subjects rather than an independent final test. The four target
+actions contribute 297 calibration updates, and the smallest class contributes
+only 18. The three fusion seeds vary a lightweight appearance classifier and
+fusion parameters over one fixed skeleton source, so zero variation in several
+table entries does not represent uncertainty across independently trained
+skeleton encoders. Finally, the trimmed and online studies differ in sampling
+unit, temporal access, decoder, and subject roles; their scores establish a
+protocol contrast rather than a direct benchmark comparison.
+
+Future work should improve the observation before enlarging the model. Wider
+hand--object crops, multiview evidence, explicit contact annotations, and
+independent agreement measurement can test whether object state is visible and
+repeatable across people. Once that evidence is established, a more expressive
+fusion model can be evaluated for the right question: whether aligned object
+information wins because it represents the interaction, not because it
+recognizes the surrounding scene.

@@ -1,0 +1,23 @@
+\begin{abstract}
+Fine-grained industrial actions can share nearly identical body motion while
+differing in the manipulated object, creating an ambiguity that skeleton-only
+recognition cannot resolve. We investigate when localized appearance can supply
+that missing information for human--robot collaboration. Across trimmed-clip
+experiments on InHARD and IKEA ASM, frozen hand-region DINOv2 features increased
+macro-F1 from $0.691$ to $0.783$ and from $0.225$ to $0.394$, respectively,
+demonstrating that object-sensitive visual evidence is useful when the complete
+interaction is observable. We then evaluate the same premise under online
+access, where each prediction uses only present and past observations. Our
+skeleton-primary fusion rule preserves the probability mass of each verb
+family, changes only the object alternatives within that family, and returns
+exactly to the skeleton prediction when appearance is unavailable. Localized
+CLS features outperformed a richer ordered representation by $0.1096$ target
+macro-F1. However, aligned fusion improved the fixed online stream by $0.0067$,
+while temporal-shuffle and wrong-object controls produced larger gains,
+preventing the improvement from being attributed to correctly aligned object
+evidence. A visibility audit found the manipulated object identifiable in only
+81 of 100 reviewed crops. Together, these results identify object observability
+as the central bottleneck and show that reliable multimodal HRC recognition
+requires both correspondence-aware evaluation and a fallback that preserves
+the motion model when visual evidence is absent or ambiguous.
+\end{abstract}

@@ -1,0 +1,38 @@
+LEARNED MERGER RESULTS — SPEAKER SCRIPT
+Target: about 1 minute 20 seconds
+
+[TITLE]
+
+This is the learned merger we trained after the earlier model tests.
+
+[TOP ROW — LEFT TO RIGHT]
+
+The merger receives three signals. The strict skeleton model provides causal
+motion and reached 63.47 percent on the target actions. The full-context
+skeleton model is our strongest general expert, reaching 85.52 percent overall
+and 81.84 percent on the target actions. The DINO input adds an object cue only
+when it is useful.
+
+[CENTER — LEARNED RESULT ARBITER]
+
+The three outputs enter a learned arbiter. Instead of averaging them equally,
+it learns which expert to trust for each action. We trained it on one person's
+data and tested it on the other person's data. Then we swapped them and repeated
+the process, so every result came from someone the model had not trained on.
+
+We did it this way because the experts fail on different actions. Motion is
+more stable, context helps separate similar movements, and the object cue is
+useful only in certain cases. The arbiter can use each signal where it is
+strongest instead of forcing one model to handle everything.
+
+[BOTTOM — TWO RESULTS]
+
+This produced two useful modes. The full-context model remains best overall at
+85.52 percent. The learned merger reached 83.06 percent on the target actions,
+a 1.22-point gain over the strongest single expert, with both test subjects
+above 82 percent.
+
+[FINAL DECISION]
+
+So we keep the full-context model for general recognition and use the learned
+merger when target-action accuracy matters most.

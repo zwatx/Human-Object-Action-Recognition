@@ -1,0 +1,236 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_target_action_posthoc_diagnostics",
+  "scientific_status": "descriptive_only_not_promotion_evidence",
+  "decision_unchanged": "stop_before_target_fusion_screen",
+  "protocol": {
+    "selection_arrays_opened": false,
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false,
+    "no_model_or_threshold_selected": true
+  },
+  "inputs": {
+    "probe_manifest": "b5a6174142f2444dc316b9082414a5e8721e1acc36adcf67e0ab366d225e8e13",
+    "predictions": "15800b6fb8a22e06e8094682ec260587a3bd4700b2f7948b9413ff6d9f6117ed",
+    "visibility_manifest": "4127f2e538eaae5c243036ac351da87fc14c732eeb031617049c2751702582be"
+  },
+  "paired_ordered_vs_localized_cls": {
+    "overall": {
+      "updates": 297,
+      "both_correct": 92,
+      "ordered_only_correct": 42,
+      "control_only_correct": 69,
+      "both_wrong": 94,
+      "control_minus_ordered_correct": 27,
+      "exact_mcnemar_p": 0.013233607758826317
+    },
+    "by_subject": {
+      "P13": {
+        "updates": 89,
+        "both_correct": 26,
+        "ordered_only_correct": 12,
+        "control_only_correct": 25,
+        "both_wrong": 26,
+        "control_minus_ordered_correct": 13,
+        "exact_mcnemar_p": 0.04703102743951604
+      },
+      "P14": {
+        "updates": 208,
+        "both_correct": 66,
+        "ordered_only_correct": 30,
+        "control_only_correct": 44,
+        "both_wrong": 68,
+        "control_minus_ordered_correct": 14,
+        "exact_mcnemar_p": 0.13017768031912763
+      }
+    },
+    "by_class": {
+      "2": {
+        "updates": 105,
+        "both_correct": 44,
+        "ordered_only_correct": 13,
+        "control_only_correct": 22,
+        "both_wrong": 26,
+        "control_minus_ordered_correct": 9,
+        "exact_mcnemar_p": 0.17546524899080396
+      },
+      "3": {
+        "updates": 109,
+        "both_correct": 31,
+        "ordered_only_correct": 21,
+        "control_only_correct": 22,
+        "both_wrong": 35,
+        "control_minus_ordered_correct": 1,
+        "exact_mcnemar_p": 1.0
+      },
+      "8": {
+        "updates": 65,
+        "both_correct": 12,
+        "ordered_only_correct": 5,
+        "control_only_correct": 19,
+        "both_wrong": 29,
+        "control_minus_ordered_correct": 14,
+        "exact_mcnemar_p": 0.006610751152038574
+      },
+      "9": {
+        "updates": 18,
+        "both_correct": 5,
+        "ordered_only_correct": 3,
+        "control_only_correct": 6,
+        "both_wrong": 4,
+        "control_minus_ordered_correct": 3,
+        "exact_mcnemar_p": 0.5078125
+      }
+    }
+  },
+  "confusion_matrices": {
+    "class_order": [
+      2,
+      3,
+      8,
+      9
+    ],
+    "ordered": [
+      [
+        57,
+        26,
+        13,
+        9
+      ],
+      [
+        48,
+        52,
+        4,
+        5
+      ],
+      [
+        19,
+        14,
+        17,
+        15
+      ],
+      [
+        3,
+        1,
+        6,
+        8
+      ]
+    ],
+    "localized_cls": [
+      [
+        66,
+        22,
+        12,
+        5
+      ],
+      [
+        44,
+        53,
+        4,
+        8
+      ],
+      [
+        17,
+        4,
+        31,
+        13
+      ],
+      [
+        2,
+        1,
+        4,
+        11
+      ]
+    ]
+  },
+  "sampled_crop_risk": {
+    "samples": 100,
+    "edge_clamped": 3,
+    "edge_clamp_rate": 0.03,
+    "localization_valid": 99,
+    "crop_source_counts": {
+      "fresh_detection": 99,
+      "reused_past_detection": 1
+    },
+    "center_delta_norm": {
+      "p50": 0.10404254787842772,
+      "p95": 0.49084404272383236,
+      "max": 0.6876104648071214
+    },
+    "by_class": {
+      "2": {
+        "samples": 25,
+        "edge_clamped": 1,
+        "edge_clamp_rate": 0.04
+      },
+      "3": {
+        "samples": 25,
+        "edge_clamped": 1,
+        "edge_clamp_rate": 0.04
+      },
+      "8": {
+        "samples": 25,
+        "edge_clamped": 1,
+        "edge_clamp_rate": 0.04
+      },
+      "9": {
+        "samples": 25,
+        "edge_clamped": 0,
+        "edge_clamp_rate": 0.0
+      }
+    },
+    "by_subject": {
+      "P01": {
+        "samples": 6,
+        "edge_clamped": 0,
+        "edge_clamp_rate": 0.0
+      },
+      "P03": {
+        "samples": 5,
+        "edge_clamped": 1,
+        "edge_clamp_rate": 0.2
+      },
+      "P04": {
+        "samples": 6,
+        "edge_clamped": 0,
+        "edge_clamp_rate": 0.0
+      },
+      "P08": {
+        "samples": 11,
+        "edge_clamped": 1,
+        "edge_clamp_rate": 0.09090909090909091
+      },
+      "P09": {
+        "samples": 7,
+        "edge_clamped": 0,
+        "edge_clamp_rate": 0.0
+      },
+      "P10": {
+        "samples": 6,
+        "edge_clamped": 1,
+        "edge_clamp_rate": 0.16666666666666666
+      },
+      "P11": {
+        "samples": 3,
+        "edge_clamped": 0,
+        "edge_clamp_rate": 0.0
+      },
+      "P12": {
+        "samples": 8,
+        "edge_clamped": 0,
+        "edge_clamp_rate": 0.0
+      },
+      "P13": {
+        "samples": 12,
+        "edge_clamped": 0,
+        "edge_clamp_rate": 0.0
+      },
+      "P14": {
+        "samples": 36,
+        "edge_clamped": 0,
+        "edge_clamp_rate": 0.0
+      }
+    }
+  },
+  "interpretation": "The localized-CLS control wins more paired calibration updates than the ordered grid representation on both subjects. The sampled metadata has 99 fresh localizations out of 100 and a 3.0% edge-clamp rate, so fallback/reuse is not an automatic explanation for B2; human object-identifiability labels remain required before testing a detector."
+}

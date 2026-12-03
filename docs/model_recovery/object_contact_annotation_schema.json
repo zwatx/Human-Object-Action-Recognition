@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "har_object_contact_annotation_v2",
+  "title": "HAR causal object/contact observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "subject",
+    "session",
+    "recording",
+    "observed_object",
+    "frames",
+    "state_transitions",
+    "visibility",
+    "causal_annotation",
+    "annotator",
+    "adjudication"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^N0[1-6]_S0[12]_E[0-9]{3}$"
+    },
+    "subject": {
+      "type": "string",
+      "pattern": "^N0[1-6]$"
+    },
+    "session": {
+      "type": "integer",
+      "enum": [1, 2]
+    },
+    "recording": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observed_object": {
+      "type": "string",
+      "enum": ["screwdriver", "component"]
+    },
+    "frames": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_onset", "decision_frame", "event_offset"],
+      "properties": {
+        "event_onset": {"type": "integer", "minimum": 0},
+        "decision_frame": {"type": "integer", "minimum": 0},
+        "event_offset": {"type": "integer", "minimum": 0}
+      }
+    },
+    "state_transitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["frame", "state"],
+        "properties": {
+          "frame": {"type": "integer", "minimum": 0},
+          "state": {
+            "type": "string",
+            "enum": ["no_contact", "contact", "grasped", "released"]
+          }
+        }
+      }
+    },
+    "visibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object", "contact", "release_surface", "usable", "missingness_reason"],
+      "properties": {
+        "object": {"type": "boolean"},
+        "contact": {"type": "boolean"},
+        "release_surface": {"type": "boolean"},
+        "usable": {"type": "boolean"},
+        "missingness_reason": {
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "blur",
+            "hand_occlusion",
+            "object_occlusion",
+            "out_of_frame",
+            "synchronization",
+            "other"
+          ]
+        }
+      }
+    },
+    "causal_annotation": {
+      "type": "boolean",
+      "const": true
+    },
+    "annotator": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adjudication": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["adjudicator", "reason"],
+      "properties": {
+        "adjudicator": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-07-28T02:06:32.685886+00:00",
+  "paper_title": "From Trimmed Clips to Causal Streams: Evidence-Gated Skeleton-Appearance Fusion for Industrial Action Recognition",
+  "source_format": "markdown",
+  "rendered_formats": [
+    "docx",
+    "pdf"
+  ],
+  "page_count": 11,
+  "causal_results_are_calibration_only": true,
+  "protected_final_data_used": false,
+  "detector_result_claimed": false,
+  "acceptance_passed_all_seeds": false,
+  "artifacts": [
+    {
+      "path": "docs/paper/causal_skeleton_appearance_paper.md",
+      "bytes": 37999,
+      "sha256": "0c672d8d70832f1dfa9cf073133b2a9c0807d27a07cee1fb7fd74a0a166dc5e5"
+    },
+    {
+      "path": "docs/paper/causal_skeleton_appearance_paper.docx",
+      "bytes": 703052,
+      "sha256": "fd050e869f8e1dc872be45550a99ee98e8b6ac60aa40f614fdcc4710da844fce"
+    },
+    {
+      "path": "docs/paper/causal_skeleton_appearance_paper.pdf",
+      "bytes": 800275,
+      "sha256": "401e444986563fd533a0561270f16179af7898ab81d6c88803f71f028c3dcf82"
+    },
+    {
+      "path": "docs/paper/appearance_skeleton_screen_report.json",
+      "bytes": 29747,
+      "sha256": "ed3529abbd9c1bb3ae9c93f8afb8e4b9d59d1dc5dc528fece62d341162eab0f1"
+    },
+    {
+      "path": "docs/target_action_benchmark/benchmark.json",
+      "bytes": 113183,
+      "sha256": "d78bb6d9caffe22cd07d9565908e466f09fccf46cec546b5e5ccac7c3b208d0d"
+    },
+    {
+      "path": "docs/phase38_target_contract.json",
+      "bytes": 66979,
+      "sha256": "296518ce4abe683cb157dcc3cdb6d1240fa1c9540b87cd2ded1618414a5cb213"
+    },
+    {
+      "path": "docs/phase38_visibility_audit/visibility_context_repair_gate.json",
+      "bytes": 767,
+      "sha256": "35a8e2721dab957ceb02b75e0a39e7d1373c69f0b61d9988eaa905115b1d5269"
+    },
+    {
+      "path": "docs/paper/tables.md",
+      "bytes": 6063,
+      "sha256": "0c43eb504bd581c4994c6a51a233c2556e3e43c3f1034e5fe66d01e76212b14b"
+    },
+    {
+      "path": "scripts/make_publication_results_figure.py",
+      "bytes": 11957,
+      "sha256": "cfae35067e307a40d8b8511b507a5a5107bcabf1cddde08317aa9471cf9800cd"
+    },
+    {
+      "path": "scripts/build_causal_skeleton_appearance_paper.py",
+      "bytes": 21100,
+      "sha256": "5b1f3a9792576888a05d4e089b7e8235a48b231134cc6d7c1f76cd7988f807b8"
+    },
+    {
+      "path": "scripts/check_causal_skeleton_appearance_paper.py",
+      "bytes": 13771,
+      "sha256": "297fb47bde61a722cdf7f09911a27895453d8a0c09c5a2088ea60973a6cda756"
+    },
+    {
+      "path": "docs/paper/fig_protocol_boundary.svg",
+      "bytes": 5122,
+      "sha256": "1e22b29f16ef0e85ce3135da9f1de78793d73d045f856107996b77cdbc841b2e"
+    },
+    {
+      "path": "docs/paper/fig_protocol_boundary.png",
+      "bytes": 207307,
+      "sha256": "35b6f6669a8d377b290e98e333f3b8b18fea1ef2a2f8aed77690934d85a6d178"
+    },
+    {
+      "path": "docs/paper/fig_current_architecture.svg",
+      "bytes": 6075,
+      "sha256": "a0eb670b25e6e6a699f68b0f6dddaa27e2e6ad66a8e7a82f1c79549dbb45f85b"
+    },
+    {
+      "path": "docs/paper/fig_current_architecture.png",
+      "bytes": 239603,
+      "sha256": "c9965b8b6435fc5784c7290e4006d2dbf28faf2b0cde057057d21fdef764f016"
+    },
+    {
+      "path": "docs/paper/fig_publication_results.svg",
+      "bytes": 12958,
+      "sha256": "0071f4aeb745ec27cda5e801309ec60ece2a723bf0ff5a057fb747d2dc282405"
+    },
+    {
+      "path": "docs/paper/fig_publication_results.png",
+      "bytes": 232176,
+      "sha256": "570670b05a843c405d03438bf9d55bf2c26584276d834db56cd732d8613c6fcc"
+    }
+  ]
+}

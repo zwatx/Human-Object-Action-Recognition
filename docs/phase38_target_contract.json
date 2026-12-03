@@ -1,0 +1,2085 @@
+{
+  "artifact_version": 1,
+  "contract_id": "inhard_target_action_support_v1",
+  "command": [
+    "scripts/phase38_target_contract.py",
+    "--data",
+    "data/processed_xsubject_phase16",
+    "--data-root",
+    "data/InHARD",
+    "--out",
+    "docs/phase38_target_contract.json"
+  ],
+  "scope": {
+    "protocol_id": "inhard_subject_dev_v1",
+    "structured_label_contract_id": "inhard_structured_label_v1",
+    "development_roles": [
+      "fit",
+      "calibration",
+      "selection"
+    ],
+    "excluded_final_subjects": [
+      "P02",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "protected_final_arrays_opened": false,
+    "protected_final_media_opened": false,
+    "pickle_opened": false,
+    "source_csv_final_rows_retained": false
+  },
+  "provenance": {
+    "inputs": [
+      {
+        "path": "data/processed_xsubject_phase16/classes.json",
+        "bytes": 1028,
+        "sha256": "5c9171a428b174d206969934de692eee51353134069565e4ad598f8a1e994566"
+      },
+      {
+        "path": "data/processed_xsubject_phase16/sequence_index.json",
+        "bytes": 1301792,
+        "sha256": "70c06340e35cacdaaa508a0de7f340efe1269db063fce2b417b2520af156b668"
+      },
+      {
+        "path": "data/InHARD/Online/InHARD.csv",
+        "bytes": 532595,
+        "sha256": "9f224645ef176f912b8be2c7e0a4d5f6c3768d3f07e5151015300e4877fc0b6e"
+      }
+    ],
+    "source_csv_rows_retained": 3589
+  },
+  "targets": {
+    "class_ids": [
+      2,
+      3,
+      8,
+      9
+    ],
+    "classes": [
+      {
+        "class_id": 2,
+        "meta_class_number": 4,
+        "expected_meta_class_number": 4,
+        "label": "Take screwdriver"
+      },
+      {
+        "class_id": 3,
+        "meta_class_number": 5,
+        "expected_meta_class_number": 5,
+        "label": "Put down screwdriver"
+      },
+      {
+        "class_id": 8,
+        "meta_class_number": 10,
+        "expected_meta_class_number": 10,
+        "label": "Take component"
+      },
+      {
+        "class_id": 9,
+        "meta_class_number": 11,
+        "expected_meta_class_number": 11,
+        "label": "Put down component"
+      }
+    ],
+    "pairs": {
+      "take": {
+        "class_ids": [
+          2,
+          8
+        ]
+      },
+      "put_down": {
+        "class_ids": [
+          3,
+          9
+        ]
+      }
+    }
+  },
+  "support": {
+    "by_role": {
+      "fit": {
+        "segments": 964,
+        "classes": {
+          "2": 254,
+          "3": 249,
+          "8": 262,
+          "9": 199
+        },
+        "source_labels": {
+          "[OP010] Catch component": 26,
+          "[OP010] Put down component": 22,
+          "[OP010] Put down screwdriver": 31,
+          "[OP010] Take screwdriver": 34,
+          "[OP020] Catch component": 22,
+          "[OP020] Put down component": 17,
+          "[OP020] Put down screwdriver": 31,
+          "[OP020] Take screwdriver": 35,
+          "[OP030] Catch component": 101,
+          "[OP030] Put down component": 68,
+          "[OP030] Put down screwdriver": 46,
+          "[OP030] Screw PAL4019 with B820 (x2)": 2,
+          "[OP030] Take screwdriver": 46,
+          "[OP040] Catch component": 35,
+          "[OP040] Put down component": 35,
+          "[OP040] Put down screwdriver": 45,
+          "[OP040] Take screwdriver": 45,
+          "[OP050] Catch component": 26,
+          "[OP050] Put down component": 17,
+          "[OP050] Put down screwdriver": 22,
+          "[OP050] Take screwdriver": 23,
+          "[OP060] Catch Bolt B820 (x2)": 1,
+          "[OP060] Catch Fixation FIXA2": 1,
+          "[OP060] Catch component": 17,
+          "[OP060] Put down component": 16,
+          "[OP060] Put down screwdriver": 44,
+          "[OP060] Take screwdriver": 44,
+          "[OP070] Catch component": 29,
+          "[OP070] Put down component": 26,
+          "[OP070] Put down screwdriver": 29,
+          "[OP070] Take screwdriver": 28
+        }
+      },
+      "calibration": {
+        "segments": 119,
+        "classes": {
+          "2": 33,
+          "3": 32,
+          "8": 32,
+          "9": 22
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down component": 3,
+          "[OP010] Put down screwdriver": 4,
+          "[OP010] Take screwdriver": 4,
+          "[OP020] Put down screwdriver": 3,
+          "[OP020] Take screwdriver": 4,
+          "[OP030] Catch component": 16,
+          "[OP030] Put down component": 9,
+          "[OP030] Put down screwdriver": 7,
+          "[OP030] Take screwdriver": 7,
+          "[OP040] Catch component": 6,
+          "[OP040] Put down component": 3,
+          "[OP040] Put down screwdriver": 6,
+          "[OP040] Take screwdriver": 6,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 3,
+          "[OP050] Take screwdriver": 3,
+          "[OP060] Catch component": 2,
+          "[OP060] Put down component": 2,
+          "[OP060] Put down screwdriver": 6,
+          "[OP060] Take screwdriver": 6,
+          "[OP070] Catch component": 4,
+          "[OP070] Put down component": 3,
+          "[OP070] Put down screwdriver": 3,
+          "[OP070] Take screwdriver": 3
+        }
+      },
+      "selection": {
+        "segments": 161,
+        "classes": {
+          "2": 40,
+          "3": 41,
+          "8": 43,
+          "9": 37
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down component": 4,
+          "[OP010] Put down screwdriver": 5,
+          "[OP010] Take screwdriver": 5,
+          "[OP020] Catch component": 2,
+          "[OP020] Put down component": 2,
+          "[OP020] Put down screwdriver": 4,
+          "[OP020] Take screwdriver": 4,
+          "[OP030] Catch component": 20,
+          "[OP030] Put down component": 15,
+          "[OP030] Put down screwdriver": 8,
+          "[OP030] Take screwdriver": 8,
+          "[OP040] Catch component": 5,
+          "[OP040] Put down component": 3,
+          "[OP040] Put down screwdriver": 8,
+          "[OP040] Take screwdriver": 8,
+          "[OP050] Catch component": 8,
+          "[OP050] Put down component": 8,
+          "[OP050] Put down screwdriver": 4,
+          "[OP050] Take screwdriver": 3,
+          "[OP060] Catch component": 2,
+          "[OP060] Put down component": 2,
+          "[OP060] Put down screwdriver": 8,
+          "[OP060] Take screwdriver": 8,
+          "[OP070] Catch component": 4,
+          "[OP070] Put down component": 3,
+          "[OP070] Put down screwdriver": 4,
+          "[OP070] Take screwdriver": 4
+        }
+      }
+    },
+    "by_class": {
+      "2": {
+        "label": "Take screwdriver",
+        "by_role": {
+          "fit": {
+            "segments": 254,
+            "classes": {
+              "2": 254
+            },
+            "source_labels": {
+              "[OP010] Take screwdriver": 34,
+              "[OP020] Put down screwdriver": 1,
+              "[OP020] Take screwdriver": 35,
+              "[OP030] Take screwdriver": 46,
+              "[OP040] Take screwdriver": 43,
+              "[OP050] Take screwdriver": 23,
+              "[OP060] Take screwdriver": 44,
+              "[OP070] Take screwdriver": 28
+            }
+          },
+          "calibration": {
+            "segments": 33,
+            "classes": {
+              "2": 33
+            },
+            "source_labels": {
+              "[OP010] Take screwdriver": 4,
+              "[OP020] Take screwdriver": 4,
+              "[OP030] Take screwdriver": 7,
+              "[OP040] Take screwdriver": 6,
+              "[OP050] Take screwdriver": 3,
+              "[OP060] Take screwdriver": 6,
+              "[OP070] Take screwdriver": 3
+            }
+          },
+          "selection": {
+            "segments": 40,
+            "classes": {
+              "2": 40
+            },
+            "source_labels": {
+              "[OP010] Take screwdriver": 5,
+              "[OP020] Take screwdriver": 4,
+              "[OP030] Take screwdriver": 8,
+              "[OP040] Take screwdriver": 8,
+              "[OP050] Take screwdriver": 3,
+              "[OP060] Take screwdriver": 8,
+              "[OP070] Take screwdriver": 4
+            }
+          }
+        }
+      },
+      "3": {
+        "label": "Put down screwdriver",
+        "by_role": {
+          "fit": {
+            "segments": 249,
+            "classes": {
+              "3": 249
+            },
+            "source_labels": {
+              "[OP010] Put down screwdriver": 31,
+              "[OP020] Put down screwdriver": 30,
+              "[OP030] Put down screwdriver": 46,
+              "[OP030] Screw PAL4019 with B820 (x2)": 2,
+              "[OP040] Put down screwdriver": 45,
+              "[OP050] Put down screwdriver": 22,
+              "[OP060] Put down screwdriver": 44,
+              "[OP070] Put down screwdriver": 29
+            }
+          },
+          "calibration": {
+            "segments": 32,
+            "classes": {
+              "3": 32
+            },
+            "source_labels": {
+              "[OP010] Put down screwdriver": 4,
+              "[OP020] Put down screwdriver": 3,
+              "[OP030] Put down screwdriver": 7,
+              "[OP040] Put down screwdriver": 6,
+              "[OP050] Put down screwdriver": 3,
+              "[OP060] Put down screwdriver": 6,
+              "[OP070] Put down screwdriver": 3
+            }
+          },
+          "selection": {
+            "segments": 41,
+            "classes": {
+              "3": 41
+            },
+            "source_labels": {
+              "[OP010] Put down screwdriver": 5,
+              "[OP020] Put down screwdriver": 4,
+              "[OP030] Put down screwdriver": 8,
+              "[OP040] Put down screwdriver": 8,
+              "[OP050] Put down screwdriver": 4,
+              "[OP060] Put down screwdriver": 8,
+              "[OP070] Put down screwdriver": 4
+            }
+          }
+        }
+      },
+      "8": {
+        "label": "Take component",
+        "by_role": {
+          "fit": {
+            "segments": 262,
+            "classes": {
+              "8": 262
+            },
+            "source_labels": {
+              "[OP010] Catch component": 26,
+              "[OP020] Catch component": 22,
+              "[OP020] Put down component": 2,
+              "[OP030] Catch component": 101,
+              "[OP040] Catch component": 35,
+              "[OP040] Take screwdriver": 2,
+              "[OP050] Catch component": 26,
+              "[OP060] Catch Bolt B820 (x2)": 1,
+              "[OP060] Catch Fixation FIXA2": 1,
+              "[OP060] Catch component": 17,
+              "[OP070] Catch component": 29
+            }
+          },
+          "calibration": {
+            "segments": 32,
+            "classes": {
+              "8": 32
+            },
+            "source_labels": {
+              "[OP010] Catch component": 2,
+              "[OP030] Catch component": 16,
+              "[OP040] Catch component": 6,
+              "[OP050] Catch component": 2,
+              "[OP060] Catch component": 2,
+              "[OP070] Catch component": 4
+            }
+          },
+          "selection": {
+            "segments": 43,
+            "classes": {
+              "8": 43
+            },
+            "source_labels": {
+              "[OP010] Catch component": 2,
+              "[OP020] Catch component": 2,
+              "[OP030] Catch component": 20,
+              "[OP040] Catch component": 5,
+              "[OP050] Catch component": 8,
+              "[OP060] Catch component": 2,
+              "[OP070] Catch component": 4
+            }
+          }
+        }
+      },
+      "9": {
+        "label": "Put down component",
+        "by_role": {
+          "fit": {
+            "segments": 199,
+            "classes": {
+              "9": 199
+            },
+            "source_labels": {
+              "[OP010] Put down component": 22,
+              "[OP020] Put down component": 15,
+              "[OP030] Put down component": 68,
+              "[OP040] Put down component": 35,
+              "[OP050] Put down component": 17,
+              "[OP060] Put down component": 16,
+              "[OP070] Put down component": 26
+            }
+          },
+          "calibration": {
+            "segments": 22,
+            "classes": {
+              "9": 22
+            },
+            "source_labels": {
+              "[OP010] Put down component": 3,
+              "[OP030] Put down component": 9,
+              "[OP040] Put down component": 3,
+              "[OP050] Put down component": 2,
+              "[OP060] Put down component": 2,
+              "[OP070] Put down component": 3
+            }
+          },
+          "selection": {
+            "segments": 37,
+            "classes": {
+              "9": 37
+            },
+            "source_labels": {
+              "[OP010] Put down component": 4,
+              "[OP020] Put down component": 2,
+              "[OP030] Put down component": 15,
+              "[OP040] Put down component": 3,
+              "[OP050] Put down component": 8,
+              "[OP060] Put down component": 2,
+              "[OP070] Put down component": 3
+            }
+          }
+        }
+      }
+    },
+    "by_subject": {
+      "P01": {
+        "role": "fit",
+        "segments": 60,
+        "classes": {
+          "2": 30,
+          "3": 30
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 3,
+          "[OP010] Take screwdriver": 3,
+          "[OP020] Put down screwdriver": 3,
+          "[OP020] Take screwdriver": 3,
+          "[OP030] Put down screwdriver": 6,
+          "[OP030] Take screwdriver": 6,
+          "[OP040] Put down screwdriver": 6,
+          "[OP040] Take screwdriver": 6,
+          "[OP050] Put down screwdriver": 3,
+          "[OP050] Take screwdriver": 3,
+          "[OP060] Put down screwdriver": 6,
+          "[OP060] Take screwdriver": 6,
+          "[OP070] Put down screwdriver": 3,
+          "[OP070] Take screwdriver": 3
+        }
+      },
+      "P03": {
+        "role": "fit",
+        "segments": 109,
+        "classes": {
+          "2": 34,
+          "3": 33,
+          "8": 25,
+          "9": 17
+        },
+        "source_labels": {
+          "[OP010] Catch component": 1,
+          "[OP010] Put down component": 1,
+          "[OP010] Put down screwdriver": 3,
+          "[OP010] Take screwdriver": 3,
+          "[OP020] Put down screwdriver": 3,
+          "[OP020] Take screwdriver": 4,
+          "[OP030] Catch component": 18,
+          "[OP030] Put down component": 11,
+          "[OP030] Put down screwdriver": 6,
+          "[OP030] Screw PAL4019 with B820 (x2)": 2,
+          "[OP030] Take screwdriver": 6,
+          "[OP040] Catch component": 4,
+          "[OP040] Put down component": 4,
+          "[OP040] Put down screwdriver": 7,
+          "[OP040] Take screwdriver": 8,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 3,
+          "[OP050] Take screwdriver": 4,
+          "[OP060] Put down screwdriver": 6,
+          "[OP060] Take screwdriver": 6,
+          "[OP070] Put down screwdriver": 3,
+          "[OP070] Take screwdriver": 3
+        }
+      },
+      "P04": {
+        "role": "fit",
+        "segments": 131,
+        "classes": {
+          "2": 23,
+          "3": 23,
+          "8": 45,
+          "9": 40
+        },
+        "source_labels": {
+          "[OP010] Catch component": 5,
+          "[OP010] Put down component": 6,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 4,
+          "[OP020] Catch component": 5,
+          "[OP020] Put down component": 4,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 8,
+          "[OP030] Put down component": 8,
+          "[OP030] Put down screwdriver": 5,
+          "[OP030] Take screwdriver": 5,
+          "[OP040] Catch component": 7,
+          "[OP040] Put down component": 9,
+          "[OP040] Put down screwdriver": 4,
+          "[OP040] Take screwdriver": 4,
+          "[OP050] Catch component": 7,
+          "[OP050] Put down component": 4,
+          "[OP050] Put down screwdriver": 2,
+          "[OP050] Take screwdriver": 2,
+          "[OP060] Catch component": 5,
+          "[OP060] Put down component": 6,
+          "[OP060] Put down screwdriver": 4,
+          "[OP060] Take screwdriver": 4,
+          "[OP070] Catch component": 5,
+          "[OP070] Put down component": 5,
+          "[OP070] Put down screwdriver": 4,
+          "[OP070] Take screwdriver": 3
+        }
+      },
+      "P08": {
+        "role": "fit",
+        "segments": 272,
+        "classes": {
+          "2": 50,
+          "3": 48,
+          "8": 95,
+          "9": 79
+        },
+        "source_labels": {
+          "[OP010] Catch component": 11,
+          "[OP010] Put down component": 10,
+          "[OP010] Put down screwdriver": 8,
+          "[OP010] Take screwdriver": 8,
+          "[OP020] Catch component": 10,
+          "[OP020] Put down component": 8,
+          "[OP020] Put down screwdriver": 7,
+          "[OP020] Take screwdriver": 8,
+          "[OP030] Catch component": 33,
+          "[OP030] Put down component": 22,
+          "[OP030] Put down screwdriver": 9,
+          "[OP030] Take screwdriver": 9,
+          "[OP040] Catch component": 16,
+          "[OP040] Put down component": 18,
+          "[OP040] Put down screwdriver": 8,
+          "[OP040] Take screwdriver": 8,
+          "[OP050] Catch component": 8,
+          "[OP050] Put down component": 7,
+          "[OP050] Put down screwdriver": 4,
+          "[OP050] Take screwdriver": 4,
+          "[OP060] Catch component": 4,
+          "[OP060] Put down component": 3,
+          "[OP060] Put down screwdriver": 8,
+          "[OP060] Take screwdriver": 8,
+          "[OP070] Catch component": 12,
+          "[OP070] Put down component": 11,
+          "[OP070] Put down screwdriver": 5,
+          "[OP070] Take screwdriver": 5
+        }
+      },
+      "P09": {
+        "role": "fit",
+        "segments": 136,
+        "classes": {
+          "2": 31,
+          "3": 28,
+          "8": 51,
+          "9": 26
+        },
+        "source_labels": {
+          "[OP010] Catch component": 7,
+          "[OP010] Put down component": 3,
+          "[OP010] Put down screwdriver": 3,
+          "[OP010] Take screwdriver": 4,
+          "[OP020] Catch component": 6,
+          "[OP020] Put down component": 3,
+          "[OP020] Put down screwdriver": 4,
+          "[OP020] Take screwdriver": 6,
+          "[OP030] Catch component": 19,
+          "[OP030] Put down component": 8,
+          "[OP030] Put down screwdriver": 3,
+          "[OP030] Take screwdriver": 3,
+          "[OP040] Catch component": 3,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 6,
+          "[OP040] Take screwdriver": 6,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 3,
+          "[OP050] Take screwdriver": 3,
+          "[OP060] Catch Bolt B820 (x2)": 1,
+          "[OP060] Catch Fixation FIXA2": 1,
+          "[OP060] Catch component": 6,
+          "[OP060] Put down component": 5,
+          "[OP060] Put down screwdriver": 6,
+          "[OP060] Take screwdriver": 6,
+          "[OP070] Catch component": 6,
+          "[OP070] Put down component": 5,
+          "[OP070] Put down screwdriver": 3,
+          "[OP070] Take screwdriver": 3
+        }
+      },
+      "P10": {
+        "role": "fit",
+        "segments": 102,
+        "classes": {
+          "2": 37,
+          "3": 37,
+          "8": 15,
+          "9": 13
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 6,
+          "[OP010] Take screwdriver": 6,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 6,
+          "[OP020] Take screwdriver": 6,
+          "[OP030] Catch component": 10,
+          "[OP030] Put down component": 9,
+          "[OP030] Put down screwdriver": 7,
+          "[OP030] Take screwdriver": 7,
+          "[OP040] Put down screwdriver": 6,
+          "[OP040] Take screwdriver": 6,
+          "[OP050] Catch component": 3,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 3,
+          "[OP050] Take screwdriver": 3,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 6,
+          "[OP060] Take screwdriver": 6,
+          "[OP070] Catch component": 1,
+          "[OP070] Put down screwdriver": 3,
+          "[OP070] Take screwdriver": 3
+        }
+      },
+      "P11": {
+        "role": "fit",
+        "segments": 56,
+        "classes": {
+          "2": 25,
+          "3": 25,
+          "8": 2,
+          "9": 4
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 2,
+          "[OP030] Put down component": 4,
+          "[OP030] Put down screwdriver": 5,
+          "[OP030] Take screwdriver": 5,
+          "[OP040] Put down screwdriver": 4,
+          "[OP040] Take screwdriver": 4,
+          "[OP050] Put down screwdriver": 2,
+          "[OP050] Take screwdriver": 2,
+          "[OP060] Put down screwdriver": 4,
+          "[OP060] Take screwdriver": 4,
+          "[OP070] Put down screwdriver": 6,
+          "[OP070] Take screwdriver": 6
+        }
+      },
+      "P12": {
+        "role": "fit",
+        "segments": 98,
+        "classes": {
+          "2": 24,
+          "3": 25,
+          "8": 29,
+          "9": 20
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down component": 2,
+          "[OP010] Put down screwdriver": 4,
+          "[OP010] Take screwdriver": 4,
+          "[OP020] Catch component": 1,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 4,
+          "[OP020] Take screwdriver": 4,
+          "[OP030] Catch component": 11,
+          "[OP030] Put down component": 6,
+          "[OP030] Put down screwdriver": 5,
+          "[OP030] Take screwdriver": 5,
+          "[OP040] Catch component": 5,
+          "[OP040] Put down component": 3,
+          "[OP040] Put down screwdriver": 4,
+          "[OP040] Take screwdriver": 3,
+          "[OP050] Catch component": 4,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 2,
+          "[OP050] Take screwdriver": 2,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 4,
+          "[OP060] Take screwdriver": 4,
+          "[OP070] Catch component": 5,
+          "[OP070] Put down component": 5,
+          "[OP070] Put down screwdriver": 2,
+          "[OP070] Take screwdriver": 2
+        }
+      },
+      "P13": {
+        "role": "calibration",
+        "segments": 29,
+        "classes": {
+          "2": 10,
+          "3": 9,
+          "8": 6,
+          "9": 4
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 4,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 1,
+          "[OP030] Take screwdriver": 1,
+          "[OP040] Catch component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 1,
+          "[OP070] Put down component": 1,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P14": {
+        "role": "calibration",
+        "segments": 90,
+        "classes": {
+          "2": 23,
+          "3": 23,
+          "8": 26,
+          "9": 18
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down component": 3,
+          "[OP010] Put down screwdriver": 3,
+          "[OP010] Take screwdriver": 3,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 12,
+          "[OP030] Put down component": 6,
+          "[OP030] Put down screwdriver": 6,
+          "[OP030] Take screwdriver": 6,
+          "[OP040] Catch component": 5,
+          "[OP040] Put down component": 3,
+          "[OP040] Put down screwdriver": 4,
+          "[OP040] Take screwdriver": 4,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 2,
+          "[OP050] Take screwdriver": 2,
+          "[OP060] Catch component": 2,
+          "[OP060] Put down component": 2,
+          "[OP060] Put down screwdriver": 4,
+          "[OP060] Take screwdriver": 4,
+          "[OP070] Catch component": 3,
+          "[OP070] Put down component": 2,
+          "[OP070] Put down screwdriver": 2,
+          "[OP070] Take screwdriver": 2
+        }
+      },
+      "P15": {
+        "role": "selection",
+        "segments": 95,
+        "classes": {
+          "2": 19,
+          "3": 20,
+          "8": 30,
+          "9": 26
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down component": 4,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 2,
+          "[OP020] Put down component": 2,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 11,
+          "[OP030] Put down component": 7,
+          "[OP030] Put down screwdriver": 4,
+          "[OP030] Take screwdriver": 4,
+          "[OP040] Catch component": 3,
+          "[OP040] Put down component": 2,
+          "[OP040] Put down screwdriver": 4,
+          "[OP040] Take screwdriver": 4,
+          "[OP050] Catch component": 6,
+          "[OP050] Put down component": 6,
+          "[OP050] Put down screwdriver": 2,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 2,
+          "[OP060] Put down component": 2,
+          "[OP060] Put down screwdriver": 4,
+          "[OP060] Take screwdriver": 4,
+          "[OP070] Catch component": 4,
+          "[OP070] Put down component": 3,
+          "[OP070] Put down screwdriver": 2,
+          "[OP070] Take screwdriver": 2
+        }
+      },
+      "P16": {
+        "role": "selection",
+        "segments": 66,
+        "classes": {
+          "2": 21,
+          "3": 21,
+          "8": 13,
+          "9": 11
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 3,
+          "[OP010] Take screwdriver": 3,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 9,
+          "[OP030] Put down component": 8,
+          "[OP030] Put down screwdriver": 4,
+          "[OP030] Take screwdriver": 4,
+          "[OP040] Catch component": 2,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 4,
+          "[OP040] Take screwdriver": 4,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 2,
+          "[OP050] Take screwdriver": 2,
+          "[OP060] Put down screwdriver": 4,
+          "[OP060] Take screwdriver": 4,
+          "[OP070] Put down screwdriver": 2,
+          "[OP070] Take screwdriver": 2
+        }
+      }
+    },
+    "by_recording": {
+      "P01_R01": {
+        "subject": "P01",
+        "role": "fit",
+        "segments": 20,
+        "classes": {
+          "2": 10,
+          "3": 10
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P01_R02": {
+        "subject": "P01",
+        "role": "fit",
+        "segments": 20,
+        "classes": {
+          "2": 10,
+          "3": 10
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P01_R03": {
+        "subject": "P01",
+        "role": "fit",
+        "segments": 20,
+        "classes": {
+          "2": 10,
+          "3": 10
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P03_R01": {
+        "subject": "P03",
+        "role": "fit",
+        "segments": 41,
+        "classes": {
+          "2": 13,
+          "3": 12,
+          "8": 10,
+          "9": 6
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 7,
+          "[OP030] Put down component": 4,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Screw PAL4019 with B820 (x2)": 1,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 2,
+          "[OP040] Put down component": 2,
+          "[OP040] Put down screwdriver": 3,
+          "[OP040] Take screwdriver": 4,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 2,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P03_R03": {
+        "subject": "P03",
+        "role": "fit",
+        "segments": 34,
+        "classes": {
+          "2": 10,
+          "3": 11,
+          "8": 8,
+          "9": 5
+        },
+        "source_labels": {
+          "[OP010] Catch component": 1,
+          "[OP010] Put down component": 1,
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 6,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Screw PAL4019 with B820 (x2)": 1,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 1,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P03_R04": {
+        "subject": "P03",
+        "role": "fit",
+        "segments": 34,
+        "classes": {
+          "2": 11,
+          "3": 10,
+          "8": 7,
+          "9": 6
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 5,
+          "[OP030] Put down component": 4,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 1,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P04_R01": {
+        "subject": "P04",
+        "role": "fit",
+        "segments": 62,
+        "classes": {
+          "2": 12,
+          "3": 13,
+          "8": 19,
+          "9": 18
+        },
+        "source_labels": {
+          "[OP010] Catch component": 3,
+          "[OP010] Put down component": 3,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 2,
+          "[OP020] Put down component": 2,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 4,
+          "[OP030] Put down component": 5,
+          "[OP030] Put down screwdriver": 3,
+          "[OP030] Take screwdriver": 3,
+          "[OP040] Catch component": 2,
+          "[OP040] Put down component": 4,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 3,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 2,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 2,
+          "[OP070] Put down component": 2,
+          "[OP070] Put down screwdriver": 2,
+          "[OP070] Take screwdriver": 2
+        }
+      },
+      "P04_R02": {
+        "subject": "P04",
+        "role": "fit",
+        "segments": 69,
+        "classes": {
+          "2": 11,
+          "3": 10,
+          "8": 26,
+          "9": 22
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down component": 3,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 3,
+          "[OP020] Put down component": 2,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 4,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 5,
+          "[OP040] Put down component": 5,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 4,
+          "[OP050] Put down component": 3,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 4,
+          "[OP060] Put down component": 4,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 3,
+          "[OP070] Put down component": 3,
+          "[OP070] Put down screwdriver": 2,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P08_R01": {
+        "subject": "P08",
+        "role": "fit",
+        "segments": 72,
+        "classes": {
+          "2": 13,
+          "3": 13,
+          "8": 25,
+          "9": 21
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down component": 1,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 3,
+          "[OP020] Put down component": 2,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 10,
+          "[OP030] Put down component": 7,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 3,
+          "[OP040] Put down component": 5,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 3,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 3,
+          "[OP070] Put down component": 3,
+          "[OP070] Put down screwdriver": 2,
+          "[OP070] Take screwdriver": 2
+        }
+      },
+      "P08_R02": {
+        "subject": "P08",
+        "role": "fit",
+        "segments": 77,
+        "classes": {
+          "2": 13,
+          "3": 12,
+          "8": 28,
+          "9": 24
+        },
+        "source_labels": {
+          "[OP010] Catch component": 3,
+          "[OP010] Put down component": 3,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 3,
+          "[OP020] Put down component": 3,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 9,
+          "[OP030] Put down component": 7,
+          "[OP030] Put down screwdriver": 3,
+          "[OP030] Take screwdriver": 3,
+          "[OP040] Catch component": 6,
+          "[OP040] Put down component": 5,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 2,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 3,
+          "[OP070] Put down component": 3,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P08_R03": {
+        "subject": "P08",
+        "role": "fit",
+        "segments": 62,
+        "classes": {
+          "2": 13,
+          "3": 11,
+          "8": 22,
+          "9": 16
+        },
+        "source_labels": {
+          "[OP010] Catch component": 3,
+          "[OP010] Put down component": 3,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 3,
+          "[OP020] Put down component": 2,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 8,
+          "[OP030] Put down component": 4,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 3,
+          "[OP040] Put down component": 3,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 3,
+          "[OP070] Put down component": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P08_R04": {
+        "subject": "P08",
+        "role": "fit",
+        "segments": 61,
+        "classes": {
+          "2": 11,
+          "3": 12,
+          "8": 20,
+          "9": 18
+        },
+        "source_labels": {
+          "[OP010] Catch component": 3,
+          "[OP010] Put down component": 3,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 1,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 6,
+          "[OP030] Put down component": 4,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 4,
+          "[OP040] Put down component": 5,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 3,
+          "[OP070] Put down component": 3,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P09_R01": {
+        "subject": "P09",
+        "role": "fit",
+        "segments": 54,
+        "classes": {
+          "2": 11,
+          "3": 10,
+          "8": 21,
+          "9": 12
+        },
+        "source_labels": {
+          "[OP010] Catch component": 3,
+          "[OP010] Put down component": 2,
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 3,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 7,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 1,
+          "[OP030] Take screwdriver": 1,
+          "[OP040] Catch component": 3,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 2,
+          "[OP060] Put down component": 2,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 2,
+          "[OP070] Put down component": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P09_R02": {
+        "subject": "P09",
+        "role": "fit",
+        "segments": 40,
+        "classes": {
+          "2": 10,
+          "3": 9,
+          "8": 15,
+          "9": 6
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Catch component": 2,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 6,
+          "[OP030] Put down component": 2,
+          "[OP030] Put down screwdriver": 1,
+          "[OP030] Take screwdriver": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 2,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 2,
+          "[OP070] Put down component": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P09_R03": {
+        "subject": "P09",
+        "role": "fit",
+        "segments": 42,
+        "classes": {
+          "2": 10,
+          "3": 9,
+          "8": 15,
+          "9": 8
+        },
+        "source_labels": {
+          "[OP010] Catch component": 2,
+          "[OP010] Put down component": 1,
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Catch component": 1,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 6,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 1,
+          "[OP030] Take screwdriver": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch Bolt B820 (x2)": 1,
+          "[OP060] Catch Fixation FIXA2": 1,
+          "[OP060] Catch component": 2,
+          "[OP060] Put down component": 2,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 2,
+          "[OP070] Put down component": 1,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P10_R01": {
+        "subject": "P10",
+        "role": "fit",
+        "segments": 38,
+        "classes": {
+          "2": 13,
+          "3": 13,
+          "8": 6,
+          "9": 6
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 4,
+          "[OP030] Put down component": 4,
+          "[OP030] Put down screwdriver": 3,
+          "[OP030] Take screwdriver": 3,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P10_R02": {
+        "subject": "P10",
+        "role": "fit",
+        "segments": 32,
+        "classes": {
+          "2": 12,
+          "3": 12,
+          "8": 4,
+          "9": 4
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 2,
+          "[OP030] Put down component": 2,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 1,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P10_R03": {
+        "subject": "P10",
+        "role": "fit",
+        "segments": 32,
+        "classes": {
+          "2": 12,
+          "3": 12,
+          "8": 5,
+          "9": 3
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 4,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P11_R01": {
+        "subject": "P11",
+        "role": "fit",
+        "segments": 26,
+        "classes": {
+          "2": 13,
+          "3": 13
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 4,
+          "[OP070] Take screwdriver": 4
+        }
+      },
+      "P11_R02": {
+        "subject": "P11",
+        "role": "fit",
+        "segments": 30,
+        "classes": {
+          "2": 12,
+          "3": 12,
+          "8": 2,
+          "9": 4
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 2,
+          "[OP030] Put down component": 4,
+          "[OP030] Put down screwdriver": 3,
+          "[OP030] Take screwdriver": 3,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 2,
+          "[OP070] Take screwdriver": 2
+        }
+      },
+      "P12_R01": {
+        "subject": "P12",
+        "role": "fit",
+        "segments": 56,
+        "classes": {
+          "2": 13,
+          "3": 14,
+          "8": 16,
+          "9": 13
+        },
+        "source_labels": {
+          "[OP010] Catch component": 1,
+          "[OP010] Put down component": 1,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Catch component": 1,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 5,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 4,
+          "[OP030] Take screwdriver": 4,
+          "[OP040] Catch component": 2,
+          "[OP040] Put down component": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 1,
+          "[OP050] Catch component": 3,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 3,
+          "[OP070] Put down component": 3,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P12_R02": {
+        "subject": "P12",
+        "role": "fit",
+        "segments": 42,
+        "classes": {
+          "2": 11,
+          "3": 11,
+          "8": 13,
+          "9": 7
+        },
+        "source_labels": {
+          "[OP010] Catch component": 1,
+          "[OP010] Put down component": 1,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Put down screwdriver": 2,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 6,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 1,
+          "[OP030] Take screwdriver": 1,
+          "[OP040] Catch component": 3,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 2,
+          "[OP070] Put down component": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P13_R02": {
+        "subject": "P13",
+        "role": "calibration",
+        "segments": 29,
+        "classes": {
+          "2": 10,
+          "3": 9,
+          "8": 6,
+          "9": 4
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 2,
+          "[OP030] Catch component": 4,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 1,
+          "[OP030] Take screwdriver": 1,
+          "[OP040] Catch component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 1,
+          "[OP070] Put down component": 1,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P14_R01": {
+        "subject": "P14",
+        "role": "calibration",
+        "segments": 53,
+        "classes": {
+          "2": 13,
+          "3": 13,
+          "8": 17,
+          "9": 10
+        },
+        "source_labels": {
+          "[OP010] Catch component": 1,
+          "[OP010] Put down component": 1,
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 11,
+          "[OP030] Put down component": 5,
+          "[OP030] Put down screwdriver": 4,
+          "[OP030] Take screwdriver": 4,
+          "[OP040] Catch component": 3,
+          "[OP040] Put down component": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 1,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P14_R02": {
+        "subject": "P14",
+        "role": "calibration",
+        "segments": 37,
+        "classes": {
+          "2": 10,
+          "3": 10,
+          "8": 9,
+          "9": 8
+        },
+        "source_labels": {
+          "[OP010] Catch component": 1,
+          "[OP010] Put down component": 2,
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 1,
+          "[OP030] Put down component": 1,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 2,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 1,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 2,
+          "[OP070] Put down component": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P15_R01": {
+        "subject": "P15",
+        "role": "selection",
+        "segments": 50,
+        "classes": {
+          "2": 9,
+          "3": 10,
+          "8": 17,
+          "9": 14
+        },
+        "source_labels": {
+          "[OP010] Catch component": 1,
+          "[OP010] Put down component": 2,
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Catch component": 1,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 7,
+          "[OP030] Put down component": 4,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 2,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 3,
+          "[OP050] Put down component": 3,
+          "[OP050] Put down screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 2,
+          "[OP070] Put down component": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P15_R02": {
+        "subject": "P15",
+        "role": "selection",
+        "segments": 45,
+        "classes": {
+          "2": 10,
+          "3": 10,
+          "8": 13,
+          "9": 12
+        },
+        "source_labels": {
+          "[OP010] Catch component": 1,
+          "[OP010] Put down component": 2,
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Catch component": 1,
+          "[OP020] Put down component": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 4,
+          "[OP030] Put down component": 3,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 1,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 3,
+          "[OP050] Put down component": 3,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Catch component": 1,
+          "[OP060] Put down component": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Catch component": 2,
+          "[OP070] Put down component": 1,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P16_R01": {
+        "subject": "P16",
+        "role": "selection",
+        "segments": 40,
+        "classes": {
+          "2": 10,
+          "3": 10,
+          "8": 11,
+          "9": 9
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 1,
+          "[OP010] Take screwdriver": 1,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 7,
+          "[OP030] Put down component": 6,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Catch component": 2,
+          "[OP040] Put down component": 1,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Catch component": 2,
+          "[OP050] Put down component": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      },
+      "P16_R02": {
+        "subject": "P16",
+        "role": "selection",
+        "segments": 26,
+        "classes": {
+          "2": 11,
+          "3": 11,
+          "8": 2,
+          "9": 2
+        },
+        "source_labels": {
+          "[OP010] Put down screwdriver": 2,
+          "[OP010] Take screwdriver": 2,
+          "[OP020] Put down screwdriver": 1,
+          "[OP020] Take screwdriver": 1,
+          "[OP030] Catch component": 2,
+          "[OP030] Put down component": 2,
+          "[OP030] Put down screwdriver": 2,
+          "[OP030] Take screwdriver": 2,
+          "[OP040] Put down screwdriver": 2,
+          "[OP040] Take screwdriver": 2,
+          "[OP050] Put down screwdriver": 1,
+          "[OP050] Take screwdriver": 1,
+          "[OP060] Put down screwdriver": 2,
+          "[OP060] Take screwdriver": 2,
+          "[OP070] Put down screwdriver": 1,
+          "[OP070] Take screwdriver": 1
+        }
+      }
+    },
+    "source_label_presence_by_role": {
+      "[OP010] Catch component": {
+        "fit": 26,
+        "calibration": 2,
+        "selection": 2
+      },
+      "[OP010] Put down component": {
+        "fit": 22,
+        "calibration": 3,
+        "selection": 4
+      },
+      "[OP010] Put down screwdriver": {
+        "fit": 31,
+        "calibration": 4,
+        "selection": 5
+      },
+      "[OP010] Take screwdriver": {
+        "fit": 34,
+        "calibration": 4,
+        "selection": 5
+      },
+      "[OP020] Catch component": {
+        "fit": 22,
+        "calibration": 0,
+        "selection": 2
+      },
+      "[OP020] Put down component": {
+        "fit": 17,
+        "calibration": 0,
+        "selection": 2
+      },
+      "[OP020] Put down screwdriver": {
+        "fit": 31,
+        "calibration": 3,
+        "selection": 4
+      },
+      "[OP020] Take screwdriver": {
+        "fit": 35,
+        "calibration": 4,
+        "selection": 4
+      },
+      "[OP030] Catch component": {
+        "fit": 101,
+        "calibration": 16,
+        "selection": 20
+      },
+      "[OP030] Put down component": {
+        "fit": 68,
+        "calibration": 9,
+        "selection": 15
+      },
+      "[OP030] Put down screwdriver": {
+        "fit": 46,
+        "calibration": 7,
+        "selection": 8
+      },
+      "[OP030] Screw PAL4019 with B820 (x2)": {
+        "fit": 2,
+        "calibration": 0,
+        "selection": 0
+      },
+      "[OP030] Take screwdriver": {
+        "fit": 46,
+        "calibration": 7,
+        "selection": 8
+      },
+      "[OP040] Catch component": {
+        "fit": 35,
+        "calibration": 6,
+        "selection": 5
+      },
+      "[OP040] Put down component": {
+        "fit": 35,
+        "calibration": 3,
+        "selection": 3
+      },
+      "[OP040] Put down screwdriver": {
+        "fit": 45,
+        "calibration": 6,
+        "selection": 8
+      },
+      "[OP040] Take screwdriver": {
+        "fit": 45,
+        "calibration": 6,
+        "selection": 8
+      },
+      "[OP050] Catch component": {
+        "fit": 26,
+        "calibration": 2,
+        "selection": 8
+      },
+      "[OP050] Put down component": {
+        "fit": 17,
+        "calibration": 2,
+        "selection": 8
+      },
+      "[OP050] Put down screwdriver": {
+        "fit": 22,
+        "calibration": 3,
+        "selection": 4
+      },
+      "[OP050] Take screwdriver": {
+        "fit": 23,
+        "calibration": 3,
+        "selection": 3
+      },
+      "[OP060] Catch Bolt B820 (x2)": {
+        "fit": 1,
+        "calibration": 0,
+        "selection": 0
+      },
+      "[OP060] Catch Fixation FIXA2": {
+        "fit": 1,
+        "calibration": 0,
+        "selection": 0
+      },
+      "[OP060] Catch component": {
+        "fit": 17,
+        "calibration": 2,
+        "selection": 2
+      },
+      "[OP060] Put down component": {
+        "fit": 16,
+        "calibration": 2,
+        "selection": 2
+      },
+      "[OP060] Put down screwdriver": {
+        "fit": 44,
+        "calibration": 6,
+        "selection": 8
+      },
+      "[OP060] Take screwdriver": {
+        "fit": 44,
+        "calibration": 6,
+        "selection": 8
+      },
+      "[OP070] Catch component": {
+        "fit": 29,
+        "calibration": 4,
+        "selection": 4
+      },
+      "[OP070] Put down component": {
+        "fit": 26,
+        "calibration": 3,
+        "selection": 3
+      },
+      "[OP070] Put down screwdriver": {
+        "fit": 29,
+        "calibration": 3,
+        "selection": 4
+      },
+      "[OP070] Take screwdriver": {
+        "fit": 28,
+        "calibration": 3,
+        "selection": 4
+      }
+    }
+  },
+  "gate": {
+    "registered_pair_segments": {
+      "take": {
+        "fit": 516,
+        "selection": 83
+      },
+      "put_down": {
+        "fit": 448,
+        "selection": 78
+      }
+    },
+    "observed_pair_segments": {
+      "take": {
+        "fit": 516,
+        "calibration": 65,
+        "selection": 83
+      },
+      "put_down": {
+        "fit": 448,
+        "calibration": 54,
+        "selection": 78
+      }
+    },
+    "pair_mismatches": {},
+    "role_presence_by_class": {
+      "2": {
+        "fit": true,
+        "calibration": true,
+        "selection": true
+      },
+      "3": {
+        "fit": true,
+        "calibration": true,
+        "selection": true
+      },
+      "8": {
+        "fit": true,
+        "calibration": true,
+        "selection": true
+      },
+      "9": {
+        "fit": true,
+        "calibration": true,
+        "selection": true
+      }
+    },
+    "source_linkage_issues": [],
+    "checks": {
+      "target_class_ids_exact": true,
+      "target_class_labels_match": true,
+      "target_meta_class_numbers_match": true,
+      "development_roles_only": true,
+      "source_linkage_complete": true,
+      "all_target_classes_present_in_every_development_role": true,
+      "registered_pair_totals_reproduced": true
+    },
+    "passed": true,
+    "decision": "pass_freeze_four_coarse_target_classes"
+  }
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "id": 0,
+    "meta_num": 2,
+    "label": "Consult sheets"
+  },
+  {
+    "id": 1,
+    "meta_num": 3,
+    "label": "Turn sheets"
+  },
+  {
+    "id": 2,
+    "meta_num": 4,
+    "label": "Take screwdriver"
+  },
+  {
+    "id": 3,
+    "meta_num": 5,
+    "label": "Put down screwdriver"
+  },
+  {
+    "id": 4,
+    "meta_num": 6,
+    "label": "Picking in front"
+  },
+  {
+    "id": 5,
+    "meta_num": 7,
+    "label": "Picking left"
+  },
+  {
+    "id": 6,
+    "meta_num": 8,
+    "label": "Take measuring rod"
+  },
+  {
+    "id": 7,
+    "meta_num": 9,
+    "label": "Put down measuring rod"
+  },
+  {
+    "id": 8,
+    "meta_num": 10,
+    "label": "Take component"
+  },
+  {
+    "id": 9,
+    "meta_num": 11,
+    "label": "Put down component"
+  },
+  {
+    "id": 10,
+    "meta_num": 12,
+    "label": "Assemble system"
+  },
+  {
+    "id": 11,
+    "meta_num": 13,
+    "label": "Take subsystem"
+  },
+  {
+    "id": 12,
+    "meta_num": 14,
+    "label": "Put down subsystem"
+  },
+  {
+    "id": 13,
+    "label": "background",
+    "meta_num": -1
+  }
+]

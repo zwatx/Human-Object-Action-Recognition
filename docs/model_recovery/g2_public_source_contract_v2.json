@@ -1,0 +1,151 @@
+{
+  "derived_official_source_contract": {
+    "expected_decoded_frames": {
+      "P15_R01": 10414,
+      "P15_R02": 8730,
+      "P16_R01": 19463,
+      "P16_R02": 12137
+    },
+    "expected_source_bytes": {
+      "P15_R01": 257918740,
+      "P15_R02": 216426185,
+      "P16_R01": 479669479,
+      "P16_R02": 300671964
+    },
+    "expected_source_sha256": {
+      "P15_R01": "b03472df10ff535bf50e1e6585198d313e8a50366ea13aa98c6cee56c1524b19",
+      "P15_R02": "fc908c894b83e5a6dec72bc90b190a33e97effbf63c30ef84bd57deb72e04106",
+      "P16_R01": "96e9f8e1b89ae19d68abefad65c69766e8dd7007803dd76483b5971dcae15a8c",
+      "P16_R02": "faac5b4850ac9267e4227f466a752ae155d40f4ab49eee2d94aaa6a30183a969"
+    },
+    "frames_per_second": 29.97002997002997,
+    "height": 720,
+    "width": 1280
+  },
+  "failed_real_probe": {
+    "artifacts": [
+      {
+        "path": "g2-public-fetch-render.status",
+        "sha256": "6da5b18878e110928643ebcc38dbb7552cf3a296eea56493e23edc2b93eecff8"
+      },
+      {
+        "path": "g2-public-fetch-render.exit",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      },
+      {
+        "path": "g2-public-fetch-render.finished",
+        "sha256": "579f50e1daeb0d8e36be909a3ff152cd15557d2589f4f51a6349681a4b4cf4f8"
+      },
+      {
+        "path": "g2-public-fetch-render.log",
+        "sha256": "462458c925caf01ce0d35080ec575f4b69b44cd05ec6393dd3bc56da7abdadf6"
+      }
+    ],
+    "observed_p15_r01": {
+      "decoded_frame_count": 10414,
+      "frames_per_second": 29.97002997002997,
+      "height": 720,
+      "ordered_frame_sha256": "ad4766a80b3e505d11bce6ca50d86b0d5bcb00a521e1bb617eb8d13dc9966cb9",
+      "pixel_format": "yuv420p",
+      "width": 1280
+    }
+  },
+  "merger_training_justified": false,
+  "path_name": "G2-Public",
+  "receipts": [
+    {
+      "official_source": {
+        "bytes": 257918740,
+        "decoded_frame_count": 10414,
+        "frames_per_second": 29.97002997002997,
+        "height": 720,
+        "pixel_format": "yuv420p",
+        "pixel_format_evidence": "immutable failed real P15_R01 decode probe",
+        "r_frame_rate": "30000/1001",
+        "sha256": "b03472df10ff535bf50e1e6585198d313e8a50366ea13aa98c6cee56c1524b19",
+        "source_path": "data/InHARD/Online/RGB/P15_R01.mp4",
+        "width": 1280
+      },
+      "receipt_path": "review_inputs/g2_public_source_contract_v2/P15_R01.json",
+      "receipt_sha256": "e00f4ac8b729630d35e7f073cdadc83463c01c0070ebed329385018e6cd3a65b",
+      "recording": "P15_R01"
+    },
+    {
+      "official_source": {
+        "bytes": 216426185,
+        "decoded_frame_count": 8730,
+        "frames_per_second": 29.97002997002997,
+        "height": 720,
+        "pixel_format": null,
+        "pixel_format_evidence": "not recorded in the historical receipt",
+        "r_frame_rate": "30000/1001",
+        "sha256": "fc908c894b83e5a6dec72bc90b190a33e97effbf63c30ef84bd57deb72e04106",
+        "source_path": "data/InHARD/Online/RGB/P15_R02.mp4",
+        "width": 1280
+      },
+      "receipt_path": "review_inputs/g2_public_source_contract_v2/P15_R02.json",
+      "receipt_sha256": "6a39a0ec2dbf022e3e14c7163ef72f6ba183e225e5ebc66128eec20787624281",
+      "recording": "P15_R02"
+    },
+    {
+      "official_source": {
+        "bytes": 479669479,
+        "decoded_frame_count": 19463,
+        "frames_per_second": 29.97002997002997,
+        "height": 720,
+        "pixel_format": null,
+        "pixel_format_evidence": "not recorded in the historical receipt",
+        "r_frame_rate": "30000/1001",
+        "sha256": "96e9f8e1b89ae19d68abefad65c69766e8dd7007803dd76483b5971dcae15a8c",
+        "source_path": "data/InHARD/Online/RGB/P16_R01.mp4",
+        "width": 1280
+      },
+      "receipt_path": "review_inputs/g2_public_source_contract_v2/P16_R01.json",
+      "receipt_sha256": "9b4fdb214385eb0697f0df53860bdb2fa99ebad1bfb81aa7bf7f33b5f3d119f9",
+      "recording": "P16_R01"
+    },
+    {
+      "official_source": {
+        "bytes": 300671964,
+        "decoded_frame_count": 12137,
+        "frames_per_second": 29.97002997002997,
+        "height": 720,
+        "pixel_format": null,
+        "pixel_format_evidence": "not recorded in the historical receipt",
+        "r_frame_rate": "30000/1001",
+        "sha256": "faac5b4850ac9267e4227f466a752ae155d40f4ab49eee2d94aaa6a30183a969",
+        "source_path": "data/InHARD/Online/RGB/P16_R02.mp4",
+        "width": 1280
+      },
+      "receipt_path": "review_inputs/g2_public_source_contract_v2/P16_R02.json",
+      "receipt_sha256": "3935b2c165d541049da8644f45b38807c440b5c5a31f26d7123e7a73eec59fad",
+      "recording": "P16_R02"
+    }
+  ],
+  "schema": "har_g2_public_source_contract_evidence",
+  "schema_version": 1,
+  "selection_sequence_frame_counts": {
+    "P15_R01": 10342,
+    "P15_R02": 8669,
+    "P16_R01": 19329,
+    "P16_R02": 12052
+  },
+  "supersedes": {
+    "reason": "The v1 values were the accepted selection sequence frame counts, not the decoded official MP4 frame counts. The historical Phase21 receipts bind all four official MP4 counts, and the immutable real P15_R01 probe independently agrees on 10414 decoded frames.",
+    "v1_artifacts": [
+      {
+        "path": "configs/g2_public_v1.json",
+        "sha256": "3ba1649aa701535761d0721db4e8e88f941a3cbe8a19c6eff0c4b803c944535e"
+      },
+      {
+        "path": "outputs/g2_public_v1.selection-claim.json",
+        "sha256": "08a990cf41a3aba80f6199978c38ccebe7cc19f7edc7ab555e72f65ee6fbf96e"
+      },
+      {
+        "path": "outputs/g2_public_v1/private/selection_bundle_complete.json",
+        "sha256": "5dafe93736909a9eaab2a03f752c9ac15f127935e25e64c7853a0ca1c52f7873"
+      }
+    ]
+  },
+  "training_authorized": false
+}

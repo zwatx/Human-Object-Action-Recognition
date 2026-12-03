@@ -1,0 +1,115 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_visibility_media_receipt",
+  "manifest_sha256": "a4192983d5fab6c515293413640fecd29d4f886209e3a0d2d5bf3aaed2ec50f8",
+  "recording": "P14_R01",
+  "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+  "render_profile": "causal_context_4x320_v1",
+  "crops": [
+    {
+      "sample_id": "P14_R01-u00235-c2",
+      "review_id": "R-6C4E2732FB98",
+      "sha256": "d0b957675dd16873b983ef5ce36c7eaecf09f78fda51087cfd74a1295e4af6e6"
+    },
+    {
+      "sample_id": "P14_R01-u00560-c2",
+      "review_id": "R-31D2AB1C935F",
+      "sha256": "38d428678b5706cd113ad00235f90eab3430de7645ba61adc25235f815701bad"
+    },
+    {
+      "sample_id": "P14_R01-u00056-c2",
+      "review_id": "R-49796CF96C93",
+      "sha256": "e00536bcf7db84e25f0a69438ea05563e4b23327660638ad12ae89d07dbc3c61"
+    },
+    {
+      "sample_id": "P14_R01-u00202-c2",
+      "review_id": "R-6E95156E24E9",
+      "sha256": "463006a71cb396c256a4db255f331aa6dea1b75db6b98d310393ab32e8eb850f"
+    },
+    {
+      "sample_id": "P14_R01-u00486-c3",
+      "review_id": "R-55A5BC4D476F",
+      "sha256": "89bc7a1ad1999ddf9efc79f04e0dfeb09d5a8f2a33161f238a4fcb27f1bee4df"
+    },
+    {
+      "sample_id": "P14_R01-u00323-c3",
+      "review_id": "R-8723F85DABF7",
+      "sha256": "2fa160fb9ab73cf56c7e9a24a69f2d48a8bd2be20d1e6b1c3f7533bc17488893"
+    },
+    {
+      "sample_id": "P14_R01-u00373-c3",
+      "review_id": "R-B8475C46FCF8",
+      "sha256": "f0b8237a725f3bce45eb78eb933a7c10a95198ab84a158abef53641c6893deb3"
+    },
+    {
+      "sample_id": "P14_R01-u00568-c3",
+      "review_id": "R-0DF300686122",
+      "sha256": "f64a7fc122b63616ea623a20b26137c2d178ab65181bf59e3910d9244cb9d656"
+    },
+    {
+      "sample_id": "P14_R01-u00211-c3",
+      "review_id": "R-F92AE65ADD69",
+      "sha256": "887e9314bb568e0499fe408fdea85d201b97e58690026915570e14c747712918"
+    },
+    {
+      "sample_id": "P14_R01-u00325-c3",
+      "review_id": "R-0AD47AA44D28",
+      "sha256": "835f7e3b0f4b8829520c572f611efc5d3d79750b7c3e29261f8da8696fe2b29c"
+    },
+    {
+      "sample_id": "P14_R01-u00308-c8",
+      "review_id": "R-71C6E6F3B14F",
+      "sha256": "e21a56642bcea041da615de2999a4ab02ad7e1066798ab83b4dcd985efe65230"
+    },
+    {
+      "sample_id": "P14_R01-u00226-c8",
+      "review_id": "R-DA5F9CE191AD",
+      "sha256": "3255a70337a68b8cf89b26ef77cab880cacf28f513a13e0c0e9fc71076bbee0d"
+    },
+    {
+      "sample_id": "P14_R01-u00186-c8",
+      "review_id": "R-D4361F237611",
+      "sha256": "9fbd18f69b0bef4e572ffca7fdaeb555b61910582aeaf8bbc23c63ee04e2d9ef"
+    },
+    {
+      "sample_id": "P14_R01-u00403-c8",
+      "review_id": "R-3C4FD2BB3574",
+      "sha256": "6d2e47cd423979aabec1c4ac1f395a95a451f99c598b7bc9eb2fb445f97b0bab"
+    },
+    {
+      "sample_id": "P14_R01-u00298-c8",
+      "review_id": "R-840319B6915A",
+      "sha256": "7af47d3bc02436eb25948620beeda2f7a50c6813221a5f2ae9a58512737c63f1"
+    },
+    {
+      "sample_id": "P14_R01-u00158-c8",
+      "review_id": "R-74B5DD574EFD",
+      "sha256": "ba9d965a400a117c3b7bc04392653fb6ae18424fa6a802a8c9f0a198a24ea42e"
+    },
+    {
+      "sample_id": "P14_R01-u00131-c9",
+      "review_id": "R-EEECE41765D8",
+      "sha256": "6cfa8b2c67bdda1eaa89892d3f879f2989767b766682dc8ba31c71c091ba5b5b"
+    },
+    {
+      "sample_id": "P14_R01-u00136-c9",
+      "review_id": "R-E83FC3206361",
+      "sha256": "89879eabc80216fc020257f977519f25008ddc618434d5a60426014e1e8137bd"
+    },
+    {
+      "sample_id": "P14_R01-u00444-c9",
+      "review_id": "R-52DD5F60AC06",
+      "sha256": "63cc111c9924d8d4663872484c0658db1917f74e6287240de74d6a8b37e28016"
+    },
+    {
+      "sample_id": "P14_R01-u00126-c9",
+      "review_id": "R-DF5C9CF9DC0A",
+      "sha256": "ddd458884323977b79a68ae2d9abab4bffe1e3b2ba6da377ae1017de26b46225"
+    },
+    {
+      "sample_id": "P14_R01-u00397-c9",
+      "review_id": "R-F735B0D5A6C5",
+      "sha256": "7d63f7ff2de52fc33d4783c122855fd0f768d68bda204437e6295bd594361a98"
+    }
+  ]
+}

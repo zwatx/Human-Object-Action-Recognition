@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "name": "balanced_block_centroid_permutation_v1",
+  "folds": 4,
+  "fold_assignment": "(balanced_block - 1) modulo 4",
+  "permutations": 199,
+  "permutation_refits_complete_procedure": true,
+  "chance_baseline": "largest empirical nuisance-class proportion",
+  "chance_tolerance": 0.1,
+  "minimum_permutation_p_value": 0.05,
+  "seed_namespace": "g2a:shortcut:v1",
+  "target_labels_used_as_features": false,
+  "visual_input": "full_rgb_frame_at_observed_causal_decision_frame_v2",
+  "object_location_nuisance": "unordered_registered_pair_of_object_regions",
+  "status": "registered_before_real_data"
+}

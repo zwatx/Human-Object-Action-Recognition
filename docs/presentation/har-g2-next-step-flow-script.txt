@@ -1,0 +1,49 @@
+G2 NEXT-STEP FLOW — SPEAKER SCRIPT
+Target: about 2 minutes
+
+[TITLE]
+
+This is the gate we use before we spend time training another model. The goal
+is simple: prove that object and contact information adds a real signal, instead
+of picking up clues from the person, scene, or setup.
+
+[TOP ROW — LEFT TO RIGHT]
+
+First, we record the new clips: six people completing 480 actions from the same
+action list.
+
+Next, we label what changes in each clip. That includes the object state, hand
+contact, and the start and end of the action.
+
+Then, we double-check 20 percent of the clips with a second person. This gives
+us an independent way to measure whether the labels are clear and repeatable.
+
+[CENTER]
+
+Those three pieces form the ready evidence set: the videos, the labels, and a
+fixed split that keeps the test person separate.
+
+[FOUR TESTS — LEFT TO RIGHT]
+
+The first test asks whether the signal is actually visible. At least 95 percent
+of the key moments must show both the object and the contact.
+
+The second test asks whether the labelers agree. The repeated labels need an
+agreement score of at least 0.85, and their action boundaries must be within
+0.20 seconds.
+
+The third test asks whether correct object and contact labels improve the
+result on a new person. We need at least a 0.10 overall gain and a 0.15 gain for
+both target classes.
+
+The fourth test checks whether that gain is real. Giving the test the wrong or
+shuffled object should remove at least half of the gain, while person, scene,
+and setup clues should stay at chance.
+
+[DECISION — FOLLOW THE TWO BRANCHES]
+
+All eight checks must pass together. If one fails, we repair the labels,
+recording, or data split—or stop the idea.
+
+If all eight pass, we lock the pilot and train one registered model. The rule
+at the bottom is the main point: one failed check means we do not train yet.

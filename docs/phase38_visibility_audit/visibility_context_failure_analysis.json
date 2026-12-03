@@ -1,0 +1,472 @@
+{
+  "artifact_version": 1,
+  "kind": "target_visibility_context_failure_analysis",
+  "scientific_status": "descriptive_only",
+  "strict_visibility_gate": {
+    "status": "failed",
+    "passed": false,
+    "final_decision_counts": {
+      "yes": 81,
+      "no": 15,
+      "uncertain": 4,
+      "pending": 0
+    }
+  },
+  "object_lane": {
+    "status": "stopped",
+    "detector_run_authorized": false
+  },
+  "repair": {
+    "reviewed": 37,
+    "yes": 18,
+    "no": 15,
+    "uncertain": 4,
+    "unresolved": 19,
+    "repair_yes_rate": 0.4864864864864865
+  },
+  "by_class": {
+    "put_down_component": {
+      "reviewed": 9,
+      "yes": 3,
+      "no": 4,
+      "uncertain": 2,
+      "unresolved": 6,
+      "repair_yes_rate": 0.3333333333333333
+    },
+    "put_down_screwdriver": {
+      "reviewed": 7,
+      "yes": 6,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.8571428571428571
+    },
+    "take_component": {
+      "reviewed": 12,
+      "yes": 5,
+      "no": 5,
+      "uncertain": 2,
+      "unresolved": 7,
+      "repair_yes_rate": 0.4166666666666667
+    },
+    "take_screwdriver": {
+      "reviewed": 9,
+      "yes": 4,
+      "no": 5,
+      "uncertain": 0,
+      "unresolved": 5,
+      "repair_yes_rate": 0.4444444444444444
+    }
+  },
+  "by_role": {
+    "calibration": {
+      "reviewed": 20,
+      "yes": 11,
+      "no": 6,
+      "uncertain": 3,
+      "unresolved": 9,
+      "repair_yes_rate": 0.55
+    },
+    "fit": {
+      "reviewed": 17,
+      "yes": 7,
+      "no": 9,
+      "uncertain": 1,
+      "unresolved": 10,
+      "repair_yes_rate": 0.4117647058823529
+    }
+  },
+  "by_subject": {
+    "P01": {
+      "reviewed": 2,
+      "yes": 0,
+      "no": 2,
+      "uncertain": 0,
+      "unresolved": 2,
+      "repair_yes_rate": 0.0
+    },
+    "P03": {
+      "reviewed": 2,
+      "yes": 1,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.5
+    },
+    "P04": {
+      "reviewed": 1,
+      "yes": 1,
+      "no": 0,
+      "uncertain": 0,
+      "unresolved": 0,
+      "repair_yes_rate": 1.0
+    },
+    "P08": {
+      "reviewed": 4,
+      "yes": 2,
+      "no": 1,
+      "uncertain": 1,
+      "unresolved": 2,
+      "repair_yes_rate": 0.5
+    },
+    "P09": {
+      "reviewed": 3,
+      "yes": 1,
+      "no": 2,
+      "uncertain": 0,
+      "unresolved": 2,
+      "repair_yes_rate": 0.3333333333333333
+    },
+    "P10": {
+      "reviewed": 3,
+      "yes": 2,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.6666666666666666
+    },
+    "P12": {
+      "reviewed": 2,
+      "yes": 0,
+      "no": 2,
+      "uncertain": 0,
+      "unresolved": 2,
+      "repair_yes_rate": 0.0
+    },
+    "P13": {
+      "reviewed": 5,
+      "yes": 4,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.8
+    },
+    "P14": {
+      "reviewed": 15,
+      "yes": 7,
+      "no": 5,
+      "uncertain": 3,
+      "unresolved": 8,
+      "repair_yes_rate": 0.4666666666666667
+    }
+  },
+  "by_recording": {
+    "P01_R01": {
+      "reviewed": 1,
+      "yes": 0,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.0
+    },
+    "P01_R02": {
+      "reviewed": 1,
+      "yes": 0,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.0
+    },
+    "P03_R03": {
+      "reviewed": 2,
+      "yes": 1,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.5
+    },
+    "P04_R01": {
+      "reviewed": 1,
+      "yes": 1,
+      "no": 0,
+      "uncertain": 0,
+      "unresolved": 0,
+      "repair_yes_rate": 1.0
+    },
+    "P08_R02": {
+      "reviewed": 2,
+      "yes": 2,
+      "no": 0,
+      "uncertain": 0,
+      "unresolved": 0,
+      "repair_yes_rate": 1.0
+    },
+    "P08_R03": {
+      "reviewed": 2,
+      "yes": 0,
+      "no": 1,
+      "uncertain": 1,
+      "unresolved": 2,
+      "repair_yes_rate": 0.0
+    },
+    "P09_R01": {
+      "reviewed": 2,
+      "yes": 1,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.5
+    },
+    "P09_R02": {
+      "reviewed": 1,
+      "yes": 0,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.0
+    },
+    "P10_R03": {
+      "reviewed": 3,
+      "yes": 2,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.6666666666666666
+    },
+    "P12_R01": {
+      "reviewed": 1,
+      "yes": 0,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.0
+    },
+    "P12_R02": {
+      "reviewed": 1,
+      "yes": 0,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.0
+    },
+    "P13_R02": {
+      "reviewed": 5,
+      "yes": 4,
+      "no": 1,
+      "uncertain": 0,
+      "unresolved": 1,
+      "repair_yes_rate": 0.8
+    },
+    "P14_R01": {
+      "reviewed": 9,
+      "yes": 3,
+      "no": 4,
+      "uncertain": 2,
+      "unresolved": 6,
+      "repair_yes_rate": 0.3333333333333333
+    },
+    "P14_R02": {
+      "reviewed": 6,
+      "yes": 4,
+      "no": 1,
+      "uncertain": 1,
+      "unresolved": 2,
+      "repair_yes_rate": 0.6666666666666666
+    }
+  },
+  "residual": [
+    {
+      "review_id": "R-5EF2165FE4C5",
+      "sample_id": "P01_R01-u00381-c2",
+      "recording": "P01_R01",
+      "subject": "P01",
+      "role": "fit",
+      "class_id": 2,
+      "class_label": "take_screwdriver",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-49796CF96C93",
+      "sample_id": "P14_R01-u00056-c2",
+      "recording": "P14_R01",
+      "subject": "P14",
+      "role": "calibration",
+      "class_id": 2,
+      "class_label": "take_screwdriver",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-6E95156E24E9",
+      "sample_id": "P14_R01-u00202-c2",
+      "recording": "P14_R01",
+      "subject": "P14",
+      "role": "calibration",
+      "class_id": 2,
+      "class_label": "take_screwdriver",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-843F77616F57",
+      "sample_id": "P10_R03-u00524-c2",
+      "recording": "P10_R03",
+      "subject": "P10",
+      "role": "fit",
+      "class_id": 2,
+      "class_label": "take_screwdriver",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-C663CFE08178",
+      "sample_id": "P01_R02-u00233-c2",
+      "recording": "P01_R02",
+      "subject": "P01",
+      "role": "fit",
+      "class_id": 2,
+      "class_label": "take_screwdriver",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-35E0C5B6E986",
+      "sample_id": "P09_R01-u00489-c3",
+      "recording": "P09_R01",
+      "subject": "P09",
+      "role": "fit",
+      "class_id": 3,
+      "class_label": "put_down_screwdriver",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-74439F930CD4",
+      "sample_id": "P09_R02-u00141-c8",
+      "recording": "P09_R02",
+      "subject": "P09",
+      "role": "fit",
+      "class_id": 8,
+      "class_label": "take_component",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-1720EAA6513D",
+      "sample_id": "P14_R02-u00323-c8",
+      "recording": "P14_R02",
+      "subject": "P14",
+      "role": "calibration",
+      "class_id": 8,
+      "class_label": "take_component",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-55A354AB68EF",
+      "sample_id": "P08_R03-u00034-c8",
+      "recording": "P08_R03",
+      "subject": "P08",
+      "role": "fit",
+      "class_id": 8,
+      "class_label": "take_component",
+      "decision": "uncertain"
+    },
+    {
+      "review_id": "R-D4361F237611",
+      "sample_id": "P14_R01-u00186-c8",
+      "recording": "P14_R01",
+      "subject": "P14",
+      "role": "calibration",
+      "class_id": 8,
+      "class_label": "take_component",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-8CD1F1E60203",
+      "sample_id": "P12_R02-u00269-c8",
+      "recording": "P12_R02",
+      "subject": "P12",
+      "role": "fit",
+      "class_id": 8,
+      "class_label": "take_component",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-3C4FD2BB3574",
+      "sample_id": "P14_R01-u00403-c8",
+      "recording": "P14_R01",
+      "subject": "P14",
+      "role": "calibration",
+      "class_id": 8,
+      "class_label": "take_component",
+      "decision": "uncertain"
+    },
+    {
+      "review_id": "R-DF540B54971E",
+      "sample_id": "P03_R03-u00358-c8",
+      "recording": "P03_R03",
+      "subject": "P03",
+      "role": "fit",
+      "class_id": 8,
+      "class_label": "take_component",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-EE40D3B66A77",
+      "sample_id": "P12_R01-u00415-c9",
+      "recording": "P12_R01",
+      "subject": "P12",
+      "role": "fit",
+      "class_id": 9,
+      "class_label": "put_down_component",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-2D5A554A419F",
+      "sample_id": "P13_R02-u00230-c9",
+      "recording": "P13_R02",
+      "subject": "P13",
+      "role": "calibration",
+      "class_id": 9,
+      "class_label": "put_down_component",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-639A63607EC3",
+      "sample_id": "P14_R02-u00371-c9",
+      "recording": "P14_R02",
+      "subject": "P14",
+      "role": "calibration",
+      "class_id": 9,
+      "class_label": "put_down_component",
+      "decision": "uncertain"
+    },
+    {
+      "review_id": "R-DC2C18917685",
+      "sample_id": "P08_R03-u00018-c9",
+      "recording": "P08_R03",
+      "subject": "P08",
+      "role": "fit",
+      "class_id": 9,
+      "class_label": "put_down_component",
+      "decision": "no"
+    },
+    {
+      "review_id": "R-DF5C9CF9DC0A",
+      "sample_id": "P14_R01-u00126-c9",
+      "recording": "P14_R01",
+      "subject": "P14",
+      "role": "calibration",
+      "class_id": 9,
+      "class_label": "put_down_component",
+      "decision": "uncertain"
+    },
+    {
+      "review_id": "R-F735B0D5A6C5",
+      "sample_id": "P14_R01-u00397-c9",
+      "recording": "P14_R01",
+      "subject": "P14",
+      "role": "calibration",
+      "class_id": 9,
+      "class_label": "put_down_component",
+      "decision": "no"
+    }
+  ],
+  "concentration": {
+    "component_residual": 13,
+    "component_share_of_residual": 0.6842105263157895,
+    "largest_residual_subject": "P14",
+    "largest_residual_subject_count": 8,
+    "largest_residual_subject_share": 0.42105263157894735
+  },
+  "conclusion": "stop_detector_and_treat_visibility_as_a_dataset_limitation",
+  "inputs": {
+    "manifest_sha256": "4127f2e538eaae5c243036ac351da87fc14c732eeb031617049c2751702582be",
+    "repair_sha256": "0dfa781b009bfffea2f025ff361a8644e8db750062501650a25eafe574b503f7",
+    "gate_sha256": "35a8e2721dab957ceb02b75e0a39e7d1373c69f0b61d9988eaa905115b1d5269"
+  }
+}

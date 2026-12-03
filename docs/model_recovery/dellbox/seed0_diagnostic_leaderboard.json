@@ -1,0 +1,527 @@
+{
+  "arms": [
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.42365983721582934,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.31756421597400775
+          },
+          "P14": {
+            "target_macro_f1": 0.40718161079144666
+          }
+        },
+        "edit_score": 60.16777633039032,
+        "f1_50": 0.387434554973822,
+        "frame_accuracy": 0.5881752988047809,
+        "frame_macro_f1": 0.35466319785711037,
+        "per_class_f1": {
+          "2": 0.5571625344352618,
+          "3": 0.554726368159204,
+          "8": 0.19173859432799015,
+          "9": 0.2204724409448819
+        },
+        "short_action_recall": 0.33183856502242154,
+        "target_macro_f1": 0.38102498446683447
+      },
+      "recipe": {
+        "consistency_weight": 0.0,
+        "stride": 5,
+        "target_weight": 2.0
+      },
+      "recipe_key": "stride5_target2_consistency0",
+      "report_sha256": "21814ea1a85f1f7ddc5ad17c4011dd4425fd8917c171e763e73decebbe1e6fd5"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.43306202638226216,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.2888880740446163
+          },
+          "P14": {
+            "target_macro_f1": 0.41972895635743185
+          }
+        },
+        "edit_score": 61.05621567541109,
+        "f1_50": 0.3871829105473965,
+        "frame_accuracy": 0.5796972111553785,
+        "frame_macro_f1": 0.34365716234921184,
+        "per_class_f1": {
+          "2": 0.5768449559918755,
+          "3": 0.4715291106845809,
+          "8": 0.2392228293867638,
+          "9": 0.23430962343096234
+        },
+        "short_action_recall": 0.3452914798206278,
+        "target_macro_f1": 0.3804766298735456
+      },
+      "recipe": {
+        "consistency_weight": 0.1,
+        "stride": 5,
+        "target_weight": 1.5
+      },
+      "recipe_key": "stride5_target1.5_consistency0.1",
+      "report_sha256": "7e73305f61a3ad88397cd60074d0062e3780f583585e30fcdf316b2d0c0b2aa9"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.4441481897277575,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.31163201406911933
+          },
+          "P14": {
+            "target_macro_f1": 0.4053025570972296
+          }
+        },
+        "edit_score": 60.55938240363435,
+        "f1_50": 0.3888888888888889,
+        "frame_accuracy": 0.5830756972111554,
+        "frame_macro_f1": 0.34494087376328597,
+        "per_class_f1": {
+          "2": 0.5425567989148864,
+          "3": 0.5451770451770451,
+          "8": 0.21373610715303507,
+          "9": 0.2114695340501792
+        },
+        "short_action_recall": 0.34977578475336324,
+        "target_macro_f1": 0.3782348713237864
+      },
+      "recipe": {
+        "consistency_weight": 0.1,
+        "stride": 5,
+        "target_weight": 2.0
+      },
+      "recipe_key": "stride5_target2_consistency0.1",
+      "report_sha256": "7c02b62cc792754a2734149df1af41396fbbd1df7b63b2b4f527fba0954b93ad"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.41622228459163624,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.28124599078830087
+          },
+          "P14": {
+            "target_macro_f1": 0.40716378643676143
+          }
+        },
+        "edit_score": 62.967657559379184,
+        "f1_50": 0.3950617283950617,
+        "frame_accuracy": 0.5820557768924303,
+        "frame_macro_f1": 0.3502118163691862,
+        "per_class_f1": {
+          "2": 0.5463623395149786,
+          "3": 0.48482805124747136,
+          "8": 0.22158273381294963,
+          "9": 0.23770491803278687
+        },
+        "short_action_recall": 0.3452914798206278,
+        "target_macro_f1": 0.3726195106520466
+      },
+      "recipe": {
+        "consistency_weight": 0.1,
+        "stride": 5,
+        "target_weight": 1.0
+      },
+      "recipe_key": "stride5_target1_consistency0.1",
+      "report_sha256": "5aaf523a0847d0ba844d5928ee9eef9204ff3ff02abc0a65146b8b45e8f962f6"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.42099354476564693,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.2722116723021923
+          },
+          "P14": {
+            "target_macro_f1": 0.40953245283304784
+          }
+        },
+        "edit_score": 60.03765889278261,
+        "f1_50": 0.37017310252996005,
+        "frame_accuracy": 0.5788366533864542,
+        "frame_macro_f1": 0.3515626323759248,
+        "per_class_f1": {
+          "2": 0.5178262374524056,
+          "3": 0.4882786336235767,
+          "8": 0.19851576994434136,
+          "9": 0.28451882845188287
+        },
+        "short_action_recall": 0.31390134529147984,
+        "target_macro_f1": 0.37228486736805166
+      },
+      "recipe": {
+        "consistency_weight": 0.0,
+        "stride": 5,
+        "target_weight": 1.5
+      },
+      "recipe_key": "stride5_target1.5_consistency0",
+      "report_sha256": "fb71ff1a98d90f47fa5ad5d94533362e79288efc6b3285c5e1bad088e49a7ff9"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.4108896996912714,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.2852660073269652
+          },
+          "P14": {
+            "target_macro_f1": 0.38391288455232714
+          }
+        },
+        "edit_score": 60.46763363632963,
+        "f1_50": 0.38095238095238093,
+        "frame_accuracy": 0.5822788844621514,
+        "frame_macro_f1": 0.3457610853212598,
+        "per_class_f1": {
+          "2": 0.5354558610709117,
+          "3": 0.4703490342256862,
+          "8": 0.2105646630236794,
+          "9": 0.21721311475409835
+        },
+        "short_action_recall": 0.33183856502242154,
+        "target_macro_f1": 0.3583956682685939
+      },
+      "recipe": {
+        "consistency_weight": 0.0,
+        "stride": 5,
+        "target_weight": 1.0
+      },
+      "recipe_key": "stride5_target1_consistency0",
+      "report_sha256": "8c63bfaa34a17ccb4616841edc9e13ca53b53ebc26c73139574b71e07e73e77e"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": true,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.37061465057535786,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.40136229912148785
+          },
+          "P14": {
+            "target_macro_f1": 0.36401868494021417
+          }
+        },
+        "edit_score": 61.64578111946533,
+        "f1_50": 0.3994413407821229,
+        "frame_accuracy": 0.5809402390438247,
+        "frame_macro_f1": 0.3472345169607743,
+        "per_class_f1": {
+          "2": 0.5683122847301951,
+          "3": 0.46141543382646943,
+          "8": 0.2673873873873874,
+          "9": 0.12979351032448377
+        },
+        "short_action_recall": 0.42152466367713004,
+        "target_macro_f1": 0.35672715406713396
+      },
+      "recipe": {
+        "consistency_weight": 0.0,
+        "stride": 10,
+        "target_weight": 1.0
+      },
+      "recipe_key": "stride10_target1_consistency0",
+      "report_sha256": "9ec4bc639f02bfef4c8ef6896b9bb629e5c76db43f3168740f0f48b3700952fa"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.4186079146786416,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.30202493051524365
+          },
+          "P14": {
+            "target_macro_f1": 0.3786187368353001
+          }
+        },
+        "edit_score": 57.97647723064853,
+        "f1_50": 0.3789764868603043,
+        "frame_accuracy": 0.574597609561753,
+        "frame_macro_f1": 0.3422407963527512,
+        "per_class_f1": {
+          "2": 0.5743287491814014,
+          "3": 0.46777306059436513,
+          "8": 0.24701195219123506,
+          "9": 0.13592233009708737
+        },
+        "short_action_recall": 0.40358744394618834,
+        "target_macro_f1": 0.35625902301602225
+      },
+      "recipe": {
+        "consistency_weight": 0.1,
+        "stride": 10,
+        "target_weight": 2.0
+      },
+      "recipe_key": "stride10_target2_consistency0.1",
+      "report_sha256": "18a6e3891cca6e7a7fdeb6b477338a616d0f233e514ca6198515ec525f7ebd4c"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.3283749649172046,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.29019965326370034
+          },
+          "P14": {
+            "target_macro_f1": 0.3678693468745584
+          }
+        },
+        "edit_score": 59.792644003170324,
+        "f1_50": 0.381635581061693,
+        "frame_accuracy": 0.5531474103585657,
+        "frame_macro_f1": 0.3434589957486945,
+        "per_class_f1": {
+          "2": 0.5823418910457107,
+          "3": 0.38979506482643245,
+          "8": 0.31933471933471935,
+          "9": 0.07664233576642336
+        },
+        "short_action_recall": 0.36771300448430494,
+        "target_macro_f1": 0.34202850274332147
+      },
+      "recipe": {
+        "consistency_weight": 0.1,
+        "stride": 10,
+        "target_weight": 1.0
+      },
+      "recipe_key": "stride10_target1_consistency0.1",
+      "report_sha256": "8d14790268352ed628da640ca744ce87e1f00007797513091a4601aa1d9c978c"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.4229581813078866,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.29466598723002996
+          },
+          "P14": {
+            "target_macro_f1": 0.36059575120631676
+          }
+        },
+        "edit_score": 58.40486171180163,
+        "f1_50": 0.3753501400560224,
+        "frame_accuracy": 0.5696892430278885,
+        "frame_macro_f1": 0.33726626660875514,
+        "per_class_f1": {
+          "2": 0.5482573726541555,
+          "3": 0.4404713531084925,
+          "8": 0.24821683309557774,
+          "9": 0.12574850299401197
+        },
+        "short_action_recall": 0.40358744394618834,
+        "target_macro_f1": 0.34067351546305946
+      },
+      "recipe": {
+        "consistency_weight": 0.0,
+        "stride": 10,
+        "target_weight": 1.5
+      },
+      "recipe_key": "stride10_target1.5_consistency0",
+      "report_sha256": "3d91be18f9d72504cf684ba04f625b8947a03ce4e9d0345bd45f190b1573a467"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.38352511928150435,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.29678649395977413
+          },
+          "P14": {
+            "target_macro_f1": 0.3556561459513735
+          }
+        },
+        "edit_score": 60.14383785550834,
+        "f1_50": 0.3888111888111888,
+        "frame_accuracy": 0.5700717131474103,
+        "frame_macro_f1": 0.34031662306693616,
+        "per_class_f1": {
+          "2": 0.5458908218356329,
+          "3": 0.47793830534947285,
+          "8": 0.24320457796852646,
+          "9": 0.07964601769911504
+        },
+        "short_action_recall": 0.4125560538116592,
+        "target_macro_f1": 0.33666993071318674
+      },
+      "recipe": {
+        "consistency_weight": 0.0,
+        "stride": 10,
+        "target_weight": 2.0
+      },
+      "recipe_key": "stride10_target2_consistency0",
+      "report_sha256": "7bb9fbe093d0a374c21a346f57db5dcbe5bfa24b5d50f1eb8024d2c0c5340b66"
+    },
+    {
+      "guardrails": {
+        "checks": {
+          "P13_target_macro_f1_nonnegative_delta": false,
+          "P14_target_macro_f1_nonnegative_delta": false,
+          "background_false_positive_rate_within_plus_0_02": true,
+          "edit_within_minus_1": false,
+          "f1_50_nonnegative_delta": false,
+          "global_macro_f1_within_minus_0_01": false
+        },
+        "passed": false
+      },
+      "metrics": {
+        "background_false_positive_rate": 0.41930957058658436,
+        "by_subject": {
+          "P13": {
+            "target_macro_f1": 0.30224231187576656
+          },
+          "P14": {
+            "target_macro_f1": 0.3536217510832779
+          }
+        },
+        "edit_score": 58.14698383890761,
+        "f1_50": 0.38202247191011235,
+        "frame_accuracy": 0.5742788844621514,
+        "frame_macro_f1": 0.33840738701282447,
+        "per_class_f1": {
+          "2": 0.547700754975978,
+          "3": 0.4423926134082698,
+          "8": 0.25401459854014596,
+          "9": 0.09872611464968153
+        },
+        "short_action_recall": 0.4125560538116592,
+        "target_macro_f1": 0.3357085203935189
+      },
+      "recipe": {
+        "consistency_weight": 0.1,
+        "stride": 10,
+        "target_weight": 1.5
+      },
+      "recipe_key": "stride10_target1.5_consistency0.1",
+      "report_sha256": "3bd1395e4065d37aad69b7575ca030773cd943119ac6a44128c62c47dff9750e"
+    }
+  ],
+  "artifact_version": 1,
+  "baseline_sha256": "a4c1a989868bf96645c3f4935c97ab1a6e2e8357ffcdd0e7d05b63980bb4722e",
+  "decision": "diagnostic_only_no_promotion_authority",
+  "kind": "har_seed0_diagnostic_leaderboard",
+  "later_seed_candidates": [],
+  "non_promotable": true,
+  "seed": 0
+}

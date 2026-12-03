@@ -1,0 +1,24 @@
+{
+  "artifact_version": 1,
+  "kind": "target_visibility_context_repair_gate",
+  "audit_manifest_sha256": "a4192983d5fab6c515293413640fecd29d4f886209e3a0d2d5bf3aaed2ec50f8",
+  "repair_artifact_sha256": "13ed580a782dee17eeabe670907fbd378830a628ef333893d4dfd039faf88785",
+  "visibility_gate": {
+    "status": "failed",
+    "passed": false,
+    "final_decision_counts": {
+      "yes": 81,
+      "no": 15,
+      "uncertain": 4,
+      "pending": 0
+    },
+    "reviewed_repair_count": 37,
+    "render_profile": "causal_context_4x320_v1",
+    "criterion": "all 100 audit samples end as yes",
+    "reason": "at least one context repair decision is not yes"
+  },
+  "object_lane": {
+    "status": "stopped",
+    "reason": "at least one context repair decision is not yes"
+  }
+}

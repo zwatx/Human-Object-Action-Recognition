@@ -1,0 +1,8 @@
+{
+  "artifact_version": 1,
+  "status": "complete",
+  "created_at_utc": "2026-07-27T16:11:12.615899+00:00",
+  "python": "/lustre/nvwulf/home/fangao/.conda/envs/HRC_Zach/bin/python3.12",
+  "torch": "2.12.1+cu130",
+  "campaign_summary_sha256": "f631ebafe62901c697f0785ee08623dd6797ccb652e1c6e554aef97f5650dc57"
+}

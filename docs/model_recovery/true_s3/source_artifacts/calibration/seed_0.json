@@ -1,0 +1,42 @@
+{
+  "artifact_version": 1,
+  "evaluation_role": "calibration",
+  "split": "calibration",
+  "seed": 0,
+  "protected_final_opened": false,
+  "winner_freeze_sha256": null,
+  "subjects": [
+    "P13",
+    "P14"
+  ],
+  "target_class_ids": [
+    2,
+    3,
+    8,
+    9
+  ],
+  "s3_freeze_sha256": "cf84ff27707d789bb87c7ebe0115a40c03013aeccff854327d7097eea3e39106",
+  "metrics": {
+    "frame_accuracy": 0.5970358565737052,
+    "frame_macro_f1": 0.38359518086145883,
+    "f1_50": 0.41964285714285715,
+    "edit_score": 64.72177064282329,
+    "background_false_positive_rate": 0.34198708953129386,
+    "short_action_recall": 0.5112107623318386,
+    "target_macro_f1": 0.42108086201635886,
+    "per_class_f1": {
+      "2": 0.6133180908831095,
+      "3": 0.5083898607640128,
+      "8": 0.3302211302211302,
+      "9": 0.2323943661971831
+    },
+    "by_subject": {
+      "P13": {
+        "target_macro_f1": 0.46561007124419335
+      },
+      "P14": {
+        "target_macro_f1": 0.4161991397329072
+      }
+    }
+  }
+}

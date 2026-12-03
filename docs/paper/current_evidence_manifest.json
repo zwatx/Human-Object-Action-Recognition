@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "manuscript": "docs/paper/current_manuscript.md",
+  "evidence_policy": {
+    "protected_final_data_used": false,
+    "detector_result_claimed": false,
+    "true_s3_result_claimed": true,
+    "latest_screen_exact_metric_status": "verified_primary_report",
+    "latest_screen_primary_report_present": true
+  },
+  "dataset_roles": {
+    "fit_subjects": [
+      "P01",
+      "P03",
+      "P04",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12"
+    ],
+    "calibration_subjects": [
+      "P13",
+      "P14"
+    ],
+    "sealed_winner_only_subjects": [
+      "P15",
+      "P16"
+    ],
+    "closed_subjects": [
+      "P02",
+      "P05",
+      "P06",
+      "P07"
+    ]
+  },
+  "claims": [
+    {
+      "id": "legacy_trimmed_inhard",
+      "status": "verified_historical_trimmed_clip",
+      "claim": "Frozen localized DINOv2 features reduced same-verb object confusion in the historical InHARD trimmed-clip experiment.",
+      "metrics": {
+        "baseline_same_verb_confusion_percent": 6.7,
+        "fusion_same_verb_confusion_percent": 4.4,
+        "baseline_top1_percent": 76.6,
+        "fusion_top1_percent": 83.3
+      },
+      "sources": [
+        "docs/paper/results_manifest.json",
+        "docs/paper/tables.md",
+        "docs/phase3_results.md"
+      ],
+      "caveat": "This is not a continuous-stream, detector, dense-joint, or true-S3 result."
+    },
+    {
+      "id": "legacy_trimmed_ikea",
+      "status": "verified_historical_trimmed_clip",
+      "claim": "Frozen localized DINOv2 features reduced same-verb object confusion in the historical IKEA ASM trimmed-clip experiment.",
+      "metrics": {
+        "baseline_same_verb_confusion_percent": 19.0,
+        "fusion_same_verb_confusion_percent": 7.2,
+        "baseline_top1_percent": 50.9,
+        "fusion_top1_percent": 63.0,
+        "factorized_top1_percent": 66.9,
+        "concat_cross_verb_percent": 19.5,
+        "factorized_cross_verb_percent": 14.8
+      },
+      "sources": [
+        "docs/paper/results_manifest.json",
+        "docs/paper/tables.md",
+        "docs/phase4_results.md",
+        "docs/phase5_results.md",
+        "docs/phase6_results.md"
+      ],
+      "caveat": "This is historical trimmed-clip evidence and does not establish a current streaming fusion gain."
+    },
+    {
+      "id": "target_support",
+      "status": "verified_current_protocol",
+      "claim": "The four target actions have deterministic fit and P13/P14 calibration support.",
+      "metrics": {
+        "take_screwdriver": {
+          "fit_segments": 254,
+          "calibration_segments": 33
+        },
+        "put_down_screwdriver": {
+          "fit_segments": 249,
+          "calibration_segments": 32
+        },
+        "take_component": {
+          "fit_segments": 262,
+          "calibration_segments": 32
+        },
+        "put_down_component": {
+          "fit_segments": 199,
+          "calibration_segments": 22
+        }
+      },
+      "sources": [
+        "docs/phase38_target_contract.json"
+      ]
+    },
+    {
+      "id": "localized_representation_probe",
+      "status": "verified_current_negative",
+      "claim": "The ordered grid-and-position appearance representation underperformed the simpler localized-CLS control on P13/P14 calibration updates.",
+      "metrics": {
+        "fit_updates": 2569,
+        "calibration_updates": 297,
+        "ordered_target_macro_f1": 0.4052,
+        "localized_cls_target_macro_f1": 0.5149,
+        "ordered_minus_localized_cls": -0.10962061833946424,
+        "p13_delta": -0.1900,
+        "p14_delta": -0.0850,
+        "mcnemar_p": 0.0132,
+        "ordered_only_correct": 42,
+        "localized_cls_only_correct": 69
+      },
+      "sources": [
+        "docs/phase38_results_manifest.json",
+        "docs/phase38_target_diagnostics.json",
+        "docs/target_action_benchmark/benchmark.json"
+      ],
+      "caveat": "The paired diagnostic is descriptive and did not select a new model or threshold."
+    },
+    {
+      "id": "visibility_stop",
+      "status": "verified_current_negative",
+      "claim": "The object-detector lane stopped because the strict all-visible criterion failed after context repair.",
+      "metrics": {
+        "yes": 81,
+        "no": 15,
+        "uncertain": 4,
+        "pending": 0,
+        "required_yes": 100
+      },
+      "sources": [
+        "docs/phase38_visibility_audit/visibility_context_repair_gate.json",
+        "docs/phase38_visibility_audit/object_detector_screen.json"
+      ],
+      "caveat": "No object-detector benchmark or detector-fusion performance claim follows from this stopped branch."
+    },
+    {
+      "id": "dense_joint_localized_cls_screen",
+      "status": "verified_current_negative",
+      "claim": "The current dense-joint plus causal localized-CLS screen was a clean negative result; it failed the registered fusion gate, did not beat the negative controls, and preserved exact missing-appearance fallback.",
+      "metrics": {
+        "target_macro_f1_delta_each_seed": 0.006680005483094997,
+        "required_target_macro_f1_delta": 0.05,
+        "p13_target_macro_f1_delta_each_seed": -0.007183393070489874,
+        "p14_target_macro_f1_delta_each_seed": 0.00782062114726434,
+        "ordered_fusion_strictly_beat_shuffle_each_seed": false,
+        "ordered_fusion_strictly_beat_wrong_object_each_seed": false,
+        "exact_missing_appearance_fallback": true
+      },
+      "sources": [
+        "docs/paper/appearance_skeleton_screen_report.json",
+        "docs/presentation/har-object-skeleton-flow.excalidraw",
+        "docs/presentation/har-object-skeleton-talk-track.txt",
+        "scripts/run_appearance_skeleton_screen.mjs",
+        "tests/run_appearance_skeleton_screen.test.mjs",
+        "data/appearance_skeleton_screen_input_v1/manifest.json"
+      ],
+      "caveat": "This is P13/P14 calibration evidence over a fixed dense-joint source; protected-final subjects remain sealed."
+    },
+    {
+      "id": "true_s3",
+      "status": "verified_current_negative",
+      "claim": "The fit-only joint+bone+velocity true-S3 retrain completed on the HPC for seeds 0, 1, and 2, but no seed passed the preregistered baseline gate, so the appearance-fusion branch remained closed.",
+      "metrics": {
+        "training_seeds": [
+          0,
+          1,
+          2
+        ],
+        "fusion_seeds": [
+          0,
+          1,
+          2
+        ],
+        "eligible_seed_count": 0,
+        "p14_target_macro_f1_deltas": [
+          -0.05512938772453363,
+          -0.0008847621192639155,
+          -0.008463308233029154
+        ],
+        "frame_macro_f1_deltas": [
+          -0.022236996590228042,
+          -0.0326180173294518,
+          0.019188966110560257
+        ],
+        "f1_at_50_deltas": [
+          -0.05411218996346856,
+          -0.029099686986047035,
+          0.015321493464626912
+        ]
+      },
+      "sources": [
+        "docs/model_recovery/evidence_ledger.json",
+        "docs/model_recovery/true_s3/import_receipt.json",
+        "docs/model_recovery/true_s3/source_artifacts/baseline_gate.json",
+        ".plans/2026-07-24_clean_true_s3_retrain_hpc_package.html",
+        "scripts/s3_campaign.py",
+        "hpc/run_s3_campaign.sh"
+      ],
+      "caveat": "This is a negative P13/P14 calibration result. Protected-final subjects were not opened, and no fusion result was produced because baseline eligibility failed."
+    },
+    {
+      "id": "dellbox_dense_calibration_diagnostic",
+      "status": "verified_current_negative_non_promotable",
+      "claim": "The Dellbox seed-0 dense calibration diagnostic completed all 12 registered arms, and every arm failed its guardrails.",
+      "metrics": {
+        "arm_count": 12,
+        "eligible_arm_count": 0,
+        "best_arm": "stride5_target2_consistency0",
+        "best_target_macro_f1": 0.38102498446683447,
+        "best_p13_target_macro_f1": 0.31756421597400775,
+        "best_p14_target_macro_f1": 0.40718161079144666
+      },
+      "sources": [
+        "docs/model_recovery/evidence_ledger.json",
+        "docs/model_recovery/dellbox/seed0_diagnostic_leaderboard.json",
+        "docs/model_recovery/dellbox/preflight_receipt.json"
+      ],
+      "caveat": "This seed-0 CPU run was diagnostic-only and had no promotion or protected-final authority."
+    }
+  ]
+}

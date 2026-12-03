@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="HAR Targeted Skeleton and Object Fusion">
+<meta name="thelab:plan" content="har-target-class-recognition-pivot">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="active">
+<meta name="thelab:tags" content="har,target-classes,streaming,object-tool,fusion,loss">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/har-target-class-recognition-pivot">
+<title>HAR Targeted Skeleton and Object Fusion</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+  fieldset { border: 1px solid #222; border-radius: 6px; padding: 14px 18px; margin: 16px 0; }
+  legend { color: #ededed; padding: 0 6px; }
+  label { display: block; margin: 7px 0; }
+  button { background: #171717; color: #ededed; border: 1px solid #333; border-radius: 5px; padding: 8px 12px; cursor: pointer; }
+  .actions { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+  .small { color: #6b6b6b; font-size: 12px; }
+  .score { color: #ededed; font-family: ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR Targeted Skeleton and Object Fusion</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
+      <tr><td>Status</td><td><span class="status st-active">active</span></td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Concentrate the remaining experiments on a few skeleton-similar actions, then use visible tools and objects to resolve the identity that pose alone cannot.</p>
+
+  <h2>Context</h2>
+  <div class="callout"><strong>Presentation feedback.</strong> Do not spend the remaining time continually improving global accuracy. The research question is whether object or tool evidence can separate a small number of fine-grained actions whose skeleton motion looks alike.</div>
+  <p>The existing evidence supports that focus. Dense causal skeleton observation helps short actions and boundaries, while localized appearance can resolve class identity. The <a href="2026-07-16_har_streaming_accuracy_reset.html">streaming accuracy roadmap</a> remains the evidence base; this plan replaces its broad near-term search with one bounded object-conditioned test.</p>
+  <div class="callout"><strong>Label constraint.</strong> The presentation example—turning a bolt versus driving a screw—is not distinguished by the current 14-class output. Both can be collapsed into <code>Assemble system</code>. The repository does retain fine <code>source_label</code>, verb, participant, and object fields, so the fine experiment must use that structured contract rather than claim the coarse head already represents the distinction.</div>
+
+  <h3>Ideas taken from prior work</h3>
+  <p>The supplied <a href="https://drive.google.com/file/d/1Yy7Jd1_7PZb03tcGdpd0DWuUTzh0_L6i/view?usp=sharing"><em>Multi-granular crew activity recognition</em> paper</a> jointly learns related semantic levels. We adapt that principle to coarse motion, fine action, and tool/object identity, while adding causal temporal stability. This is a different hierarchy and a different fusion mechanism.</p>
+  <ul>
+    <li><a href="https://openaccess.thecvf.com/content_CVPR_2020/html/Materzynska_Something-Else_Compositional_Action_Recognition_With_Spatial-Temporal_Interaction_Networks_CVPR_2020_paper.html">Something-Else (CVPR 2020)</a> motivates factorizing action motion from object identity and testing novel verb–object combinations.</li>
+    <li><a href="https://openaccess.thecvf.com/content_ECCV_2018/html/Chen_Sun_Actor-centric_Relation_Network_ECCV_2018_paper.html">Actor-Centric Relation Networks (ECCV 2018)</a> and <a href="https://openaccess.thecvf.com/content/CVPR2022/html/Herzig_Object-Region_Video_Transformers_CVPR_2022_paper.html">Object-Region Video Transformers (CVPR 2022)</a> motivate focusing visual evidence on the actor's hands and nearby objects instead of the whole frame.</li>
+    <li><a href="https://link.springer.com/article/10.1007/s11263-021-01454-y">Object Priors (IJCV 2021)</a> supports explicit spatial and semantic person–object evidence, while <a href="https://openaccess.thecvf.com/content/CVPR2022/html/Sener_Assembly101_A_Large-Scale_Multi-View_Video_Dataset_for_Understanding_Procedural_Activities_CVPR_2022_paper.html">Assembly101 (CVPR 2022)</a> is the relevant source if assembly-domain video pretraining is needed.</li>
+  </ul>
+
+  <h2>Recommendation</h2>
+  <p>Use one supported coarse proxy first, then open one fine-label extension only after its support is verified:</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Target family</th><th>Why it belongs</th><th>Available support</th></tr></thead>
+    <tbody>
+      <tr><td>Take screwdriver / Take component</td><td>The motion and temporal direction are similar; the held object should supply the missing identity.</td><td>516 fit segments; 83 selection segments.</td></tr>
+      <tr><td>Put down screwdriver / Put down component</td><td>A matched reverse-direction pair that tests whether the same object evidence transfers across action direction.</td><td>448 fit segments; 78 selection segments.</td></tr>
+      <tr><td>Fine screw / place actions inside Assemble system</td><td>This directly tests the feedback example at the raw-label level, using verb and participant metadata instead of inventing new labels.</td><td>Audit fit/calibration/selection support by subject before freezing 2–4 fine actions.</td></tr>
+    </tbody>
+  </table></div>
+
+  <fieldset>
+    <legend>Local target-set explorer</legend>
+    <label><input type="checkbox" class="pair" value="take-object" checked> Take screwdriver / Take component</label>
+    <label><input type="checkbox" class="pair" value="put-object" checked> Put down screwdriver / Put down component</label>
+    <p class="small" id="target-summary">Recommended: 4 classes, 964 fit segments, 161 selection segments.</p>
+    <div class="actions"><button type="button" id="copy-targets">Copy as Markdown</button><span class="small" id="copy-status">The hosted plan keeps the recommended default.</span></div>
+  </fieldset>
+
+  <h2>How the outputs merge</h2>
+  <pre class="code">skeleton stream ──► verb, boundary, background ──────────────┐
+                                                             ├─► target-family residual ─► final action
+hand/object RGB ──► tool/object identity ─► visibility gate ─┘
+
+p(action) ∝ p_skeleton(verb, boundary) × p_visual(tool/object | verb)</pre>
+  <p>The skeleton branch remains authoritative for onset, offset, background, and coarse motion. The visual branch sees only causal hand/wrist-centered evidence and may change identity only inside a selected confusion family. If the tool is occluded, the video is absent, or the visibility score is low, the residual is zero and the output is exactly the skeleton baseline.</p>
+
+  <h3>Actions of different lengths</h3>
+  <p>Short actions receive dense causal updates from the current trailing window. Long actions keep a sliding skeleton state, while object/tool evidence is refreshed at a slower stride and carried only while it remains visible. Losses use stable interiors for consistency and exclude onset/offset frames, so a long action does not require resizing or center-cropping and a short action is not drowned by repeated easy frames.</p>
+
+  <h3>New candidate: Targeted Object-Conditioned Hierarchy Loss</h3>
+  <pre class="code">L = L_coarse + α L_fine + β L_toolobj + γ L_pair + δ L_stable + ε L_fallback
+
+L_coarse    existing all-class cross-entropy; preservation guardrail
+L_fine      class-balanced loss on the frozen fine target actions only
+L_toolobj   auxiliary tool/object identity from the structured contract
+L_pair      margin for same-motion examples with the wrong tool/object
+L_stable    posterior consistency only inside stable action interiors
+L_fallback  modality dropout/distillation back to the skeleton prediction</pre>
+  <p>The same-motion, different-object pairs are the important hard negatives: take screwdriver versus take component, put down screwdriver versus put down component, and supported screw versus place labels. This adapts multi-level supervision to the actual failure while preserving causal boundaries and a deterministic missing-video fallback.</p>
+  <div class="callout"><strong>Novelty boundary.</strong> This is a new project-specific objective and fusion rule, not yet a literature-novelty claim. It earns a research claim only if it beats skeleton-only, visual-only, late concatenation, and loss ablations, and if shuffled object evidence removes the gain.</div>
+
+  <h2>Implementation steps</h2>
+  <ol>
+    <li><strong>Audit and freeze the target contract.</strong> Keep coarse class IDs 2, 3, 8, and 9. From <code>docs/inhard_structured_contract_v1.json</code>, count fine screw/place labels by subject and split; select only 2–4 labels with fit, calibration, and untouched-selection coverage.</li>
+    <li><strong>Check whether the evidence is visible.</strong> Review a small balanced sample of causal hand/wrist crops. Continue only if a person can usually identify the tool or object without future frames.</li>
+    <li><strong>Probe before building fusion.</strong> Train a linear tool/object probe on existing localized features. Compare ordered crops against spatially and temporally shuffled crops; a probe that cannot beat those controls does not justify fusion.</li>
+    <li><strong>Implement the smallest fusion.</strong> Reuse the dense causal skeleton model, localized RGB cache, and stable masks. Add one tool/object head, a visibility gate, the target-family residual, and the new loss; do not add a graph or full video transformer.</li>
+    <li><strong>Run one bounded screen.</strong> Compare skeleton-only, visual-only, late concatenation, factorized fusion, wrong-object hard negatives, and missing-RGB fallback with one seed. Repeat only when both calibration subjects improve and shuffled object evidence removes the gain.</li>
+  </ol>
+
+  <h2>Decision metrics</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Role</th><th>Metric</th><th>Evidence for continuing</th></tr></thead>
+    <tbody>
+      <tr><td>Primary</td><td>Target macro-F1 over frozen coarse and supported fine actions</td><td>Mean improvement ≥ 0.05, with both calibration subjects nonnegative.</td></tr>
+      <tr><td>Primary</td><td>Same-verb, different-object confusion</td><td>At least 20% relative reduction for each frozen pair.</td></tr>
+      <tr><td>Evidence</td><td>Tool/object accuracy given the correct coarse verb</td><td>Ordered evidence beats spatial and temporal shuffle controls.</td></tr>
+      <tr><td>Temporal</td><td>Target F1@50 and short-action recall</td><td>F1@50 is nonnegative and short-action recall improves.</td></tr>
+      <tr><td>Guardrail</td><td>All-class macro-F1 / edit</td><td>Macro-F1 no worse than −0.02; edit no worse than −2.</td></tr>
+      <tr><td>Guardrail</td><td>Background false positives</td><td>No material regression from the clean causal baseline.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout"><strong>Stop condition.</strong> Stop if ordered object/tool evidence does not beat shuffle controls, or if factorized fusion cannot beat skeleton-only and late concatenation on both calibration subjects. Do not compensate with more classes, a larger model, or a global hyperparameter sweep.</div>
+
+  <h2>Risks &amp; mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Target gains are purchased by damaging other classes</td><td>medium</td><td>Keep the all-class loss and enforce macro-F1, edit, and background guardrails.</td></tr>
+      <tr><td>The visual branch learns workspace or subject shortcuts</td><td>high</td><td>Use hand/object regions, paired subject splits, and spatial/temporal shuffle controls.</td></tr>
+      <tr><td>The tool or object is occluded</td><td>high</td><td>Use a visibility gate and modality dropout; low-confidence fusion must reproduce the skeleton baseline exactly.</td></tr>
+      <tr><td>Temporal consistency smears boundaries</td><td>medium</td><td>Apply it only to stable interior updates; exclude onset, offset, mixed, and background transitions.</td></tr>
+      <tr><td>Fine labels are too sparse by subject</td><td>medium</td><td>Keep the four-class coarse proxy as the deliverable and open fine labels only after the split audit.</td></tr>
+      <tr><td>One subject drives the result</td><td>medium</td><td>Require nonnegative paired deltas on both calibration subjects before repeating seeds.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Verification</h2>
+  <ul>
+    <li>Unit-test target masks, fine-label mapping, same-motion partner mapping, visibility gating, and boundary exclusion.</li>
+    <li>With fusion disabled, coefficients set to zero, or RGB missing, logits and metrics must match the skeleton baseline exactly.</li>
+    <li>Verify every loss component is finite and receives gradients on a fixed synthetic batch.</li>
+    <li>Reproduce coarse support counts: 516/83 segments for the take pair and 448/78 for the put-down pair; record fine-label counts by subject before training.</li>
+    <li>Verify ordered object evidence beats temporal shuffle, spatial shuffle, and wrong-object controls.</li>
+    <li>Report per-class, per-confusion, and per-subject results beside global guardrails.</li>
+  </ul>
+
+  <h2>Open questions</h2>
+  <ul>
+    <li>Which fine screw/place labels have adequate coverage on every required split? The support audit decides the exact fine target set before training.</li>
+    <li>Are the current hand crops large enough to include the active object, or should the fixed region be expanded around both wrists?</li>
+  </ul>
+</article>
+</main>
+<script>
+(() => {
+  const data = {
+    "take-object": { label: "Take screwdriver / Take component", classes: 2, fit: 516, selection: 83 },
+    "put-object": { label: "Put down screwdriver / Put down component", classes: 2, fit: 448, selection: 78 }
+  };
+  const boxes = [...document.querySelectorAll(".pair")];
+  const summary = document.getElementById("target-summary");
+  const status = document.getElementById("copy-status");
+  function selected() { return boxes.filter(b => b.checked).map(b => data[b.value]); }
+  function update() {
+    const rows = selected();
+    const total = rows.reduce((a, x) => ({ classes: a.classes + x.classes, fit: a.fit + x.fit, selection: a.selection + x.selection }), { classes: 0, fit: 0, selection: 0 });
+    summary.textContent = `${total.classes} classes, ${total.fit.toLocaleString()} fit segments, ${total.selection} selection segments.`;
+  }
+  boxes.forEach(b => b.addEventListener("change", update));
+  document.getElementById("copy-targets").addEventListener("click", async () => {
+    const rows = selected();
+    const text = ["## Frozen target classes", ...rows.map(x => `- ${x.label}: ${x.fit} fit / ${x.selection} selection segments`)].join("\n");
+    await navigator.clipboard.writeText(text);
+    status.textContent = "Copied target set.";
+  });
+  update();
+})();
+</script>
+</body>
+</html>

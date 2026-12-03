@@ -1,0 +1,30 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_visibility_media_receipt",
+  "manifest_sha256": "a4192983d5fab6c515293413640fecd29d4f886209e3a0d2d5bf3aaed2ec50f8",
+  "recording": "P10_R03",
+  "source_video_sha256": "79540b2a00530435f3a0d28b077c670ab8c7c649be94771ee42a68dc672bccd8",
+  "render_profile": "causal_context_4x320_v1",
+  "crops": [
+    {
+      "sample_id": "P10_R03-u00629-c2",
+      "review_id": "R-E65BBAA921AB",
+      "sha256": "cba366c98502a51388e0ebd46575071730d090f9281131d1b709a850eced40f6"
+    },
+    {
+      "sample_id": "P10_R03-u00524-c2",
+      "review_id": "R-843F77616F57",
+      "sha256": "375a74b38e949aad9e2d6b6a72f712c5e079ec1bd8deed385258e316ac515f02"
+    },
+    {
+      "sample_id": "P10_R03-u00120-c3",
+      "review_id": "R-674C7D73C344",
+      "sha256": "c36dafbc667b5dbaf76bfbd00d8c61b90c0972f7acbedec181ee2041cdcd67cb"
+    },
+    {
+      "sample_id": "P10_R03-u00642-c3",
+      "review_id": "R-BC92C602B418",
+      "sha256": "61c713cf8f20c5139434d457849f0258f6e715300674f2239d56c5741ce255b2"
+    }
+  ]
+}

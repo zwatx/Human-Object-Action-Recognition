@@ -1,0 +1,731 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Paste-ready main file for the supplied ieeeconf class.
+% Required Overleaf files:
+%   ieeeconf.cls
+%   fig/hrc_objective.pdf
+%   fig/protocol_comparison.pdf
+%   fig/model_schematic.pdf
+%   fig/control_results.pdf
+
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{fig/}}
+\urlstyle{same}
+\frenchspacing
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\providecommand{\doi}[1]{doi: \href{https://doi.org/#1}{#1}}
+
+\title{\LARGE \bf
+Fine-Grained Human--Object--Action Recognition for Human--Robot Collaboration:\\
+Controlled Skeleton--Appearance Fusion
+}
+
+\author{Zachary Wilson, Ci-Jyun (Polar) Liang, and Fanru Gao}
+
+\hypersetup{
+  pdftitle={Fine-Grained Human-Object-Action Recognition for Human-Robot Collaboration: Controlled Skeleton-Appearance Fusion},
+  pdfauthor={Zachary Wilson, Ci-Jyun (Polar) Liang, Fanru Gao}
+}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\begin{abstract}
+Fine-grained industrial actions can share nearly identical body motion while
+differing in the manipulated object, creating an ambiguity that skeleton-only
+recognition cannot resolve. We investigate when localized appearance can supply
+that missing information for human--robot collaboration. Across trimmed-clip
+experiments on InHARD and IKEA ASM, frozen hand-region DINOv2 features increased
+macro-F1 from $0.691$ to $0.783$ and from $0.225$ to $0.394$, respectively,
+demonstrating that object-sensitive visual evidence is useful when the complete
+interaction is observable. We then evaluate the same premise under online
+access, where each prediction uses only present and past observations. Our
+skeleton-primary fusion rule preserves the probability mass of each verb
+family, changes only the object alternatives within that family, and returns
+exactly to the skeleton prediction when appearance is unavailable. Localized
+CLS features outperformed a richer ordered representation by $0.1096$ target
+macro-F1. However, aligned fusion improved the fixed online stream by $0.0067$,
+while temporal-shuffle and wrong-object controls produced larger gains,
+preventing the improvement from being attributed to correctly aligned object
+evidence. A visibility audit found the manipulated object identifiable in only
+81 of 100 reviewed crops. Together, these results identify object observability
+as the central bottleneck and show that reliable multimodal HRC recognition
+requires both correspondence-aware evaluation and a fallback that preserves
+the motion model when visual evidence is absent or ambiguous.
+\end{abstract}
+
+\section{INTRODUCTION}
+\label{sec:intro}
+
+Human--robot collaboration turns recognition into a decision problem. A robot
+first receives sensor data, interprets the ongoing human activity, predicts
+what may happen next, and then chooses whether to assist, wait, or avoid the
+workspace~\cite{robinson2023roboticvision}. Recognition is the semantic bridge
+in that sequence. When it supplies the wrong action or object state, later
+prediction and motion planning can remain internally consistent while still
+producing an unsafe response.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/hrc_objective.pdf}
+    \caption{Online action--object recognition inside the HRC loop. This work
+    studies whether present and past RGB evidence can resolve the manipulated
+    object without weakening the skeleton-based action prediction.}
+    \label{fig:hrc-objective}
+\end{figure*}
+
+Fine-grained assembly actions expose a specific weakness in motion-only
+recognition. Taking a screwdriver and taking a component share a reach and
+grasp, while putting either object down shares a release. Skeleton trajectories
+represent these movements efficiently and support strong spatiotemporal graph
+models~\cite{yan2018stgcn,shi2019twostream,liu2020msg3d}, but a skeleton does
+not reveal what is held at the hand. When the class is defined by both verb and
+object, that missing detail separates a useful prediction from a confidently
+wrong one.
+
+Appearance can supply the missing distinction, but temporal access determines
+what an improvement can prove. A trimmed clip reveals the complete action before
+classification, allowing a model to summarize the full interaction. An online
+recognizer receives no such advantage: it predicts through background,
+transitions, occlusion, and missing crops using only observations available at
+the current update. Throughout this paper, \emph{causal} refers to this strictly
+present-and-past online access, not to a causal-inference claim. Because trimmed
+and online protocols expose different information, a gain from complete clips
+cannot be carried into streaming deployment by assumption.
+
+We study that gap with a skeleton-primary fusion mechanism for two verb
+families, \emph{Take} and \emph{Put down}, each paired with screwdriver and
+component alternatives. A localized appearance branch may redistribute
+probability only between the two objects inside the current verb family; it
+cannot rewrite the broader skeleton prediction. Missing appearance restores the
+complete skeleton output exactly. Temporal-shuffle and wrong-object controls
+then test whether any improvement depends on correctly timed object evidence
+rather than recording context. This design connects a local modeling choice to
+a broader safety requirement: visual evidence should influence the recognition
+state only when the system can show why that evidence is trustworthy.
+
+The study makes four contributions:
+\begin{itemize}
+    \item We introduce a skeleton-primary fusion rule that preserves
+    verb-family probability mass while allowing localized appearance to resolve
+    object alternatives.
+    \item We enforce an exact missing-appearance invariant, returning the full
+    online prediction to the skeleton model whenever visual evidence is
+    unavailable.
+    \item We show across trimmed and online protocols that the value of
+    appearance depends on temporal access and object observability: large
+    clip-level gains do not automatically transfer to aligned online evidence.
+    \item We use temporal-shuffle and wrong-object controls to separate
+    aggregate improvement from object-specific attribution, revealing a failure
+    mode that standard unimodal ablations can miss.
+\end{itemize}
+
+\section{RELATED WORK}
+\label{sec:related}
+
+\paragraph{Recognition for human--robot collaboration.}
+Robotic vision supports activity recognition, intention inference, and safe
+physical interaction, but HRC places these functions under occlusion, limited
+viewpoints, domain shift, and real-time constraints
+~\cite{robinson2023roboticvision}. InHARD makes that setting concrete by pairing
+industrial collaborative tasks with synchronized RGB and skeleton
+streams~\cite{dallel2020inhard}. The present work treats recognition as an
+interface to later reasoning: an object-aware action label is useful only when
+its evidence is available at decision time and its behavior under missing input
+is explicit.
+
+\paragraph{Skeleton action recognition.}
+ST-GCN models joints as a graph connected across the body and
+time~\cite{yan2018stgcn}. Adaptive topology and joint--bone
+streams~\cite{shi2019twostream}, followed by multiscale spatiotemporal
+aggregation~\cite{liu2020msg3d}, strengthen this motion-centered approach.
+These methods explain why skeletons provide a reliable primary signal, but their
+strength also clarifies the remaining ambiguity: motion can identify a verb
+without revealing the object that completes the class. We therefore hold the
+skeleton probabilities fixed and measure what localized appearance adds to the
+object alternatives it confuses.
+
+\paragraph{Objects and appearance in assembly.}
+Assembly datasets increasingly expose the object information that skeletons
+cannot capture. InHARD provides synchronized RGB and skeleton data for
+collaborative robotics~\cite{dallel2020inhard}; IKEA ASM provides multiview
+actions, objects, and pose~\cite{benshabat2021ikeaasm}; and MECCANO,
+Assembly101, and HA-ViD expand object-aware procedural understanding across
+egocentric, multiview, and industrial settings
+~\cite{ragusa2023meccano,sener2022assembly101,zheng2023havid}. This scale makes
+object-sensitive recognition measurable, but it does not establish that a
+specific fusion branch uses the manipulated object rather than subject,
+workstation, lighting, or recording context.
+
+Aganian et al.~\cite{aganian2023object} pursue the closest model-level goal by
+representing object centers as additional skeleton joints and reporting
+assembly-classification gains. Their result demonstrates the value of explicit
+object information under trimmed evaluation. Our work asks the complementary
+online question by holding the skeleton stream fixed, restricting appearance to
+within-family corrections, and requiring aligned features to exceed controls
+that contradict timing or object identity. DINOv2 supplies the localized visual
+descriptor~\cite{oquab2023dinov2}; unlike CLIP's image-language
+alignment~\cite{radford2021clip}, its CLS token carries no explicit object name.
+We therefore treat it as a descriptor rather than a detector, box, mask, or
+verified identity.
+
+\paragraph{Online action understanding.}
+Temporal access changes the problem as much as the representation does.
+Temporal convolutional models distinguish causal from acausal receptive
+fields~\cite{lea2017tcn}, while MS-TCN refinement is designed for offline
+segmentation~\cite{abufarha2019mstcn}. Online detection and localization instead
+restrict each decision to present and past observations
+~\cite{xu2019trn,kang2021cagqil}. Ghoddoosian et
+al.~\cite{ghoddoosian2022online} use current-and-past inference for weakly
+supervised online segmentation, and Shen and
+Elhamifar~\cite{shen2024progress} use progress and task structure for online
+egocentric procedures. These systems address recognition before the future is
+visible. This paper adds an attribution question: when appearance improves an
+online prediction, does the improvement depend on the intended object evidence?
+
+\section{Trimmed and Online Evaluation Protocols}
+\label{sec:protocol}
+
+\subsection{Why Temporal Access Changes the Question}
+\label{sec:evidence-layers}
+
+The experiments answer two related but non-comparable questions. The
+\emph{trimmed-clip evaluation} asks whether localized appearance can resolve
+object ambiguity after the full action segment is known. The \emph{online
+evaluation} processes continuous InHARD recordings every $0.5$ seconds and asks
+whether present and past appearance can improve a fixed streaming skeleton
+prediction. The first question establishes whether object-sensitive visual
+information exists under favorable temporal access; the second measures whether
+that information remains reliable under deployment-like timing. Because the
+sampling unit, background treatment, temporal context, decoder, and subject
+partition all change, their scores describe different questions rather than one
+learning curve.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/protocol_comparison.pdf}
+    \caption{Temporal access changes what each score can establish. Trimmed
+    systems classify a complete action segment, while online evaluation uses
+    only present and past evidence at each update. Scores across the two
+    protocols are not direct measures of improvement.}
+    \label{fig:protocol-comparison}
+\end{figure*}
+
+\subsection{Evaluation Split and Target Support}
+\label{sec:data}
+
+Eight subjects form the fit partition, while two form the calibration
+partition. Normalization, classification, and fusion fitting use only the fit
+subjects; calibration predictions are produced after each model configuration
+is fixed. Because calibration results informed the representation comparison,
+they are not an independent final test. The 25 allowed recordings contain
+20,246 updates across 14 classes including background: 18,156 fit-partition
+updates and 2,090 calibration-partition updates.
+
+The target set isolates object ambiguity inside two verb families. As
+Table~\ref{tab:target-support} shows, the four target actions contribute 964 fit
+segments and 119 calibration segments. The smallest class contributes only 18
+calibration updates, making frequency-weighted accuracy easy to misread.
+Macro-F1 over the four target actions is therefore the primary metric, and the
+class-level support remains part of every interpretation.
+
+\begin{table}[!b]
+    \centering
+    \caption{Support for the four online target actions. The final column shows
+    the updates that determine the primary calibration metric.}
+    \label{tab:target-support}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        Target action & Fit seg. & Cal. seg. & Cal. updates \\
+        \midrule
+        Take screwdriver & 254 & 33 & 105 \\
+        Put down screwdriver & 249 & 32 & 109 \\
+        Take component & 262 & 32 & 65 \\
+        Put down component & 199 & 22 & 18 \\
+        \midrule
+        Total & 964 & 119 & 297 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Online Alignment and Integrity}
+\label{sec:alignment}
+
+At update $t$, the appearance cache selects the newest RGB frame whose decoded
+upper time bound does not exceed $t$, together with the frame immediately before
+it. Both frames use a hand-adjacent crop localized from evidence already
+available by that update, and each recording boundary resets the temporal state.
+Availability and freshness remain explicit row-level variables, preventing a
+missing crop or reused localization from being treated as new evidence. Input
+receipts also bind every evaluated binary artifact to the protocol manifest.
+These safeguards prevent temporal and partition leakage; they do not turn the
+two calibration subjects into a final generalization claim.
+
+\section{METHOD}
+\label{sec:method}
+
+\subsection{Skeleton-Primary Online Fusion}
+\label{sec:fusion}
+
+At every update, the fixed dense-joint source produces a 14-class probability
+vector $p_s(t)$ and a boundary probability. The online experiment never
+retrains that source, so any change can be traced to the lightweight appearance
+classifier and family-specific fusion functions across three fixed seeds. The
+appearance input contains two ordered, hand-localized DINOv2-base CLS
+tokens~\cite{oquab2023dinov2}. A deterministic projection reduces each
+768-dimensional token to 32 dimensions, producing the 64-dimensional vector
+$z_a(t)$ without adapting the representation to the calibration subjects.
+
+For a target family $f$ with two object classes, $M_{s,f}(t)$ denotes the
+probability mass assigned by the skeleton stream to that family, while
+$q_s(c\mid f,t)$ and $q_a(c\mid f,t)$ denote the skeleton and appearance odds
+normalized inside it. When appearance exists, a family-specific gate combines
+freshness, boundary evidence, skeleton uncertainty, and appearance preference:
+\begin{equation}
+g_f(t)=\sigma\!\left(\mathbf{w}_f^\top
+ [1,\operatorname{fresh}(t),b(t),H_{s,f}(t),C_{a,f}(t)]\right).
+\label{eq:gate}
+\end{equation}
+For available appearance, fusion is
+\begin{equation}
+\begin{aligned}
+p_f(c,t)={}&M_{s,f}(t)\big[(1-g_f(t))q_s(c\mid f,t)\\
+&\qquad\quad{}+g_f(t)q_a(c\mid f,t)\big].
+\end{aligned}
+\label{eq:fusion}
+\end{equation}
+Equation~\ref{eq:fusion} restricts what appearance can change. It may
+redistribute object probability inside \emph{Take} or \emph{Put down}, but it
+cannot alter non-target classes or the total mass of either verb family. When
+$a(t)=0$, the implementation bypasses fusion and copies the complete skeleton
+vector:
+\begin{equation}
+a(t)=0 \quad\Longrightarrow\quad p_{\mathrm{fused}}(t)=p_s(t).
+\label{eq:fallback}
+\end{equation}
+This equality is checked element by element, and the forced-missing decoded
+labels must match the skeleton-only labels exactly. Missingness is therefore a
+tested invariant rather than an assumed implementation detail.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/model_schematic.pdf}
+    \caption{Skeleton-primary online fusion. The appearance lane contributes two
+    trailing localized CLS tokens but can change only object odds inside a verb
+    family. Missing appearance bypasses fusion and restores the full skeleton
+    vector exactly.}
+    \label{fig:model-schematic}
+\end{figure*}
+
+\subsection{Decoder and Attribution Controls}
+\label{sec:controls}
+
+The decoder operates independently within each recording. It begins with the
+maximum-probability class. A boundary-supported label may then replace the
+current state immediately when the one-update refractory period is inactive;
+otherwise, the proposed label must persist for two updates. This rule reduces
+one-update flicker without borrowing information from the future.
+
+All six conditions in Table~\ref{tab:controls} use the same decoder. The primary
+attribution test requires aligned fusion to exceed both the within-recording
+shuffle and wrong-object conditions. The pre-specified selection rule also
+requires a target macro-F1 improvement of at least $0.05$, lower same-family
+confusion in both verb families, nonnegative change for each calibration
+subject, bounded global macro-F1 and edit-score regressions, and exact
+forced-missing equivalence. The attribution controls carry the stronger
+scientific consequence: if misaligned appearance performs as well as aligned
+appearance, the score change cannot be assigned to correctly timed object
+identity.
+
+\begin{table}[t]
+    \centering
+    \caption{The six online conditions and the alternative explanation each
+    condition tests.}
+    \label{tab:controls}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{P{0.28\linewidth}P{0.64\linewidth}}
+        \toprule
+        Condition & Evidentiary role \\
+        \midrule
+        Skeleton only & Establishes the fixed motion reference. \\
+        Appearance only & Measures the descriptor without motion. \\
+        Aligned fusion & Tests the proposed online correction. \\
+        Within-recording shuffle & Preserves context while breaking update-level timing. \\
+        Wrong-object substitution & Preserves the verb while contradicting object identity. \\
+        Forced missing appearance & Verifies exact return to the skeleton path. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{RESULTS}
+\label{sec:results}
+
+The results follow the temporal boundary in
+Fig.~\ref{fig:protocol-comparison}. Trimmed clips establish whether localized
+appearance contains object-sensitive information once an action is isolated.
+Online evaluation asks whether the same premise remains reliable before future
+frames are visible.
+
+\subsection{Appearance Resolves Trimmed Object Ambiguity}
+\label{sec:historical-results}
+
+Table~\ref{tab:historical-results} establishes the positive premise across two
+assembly datasets. On InHARD, frozen hand-region DINOv2 features raised
+macro-F1 from $0.691$ to $0.783$ while reducing same-verb confusion from
+$6.7\%$ to $4.4\%$. On IKEA ASM, the factorized model reached $0.394$
+macro-F1, compared with $0.225$ for the skeleton baseline. These gains show
+that localized appearance contains the object information missing from motion
+when the complete interaction is observable.
+
+\begin{table*}[t]
+    \centering
+    \caption{Trimmed-clip results as three-seed mean $\pm$ population SD.
+    Appearance improves macro-F1 on both datasets after the complete action
+    segment is known. SV conf.: same-verb confusion (\%); CV err.: cross-verb
+    error (\%).}
+    \label{tab:historical-results}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Dataset and model & Top-1 & Macro-F1 & SV conf. & CV err. \\
+        \midrule
+        InHARD ST-GCN & $76.6\pm1.5$ & $0.691\pm0.018$ & $6.7\pm0.7$ & $6.6\pm1.5$ \\
+        InHARD + DINOv2 & $83.3\pm0.1$ & $0.783\pm0.011$ & $4.4\pm0.7$ & $7.7\pm0.9$ \\
+        InHARD + factorized & $83.1\pm1.0$ & $0.786\pm0.025$ & $5.1\pm0.7$ & $7.7\pm1.5$ \\
+        IKEA ASM ST-GCN & $50.9\pm2.4$ & $0.225\pm0.038$ & $19.0\pm1.9$ & $16.0\pm1.2$ \\
+        IKEA ASM + DINOv2 & $63.0\pm2.0$ & $0.373\pm0.007$ & $7.2\pm0.6$ & $19.5\pm2.2$ \\
+        IKEA ASM + factorized & $66.9\pm1.4$ & $0.394\pm0.014$ & $8.3\pm0.8$ & $14.8\pm0.6$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+The aligned IKEA ASM embeddings also reduced same-verb confusion relative to a
+shuffle control: confusion increased from $7.2\%$ to $21.1\%$ after shuffling.
+The factorized head further reduced the concatenation model's cross-verb error
+from $19.5\%$ to $14.8\%$. Alignment therefore mattered inside the trimmed
+protocol. The remaining question was whether that object evidence would survive
+online timing, occlusion, and missing crops.
+
+\subsection{Online Representation and Object Visibility}
+\label{sec:online-representation}
+
+The simpler localized CLS descriptor provided the strongest online visual
+representation. As Table~\ref{tab:representation-probe} shows, localized CLS
+exceeded the ordered grid-and-position representation by $0.1096$ target
+macro-F1. The difference remained negative for the ordered representation on
+both calibration subjects ($-0.1900$ and $-0.0850$), showing that additional
+spatial structure did not compensate for weak object evidence.
+
+\begin{table}[t]
+    \centering
+    \caption{Online representation comparison on the two calibration subjects.
+    Localized CLS provides the strongest target macro-F1.}
+    \label{tab:representation-probe}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lr}
+        \toprule
+        Representation & Target macro-F1 \\
+        \midrule
+        Localized CLS & 0.5149 \\
+        Ordered grid and position & 0.4052 \\
+        Spatial permutation & 0.3386 \\
+        Temporal shuffle & 0.2201 \\
+        Wrong-object substitution & 0.1158 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Across 5,000 deterministic, class-stratified bootstrap resamples of 111
+contiguous target runs, the paired ordered-minus-CLS estimate remained
+$-0.1096$, with a 95\% interval of $[-0.1910,-0.0268]$. This interval
+describes uncertainty among the observed runs rather than variation across new
+subjects.
+
+Object visibility created the more consequential boundary. Human review found
+the manipulated object identifiable in 81 of 100 online crops; 15 were not
+identifiable and four remained uncertain. Detector evaluation was therefore not
+pursued under the strict visibility requirement. This result does not rule out
+object detection under a different crop or camera policy. It identifies the
+observation itself as the bottleneck: a fresh feature cannot encode an object
+that is occluded, out of frame, or visually ambiguous.
+
+\subsection{Online Fusion and Attribution Controls}
+\label{sec:fusion-results}
+
+Aligned localized-CLS fusion raised target macro-F1 from $0.5418$ to $0.5485$,
+an absolute gain of $0.0067$. The two calibration subjects moved in opposite
+directions ($-0.0072$ and $+0.0078$), limiting the stability of the aggregate
+change. More importantly, within-recording shuffle reached $0.5531$ and
+wrong-object substitution reached $0.5508$. Both controls exceeded aligned
+fusion, so the improvement cannot be attributed to correctly timed object
+identity. The branch changed the score, but it did not establish the mechanism
+required for object-aware recognition. Aligned fusion also changed global
+macro-F1 from $0.4621$ to $0.4737$, F1@50 from $0.6213$ to $0.6236$, edit score
+from $65.62$ to $66.03$, and background false-positive rate from $0.4151$ to
+$0.4108$.
+
+\begin{table}[t]
+    \centering
+    \caption{Target macro-F1 under the six online conditions. Deltas are
+    relative to the fixed skeleton source.}
+    \label{tab:primary-fusion}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrr}
+        \toprule
+        Condition & Target macro-F1 & $\Delta$ \\
+        \midrule
+        Skeleton only & $0.5418$ & $0.0000$ \\
+        Appearance only & $0.1150$ & $-0.4268$ \\
+        Aligned fusion & $0.5485$ & $+0.0067$ \\
+        Within-recording shuffle & $0.5531\pm0.0027$ & $+0.0112$ \\
+        Wrong object & $0.5508$ & $+0.0090$ \\
+        Forced missing & $0.5418$ & $0.0000$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/control_results.pdf}
+    \caption{Correspondence-breaking controls exceed the aligned gain. Shuffled
+    and wrong-object appearance produce larger changes than aligned appearance,
+    preventing object-specific attribution. Forced missing appearance returns
+    exactly to the skeleton score.}
+    \label{fig:control-results}
+\end{figure*}
+
+The exact fallback provides a second, independent result. Forced-missing
+appearance reproduced both the skeleton probabilities and decoded labels
+element by element. The online system can therefore decline unreliable visual
+evidence without weakening its motion-based prediction.
+
+\subsection{Robustness Checks}
+\label{sec:robustness}
+
+Additional tests asked whether the attribution result arose from a weak
+skeleton source or an overly simple merger. A joint--bone--velocity retrain and
+a shorter 30-frame window did not improve both calibration subjects
+consistently, even though the shorter window reduced mixed-action labels by
+$29.9\%$. Learned stackers evaluated on two later development subjects either
+matched the skeleton reference or traded a target gain for a larger overall
+accuracy loss. These checks do not provide an independent performance claim,
+but they reinforce the same practical conclusion: increasing model flexibility
+redistributed errors without repairing the missing object evidence.
+
+\section{DISCUSSION AND LIMITATIONS}
+\label{sec:discussion}
+
+The experiments identify object observability, rather than fusion capacity, as
+the central online limitation. Localized appearance produced substantial gains
+when the complete interaction was visible, and the simpler CLS descriptor
+outperformed a richer ordered representation under online access. Yet nearly
+one fifth of reviewed online crops did not make the manipulated object clearly
+identifiable. A larger merger cannot recover information that the camera and
+crop policy do not provide.
+
+The attribution controls make this boundary measurable. Within-recording
+shuffle preserves the subject, workstation, camera, and recording context while
+breaking update-level timing. Wrong-object substitution preserves the verb
+family while contradicting object identity. Because both conditions exceeded
+aligned fusion, the $0.0067$ aligned gain can be reproduced without the intended
+object correspondence. Hand pose, crop composition, material, lighting, or
+session context may still be useful correlates, but usefulness is not the same
+as object-specific evidence.
+
+This distinction matters for HRC. A robot may use an object-aware action label
+to decide what part to offer, whether a tool exchange is complete, or when to
+remain outside the workspace. A context-driven correction that appears helpful
+on average can still fail when the worker, camera, or workstation changes. By
+preserving verb-family mass and returning exactly to the skeleton path under
+missing appearance, the proposed fusion rule limits that risk even when the
+visual branch does not earn object-specific trust.
+
+Several limitations keep the conclusion narrow. The online evaluation contains
+two calibration subjects rather than an independent final test. The four target
+actions contribute 297 calibration updates, and the smallest class contributes
+only 18. The three fusion seeds vary a lightweight appearance classifier and
+fusion parameters over one fixed skeleton source, so zero variation in several
+table entries does not represent uncertainty across independently trained
+skeleton encoders. Finally, the trimmed and online studies differ in sampling
+unit, temporal access, decoder, and subject roles; their scores establish a
+protocol contrast rather than a direct benchmark comparison.
+
+Future work should improve the observation before enlarging the model. Wider
+hand--object crops, multiview evidence, explicit contact annotations, and
+independent agreement measurement can test whether object state is visible and
+repeatable across people. Once that evidence is established, a more expressive
+fusion model can be evaluated for the right question: whether aligned object
+information wins because it represents the interaction, not because it
+recognizes the surrounding scene.
+
+\section{REPRODUCIBILITY AND ETHICS}
+\label{sec:reproducibility}
+
+The temporal boundary is enforced in artifacts as well as prose. Versioned
+manifests bind recordings, subject roles, feature-cache receipts, fixed skeleton
+predictions, model settings, seeds, and evaluation reports. Reproducing the
+primary online experiment requires the allowed recording manifest, fixed
+dense-joint logits and labels, the projection and trailing-feature contract,
+three fusion seeds, the six conditions in Table~\ref{tab:controls}, and the
+two-subject calibration split. The evaluator verifies input hashes, executes
+each control deterministically, and rejects binary receipt mismatches. Unit
+tests separately confirm the exact fallback in Eq.~\ref{eq:fallback}.
+
+These checks establish that the experiment followed its stated temporal and
+partition constraints, but they cannot substitute for visible objects or
+independent subjects. That limitation also carries an ethical consequence. The
+videos represent workers in an industrial setting, so any deployment should use
+informed consent, access control, retention limits, and human oversight. More
+fundamentally, a system that cannot demonstrate object-specific evidence should
+not be described as reliably recognizing a worker's object interaction.
+Restricting the visual branch and preserving a verified skeleton fallback keep
+the system's claim aligned with the evidence available at decision time.
+
+\section{CONCLUSION}
+\label{sec:conclusion}
+
+Object-aware recognition is necessary for human--robot collaboration because
+the same body motion can correspond to different manipulated objects and
+therefore different robotic responses. Our experiments show that localized
+appearance can resolve this ambiguity when the complete interaction is
+observable: hand-region DINOv2 features produced substantial macro-F1 gains on
+trimmed InHARD and IKEA ASM clips. Under online access, however, a small aligned
+gain was also reproduced by temporal-shuffle and wrong-object controls, so it
+could not be attributed to the intended object correspondence. The visibility
+audit explains this boundary: nearly one fifth of reviewed crops did not make
+the object clearly identifiable.
+
+These findings shift the design problem from adding a more expressive merger to
+improving object and contact observability. Until that evidence is reliable,
+the safest multimodal recognizer is one that constrains what appearance may
+change and returns exactly to the skeleton model when visual evidence is
+unavailable or ambiguous.
+
+\begin{thebibliography}{99}
+
+\bibitem{robinson2023roboticvision}
+Nicole Robinson, Brendan Tidd, Dylan Campbell, Dana Kuli{\'c}, and Peter Corke.
+\newblock Robotic vision for human--robot interaction and collaboration: A survey and systematic review.
+\newblock \emph{ACM Transactions on Human-Robot Interaction}, 12\penalty0 (1):\penalty0 1--66, 2023.
+\newblock \doi{10.1145/3564281}.
+
+\bibitem{yan2018stgcn}
+Sijie Yan, Yuanjun Xiong, and Dahua Lin.
+\newblock Spatial temporal graph convolutional networks for {Skeleton-Based} action recognition.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, volume~32, pages 7444--7452, 2018.
+\newblock \doi{10.1609/aaai.v32i1.12328}.
+
+\bibitem{shi2019twostream}
+Lei Shi, Yifan Zhang, Jian Cheng, and Hanqing Lu.
+\newblock Two-stream adaptive graph convolutional networks for {Skeleton-Based} action recognition.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages 12026--12035, 2019.
+
+\bibitem{liu2020msg3d}
+Ziyu Liu, Hongwen Zhang, Zhenghao Chen, Zhiyong Wang, and Wanli Ouyang.
+\newblock Disentangling and unifying graph convolutions for {Skeleton-Based} action recognition.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages 143--152, 2020.
+
+\bibitem{dallel2020inhard}
+Mejdi Dallel, Vincent Havard, David Baudry, and Xavier Savatier.
+\newblock {InHARD}: Industrial human action recognition dataset in the context of industrial collaborative robotics.
+\newblock In \emph{2020 IEEE International Conference on Human-Machine Systems ({ICHMS})}, pages 1--6, 2020.
+\newblock \doi{10.1109/ICHMS49158.2020.9209531}.
+
+\bibitem{benshabat2021ikeaasm}
+Yizhak Ben-Shabat, Xin Yu, Fatemeh Saleh, Dylan Campbell, Cristian Rodriguez-Opazo, Hongdong Li, and Stephen Gould.
+\newblock The {IKEA ASM} dataset: Understanding people assembling furniture through actions, objects and pose.
+\newblock In \emph{Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision}, pages 847--859, 2021.
+
+\bibitem{ragusa2023meccano}
+Francesco Ragusa, Antonino Furnari, and Giovanni~Maria Farinella.
+\newblock {MECCANO}: A multimodal egocentric dataset for humans behavior understanding in the industrial-like domain.
+\newblock \emph{Computer Vision and Image Understanding}, 235:\penalty0 103764, 2023.
+\newblock \doi{10.1016/j.cviu.2023.103764}.
+
+\bibitem{sener2022assembly101}
+Fadime Sener, Dibyadip Chatterjee, Daniel Shelepov, Kun He, Dipika Singhania, Robert Wang, and Angela Yao.
+\newblock {Assembly101}: A large-scale multi-view video dataset for understanding procedural activities.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages 21096--21106, 2022.
+
+\bibitem{zheng2023havid}
+Hao Zheng, Regina Lee, and Yuqian Lu.
+\newblock {HA-ViD}: A human assembly video dataset for comprehensive assembly knowledge understanding.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~36, 2023.
+
+\bibitem{aganian2023object}
+Dustin Aganian, Mona K{\"o}hler, Sebastian Baake, Markus Eisenbach, and Horst-Michael Gro{\ss}.
+\newblock How object information improves {Skeleton-Based} human action recognition in assembly tasks.
+\newblock In \emph{2023 International Joint Conference on Neural Networks ({IJCNN})}, pages 1--9, 2023.
+\newblock \doi{10.1109/IJCNN54540.2023.10191686}.
+
+\bibitem{oquab2023dinov2}
+Maxime Oquab, Timoth{\'e}e Darcet, Th{\'e}o Moutakanni, Huy Vo, Marc Szafraniec, Vasil Khalidov, Pierre Fernandez, Daniel Haziza, Francisco Massa, Alaaeldin El-Nouby, Mahmoud Assran, Nicolas Ballas, Wojciech Galuba, Russell Howes, Po-Yao Huang, Shang-Wen Li, Ishan Misra, Michael Rabbat, Vasu Sharma, Gabriel Synnaeve, Hu~Xu, Herv{\'e} J{\'e}gou, Julien Mairal, Patrick Labatut, Armand Joulin, and Piotr Bojanowski.
+\newblock {DINOv2}: Learning robust visual features without supervision.
+\newblock \emph{arXiv preprint arXiv:2304.07193}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2304.07193}.
+
+\bibitem{radford2021clip}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language supervision.
+\newblock In \emph{Proceedings of the 38th International Conference on Machine Learning}, volume 139 of \emph{Proceedings of Machine Learning Research}, pages 8748--8763. PMLR, 2021.
+\newblock URL \url{https://proceedings.mlr.press/v139/radford21a.html}.
+
+\bibitem{lea2017tcn}
+Colin Lea, Michael~D. Flynn, Rene Vidal, Austin Reiter, and Gregory~D. Hager.
+\newblock Temporal convolutional networks for action segmentation and detection.
+\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition}, pages 156--165, 2017.
+
+\bibitem{abufarha2019mstcn}
+Yazan Abu~Farha and J{\"u}rgen Gall.
+\newblock {MS-TCN}: Multi-stage temporal convolutional network for action segmentation.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages 3575--3584, 2019.
+
+\bibitem{xu2019trn}
+Mingze Xu, Mingfei Gao, Yi-Ting Chen, Larry~S. Davis, and David~J. Crandall.
+\newblock Temporal recurrent networks for online action detection.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision}, pages 5532--5541, 2019.
+
+\bibitem{kang2021cagqil}
+Hyolim Kang, Kyungmin Kim, Yumin Ko, and Seon~Joo Kim.
+\newblock {CAG-QIL}: Context-aware actionness grouping via {Q} imitation learning for online temporal action localization.
+\newblock In \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision}, pages 13729--13738, 2021.
+
+\bibitem{ghoddoosian2022online}
+Reza Ghoddoosian, Isht Dwivedi, Nakul Agarwal, Chiho Choi, and Behzad Dariush.
+\newblock Weakly-supervised online action segmentation in multi-view instructional videos.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages 13780--13790, 2022.
+
+\bibitem{shen2024progress}
+Yuhan Shen and Ehsan Elhamifar.
+\newblock Progress-aware online action segmentation for egocentric procedural task videos.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, pages 18186--18197, 2024.
+
+\end{thebibliography}
+
+\end{document}

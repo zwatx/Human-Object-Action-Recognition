@@ -1,0 +1,20 @@
+{
+  "all_eight_optimizers_converged": true,
+  "historical_class_predictions_exact": {
+    "P16": true,
+    "P15": true
+  },
+  "historical_probabilities_bit_exact": {
+    "P16": false,
+    "P15": false
+  },
+  "max_absolute_probability_drift": 0.0012877583503723145,
+  "independent_pooled_metric_recomputation": "passed_by_parent",
+  "output_manifest_hashes": "passed_by_parent",
+  "tests": {
+    "new_arbiter": 7,
+    "existing_arbiter": 13
+  },
+  "independent_review": "no_blocking_findings",
+  "evidence_scope": "previously_inspected_P15_P16_full_context_not_strict_online"
+}

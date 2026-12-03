@@ -1,0 +1,80 @@
+{
+  "allowed_subjects": [
+    "P01",
+    "P03",
+    "P04",
+    "P08",
+    "P09",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14"
+  ],
+  "artifact_version": 1,
+  "calibration_subjects": [
+    "P13",
+    "P14"
+  ],
+  "cpu": {
+    "logical": 20,
+    "physical": 14
+  },
+  "dependencies": {
+    "matplotlib": "3.11.0",
+    "numpy": "2.5.0",
+    "pandas": "3.0.3",
+    "python": "3.12.13",
+    "scikit-learn": "1.9.0",
+    "scipy": "1.18.0",
+    "torch": "2.12.1+cpu"
+  },
+  "free_bytes": 369726709760,
+  "kind": "har_seed0_calibration_preflight",
+  "matrix_counts": {
+    "calibration": 12,
+    "embedding": 2,
+    "endpoint": 2,
+    "temporal": 12
+  },
+  "non_promotable": true,
+  "package_manifest_sha256": "ad5b1046bd3d6325b1c93419e3b070f256044aede928137f077a3a9c9ed16077",
+  "payloads": {
+    "10": {
+      "manifest_sha256": "69b3b23a822b3e8040c0a7b594f99aca72bcf328b87407fafd5d68beb7859841",
+      "recordings": 25,
+      "rows": 30375,
+      "subjects": [
+        "P01",
+        "P03",
+        "P04",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14"
+      ]
+    },
+    "5": {
+      "manifest_sha256": "e9076f428899a0525753f0ca7dd5e9636f3013b3f0b9f756cfa63d05cfa8cc9d",
+      "recordings": 25,
+      "rows": 60761,
+      "subjects": [
+        "P01",
+        "P03",
+        "P04",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14"
+      ]
+    }
+  },
+  "seed": 0,
+  "subject_isolation_scan": true
+}

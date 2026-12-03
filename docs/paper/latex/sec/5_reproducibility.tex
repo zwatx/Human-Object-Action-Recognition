@@ -1,0 +1,22 @@
+\section{Reproducibility and Ethics}
+\label{sec:reproducibility}
+
+The temporal boundary is enforced in artifacts as well as prose. Versioned
+manifests bind recordings, subject roles, feature-cache receipts, fixed skeleton
+predictions, model settings, seeds, and evaluation reports. Reproducing the
+primary online experiment requires the allowed recording manifest, fixed
+dense-joint logits and labels, the projection and trailing-feature contract,
+three fusion seeds, the six conditions in Table~\ref{tab:controls}, and the
+two-subject calibration split. The evaluator verifies input hashes, executes
+each control deterministically, and rejects binary receipt mismatches. Unit
+tests separately confirm the exact fallback in Eq.~\ref{eq:fallback}.
+
+These checks establish that the experiment followed its stated temporal and
+partition constraints, but they cannot substitute for visible objects or
+independent subjects. That limitation also carries an ethical consequence. The
+videos represent workers in an industrial setting, so any deployment should use
+informed consent, access control, retention limits, and human oversight. More
+fundamentally, a system that cannot demonstrate object-specific evidence should
+not be described as reliably recognizing a worker's object interaction.
+Restricting the visual branch and preserving a verified skeleton fallback keep
+the system's claim aligned with the evidence available at decision time.

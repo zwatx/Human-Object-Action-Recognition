@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="HAR">
+<meta name="thelab:title" content="HAR HPC Evidence Diagnosis">
+<meta name="thelab:plan" content="har-hpc-evidence-diagnosis">
+<meta name="thelab:kind" content="review">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="har,hpc,compute,evidence,roadmap">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/review/har-hpc-evidence-diagnosis">
+<script type="application/json" id="thelab-findings">[
+  {
+    "key": "hpc-phase32-runner",
+    "title": "Build one reproducible Phase 32 HPC runner before using the allocation",
+    "type": "chore",
+    "severity": "high",
+    "body": "The clean-protocol training and gate primitives exist, but the repository has no Phase 32 orchestration script or main notebook. Package one exact three-seed job with Lustre paths, environment checks, resumable checkpoints, one-shot selection claims, and artifact export before handing it to the HPC operator."
+  },
+  {
+    "key": "har-plan-status-drift",
+    "title": "Reconcile stale active-plan status before execution",
+    "type": "chore",
+    "severity": "low",
+    "body": "The Lab still reports the completed finish-line plan and the superseded streaming reset as active, while the local reset is archived and the target-class pivot is the current execution plan. Align those statuses so the HPC operator receives one authoritative sequence."
+  }
+]</script>
+<title>HAR HPC Evidence Diagnosis</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+  fieldset { border: 1px solid #222; border-radius: 6px; padding: 14px 18px; margin: 16px 0; }
+  legend { color: #ededed; padding: 0 6px; }
+  label { display: block; margin: 7px 0; }
+  select, button { background: #171717; color: #ededed; border: 1px solid #333; border-radius: 5px; padding: 8px 12px; }
+  button { cursor: pointer; }
+  .actions { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+  .small { color: #6b6b6b; font-size: 12px; }
+  .score { color: #ededed; font-family: ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR HPC Evidence Diagnosis</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>HAR</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-07-21</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Use the available HPC, but make its first job the clean three-seed Phase 32 baseline and keep every later job behind the existing evidence gates.</p>
+
+  <div class="callout"><strong>Verdict.</strong> The earlier “HPC is unnecessary” answer was too narrow: it considered only the small target-fusion screen. Across the full plan history, local runtime is a real blocker for the already-implemented clean streaming reset. HPC does not justify a broad sweep, but it does justify executing the clean baseline and, conditionally, dense causal training and domain-pretrained video screening.</div>
+
+  <h2>Scope of review</h2>
+  <p>The review covered the current local plan sources, their Git change history, the repository result notes and portable manifests, and The Lab's complete HAR index: 50 documents, 24 plans, 26 reviews, and 77 published versions. Forty-five documents are done, two are archived, and three are still marked active. The highest-revision plans were the ten-version accuracy-recovery roadmap, five-version finish-line plan, three-version temporal and actionable-state plans, and the two-version streaming reset. The newest target-class pivot is version 1.</p>
+  <p>The plan revisions show a coherent narrowing rather than indecision. The project moved from broad trimmed recognition, to causal streaming, to architecture and data-centric recovery, to actionable state, then back to streaming accuracy, and finally to a presentation-driven target-class question. Each narrowing followed a registered gate or a change in the research question.</p>
+
+  <h2>What the evidence says</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Plan era</th><th>Observed result</th><th>Diagnosis</th><th>Compute consequence</th></tr></thead>
+    <tbody>
+      <tr><td>Trimmed object fusion · Phases 4–7</td><td>IKEA same-verb object confusion fell 19.0% to 7.2%, macro recall rose 23.2% to 35.6%, and InHARD factorized fusion reached 83.1% top-1 at cross-subject parity.</td><td>Hand-adjacent appearance can supply object identity when the clip and crop expose it; skeleton should remain authoritative for the verb.</td><td>This is the positive mechanism worth preserving, not a reason to search new backbones.</td></tr>
+      <tr><td>Causal temporal core · Phases 15–16</td><td>The three-seed temporal family passed every registered row and improved the Phase 15 reference by 0.176 F1@50, 0.068 macro-F1, and 4.81 edit points.</td><td>Background-aware endpoint supervision and causal temporal modeling are the strongest streaming results.</td><td>A clean-protocol rebuild is necessary because later selection reuse made some higher numbers conditional.</td></tr>
+      <tr><td>Architecture recovery · Phases 17–20</td><td>Temporal pooling, long-tail adjustment, CTR-GCN, BlockGC, MAMP, and class-conditioned subject invariance all missed frozen gates; DANN collapsed.</td><td>The bottleneck was not an undersized GPU. Small subject-disjoint support and representation quality limited generalization.</td><td>Do not spend HPC on graph, loss, pretraining, or hyperparameter sweeps over the same 16-subject evidence.</td></tr>
+      <tr><td>Causal RGB · Phases 21, 23, 27</td><td>Localized RGB lost 0.0337 F1@50 to ordered CLS, full-scene R3D-18 lost to both controls, and object memory reduced pooled object accuracy and exact-tuple F1.</td><td>Existing causal video representations did not isolate transferable object evidence. The ordered-vs-shuffle margin, not model size, is the gate.</td><td>HPC is justified only for a representation that changes the evidence—domain-pretrained trailing hand/object video—after a cheap screen passes.</td></tr>
+      <tr><td>Actionable state · Phases 24–31</td><td>The structured contract passed, while progress, object memory, decision usefulness, and residual life stopped on calibration or dataset limitations.</td><td>Missing independent decision targets and weak progress signal cannot be repaired with compute.</td><td>Do not reopen progress or downstream-policy work on HPC.</td></tr>
+      <tr><td>Streaming reset · versions 1–2</td><td>The Phase 32–37 machinery reached a one-epoch smoke. One endpoint epoch took 488.5 seconds on M3 Max, implying about 24 local accelerator-hours for Phase 32's endpoint runs before dense or video work.</td><td>This is the first documented point where compute is an execution constraint rather than an explanation for a failed result.</td><td>Run Phase 32 on one external GPU and stop at its provenance gate.</td></tr>
+      <tr><td>Target-class pivot · version 1</td><td>The plan freezes coarse object pairs and proposes fine screw/place labels, but fine-label split support, causal visibility, and ordered-vs-shuffle evidence remain open.</td><td>The target question is scientifically useful, but its immediate blockers are labels and visible signal.</td><td>Run the audit and frozen-feature probe cheaply; use HPC for the controlled three-seed target screen only after they pass.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Diagnosis by bottleneck</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Bottleneck</th><th>Severity</th><th>Why it matters</th><th>Correct response</th></tr></thead>
+    <tbody>
+      <tr><td>Protocol comparability</td><td>immediate</td><td>The clean 0.6197 / 0.4332 / 0.4912 reference and conditional later results are not one untouched comparison family.</td><td>Phase 32: FIT-only training, calibration-only checkpointing, three seeds, then one immutable selection claim.</td></tr>
+      <tr><td>Fine-label support</td><td>high</td><td>The presentation example is collapsed by the 14-class head, and some fine labels may not cover every subject role.</td><td>Freeze only labels with fit, calibration, and untouched-selection support; otherwise keep the four-class coarse proxy.</td></tr>
+      <tr><td>Causal object visibility</td><td>high</td><td>Trimmed crops work, but continuous crops and memory have not beaten shuffle controls consistently.</td><td>Audit visible crops and require ordered evidence to beat temporal, spatial, and wrong-object controls before fusion.</td></tr>
+      <tr><td>Compute</td><td>secondary but real</td><td>The small target probe is fast, while clean three-seed and dense/video stages are long enough locally to impede execution.</td><td>Use one GPU sequentially; do not reserve multi-GPU work until a domain-video screen proves signal.</td></tr>
+      <tr><td>HPC handoff</td><td>operational</td><td>The operator cannot inspect and repair an implicit local workflow. The repository has clean-protocol primitives and gates but no single Phase 32 runner or main notebook.</td><td>Create one resumable, path-parameterized notebook plus a manifest and export script before upload.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Recommended HPC sequence</h2>
+  <ol>
+    <li><strong>Preflight locally.</strong> Reproduce the fine-label support counts, review balanced causal crops, and run the ordered-vs-shuffle linear probe. This is CPU/small-accelerator work and determines whether the target-class branch has evidence to train.</li>
+    <li><strong>HPC Job 1: Phase 32 only.</strong> Run three exact clean endpoint-plus-stride-15 temporal seeds. Preserve the clean protocol, resumable checkpoints, one-shot selection receipts, saved predictions, and gate recomputation. Stop even if the numbers are disappointing; the job's purpose is a comparable baseline.</li>
+    <li><strong>HPC Job 2: Phase 33 only if Phase 32 passes provenance.</strong> Train the native dense stride candidate with fixed wall-clock context and the registered anti-fragmentation treatment. Require gains in macro-F1 and F1@50 without edit or subject regressions.</li>
+    <li><strong>HPC Job 3: targeted factorized screen only if the local target probe passes.</strong> Compare skeleton-only, visual-only, late concatenation, factorized fusion, wrong-object evidence, and missing-RGB fallback across three seeds. The visual residual may change identity only inside the frozen target family.</li>
+    <li><strong>HPC Job 4: domain video only after the preceding representation gate.</strong> Screen frozen or LoRA-tuned Assembly101-pretrained trailing hand/workspace features against ordered CLS and shuffle controls. Larger VideoMAE or InternVideo variants remain unauthorized until the smaller screen transfers.</li>
+  </ol>
+
+  <div class="callout"><strong>Stop rule.</strong> Do not let available compute turn the project back into a sweep. A failed Phase 32 provenance gate, failed target visibility/probe gate, or failed ordered-vs-shuffle representation screen stops its branch; more classes, more seeds, or a larger model cannot substitute for the missing evidence.</div>
+
+  <h2>What belongs in the eventual HPC package</h2>
+  <pre class="code">/lustre/nvwulf/home/fangao/zach/
+  main.ipynb                  # single operator entry point
+  har_hpc/                    # code, configs, tests, run manifest
+  checkpoints/               # resumable model and optimizer state
+  results/                   # reports, predictions, receipts, hashes
+
+/lustre/nvwulf/scratch/fangao/
+  har/processed/              # prepared skeleton arrays and sequence index
+  har/features/               # only the caches required by authorized jobs
+  har/video/                  # raw media only for a passed video-extraction gate</pre>
+  <p>The first archive should include prepared Phase 32 arrays and code, not the complete 50 GB RGB archive. Video and the 640 MB localized cache belong in a separate optional payload so a baseline run cannot accidentally open media or protected-final subjects.</p>
+
+  <h2>Local execution selector</h2>
+  <p>The published review keeps the recommended order above. The local file can generate a short execution brief from the available resource and evidence state.</p>
+  <fieldset>
+    <legend>Current conditions</legend>
+    <label>HPC allocation
+      <select id="compute"><option value="single" selected>one GPU available</option><option value="multi">multi-GPU available</option><option value="none">local only</option></select>
+    </label>
+    <label><input id="target-pass" type="checkbox"> target support, visibility, and ordered-vs-shuffle probe passed</label>
+    <label><input id="phase32-pass" type="checkbox"> Phase 32 completed with valid provenance</label>
+    <label><input id="phase33-pass" type="checkbox"> Phase 33 dense gate passed</label>
+  </fieldset>
+  <p class="score" id="execution-brief">Run Phase 32 on one GPU; keep the target and video branches at preflight.</p>
+  <div class="actions"><button type="button" id="copy-brief">Copy execution brief</button><span class="small" id="copy-status">Local-only control; hosted readers see the default recommendation.</span></div>
+
+  <h2>Excluded work</h2>
+  <ul>
+    <li>No generic localized-RGB rerun, Phase 21 grid repair, Phase 27 memory extension, full-scene R3D retry, or unconstrained late fusion.</li>
+    <li>No CTR-GCN, BlockGC, MAMP, DANN, long-tail, cadence-threshold, progress, residual-life, or decoder sweep.</li>
+    <li>No multi-GPU foundation-model training from scratch, and no video scale-up before a smaller representation passes ordered and shuffle controls.</li>
+    <li>No protected-final access and no HRC usefulness claim without independent robot-decision targets.</li>
+  </ul>
+
+  <h2>Verification before handoff</h2>
+  <ul>
+    <li>The notebook must run a CPU smoke from a clean extracted archive and resolve every path from the two Lustre roots rather than a developer-machine absolute path.</li>
+    <li>The notebook must detect CUDA, print non-secret environment and storage diagnostics, resume interrupted epochs, and refuse to overwrite a completed run.</li>
+    <li>Every seed must write config, history, checkpoint, predictions, report, audit, selection receipt, and SHA-256 manifest before the next stage can start.</li>
+    <li>The Phase 32 and Phase 33 gate scripts must recompute decisions from saved artifacts; protected-final paths must remain absent from the first package.</li>
+    <li>The archive inventory and checksums must be verified after extraction on HPC before training.</li>
+  </ul>
+
+  <h2>Bottom line</h2>
+  <p>Use the HPC. Its first scientific value is executing the clean Phase 32 baseline that the local machine made expensive; its second possible value is testing a genuinely different domain-video representation. The target-class pivot still begins with support and visibility evidence, because compute cannot make an invisible tool or unsupported label learnable.</p>
+
+  <script>
+  (() => {
+    const compute = document.getElementById('compute');
+    const target = document.getElementById('target-pass');
+    const phase32 = document.getElementById('phase32-pass');
+    const phase33 = document.getElementById('phase33-pass');
+    const brief = document.getElementById('execution-brief');
+    const update = () => {
+      const lines = [];
+      if (compute.value === 'none') lines.push('Run Phase 32 locally in resumable chunks');
+      else if (!phase32.checked) lines.push('Run Phase 32 on one GPU');
+      else if (!phase33.checked) lines.push('Run the gated Phase 33 dense skeleton job');
+      else lines.push('Phase 32–33 are clear; permit the bounded domain-video screen');
+      lines.push(target.checked ? 'permit the three-seed target-family fusion screen' : 'keep target fusion at support, visibility, and shuffle preflight');
+      if (compute.value === 'multi' && !phase33.checked) lines.push('leave extra GPUs idle until the preceding gates pass');
+      brief.textContent = lines.join('; ') + '.';
+    };
+    [compute, target, phase32, phase33].forEach(control => control.addEventListener('change', update));
+    document.getElementById('copy-brief').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(brief.textContent);
+      document.getElementById('copy-status').textContent = 'Copied.';
+    });
+    update();
+  })();
+  </script>
+</article>
+</main>
+</body>
+</html>

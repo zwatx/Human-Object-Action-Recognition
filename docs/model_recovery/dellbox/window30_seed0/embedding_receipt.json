@@ -1,0 +1,26 @@
+{
+  "artifact_version": 1,
+  "artifacts": {
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/generated/embeddings/window30_stride5_seed0/embedding_config.json": "c0c958ddfd0b53a0df547b5c67bc38ff8ad0dcf518518b936d9923e0be529405",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/generated/embeddings/window30_stride5_seed0/sequence_index.json": "6180fd200048e1e6be79f8eacc726db6759bb999d6733e0c3b63d73c37aea4fe",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/generated/embeddings/window30_stride5_seed0/train.npz": "21c283c735f88458d6242e17ac59b5f82f34b749cf9fa966bf655fdd6cd93827"
+  },
+  "command": [
+    "/home/zwatx/code/har-true-s3-cpu-2026-07-27/package/har_hpc/.venv/bin/python",
+    "scripts/cache_embeddings.py",
+    "--data",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/data/window30_stride5",
+    "--run",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/endpoints/window30_stride5_seed0",
+    "--out",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/generated/embeddings/window30_stride5_seed0",
+    "--update-stride",
+    "5",
+    "--window-frames",
+    "30",
+    "--device",
+    "cpu",
+    "--calibration-only-protocol"
+  ],
+  "exit_code": 0
+}

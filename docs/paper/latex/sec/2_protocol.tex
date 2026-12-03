@@ -1,0 +1,176 @@
+\section{Trimmed and Online Evaluation Protocols}
+\label{sec:protocol}
+
+\subsection{Why Temporal Access Changes the Question}
+\label{sec:evidence-layers}
+
+The experiments answer two related but non-comparable questions. The
+\emph{trimmed-clip evaluation} asks whether localized appearance can resolve
+object ambiguity after the full action segment is known. The \emph{online
+evaluation} processes continuous InHARD recordings every $0.5$ seconds and asks
+whether present and past appearance can improve a fixed streaming skeleton
+prediction. The first question establishes whether object-sensitive visual
+information exists under favorable temporal access; the second measures whether
+that information remains reliable under deployment-like timing. Because the
+sampling unit, background treatment, temporal context, decoder, and subject
+partition all change, their scores describe different questions rather than one
+learning curve.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/protocol_comparison.pdf}
+    \caption{Temporal access changes what each score can establish. Trimmed
+    systems classify a complete action segment, while online evaluation uses
+    only present and past evidence at each update. Scores across the two
+    protocols are not direct measures of improvement.}
+    \label{fig:protocol-comparison}
+\end{figure*}
+
+\subsection{Evaluation Split and Target Support}
+\label{sec:data}
+
+Eight subjects form the fit partition, while two form the calibration
+partition. Normalization, classification, and fusion fitting use only the fit
+subjects; calibration predictions are produced after each model configuration
+is fixed. Because calibration results informed the representation comparison,
+they are not an independent final test. The 25 allowed recordings contain
+20,246 updates across 14 classes including background: 18,156 fit-partition
+updates and 2,090 calibration-partition updates.
+
+The target set isolates object ambiguity inside two verb families. As
+Table~\ref{tab:target-support} shows, the four target actions contribute 964 fit
+segments and 119 calibration segments. The smallest class contributes only 18
+calibration updates, making frequency-weighted accuracy easy to misread.
+Macro-F1 over the four target actions is therefore the primary metric, and the
+class-level support remains part of every interpretation.
+
+\begin{table}[!b]
+    \centering
+    \caption{Support for the four online target actions. The final column shows
+    the updates that determine the primary calibration metric.}
+    \label{tab:target-support}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        Target action & Fit seg. & Cal. seg. & Cal. updates \\
+        \midrule
+        Take screwdriver & 254 & 33 & 105 \\
+        Put down screwdriver & 249 & 32 & 109 \\
+        Take component & 262 & 32 & 65 \\
+        Put down component & 199 & 22 & 18 \\
+        \midrule
+        Total & 964 & 119 & 297 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Online Alignment and Integrity}
+\label{sec:alignment}
+
+At update $t$, the appearance cache selects the newest RGB frame whose decoded
+upper time bound does not exceed $t$, together with the frame immediately before
+it. Both frames use a hand-adjacent crop localized from evidence already
+available by that update, and each recording boundary resets the temporal state.
+Availability and freshness remain explicit row-level variables, preventing a
+missing crop or reused localization from being treated as new evidence. Input
+receipts also bind every evaluated binary artifact to the protocol manifest.
+These safeguards prevent temporal and partition leakage; they do not turn the
+two calibration subjects into a final generalization claim.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Skeleton-Primary Online Fusion}
+\label{sec:fusion}
+
+At every update, the fixed dense-joint source produces a 14-class probability
+vector $p_s(t)$ and a boundary probability. The online experiment never
+retrains that source, so any change can be traced to the lightweight appearance
+classifier and family-specific fusion functions across three fixed seeds. The
+appearance input contains two ordered, hand-localized DINOv2-base CLS
+tokens~\cite{oquab2023dinov2}. A deterministic projection reduces each
+768-dimensional token to 32 dimensions, producing the 64-dimensional vector
+$z_a(t)$ without adapting the representation to the calibration subjects.
+
+For a target family $f$ with two object classes, $M_{s,f}(t)$ denotes the
+probability mass assigned by the skeleton stream to that family, while
+$q_s(c\mid f,t)$ and $q_a(c\mid f,t)$ denote the skeleton and appearance odds
+normalized inside it. When appearance exists, a family-specific gate combines
+freshness, boundary evidence, skeleton uncertainty, and appearance preference:
+\begin{equation}
+g_f(t)=\sigma\!\left(\mathbf{w}_f^\top
+ [1,\operatorname{fresh}(t),b(t),H_{s,f}(t),C_{a,f}(t)]\right).
+\label{eq:gate}
+\end{equation}
+For available appearance, fusion is
+\begin{equation}
+\begin{aligned}
+p_f(c,t)={}&M_{s,f}(t)\big[(1-g_f(t))q_s(c\mid f,t)\\
+&\qquad\quad{}+g_f(t)q_a(c\mid f,t)\big].
+\end{aligned}
+\label{eq:fusion}
+\end{equation}
+Equation~\ref{eq:fusion} restricts what appearance can change. It may
+redistribute object probability inside \emph{Take} or \emph{Put down}, but it
+cannot alter non-target classes or the total mass of either verb family. When
+$a(t)=0$, the implementation bypasses fusion and copies the complete skeleton
+vector:
+\begin{equation}
+a(t)=0 \quad\Longrightarrow\quad p_{\mathrm{fused}}(t)=p_s(t).
+\label{eq:fallback}
+\end{equation}
+This equality is checked element by element, and the forced-missing decoded
+labels must match the skeleton-only labels exactly. Missingness is therefore a
+tested invariant rather than an assumed implementation detail.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/model_schematic.pdf}
+    \caption{Skeleton-primary online fusion. The appearance lane contributes two
+    trailing localized CLS tokens but can change only object odds inside a verb
+    family. Missing appearance bypasses fusion and restores the full skeleton
+    vector exactly.}
+    \label{fig:model-schematic}
+\end{figure*}
+
+\subsection{Decoder and Attribution Controls}
+\label{sec:controls}
+
+The decoder operates independently within each recording. It begins with the
+maximum-probability class. A boundary-supported label may then replace the
+current state immediately when the one-update refractory period is inactive;
+otherwise, the proposed label must persist for two updates. This rule reduces
+one-update flicker without borrowing information from the future.
+
+All six conditions in Table~\ref{tab:controls} use the same decoder. The primary
+attribution test requires aligned fusion to exceed both the within-recording
+shuffle and wrong-object conditions. The pre-specified selection rule also
+requires a target macro-F1 improvement of at least $0.05$, lower same-family
+confusion in both verb families, nonnegative change for each calibration
+subject, bounded global macro-F1 and edit-score regressions, and exact
+forced-missing equivalence. The attribution controls carry the stronger
+scientific consequence: if misaligned appearance performs as well as aligned
+appearance, the score change cannot be assigned to correctly timed object
+identity.
+
+\begin{table}[t]
+    \centering
+    \caption{The six online conditions and the alternative explanation each
+    condition tests.}
+    \label{tab:controls}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{P{0.28\linewidth}P{0.64\linewidth}}
+        \toprule
+        Condition & Evidentiary role \\
+        \midrule
+        Skeleton only & Establishes the fixed motion reference. \\
+        Appearance only & Measures the descriptor without motion. \\
+        Aligned fusion & Tests the proposed online correction. \\
+        Within-recording shuffle & Preserves context while breaking update-level timing. \\
+        Wrong-object substitution & Preserves the verb while contradicting object identity. \\
+        Forced missing appearance & Verifies exact return to the skeleton path. \\
+        \bottomrule
+    \end{tabular}
+\end{table}

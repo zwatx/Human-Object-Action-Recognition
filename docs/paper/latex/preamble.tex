@@ -1,0 +1,41 @@
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage[
+    font=small,
+    labelfont=bf,
+    labelsep=period,
+    justification=raggedright,
+    singlelinecheck=false
+]{caption}
+\usepackage[letterpaper,margin=0.72in,columnsep=0.25in]{geometry}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tabularx}
+\usepackage{times}
+\usepackage{xcolor}
+
+\definecolor{linkblue}{rgb}{0.08,0.32,0.56}
+\usepackage[breaklinks,colorlinks,allcolors=linkblue]{hyperref}
+
+\graphicspath{{../}}
+
+\frenchspacing
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\newcommand{\targetf}{\mathrm{F1}_{\mathrm{target}}}
+\newcommand{\globalf}{\mathrm{F1}_{\mathrm{global}}}
+\newcommand{\pskel}{p_{\mathrm{skel}}}
+\newcommand{\papp}{p_{\mathrm{app}}}
+\newcommand{\pfused}{p_{\mathrm{fused}}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}

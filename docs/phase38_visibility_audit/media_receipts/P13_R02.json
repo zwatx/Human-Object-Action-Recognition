@@ -1,0 +1,70 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_visibility_media_receipt",
+  "manifest_sha256": "a4192983d5fab6c515293413640fecd29d4f886209e3a0d2d5bf3aaed2ec50f8",
+  "recording": "P13_R02",
+  "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+  "render_profile": "causal_context_4x320_v1",
+  "crops": [
+    {
+      "sample_id": "P13_R02-u00746-c2",
+      "review_id": "R-C8128A2B8F6A",
+      "sha256": "59f1965b30c2d72218cc68d9378335bcdaf71d56b83ab322843c25691a922ebc"
+    },
+    {
+      "sample_id": "P13_R02-u00399-c2",
+      "review_id": "R-686C741E4032",
+      "sha256": "62611e5d59fb69fed6fc5a0027e1e6a860438fea61f15156496b8a9120bd6a5e"
+    },
+    {
+      "sample_id": "P13_R02-u00456-c3",
+      "review_id": "R-675D25D77114",
+      "sha256": "4869f634c67c456e2ae2bf8284962edaa2c763d2886de19a830841fdd9320569"
+    },
+    {
+      "sample_id": "P13_R02-u00606-c3",
+      "review_id": "R-05D0CFFB885A",
+      "sha256": "df4e7c21ceff40e55ecf44405fb4c3392e80b187c41905eec7e604ce083668f1"
+    },
+    {
+      "sample_id": "P13_R02-u00685-c3",
+      "review_id": "R-5272C3DA4BD5",
+      "sha256": "0502da809b1e9cc39911eec875eb17285f09504b8cb14455a9db229ed79a7109"
+    },
+    {
+      "sample_id": "P13_R02-u00762-c3",
+      "review_id": "R-C6F5851CFF58",
+      "sha256": "16777f05ccc22cc9122285b320a894fe12d9641d919fa3114ae2796ca86cd6f9"
+    },
+    {
+      "sample_id": "P13_R02-u00459-c8",
+      "review_id": "R-25B6EFEC9E3F",
+      "sha256": "75e15e32f5adee90795a7d9562e891fb4fca9dfa3fe4170cfc7b87cc76e312e6"
+    },
+    {
+      "sample_id": "P13_R02-u00268-c8",
+      "review_id": "R-EF3B7C199B9A",
+      "sha256": "2e7915bc8ceb6dcf0bb964bb8bf56dee0d19c6cbbcfa8c569e3a335a33283720"
+    },
+    {
+      "sample_id": "P13_R02-u00267-c8",
+      "review_id": "R-F2B256EAA0EF",
+      "sha256": "66ff4213b0c6a0728854b837762119c57b586975e000986b2e8fa7d1609b42b7"
+    },
+    {
+      "sample_id": "P13_R02-u00856-c9",
+      "review_id": "R-54FFCF9D7011",
+      "sha256": "fe9c2ffca6c8b0efcb8f6c543c93446c7afeedfd7556d9575dd66a5740a1fa6e"
+    },
+    {
+      "sample_id": "P13_R02-u00230-c9",
+      "review_id": "R-2D5A554A419F",
+      "sha256": "5eba51dfbe8f88f3c77c2505d8bdf4ce81459f3a0ac3f6b1a0619bf427240541"
+    },
+    {
+      "sample_id": "P13_R02-u00229-c9",
+      "review_id": "R-FFB3C1BB4EA3",
+      "sha256": "4cd8feaaba754cde0d0473a9c7be26aeeed84d2cca3451a86770b76bf763a450"
+    }
+  ]
+}

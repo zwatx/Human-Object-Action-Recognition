@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="Controlled component ablation for causal skeleton–appearance fusion">
+<meta name="thelab:plan" content="controlled-component-ablation-for-causal-skeleton-appearance-fusion">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="done">
+<meta name="thelab:tags" content="research,ablation">
+<!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
+     auto-close when the plan is marked done (`lab done … --commit`). -->
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="3">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/controlled-component-ablation-for-causal-skeleton-appearance-fusion">
+<!-- Optional owner questions. Add 1–8 entries; each needs 2–8 options. -->
+<script type="application/json" id="thelab-questions">[]</script>
+<title>Controlled component ablation for causal skeleton–appearance fusion</title>
+<style>
+  /* Self-contained. Mirrors The Lab reader so the local file looks like the hosted
+     one. This block is NOT published: the hosted view uses The Lab's own reader
+     stylesheet, and only the article content below is published. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; } a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; } strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 12px 22px; } li { margin: 4px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #a1a1a1; tab-size: 2; margin: 16px 0; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; color: #a1a1a1; }
+  .callout strong { color: #ededed; }
+  figure { margin: 16px 0; } figcaption { font-size: 12px; color: #6b6b6b; padding-top: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; }
+  .fig-scroll svg { display: block; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 14px; border-bottom: 1px solid #222; }
+  table.data td { padding: 10px 14px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; white-space: nowrap; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+  .st-draft::before { border: 1px solid #6b6b6b; }
+  .st-active::before { background: #4e9bfa; }
+  .st-done::before { background: #ededed; }
+  .st-archived::before { background: #333; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>Controlled component ablation for causal skeleton–appearance fusion</h1>
+
+  <!-- Plan meta: local-file chrome only — `lab publish` strips this whole section
+       from the published body (The Lab renders its own header + metadata rail). The
+       CLI fills the Version cell on publish (v1, v2, …). -->
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>har</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v3</td></tr>
+      <tr><td>Status</td><td><span class="status st-done">done</span> · 2026-09-04</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Start a matched component study of the primary causal skeleton–appearance model, using existing frozen features. Run every declared condition on the same subjects and seeds, and report negative outcomes as well as positive ones.</p>
+  <h2>What the reference paper does</h2>
+  <p>Tsai et al., <em>Multi-granular crew activity recognition for construction monitoring</em>, Automation in Construction 179 (2025), 106428, Section 4.5 and Tables 4–6 (pp. 9–11), compares four distance encodings, five structural/spatial mixing weights, and separate versus joint task training. Exponential inverse encoding yields overall F1 73.4; equal mixing yields 73.41; joint training raises individual F1 from 74.60 to 75.34 and crew F1 from 44.59 to 46.52, while global F1 falls from 100.00 to 98.37.</p>
+  <p>The transferable idea is to change one design choice at a time. This HAR model has no crew head or crew labels, so adding a group-recognition task would be a different research project. The source calls the mixing weight lambda in the text and alpha in Table 5; its numerical values are reproduced here only as an analogy.</p>
+  <h2>Scope and fixed protocol</h2>
+  <p>This first experiment targets the primary causal fusion model described in the current LaTeX paper. The later expert arbiter is a separate evidence track, with different subjects, metrics and full-context inputs; its numbers must not be pooled into this table.</p>
+  <ul>
+    <li>Reuse the exact 25-recording, 20,246-update cache: 18,156 fit rows and 2,090 calibration rows. Fit subjects P01, P03, P04, P08, P09, P10, P11, P12; evaluate P13 and P14 only.</li>
+    <li>Keep the frozen skeleton checkpoint, 64D appearance representation, normalization fit partition, training recipe, class IDs, and seeds 0, 1, 2 unchanged.</li>
+    <li>Train appearance once per seed and share it across conditions. Retrain the reduced gate using only its allowed features, rather than zeroing trained features only at inference.</li>
+    <li>Report all fixed weights; choose no winner, thresholds, or new run based on calibration performance. This is exploratory development evidence on already examined subjects, not a new untouched confirmatory test.</li>
+    <li>Preserve sealed subjects. No protected-final arrays, media, or labels are needed.</li>
+  </ul>
+  <h2>Declared comparison matrix</h2>
+  <div class="tbl-scroll"><table class="data"><thead><tr><th>Condition</th><th>Question answered</th></tr></thead><tbody>
+  <tr><td>Skeleton only</td><td>Reference with appearance removed.</td></tr>
+  <tr><td>Appearance classifier only</td><td>How predictive is the visual descriptor alone? The shared causal decoder still uses skeleton timing, so this is not a standalone visual pipeline.</td></tr>
+  <tr><td>Full learned family gate</td><td>Reproduce the paper reference exactly before interpreting deltas.</td></tr>
+  <tr><td>Fixed family weights 0.1, 0.3, 0.5, 0.7, 0.9</td><td>Does learned mixing improve on a fixed blend? Weight is the appearance contribution inside each target family.</td></tr>
+  <tr><td>Learned intercept-only family gate</td><td>Does update-specific freshness, boundary and confidence information help beyond a learned constant per family?</td></tr>
+  <tr><td>Unrestricted class average, weight 0.5</td><td>Compared with family-weight 0.5, what is the effect of preserving skeleton family mass and non-target classes?</td></tr>
+  <tr><td>Full fusion without decoder</td><td>What does the causal output decoder contribute? Use raw argmax of identical fused probabilities; the skeleton temporal backbone remains present.</td></tr>
+  <tr><td>Shuffle / wrong-object / forced missing</td><td>Retain attribution controls and exact fallback checks separately from component removals.</td></tr>
+  </tbody></table></div>
+  <h2>Readout and claim limits</h2>
+  <p>Primary readout: target macro-F1 across class IDs 2, 3, 8, 9, plus paired deltas against full fusion. Also report global macro-F1, update accuracy, segment F1@50, edit, background false-positive rate, per-class results and per-subject target macro-F1. Report three-seed means and population standard deviations; they describe small classifier/gate initialization variation over one frozen skeleton model, not uncertainty across independently trained skeleton backbones or population confidence intervals.</p>
+  <p>All cached rows have appearance available. Missing-appearance fallback therefore has no natural-data effect size here: verify forced missing and unavailable rows explicitly. Freshness varies, but removing all reliability cues together identifies their joint contribution, not each cue individually. A separate cue-by-cue follow-up can be registered later if useful.</p>
+  <h2>Execution and verification</h2>
+  <p>The initial seed-0 replay completed locally and matched the saved paper seed report and input receipts exactly. This supports a local cached-feature run well below the user's few-hour threshold. Record actual full-run wall time. Any later backbone retraining or visual-feature regeneration estimated above two hours belongs on Dellbox.</p>
+  <p>Dellbox was found in Tailscale as 100.64.0.1, but this Mac's Tailscale backend was stopped and the short hostname did not resolve. No remote job has been launched. The lightweight first experiment does not require changing network state.</p>
+  <pre class="code">node --test tests/run_appearance_skeleton_screen.test.mjs tests/run_component_ablation.test.mjs
+node scripts/run_component_ablation.mjs --input data/appearance_skeleton_screen_input_v1 --output outputs/component_ablation_20260904/report.json</pre>
+  <p>Verification must check historical-output equivalence, frozen-input receipts, held-label independence of fitting/prediction, family mass preservation, exact missing fallback, the fixed-weight endpoints, and raw-argmax decoding. Save fitted gate evidence, evaluation predictions, source hashes and per-seed timing. Run an independent read-only Codex review before completion.</p>
+  <h2>Next layer after this study</h2>
+  <p>Keep a separate matched expert-arbiter table if the mentor wants the entire final architecture covered: remove strict skeleton, full-context skeleton, and object inputs in turn, and compare arbitration with fixed averaging under its own existing cross-subject protocol. Backbone, joint/bone/velocity, crop-location and representation retraining are later studies, not implied by the cached first pass.</p>
+  <h2>Completed first run</h2><p><strong>14 conditions × 3 seeds finished locally in 24.50 seconds.</strong> The historical six-condition results matched exactly for all three seeds. All nine tests and independent metric recomputation passed; an independent Codex review found no blocking issues.</p><p>Reliability cues add 1.31 percentage points of target macro-F1 relative to a retrained intercept-only gate. Removing the output decoder raises target macro-F1 from 0.548506 to 0.605142 but reduces edit from 66.029 to 64.052. These are development findings, not model promotion or new-subject validation.</p><div class="tbl-scroll"><table class="data"><thead><tr><th>Condition</th><th>Target macro-F1 ± SD</th><th>Δ vs full</th><th>Global macro-F1</th><th>F1@50</th><th>Edit</th></tr></thead><tbody><tr><td>Skeleton only</td><td>0.541826 ± 0.000000</td><td>-0.006680</td><td>0.462108</td><td>0.621253</td><td>65.620</td></tr><tr><td>Appearance only¹</td><td>0.115022 ± 0.000130</td><td>-0.433484</td><td>0.130925</td><td>0.136315</td><td>32.791</td></tr><tr><td>Full learned fusion</td><td>0.548506 ± 0.000000</td><td>+0.000000</td><td>0.473663</td><td>0.623626</td><td>66.029</td></tr><tr><td>Fixed family weight 0.1</td><td>0.549648 ± 0.000000</td><td>+0.001142</td><td>0.474005</td><td>0.623626</td><td>66.286</td></tr><tr><td>Fixed family weight 0.3</td><td>0.536278 ± 0.000000</td><td>-0.012228</td><td>0.469581</td><td>0.618982</td><td>65.059</td></tr><tr><td>Fixed family weight 0.5</td><td>0.535083 ± 0.000000</td><td>-0.013423</td><td>0.468658</td><td>0.619835</td><td>65.021</td></tr><tr><td>Fixed family weight 0.7</td><td>0.474625 ± 0.000000</td><td>-0.073881</td><td>0.454742</td><td>0.603043</td><td>62.794</td></tr><tr><td>Fixed family weight 0.9</td><td>0.401744 ± 0.000000</td><td>-0.146762</td><td>0.434176</td><td>0.571819</td><td>60.467</td></tr><tr><td>Without reliability cues (retrained)</td><td>0.535399 ± 0.000000</td><td>-0.013107</td><td>0.469611</td><td>0.619835</td><td>65.262</td></tr><tr><td>Unrestricted class average (0.5)</td><td>0.543707 ± 0.000000</td><td>-0.004799</td><td>0.488740</td><td>0.630286</td><td>66.447</td></tr><tr><td>Without output decoder</td><td>0.605142 ± 0.000000</td><td>+0.056636</td><td>0.509721</td><td>0.625641</td><td>64.052</td></tr><tr><td>Shuffled appearance</td><td>0.553070 ± 0.002655</td><td>+0.004564</td><td>0.474607</td><td>0.621352</td><td>66.365</td></tr><tr><td>Wrong-object control</td><td>0.550798 ± 0.000000</td><td>+0.002292</td><td>0.474151</td><td>0.620219</td><td>65.739</td></tr><tr><td>Forced missing appearance</td><td>0.541826 ± 0.000000</td><td>-0.006680</td><td>0.462108</td><td>0.621253</td><td>65.620</td></tr></tbody></table></div><p>See <code>docs/component_ablation_20260904.md</code> for full interpretation, matched contrasts, per-subject scores, limitations and reproduction commands. Machine-readable summary: <code>docs/component_ablation_20260904.json</code>. Full fitted models and predictions: <code>outputs/component_ablation_20260904/report.json</code>.</p><p>The completed plan was published to The Lab after the owner explicitly authorized publication. The local plan and results are complete.</p>
+<h2>Authorized follow-up campaign — 4 September</h2>
+<p>The owner authorized the decoder and expert-arbiter experiments, Dellbox execution, and a longer run if it adds useful evidence. The first 14-condition study remains immutable.</p>
+<table class="data"><thead><tr><th>Experiment</th><th>Fixed comparison</th><th>Execution</th></tr></thead><tbody>
+<tr><td>Matched decoder</td><td>Skeleton and fusion, each decoded and argmax. Measure the decoder effect and fusion-by-decoder interaction.</td><td>Frozen prediction replay on Dellbox.</td></tr>
+<tr><td>Arbiter components</td><td>Fixed common stacker recipe, full versus each expert removed and refit in both existing subject directions.</td><td>Small CPU fits; separate exploratory P15/P16 protocol.</td></tr>
+<tr><td>Backbone sensitivity</td><td>Reconstruct original seed-0 input first, then repeat component conditions with existing independently trained seeds 1 and 2.</td><td>Dellbox CPU inference, unchanged appearance cache.</td></tr></tbody></table>
+<p><strong>Training-history qualification:</strong> existing dense skeleton endpoint and temporal checkpoints were selected using P13/P14 calibration. This is development sensitivity, not untouched validation. Truly training-only checkpoint selection requires a new protocol and separate retraining. Existing three-seed true-S3 training already completed and should not be duplicated.</p>
+<p>The backbone export includes only the 25 allowed recordings, no selection or protected-final arrays. Source-runtime differences are checked on seed 0 before interpreting the additional seeds.</p>
+<p>The owner explicitly authorized publication of these expanded results. All ablation runs are complete.</p>
+<h2>Completed follow-up results</h2><p>All follow-up runs completed. The larger Dellbox campaign took 12 minutes 26 seconds and passed all nine stages. Independent recomputation verified all 162 component/decoder condition-and-seed combinations.</p><table class="data"><thead><tr><th>Backbone seed</th><th>Skeleton + decoder</th><th>Fusion + decoder</th><th>Fusion Δ (pp)</th><th>Skeleton argmax</th><th>Fusion argmax</th></tr></thead><tbody><tr><td>0</td><td>54.18%</td><td>54.85%</td><td>+0.67</td><td>59.63%</td><td>60.51%</td></tr><tr><td>1</td><td>49.06%</td><td>49.60%</td><td>+0.54</td><td>57.15%</td><td>57.31%</td></tr><tr><td>2</td><td>51.42%</td><td>49.23%</td><td>-2.19</td><td>58.56%</td><td>57.28%</td></tr></tbody></table><p>Fusion improved two backbones slightly and regressed the third; its mean target macro-F1 was 51.23% versus skeleton 51.55%. The decoder study showed that most of the argmax gain was shared by skeleton alone. Eight arbiter refits established a strong full-context contribution but did not show additive benefits from every expert. All conclusions remain exploratory on previously examined subjects.</p><p>Three independent backbone checkpoint pairs already existed, so no duplicate backbone training was launched. Full results and limitations: <code>docs/followup_ablations_20260904.md</code>; portable metrics: <code>docs/followup_ablations_20260904.json</code>; all 126 component rows: <code>docs/backbone_ablation_20260904.csv</code>.</p><h2>Long-run execution preference</h2><p>Run any justified additional long experiments on Dellbox, with detached execution and saved logs and completion status. Continuous polling is unnecessary. No additional long training is needed to complete the present ablation study.</p>
+</article>
+</main>
+</body>
+</html>

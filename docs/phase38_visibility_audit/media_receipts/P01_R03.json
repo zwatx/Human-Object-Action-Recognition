@@ -1,0 +1,25 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_visibility_media_receipt",
+  "manifest_sha256": "a4192983d5fab6c515293413640fecd29d4f886209e3a0d2d5bf3aaed2ec50f8",
+  "recording": "P01_R03",
+  "source_video_sha256": "8973ef90a746f51de7733316d33c47c017e47369c3f0a7c0dd553bfae0250da8",
+  "render_profile": "causal_context_4x320_v1",
+  "crops": [
+    {
+      "sample_id": "P01_R03-u00597-c2",
+      "review_id": "R-95F01DFDC619",
+      "sha256": "d025808cc5990e85e3c3e4c616795383778add69c47ddd83b172ff377da1efe1"
+    },
+    {
+      "sample_id": "P01_R03-u00442-c2",
+      "review_id": "R-C4D55E368C9E",
+      "sha256": "69649ac25a0ae31bfac3d7ccacca2e5e4981918492d6516f1e8adb8a3212da37"
+    },
+    {
+      "sample_id": "P01_R03-u00728-c3",
+      "review_id": "R-A151FB47DB48",
+      "sha256": "a4f2ea7b3e142f4bc7e98986039011d5ee3bf8a5a59bf8d83c1e8c46e7e18685"
+    }
+  ]
+}

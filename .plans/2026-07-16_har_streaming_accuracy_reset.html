@@ -10,7 +10,7 @@
 <meta name="thelab:title" content="HAR Streaming Accuracy Reset — Dense Causal Multimodal Roadmap">
 <meta name="thelab:plan" content="har-streaming-accuracy-reset-dense-causal-multimodal-roadmap">
 <meta name="thelab:kind" content="plan">
-<meta name="thelab:status" content="active">
+<meta name="thelab:status" content="archived">
 <meta name="thelab:tags" content="har,accuracy,streaming,multimodal,pretraining,roadmap">
 <!-- Optional: issue numbers this plan closes on ship, e.g. content="3,7". They
      auto-close when the plan is marked done (`lab done … --commit`). -->
@@ -81,11 +81,13 @@
     <div class="tbl-scroll"><table class="data">
       <tr><td>Project</td><td>HAR</td></tr>
       <tr><td>Version</td><td id="thelab-version">v2</td></tr>
-      <tr><td>Status</td><td><span class="status st-active">active</span> · 2026-07-16</td></tr>
+      <tr><td>Status</td><td><span class="status st-archived">archived</span> · replaced by target-class execution</td></tr>
     </table></div>
   </section>
 
   <p class="lede">Reset the streaming accuracy campaign around the mechanisms that actually worked: clean subject-disjoint training, native dense causal observation, domain-scale video pretraining, and motion/appearance fusion with strict controls.</p>
+
+  <div class="callout"><strong>Strategy update.</strong> Presentation feedback changed the near-term objective from broad streaming-accuracy improvement to measurable progress on a frozen set of supported classes. This document remains the evidence record; active execution now lives in <a href="2026-07-20_target_class_recognition_pivot.html">HAR Targeted Skeleton and Object Fusion</a>.</div>
 
   <div class="callout"><strong>Recommendation.</strong> Stop extending progress and structured-state work for now. First rebuild the current causal reference under one clean protocol, then train the skeleton pipeline natively at stride 5/10 with fixed wall-clock memory and an anti-fragmentation objective. If that clears a three-seed gate, add a trailing hand–object video expert initialized from domain-matched procedural-video pretraining. More compute is justified for that video/pretraining lane, not for another InHARD-only graph, loss, or decoder sweep.</div>
 

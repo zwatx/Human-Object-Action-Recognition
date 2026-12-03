@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TheLab metadata (read by the `lab` CLI on publish; do not remove).
+     thelab:plan is the STABLE plan id — re-publishing this file updates the same
+     plan (bumping its version) even if the title changes. -->
+<meta name="thelab:project" content="har">
+<meta name="thelab:title" content="HAR Learned Merger and Final Accuracy Closeout">
+<meta name="thelab:plan" content="har-learned-merger-and-final-accuracy-closeout">
+<meta name="thelab:kind" content="plan">
+<meta name="thelab:status" content="active">
+<meta name="thelab:tags" content="fusion,merging,window30,recovery,final-campaign,stacking,object-contact">
+<meta name="thelab:addresses" content="">
+<meta name="thelab:version" content="1">
+<meta name="thelab:hosted-url" content="https://thelab.wilsonzach.com/project/har/plan/har-learned-merger-and-final-accuracy-closeout">
+<title>HAR Learned Merger and Final Accuracy Closeout</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a; color: #a1a1a1;
+    font-size: 15px; line-height: 1.7; letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 24px 96px; }
+  a { color: #4e9bfa; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ededed; margin-bottom: 8px; }
+  h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; color: #ededed; margin: 56px 0 16px; padding-top: 24px; border-top: 1px solid #222; }
+  h3 { font-size: 14px; font-weight: 600; color: #ededed; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; }
+  strong { color: #ededed; font-weight: 600; }
+  ul, ol { margin: 0 0 14px 22px; }
+  li { margin: 6px 0; }
+  code { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+  pre.code { background: #0d0d0d; border: 1px solid #222; border-radius: 6px; padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: #c2c2c2; tab-size: 2; margin: 16px 0; }
+  .lede { color: #ededed; font-size: 16px; margin: 4px 0 8px; }
+  .callout { border: 1px solid #222; border-left: 2px solid #4e9bfa; border-radius: 0 6px 6px 0; padding: 14px 20px; margin: 20px 0; font-size: 13.5px; }
+  .callout strong { color: #ededed; }
+  .small { color: #6b6b6b; font-size: 12px; }
+  .fig-scroll { overflow-x: auto; border: 1px solid #222; border-radius: 6px; margin: 18px 0; }
+  .fig-scroll svg { display: block; min-width: 760px; width: 100%; height: auto; }
+  .tbl-scroll { overflow-x: auto; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  table.data th { text-align: left; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; padding: 10px 12px; border-bottom: 1px solid #333; }
+  table.data td { padding: 11px 12px; border-bottom: 1px solid #222; color: #a1a1a1; vertical-align: top; }
+  table.data tr:last-child td { border-bottom: 0; }
+  table.data td:first-child { color: #ededed; }
+  .plan-links { margin: 16px 0 8px; }
+  .plan-links table.data td:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: #6b6b6b; width: 90px; }
+  .plan-links table.data td:nth-child(2) { color: #ededed; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #4e9bfa; }
+  .stage { padding: 20px 0 6px; border-top: 1px solid #222; }
+  .stage:first-of-type { border-top: 0; }
+  .stage-head { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; }
+  .stage-head h3 { margin: 0 0 8px; }
+  .stage-head span { color: #6b6b6b; font-family: ui-monospace, Menlo, monospace; font-size: 11px; white-space: nowrap; }
+  dl.criteria { display: grid; grid-template-columns: 132px 1fr; gap: 6px 18px; margin: 8px 0 14px; }
+  dl.criteria dt { color: #ededed; font-size: 12px; font-weight: 600; }
+  dl.criteria dd { margin: 0; }
+  .explorer { border-top: 1px solid #333; border-bottom: 1px solid #333; padding: 20px 0; margin: 16px 0; }
+  .explorer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .field label { display: block; color: #ededed; font-size: 12px; margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; background: #0d0d0d; color: #ededed; border: 1px solid #333;
+    border-radius: 4px; padding: 9px 10px; font: inherit;
+  }
+  .decision-output { margin: 20px 0 12px; padding-left: 14px; border-left: 2px solid #4e9bfa; }
+  .decision-output p { margin: 4px 0 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  button { background: #ededed; color: #111; border: 0; border-radius: 4px; padding: 9px 14px; font: inherit; cursor: pointer; }
+  button.secondary { background: #1c1c1c; color: #ededed; border: 1px solid #333; }
+  @media (max-width: 760px) {
+    .explorer-grid { grid-template-columns: 1fr; }
+    .stage-head { display: block; }
+    dl.criteria { grid-template-columns: 1fr; gap: 2px; }
+    dl.criteria dd { margin-bottom: 9px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+<article>
+  <h1>HAR Learned Merger and Final Accuracy Closeout</h1>
+
+  <section class="plan-links">
+    <div class="tbl-scroll"><table class="data">
+      <tr><td>Project</td><td>har</td></tr>
+      <tr><td>Version</td><td id="thelab-version">v1</td></tr>
+      <tr><td>Status</td><td><span class="status">active</span> · 2026-07-29</td></tr>
+    </table></div>
+  </section>
+
+  <p class="lede">Freeze the motion and object/contact experts, then train a small causal model to merge their out-of-subject predictions; prove the combined ceiling with 80 events before finishing the 480-event G2 pilot or spending another long training block.</p>
+
+  <div class="callout">
+    <strong>Recommendation.</strong> G2 is still the right direction, but the current six-subject collection should not be the first gate. Start with two subjects and 80 events, test observability, annotation agreement, an oracle merger, and a frozen-feature object probe, then complete the remaining 400 events only if the path to at least 0.80 mean per-subject event accuracy is already visible. The final merger should be a learned Causal Factorized Reliability Stacker, not a fixed average and not another end-to-end two-stream network.
+  </div>
+
+  <h2>Decision in one page</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Question</th><th>Decision</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Do we keep tuning window 30?</td><td>No. Close it.</td><td>The seed-0 run lost target macro-F1 by 0.0534, global macro-F1 by 0.0609, F1@50 by 0.0653, and edit by 4.03. That is a broad model failure, not a harmless threshold miss.</td></tr>
+      <tr><td>Do we still do G2?</td><td>Yes, in two stages.</td><td>The repeated failure pattern says motion is missing object identity and contact state. A small capture-first gate can test that mechanism without committing to all 480 events or a long model run.</td></tr>
+      <tr><td>How do the models merge?</td><td>A learned post-hoc stacker.</td><td>Both experts finish first and remain frozen. The merger learns when object/contact evidence should change the skeleton prediction, while preserving motion, verb, boundary, and exact missing-RGB fallback.</td></tr>
+      <tr><td>What does “accuracy in the 80s” mean?</td><td>At least 0.80 mean per-subject event accuracy on the four target actions, with event macro-F1 at least 0.75.</td><td>Each event receives one stable causal prediction at a pre-registered decision point. Overall frame accuracy can be inflated by background, so the 80s claim must be held-subject, class-balanced, and accompanied by continuous segment and per-class metrics.</td></tr>
+      <tr><td>When is a long run allowed?</td><td>Only after the oracle and frozen-feature probes pass.</td><td>If correct object/contact labels cannot reach the 80s, or a cheap learned probe cannot recover most of that gain, a 20-hour model cannot be justified.</td></tr>
+      <tr><td>Can one small metric miss kill a strong result?</td><td>No. Hard contracts remain strict; performance uses practical tolerances and a weighted decision.</td><td>Leakage, causality, controls, and fallback are non-negotiable. A secondary metric inside a registered noise band can enter review when primary quality improves strongly.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What the completed work actually tells us</h2>
+  <p>The research already contains the pieces of the final design. The strongest results came from assigning different jobs to motion and appearance, while the recent failures came from asking motion alone to identify objects or asking weak appearance evidence to rescue a full 14-class stream.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Completed evidence</th><th>Result</th><th>What survives into the final plan</th></tr></thead>
+    <tbody>
+      <tr><td>Phase 3, trimmed InHARD</td><td>DINOv2 fusion reached 83.3 ± 0.1% cross-subject accuracy versus 76.6 ± 1.5% for skeleton, while same-verb object confusion fell from 6.7% to 4.4%.</td><td>Localized appearance can provide the missing object identity when the crop is aligned and visible.</td></tr>
+      <tr><td>Phase 6, factorized IKEA</td><td>Factorized fusion reached 66.9 ± 1.4% versus 63.0% concat and 51.0% skeleton. It passed three of four gates; same-verb confusion missed a point target by 0.25 while top-1 rose 3.9 points and cross-verb errors recovered.</td><td>Verb protection works, and this is the clearest example of why a narrow metric miss should not erase a broad, controlled improvement.</td></tr>
+      <tr><td>Phase 7, factorized InHARD</td><td>83.1 ± 1.0% accuracy and 0.786 macro-F1, statistically at parity with concat fusion and well above skeleton. A cross-verb restoration target missed, but the registered mapping correctly retained the model.</td><td>The project has already reached the 80s in subject-disjoint trimmed recognition; the remaining problem is causal continuous evidence, not proof that fusion can work.</td></tr>
+      <tr><td>Current strict streaming reference</td><td>Approximately 61.5% frame accuracy, 0.4259 macro-F1, 0.5037 F1@50, and 66.11 edit.</td><td>Do not present trimmed 83% as continuous-stream 83%. The final campaign needs a separate streaming scorecard.</td></tr>
+      <tr><td>Phase 38 appearance screen</td><td>Ordered evidence scored 0.4052 target macro-F1, while the simple localized CLS control scored 0.5149. The later fused gain was only about +0.0067 and shuffled/wrong-object controls matched or beat it.</td><td>The merger was not the main failure. The visual expert supplied too little causal information, so the gate had nothing trustworthy to use.</td></tr>
+      <tr><td>True-S3 and dense diagnostics</td><td>No three-seed recipe transferred cleanly; P14 repeatedly regressed even when some global metrics improved.</td><td>Stop skeleton architecture, cadence, channel, weight, and consistency sweeps. The next signal must come from a new observation.</td></tr>
+      <tr><td>Window 30</td><td>Mixed windows fell from 67.84% to 47.58% and all 964 target events were retained, but the trained model regressed on nearly every primary stream metric.</td><td>Shorter labels improved without improving recognition. Window 30 is closed, and future data-only gates must be followed by an oracle or cached-prediction model bridge.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Primary repository evidence: <code>docs/phase3_results.md</code>, <code>docs/phase6_results.md</code>, <code>docs/phase7_results.md</code>, <code>docs/phase38_results.md</code>, <code>docs/model_recovery/true_s3/recomputed_baseline_gate.json</code>, and <code>docs/model_recovery/dellbox/window30_seed0/comparison_gate.json</code>.</p>
+
+  <h2>What went wrong with window 30</h2>
+  <p>The window-30 experiment was not a protocol failure. It was a useful falsification: the label-only gate passed, one seed ran, the comparison gate caught a broad regression, and seeds 1–2 stayed locked. The misstep was earlier in the reasoning. We treated a cleaner-label surrogate as enough evidence to authorize a full temporal retrain, even though it did not test whether the frozen representation became more separable.</p>
+  <p>Every future expensive stage therefore needs a three-link evidence chain:</p>
+  <ol>
+    <li><strong>The signal exists.</strong> An oracle using correct object/contact state must establish an absolute ceiling and a gain over skeleton on held-out subjects.</li>
+    <li><strong>The signal is learnable cheaply.</strong> A frozen-feature linear or tiny temporal probe must recover most of the oracle gain and must fail under shuffled or wrong-object controls.</li>
+    <li><strong>The full candidate is worth confirming.</strong> A short one-seed run must improve the primary score without a material safety or segment regression before other seeds or larger models unlock.</li>
+  </ol>
+  <p>Window 30 passed only a precursor to link one. It never proved separability or learnability, so the new plan inserts those missing links and closes all further window search.</p>
+
+  <h2>The learned merger: Causal Factorized Reliability Stacker</h2>
+  <p>The final merger is a small model trained after both experts have completed. It learns from their predictions, uncertainty, and availability rather than blending raw features or averaging probabilities. This is a form of stacking, but it is constrained around the failure structure we already observed: the skeleton stream owns actionness, timing, verb family, background, and boundaries; the object/contact stream can change identity only inside the two ambiguous verb families.</p>
+
+  <div class="fig-scroll">
+    <svg viewBox="0 0 920 330" role="img" aria-labelledby="arch-title arch-desc">
+      <title id="arch-title">Causal Factorized Reliability Stacker architecture</title>
+      <desc id="arch-desc">Two frozen experts write out-of-subject predictions. A small causal stacker estimates per-family visual trust, and a constrained composer creates final predictions with exact skeleton fallback.</desc>
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#777"/></marker></defs>
+      <rect x="24" y="36" width="185" height="76" rx="5" fill="#0d0d0d" stroke="#555"/>
+      <text x="116" y="64" text-anchor="middle" fill="#ededed" font-size="14">Frozen motion expert</text>
+      <text x="116" y="86" text-anchor="middle" fill="#888" font-size="11">class + verb + boundary logits</text>
+      <rect x="24" y="208" width="185" height="76" rx="5" fill="#0d0d0d" stroke="#555"/>
+      <text x="116" y="236" text-anchor="middle" fill="#ededed" font-size="14">Frozen object expert</text>
+      <text x="116" y="258" text-anchor="middle" fill="#888" font-size="11">object + contact + state logits</text>
+      <rect x="278" y="103" width="188" height="112" rx="5" fill="#0d0d0d" stroke="#4e9bfa"/>
+      <text x="372" y="133" text-anchor="middle" fill="#ededed" font-size="14">OOF prediction cache</text>
+      <text x="372" y="156" text-anchor="middle" fill="#888" font-size="11">held-subject logits, entropy, margin</text>
+      <text x="372" y="176" text-anchor="middle" fill="#888" font-size="11">availability, age, disagreement</text>
+      <text x="372" y="196" text-anchor="middle" fill="#888" font-size="11">timestamps + immutable provenance</text>
+      <rect x="532" y="103" width="172" height="112" rx="5" fill="#0d0d0d" stroke="#4e9bfa"/>
+      <text x="618" y="133" text-anchor="middle" fill="#ededed" font-size="14">Causal stacker</text>
+      <text x="618" y="156" text-anchor="middle" fill="#888" font-size="11">tiny TCN, hidden size 32</text>
+      <text x="618" y="176" text-anchor="middle" fill="#888" font-size="11">per-family trust α(t)</text>
+      <text x="618" y="196" text-anchor="middle" fill="#888" font-size="11">bounded boundary residual</text>
+      <rect x="770" y="103" width="126" height="112" rx="5" fill="#0d0d0d" stroke="#67aaf9"/>
+      <text x="833" y="133" text-anchor="middle" fill="#ededed" font-size="14">Composer</text>
+      <text x="833" y="156" text-anchor="middle" fill="#888" font-size="11">preserve verb mass</text>
+      <text x="833" y="176" text-anchor="middle" fill="#888" font-size="11">change object odds</text>
+      <text x="833" y="196" text-anchor="middle" fill="#888" font-size="11">exact fallback</text>
+      <line x1="209" y1="74" x2="278" y2="128" stroke="#777" marker-end="url(#arrow)"/>
+      <line x1="209" y1="246" x2="278" y2="190" stroke="#777" marker-end="url(#arrow)"/>
+      <line x1="466" y1="159" x2="532" y2="159" stroke="#777" marker-end="url(#arrow)"/>
+      <line x1="704" y1="159" x2="770" y2="159" stroke="#777" marker-end="url(#arrow)"/>
+      <text x="461" y="306" text-anchor="middle" fill="#6b6b6b" font-size="11">Experts train independently → predictions are cached → merger trains in minutes → final stream is evaluated once</text>
+    </svg>
+  </div>
+
+  <h3>Inputs to the stacker at time t</h3>
+  <ul>
+    <li>Temperature-calibrated skeleton class logits, verb-family probabilities, boundary probability, entropy, and top-two margin.</li>
+    <li>Object identity, contact state, pickup/release transition, and visibility logits from the object expert, plus their entropy and margin.</li>
+    <li>Whether the visual observation exists, whether it is fresh, its age in updates, crop coverage, blur/occlusion quality, and disagreement between the experts.</li>
+    <li>A short causal history of these values, never future frames, through one small temporal convolutional stack. The merger receives predictions and reliability signals, not raw RGB or subject identifiers.</li>
+  </ul>
+
+  <h3>Outputs and constraints</h3>
+  <ul>
+    <li>One learned trust value for each ambiguous family: Take screwdriver versus Take component, and Put down screwdriver versus Put down component.</li>
+    <li>A small, capped contact-transition residual for the boundary score. The skeleton boundary remains authoritative; the object stream can refine a transition but cannot invent unrestricted timing.</li>
+    <li>No changes to background, non-target classes, or the total probability assigned to a verb family. The merger only redistributes probability inside a family.</li>
+    <li>When the object stream is missing or invalid, the final class and boundary distributions are bit-for-bit equal to the skeleton output.</li>
+  </ul>
+
+  <pre class="code">motion_mass(f, t) = Σc∈family(f) p_motion(c, t)
+object_residual(c, t) = log p_object(c | family(f), t)
+α(f, t) = stacker(reliability history) ∈ [0, 0.8]
+
+p_final(c, t) =
+  motion_mass(f, t) × softmax(
+    log p_motion(c | family(f), t) + α(f, t) × object_residual(c, t)
+  )
+
+if object_available(t) = false:
+  p_final(t) = p_motion(t) exactly</pre>
+
+  <p>The 0.8 cap is a default safety bound, not a permanent scientific truth. It prevents a noisy visual branch from fully overwriting motion during the pilot; the local decision explorer below shows how the promotion result changes with registered tolerances, but any cap used in an experiment must be frozen before held-subject evaluation.</p>
+
+  <h3>Why this merger is the right amount of novelty</h3>
+  <p>The repository already has a stateless <code>ReliabilityFusionGate</code> that uses entropy, margin, disagreement, boundary, availability, and freshness, then preserves family mass. The new work should extend that tested contract instead of replacing it. The substantive additions are out-of-subject stacking, a short causal reliability history, explicit contact/state predictions, and a capped boundary residual. That is a clear model contribution without creating another large architecture search.</p>
+  <p>This direction is also consistent with outside evidence. <a href="https://proceedings.mlr.press/v202/zhang23ar.html">Quality-aware Multimodal Fusion</a> supports using uncertainty to reduce the effect of low-quality modalities; <a href="https://openaccess.thecvf.com/content/WACV2024/html/Shiota_Egocentric_Action_Recognition_by_Capturing_Hand-Object_Contact_and_Object_State_WACV_2024_paper.html">hand-object contact and object-state supervision</a> has improved action recognition across several egocentric datasets; and <a href="https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/1025_ECCV_2024_paper.php">HandFormer</a> supports the division between high-rate hand motion and sparse RGB semantics. We should borrow those mechanisms, not attempt to reproduce their full models at the end of this project.</p>
+
+  <h2>G2, revised: prove the 80s before collecting all 480 events</h2>
+  <p>The original G2 contract had the right labels and controls but placed the first real model decision after all six subjects were collected. Split it into G2-A and G2-B so the camera, annotation scheme, and oracle ceiling are tested on the first 80 events. Preserve the full lead-in, event, release, and between-event video rather than saving only trimmed positives; the continuous expert needs matched background and near-object negatives to learn when no target action is occurring.</p>
+
+  <h3>G2-A · Two-subject micro-pilot</h3>
+  <p>Record one 40-event session for each of N01 and N02: ten repetitions of each target action per person. Randomize object position and action order, preserve native timestamps, and use the existing object/contact schema. Double-annotate 32 stratified events so visibility, contact-state agreement, and boundary agreement can be assessed immediately.</p>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Check</th><th>Pass</th><th>Review zone</th><th>Stop and repair</th></tr></thead>
+    <tbody>
+      <tr><td>Causal visibility</td><td>At least 95% of events show object identity, contact, and pickup/release state.</td><td>90–95%, with one known correctable camera failure.</td><td>Below 90% or failures vary unpredictably by class/person.</td></tr>
+      <tr><td>Annotation agreement</td><td>κ ≥ 0.85 for object/contact state and median boundary disagreement ≤ 0.20 s.</td><td>κ 0.75–0.85 or boundary disagreement 0.20–0.30 s with a clear definition issue.</td><td>κ below 0.75 or disagreement above 0.30 s.</td></tr>
+      <tr><td>Two-way oracle</td><td>Train on one person and test on the other in both directions: median event accuracy ≥ 0.85, event macro-F1 ≥ 0.80, and at least +0.10 macro-F1 over skeleton.</td><td>Accuracy 0.80–0.85 with both directions positive.</td><td>Accuracy below 0.80 or either person shows no gain.</td></tr>
+      <tr><td>Frozen-feature probe</td><td>At least 0.75 mean per-subject event accuracy and at least 60% of the oracle improvement, using one fixed recipe.</td><td>0.70–0.75 with clean controls and a clear data-limited curve.</td><td>Below 0.70 or the probe depends on scene/person shortcuts.</td></tr>
+      <tr><td>Negative controls</td><td>Wrong-object and within-session shuffle remove at least half the gain.</td><td>They remove 35–50%, with limited support.</td><td>They preserve most of the gain.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The oracle may use only the manually annotated object identity and contact state available at or before the registered causal decision point. It may not use the action label, event ID, final boundary, post-event adjudication, or any future annotation. Its role is to measure the ceiling of the proposed evidence under real visibility and timing, not to restate the target label.</p>
+  <p>Only the pass column authorizes G2-B automatically. A review-zone result allows one camera or annotation repair followed by a repeat of no more than 20 events; it does not authorize a model sweep.</p>
+
+  <h3>G2-B · Complete the registered six-subject set</h3>
+  <p>If G2-A passes, record the second session for N01/N02 and both sessions for N03–N06. That adds 400 events and produces the original 480-event total without discarding the micro-pilot. Freeze all six subject IDs, annotations, session manifests, object positions, and synchronization receipts before any leave-one-subject-out model result is viewed.</p>
+  <ul>
+    <li>Run the six-fold oracle first. The full pilot needs mean per-subject event accuracy ≥ 0.88, event macro-F1 ≥ 0.82, every subject ≥ 0.75 event accuracy, and every target class F1 ≥ 0.75. The oracle ceiling is intentionally above the final model target because learned observations will lose information.</li>
+    <li>Run one frozen-encoder object/contact expert. It must achieve mean per-subject event accuracy ≥ 0.78, recover at least 65% of the oracle gain, improve both component classes, and lose at least half its gain under controls.</li>
+    <li>Run the learned stacker from out-of-fold predictions. It must beat skeleton, the object expert, a 50/50 average, and the existing stateless gate. If it only matches the simpler gate, keep the simpler gate and do not claim temporal reliability learning.</li>
+    <li>Do not use P13/P14 to choose the G2 model. They remain legacy evidence and can be reported only after the new recipe is frozen, if the protocol still allows that comparison.</li>
+  </ul>
+
+  <h2>Failure-resistant execution ladder</h2>
+
+  <section class="stage">
+    <div class="stage-head"><h3>M0 · Bind the merge contract and replay cached experts</h3><span>≤ 1 engineering day · merger train ≤ 20 min</span></div>
+    <dl class="criteria">
+      <dt>Action</dt><dd>Define one prediction-cache schema and adapt the current Phase 16/35/38 artifacts into it. Reproduce skeleton, fixed average, current reliability gate, wrong-object, shuffle, and missing-video results from saved predictions.</dd>
+      <dt>Purpose</dt><dd>This validates plumbing, causal alignment, metric recomputation, and exact fallback. Existing appearance evidence is known to be weak, so this stage cannot promote a scientific model.</dd>
+      <dt>Pass</dt><dd>All metrics reproduce from cached predictions, no row lacks subject/split provenance, future-frame perturbations cannot change earlier outputs, and missing RGB is exactly skeleton.</dd>
+      <dt>Stop</dt><dd>Do not collect G2 until the cache can prove which expert produced every prediction and which subjects trained that expert.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>M1 · G2-A observability and oracle micro-pilot</h3><span>80 events · no full model</span></div>
+    <dl class="criteria">
+      <dt>Action</dt><dd>Capture N01/N02 session 1, annotate state transitions, run agreement, shortcut, two-way oracle, and frozen-feature probes.</dd>
+      <dt>Pass</dt><dd>All G2-A pass thresholds above, including an oracle result already in the 80s on both cross-person directions.</dd>
+      <dt>Review</dt><dd>One registered camera/annotation repair is allowed; the repeat is capped at 20 events.</dd>
+      <dt>Stop</dt><dd>If the oracle is below 0.80 or correct labels do not beat skeleton, change the observation or reduce the task to verb recognition. Do not finish the 480-event collection.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>M2 · G2-B six-subject oracle and frozen expert</h3><span>480 total events · frozen backbone</span></div>
+    <dl class="criteria">
+      <dt>Action</dt><dd>Complete all sessions, freeze annotations, run six-fold oracle, then train one DINOv2 ROI/contact temporal head with no backbone fine-tuning.</dd>
+      <dt>Pass</dt><dd>Oracle ≥ 0.88 event accuracy and ≥ 0.82 event macro-F1; learned expert ≥ 0.78 event accuracy and ≥ 65% oracle-gain recovery; all subjects and controls pass.</dd>
+      <dt>Cost cap</dt><dd>Feature extraction plus six small heads are capped at 12 GPU-hours total; each head has a 90-minute wall-clock cap. There is no model-zoo comparison.</dd>
+      <dt>Stop</dt><dd>If the oracle passes but the probe fails, improve labels/crops once. If the oracle itself fails, more training is not authorized.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>M3 · Train the Causal Factorized Reliability Stacker</h3><span>OOF predictions · ≤ 30 min</span></div>
+    <dl class="criteria">
+      <dt>Action</dt><dd>Train the tiny causal stacker only on predictions made for subjects excluded from the corresponding expert training. Use class-balanced cross-entropy, a small calibration penalty, and wrong-object/shuffle counterfactual batches.</dd>
+      <dt>Comparators</dt><dd>Skeleton, object-only, 50/50 average, best fixed scalar weight selected without held-subject access, and the current stateless reliability gate.</dd>
+      <dt>Pass</dt><dd>Mean per-subject event accuracy ≥ 0.80, event macro-F1 ≥ 0.75, weighted promotion score improves by at least 0.02, controls trail by ≥ 0.05, and no material regression fires.</dd>
+      <dt>Stop</dt><dd>If the stacker cannot beat the stateless gate, use the stateless gate. If neither beats skeleton, close fusion rather than making the merger larger.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>M4 · One full expert candidate</h3><span>seed 0 · hard cap 4 GPU hours</span></div>
+    <dl class="criteria">
+      <dt>Action</dt><dd>Only after M3 passes, allow a small causal object/contact expert to fine-tune its temporal head and at most the final visual block. Skeleton stays frozen. Evaluate at 15%, 30%, 60%, and 100% of the budget.</dd>
+      <dt>Early stop</dt><dd>Stop at 30% if best held-subject target utility is more than 0.03 below the frozen-probe result and the learning curve is flat; stop at 60% if the candidate still cannot beat the frozen probe or controls remain positive.</dd>
+      <dt>Pass</dt><dd>The final merger reaches the 80s target, improves target-event macro-F1 by ≥ 0.05 over skeleton, and enters either Promote or Review under the metric policy below.</dd>
+      <dt>Stop</dt><dd>No second architecture and no 20-hour continuation after a failed one-seed curve.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>M5 · Seed confirmation and freeze</h3><span>2 more seeds only after M4</span></div>
+    <dl class="criteria">
+      <dt>Action</dt><dd>Run seeds 1–2 with the exact frozen recipe. Aggregate subject-clustered confidence intervals, seed spread, per-class metrics, controls, calibration, runtime, and missingness.</dd>
+      <dt>Pass</dt><dd>Median mean-per-subject event accuracy ≥ 0.80; median event macro-F1 ≥ 0.75; seed SD ≤ 0.03; worst seed within 0.03 of the median; at least 90% clustered-bootstrap probability that the weighted score improves.</dd>
+      <dt>Freeze</dt><dd>Freeze the expert checkpoints, merger, temperatures, update stride, decoder, thresholds, split manifest, prediction caches, and hashes before any sealed evaluation.</dd>
+      <dt>Stop</dt><dd>If one seed collapses or the effect is carried by one subject, report the instability and retain the simpler supported model.</dd>
+    </dl>
+  </section>
+
+  <section class="stage">
+    <div class="stage-head"><h3>M6 · One closeout evaluation</h3><span>single access · no retuning</span></div>
+    <dl class="criteria">
+      <dt>Authority</dt><dd>Requires a separate signed decision after M5. Previously reused P13–P16 cannot be relabeled as untouched final evidence.</dd>
+      <dt>Report</dt><dd>Publish target-event accuracy and macro-F1, all-class frame accuracy/macro-F1, F1@10/25/50, edit, background FP, onset latency, per-class, per-subject, controls, calibration, and runtime.</dd>
+      <dt>Afterward</dt><dd>No threshold adjustment or replacement candidate. This is the end of technical model research unless the result reveals a reproducibility defect rather than a scientific miss.</dd>
+    </dl>
+  </section>
+
+  <h2>The expert recipes are deliberately narrow</h2>
+  <h3>Motion expert</h3>
+  <ul>
+    <li>Use the strongest verified clean causal skeleton/TCN checkpoint and its 45-frame contract. Do not reopen window, stride, target weight, consistency, channel, graph encoder, or decoder search.</li>
+    <li>Expose calibrated class logits, verb-family mass, boundary logits, actionness, and confidence to the cache. The motion expert remains the source of truth for non-target classes and background.</li>
+  </ul>
+
+  <h3>Object/contact expert</h3>
+  <ul>
+    <li>Use synchronized hand/object ROIs with frozen DINOv2 features because that representation already produced the project’s strongest trimmed object result. Do not begin with a new foundation model.</li>
+    <li>Feed a short trailing causal sequence into one small TCN. Predict object identity, contact state, grasp/release transition, and visibility as separate supervised heads; derive final object logits from those learned states.</li>
+    <li>Use random object placement, crop jitter, temporal jitter, blur/occlusion augmentation, and explicit missing-modality dropout. Never pass subject, recording, session, camera, or object-location IDs into the model.</li>
+    <li>Train on the preserved approach, pause, repositioning, and between-event intervals as hard negatives. A target-only crop dataset would teach the expert which action is happening but not whether an action is happening, causing unacceptable continuous-stream false positives.</li>
+    <li>Class-balance at the subject-event level. Do not let repeated frame updates from a long event dominate the loss.</li>
+  </ul>
+
+  <h3>Merger training</h3>
+  <ul>
+    <li>Generate out-of-fold predictions. A prediction can train the merger only if the subject was absent from every fitted component that produced it. In-sample expert predictions make the merger learn confidence patterns that disappear on new people.</li>
+    <li>Use three subject folds for the eventual larger development set and six leave-one-subject-out folds for G2. Retrain only small heads during cross-fitting; frozen encoders and feature caches keep the cost bounded.</li>
+    <li>Temperature-scale each expert without held-subject access. Cache raw and calibrated logits so every score can be recomputed and the effect of calibration can be audited.</li>
+    <li>Train no more than two merger variants: the registered stateless gate and the registered causal stacker. The comparator suite is evaluation, not a hyperparameter sweep.</li>
+  </ul>
+
+  <h2>A metric policy that does not fail good models for noise</h2>
+  <p>The old gates mixed hard scientific safeguards with point estimates and required every condition to pass. That is appropriate for leakage and negative controls, but too brittle for correlated performance metrics. The new policy has two layers.</p>
+  <p>The headline accuracy is computed by assigning one stable causal label to each target event at a frozen decision point, calculating exact-action accuracy separately for every held subject, then averaging subjects equally. Event macro-F1 is computed over those event predictions. Frame accuracy, frame macro-F1, F1@10/25/50, and edit remain separate continuous-stream measures; none can substitute for the event-level 80s claim.</p>
+
+  <h3>Layer 1 · Hard contracts</h3>
+  <p>Any failure here stops promotion regardless of accuracy:</p>
+  <ul>
+    <li>Subject/split leakage, post-hoc protected-data access, or predictions without training provenance.</li>
+    <li>Future-frame dependence in a causal run.</li>
+    <li>Wrong-object or shuffled controls preserving most of the claimed gain.</li>
+    <li>Missing-object behavior differing from the frozen skeleton output.</li>
+    <li>One target class below event F1 0.60, one held subject below 0.65 event accuracy, or a shortcut probe materially above chance.</li>
+  </ul>
+
+  <h3>Layer 2 · Performance decision</h3>
+  <p>Compute a weighted score on held-subject predictions. All terms are normalized to 0–1, with edit divided by 100 and background false positives inverted:</p>
+  <pre class="code">quality =
+  0.30 × mean per-subject target-event accuracy
+  0.25 × target-event macro-F1
+  0.15 × worst-subject target-event macro-F1
+  0.15 × F1@50
+  0.10 × edit / 100
+  0.05 × (1 - background false-positive rate)</pre>
+  <p>Target-event accuracy and macro-F1 carry most of the decision because they represent the requested model improvement. Segment quality and background behavior can block a materially harmful model, but a 0.002 fluctuation cannot automatically erase a 0.05 target gain.</p>
+
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Metric</th><th>Desired improvement</th><th>Noise band</th><th>Material regression</th></tr></thead>
+    <tbody>
+      <tr><td>Target event accuracy</td><td>Reach ≥ 0.80 or improve ≥ 0.04</td><td>±0.015</td><td>−0.03</td></tr>
+      <tr><td>Target event macro-F1</td><td>Reach ≥ 0.75 or improve ≥ 0.05</td><td>±0.015</td><td>−0.03</td></tr>
+      <tr><td>Worst-subject target-event macro-F1</td><td>Nonnegative median movement</td><td>−0.02</td><td>−0.05</td></tr>
+      <tr><td>F1@50</td><td>Improve ≥ 0.02</td><td>−0.015</td><td>−0.03</td></tr>
+      <tr><td>Edit</td><td>Improve ≥ 1 point</td><td>−1.5 points</td><td>−3 points</td></tr>
+      <tr><td>Background false-positive rate</td><td>Non-increasing</td><td>+0.015</td><td>+0.03</td></tr>
+      <tr><td>Per-class F1</td><td>All target classes ≥ 0.60</td><td>−0.02</td><td>Below 0.60 or −0.05</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Decision mapping</h3>
+  <ul>
+    <li><strong>Promote.</strong> All hard contracts pass; event accuracy reaches the 80s target or target-event macro-F1 improves by at least 0.05; weighted quality improves by at least 0.02; no material regression occurs; and subject-clustered bootstrap probability of improvement is at least 0.90.</li>
+    <li><strong>Review and confirm.</strong> All hard contracts pass and the primary result is strong, but one secondary metric is inside its noise band, the bootstrap probability is 0.70–0.90, or a point threshold is narrowly missed. The only allowed next action is the already-registered confirmation seed or additional bootstrap analysis, not threshold tuning.</li>
+    <li><strong>Stop.</strong> A hard contract fails, a material regression occurs, weighted quality does not improve, the primary target does not move, or the gain is carried by one subject/seed.</li>
+  </ul>
+
+  <h3>Retrospective sanity check</h3>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Past result</th><th>New-policy outcome</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Phase 6 factorized fusion</td><td>Promote with a reported caveat</td><td>Top-1 and cross-verb performance improved strongly, all mechanism controls passed, and the only miss was same-verb confusion at 8.25% versus an 8.0% point target.</td></tr>
+      <tr><td>Phase 7 factorized transfer</td><td>Promote as transfer-at-parity</td><td>It retained 83.1% accuracy and 0.786 macro-F1 with no statistically supported overall harm, even though one hoped-for cross-verb restoration did not transfer.</td></tr>
+      <tr><td>True-S3 seed 2</td><td>Review, not automatic promotion</td><td>Global macro-F1 and F1@50 improved, but background FP rose 0.0379 and all three seeds regressed P14. The broader three-seed evidence remains too unstable.</td></tr>
+      <tr><td>Window 30 seed 0</td><td>Stop</td><td>Several primary metrics and P14 regressed well beyond practical tolerances. The new policy does not rescue a broadly bad run.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Required ablations and controls</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Condition</th><th>Question answered</th><th>Expected result if the mechanism is real</th></tr></thead>
+    <tbody>
+      <tr><td>Frozen skeleton</td><td>What does motion alone achieve?</td><td>Reference for every delta and exact fallback.</td></tr>
+      <tr><td>Object/contact expert</td><td>Is the new observation independently predictive?</td><td>Strong object-class separation but weaker timing/background than skeleton.</td></tr>
+      <tr><td>50/50 probability average</td><td>Does any merge work?</td><td>Below the learned constrained mergers when quality varies.</td></tr>
+      <tr><td>Best fixed scalar</td><td>Is dynamic trust necessary?</td><td>Below the stacker, selected without held-subject access.</td></tr>
+      <tr><td>Current stateless reliability gate</td><td>Does temporal reliability add anything?</td><td>Below the causal stacker; otherwise it becomes the final merger.</td></tr>
+      <tr><td>Causal stacker</td><td>Can a learned referee use both experts without destroying motion?</td><td>Best target score, nonnegative segment behavior, exact fallback.</td></tr>
+      <tr><td>Wrong-object and shuffled state</td><td>Is the gain tied to correct object/contact evidence?</td><td>At least 0.05 below the correct stacker and at least half the gain removed.</td></tr>
+      <tr><td>Forced missing and stale visual data</td><td>Does the system degrade safely?</td><td>Missing is bit-equal skeleton; trust decreases with stale/low-quality evidence.</td></tr>
+      <tr><td>Future-frame perturbation test</td><td>Is the implementation actually causal?</td><td>Changing future expert outputs has zero effect on all earlier final outputs.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Implementation map</h2>
+  <p>The smallest implementation should extend the current fusion path rather than add a parallel framework:</p>
+  <ul>
+    <li><code>src/har/reliability_fusion.py</code> — retain <code>factorized_fusion</code> and exact fallback; add the causal stacker and capped boundary residual behind a separate class.</li>
+    <li><code>scripts/phase38_target_fusion.py</code> or a narrowly named successor — accept prediction caches, train/evaluate stateless and causal mergers, and emit all comparator conditions from the same saved inputs.</li>
+    <li><code>src/har/target_fusion.py</code> — replace the all-checks-equal decision with the two-layer hard-contract and weighted-quality report while preserving old result parsing for historical artifacts.</li>
+    <li><code>docs/model_recovery/object_contact_annotation_schema.json</code> and <code>object_contact_pilot_protocol.md</code> — add the G2-A 80-event checkpoint without changing the final 480-event data contract.</li>
+    <li>New immutable <code>expert_predictions.npz</code> plus JSON manifest — include subject, recording, timestamps, split role, expert-training subjects, raw/calibrated logits, quality, labels, sequence boundaries, and SHA-256 hashes.</li>
+  </ul>
+
+  <h3>Tests that must exist before G2-B</h3>
+  <ul>
+    <li>Family mass and all non-target probabilities remain unchanged by the merger.</li>
+    <li>Forced missing object evidence returns the exact original skeleton tensor and decoder output.</li>
+    <li>Changing rows after time t cannot alter any output through t.</li>
+    <li>No merger-training row was produced by an expert trained on that row’s subject.</li>
+    <li>Metric decisions behave correctly at every tolerance boundary, including a narrow secondary miss entering Review rather than Fail.</li>
+    <li>Wrong-object swaps remain inside subject/session and genuinely replace the object family.</li>
+    <li>Every headline score recomputes from the saved prediction artifact without loading a model checkpoint.</li>
+  </ul>
+
+  <h2>Compute budget and stop authority</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Work</th><th>Maximum before decision</th><th>What unlocks more</th></tr></thead>
+    <tbody>
+      <tr><td>Cached merger replay</td><td>1 engineering day; ≤20 minutes model training</td><td>Reproducible caches, causality, controls, and exact fallback.</td></tr>
+      <tr><td>G2-A</td><td>80 events; no full expert</td><td>Visibility, agreement, oracle, probe, and controls all pass.</td></tr>
+      <tr><td>G2-B frozen expert</td><td>480 total events; one frozen feature family; ≤12 GPU-hours total</td><td>Oracle ≥0.88 accuracy and learned probe ≥0.78.</td></tr>
+      <tr><td>Merger</td><td>Two registered variants; ≤30 minutes each</td><td>Learned merger beats skeleton and simple merges.</td></tr>
+      <tr><td>Full seed 0</td><td>4 GPU hours with 15/30/60% checks</td><td>Primary result reaches the 80s or improves materially without harm.</td></tr>
+      <tr><td>Seeds 1–2</td><td>8 additional GPU hours</td><td>Seed 0 enters Promote or Review; recipe is frozen.</td></tr>
+      <tr><td>Any larger backbone/data expansion</td><td>Zero by default</td><td>Requires a new decision showing a strong but capacity-limited G2 result. It is not part of this closeout plan.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What Friday’s presentation can say</h2>
+  <p>The presentation should not describe fusion as a simple average. The defensible story is:</p>
+  <ol>
+    <li><strong>We learned what each stream is good at.</strong> Skeleton motion is reliable for verbs and timing; aligned appearance previously lifted subject-disjoint trimmed accuracy from 76.6% to 83.3% and reduced object confusion.</li>
+    <li><strong>We preserved those roles in the merger.</strong> A learned causal referee receives both experts after they finish, estimates when object/contact evidence is reliable, and can only change the object choice inside the motion-selected verb family.</li>
+    <li><strong>We made failure cheap.</strong> The new campaign must show an 80s oracle ceiling on 80 events, then a cheap frozen-feature gain, before the 480-event pilot or full training unlocks.</li>
+    <li><strong>We stopped treating every point threshold as equal.</strong> Leakage, controls, causality, and severe regressions remain hard failures; small secondary fluctuations enter a registered review zone when the overall result is clearly stronger.</li>
+  </ol>
+  <p>A concise method sentence for the figure is: “Two frozen experts produce causal predictions, then a small reliability model learns when object/contact evidence may adjust the object identity while motion retains the verb, timing, and fallback.”</p>
+
+  <h2>Risks and mitigations</h2>
+  <div class="tbl-scroll"><table class="data">
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>The new camera still hides release/contact state.</td><td>medium</td><td>G2-A visibility fails after 80 events, before the remaining 400 or any expert training.</td></tr>
+      <tr><td>The merger overfits expert confidence on training subjects.</td><td>high</td><td>Train only from out-of-subject predictions and assert provenance for every cached row.</td></tr>
+      <tr><td>The visual expert learns scene or object position.</td><td>high</td><td>Randomize placement/session setup, exclude identifiers, and require subject/scene/location shortcut probes plus wrong-object controls.</td></tr>
+      <tr><td>The object stream improves classification but damages segmentation.</td><td>medium</td><td>Preserve motion family mass and boundary authority; cap contact residuals; use material F1@50/edit tolerances.</td></tr>
+      <tr><td>The 80s claim is background-inflated.</td><td>high</td><td>Claim only subject-balanced four-action accuracy with macro-F1, per-class floors, and held-subject support beside it.</td></tr>
+      <tr><td>A tiny dataset produces an unstable 80% point estimate.</td><td>high</td><td>Six LOSO folds, subject-clustered bootstrap, seed confirmation, worst-subject floors, and no pooled-frame confidence interval.</td></tr>
+      <tr><td>The causal stacker adds no value over the existing gate.</td><td>medium</td><td>Make the stateless gate a required comparator and keep it if the temporal model does not win.</td></tr>
+      <tr><td>Another technical branch keeps the research open indefinitely.</td><td>medium</td><td>This plan permits one observation repair, one object recipe, two merger variants, one candidate, and two confirmation seeds. M6 ends the model campaign.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Local promotion explorer</h2>
+  <p>The hosted plan remains readable without this tool. In the local file, enter a candidate result to apply the proposed hard contracts, practical tolerances, and weighted score. Export the outcome before launching a confirmation seed.</p>
+  <section class="explorer">
+    <div class="explorer-grid">
+      <div class="field">
+        <label for="hard">All hard contracts pass</label>
+        <select id="hard"><option value="yes">Yes</option><option value="no">No</option></select>
+      </div>
+      <div class="field">
+        <label for="accuracy">Mean per-subject event accuracy</label>
+        <input id="accuracy" type="number" min="0" max="1" step="0.001" value="0.80">
+      </div>
+      <div class="field">
+        <label for="macro">Target-event macro-F1</label>
+        <input id="macro" type="number" min="0" max="1" step="0.001" value="0.75">
+      </div>
+      <div class="field">
+        <label for="delta-quality">Weighted quality delta</label>
+        <input id="delta-quality" type="number" min="-1" max="1" step="0.001" value="0.02">
+      </div>
+      <div class="field">
+        <label for="delta-target">Target-event macro-F1 delta</label>
+        <input id="delta-target" type="number" min="-1" max="1" step="0.001" value="0.05">
+      </div>
+      <div class="field">
+        <label for="delta-worst">Worst-subject macro-F1 delta</label>
+        <input id="delta-worst" type="number" min="-1" max="1" step="0.001" value="0.00">
+      </div>
+      <div class="field">
+        <label for="delta-f1">F1@50 delta</label>
+        <input id="delta-f1" type="number" min="-1" max="1" step="0.001" value="0.02">
+      </div>
+      <div class="field">
+        <label for="delta-edit">Edit delta (points)</label>
+        <input id="delta-edit" type="number" min="-100" max="100" step="0.1" value="1.0">
+      </div>
+      <div class="field">
+        <label for="delta-bg">Background FP delta</label>
+        <input id="delta-bg" type="number" min="-1" max="1" step="0.001" value="0.00">
+      </div>
+      <div class="field">
+        <label for="control">Correct minus best negative control</label>
+        <input id="control" type="number" min="-1" max="1" step="0.001" value="0.05">
+      </div>
+      <div class="field">
+        <label for="probability">Bootstrap probability of improvement</label>
+        <input id="probability" type="number" min="0" max="1" step="0.01" value="0.90">
+      </div>
+      <div class="field">
+        <label for="class-floor">Lowest target-class F1</label>
+        <input id="class-floor" type="number" min="0" max="1" step="0.001" value="0.60">
+      </div>
+    </div>
+    <div class="decision-output" aria-live="polite">
+      <strong id="decision-title">Promote</strong>
+      <p id="decision-body">The default example reaches the target, improves weighted quality, clears controls, and has no material regression.</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="copy-json">Copy decision JSON</button>
+      <button type="button" class="secondary" id="reset">Reset defaults</button>
+      <span class="small" id="copy-status"></span>
+    </div>
+  </section>
+
+  <h2>Immediate next actions</h2>
+  <ol>
+    <li><strong>Close window 30 in the evidence ledger.</strong> Preserve its result as a negative and prohibit further window/stride/weight variants.</li>
+    <li><strong>Make this the single active closeout plan.</strong> Reconcile the stale active HAR plans and the two open project chores, preserving their evidence while removing conflicting execution authority.</li>
+    <li><strong>Implement M0 against existing caches.</strong> This gives the project an actual post-expert learned merge path and proves it can reproduce controls and fallback before new data exists.</li>
+    <li><strong>Amend the G2 protocol with the 80-event checkpoint.</strong> The first two sessions become a reversible camera/annotation test, while the final six-subject total remains 480.</li>
+    <li><strong>Run the oracle before the visual expert.</strong> If it does not show an absolute 80s ceiling on held people, stop or redesign the observation.</li>
+    <li><strong>Train the frozen object probe, then the merger.</strong> Only those cheap passes authorize the single bounded full expert run.</li>
+  </ol>
+
+  <h2>Definition of done</h2>
+  <ul>
+    <li>The two experts are independently reproducible, frozen, and capable of emitting immutable, subject-provenanced prediction caches.</li>
+    <li>The merger trains only on out-of-subject predictions, preserves verb-family mass, is causal, and exactly falls back to skeleton when object evidence is missing.</li>
+    <li>The final candidate reaches at least 0.80 mean per-subject event accuracy and 0.75 target-event macro-F1, with per-class, worst-subject, segment, background, calibration, and control requirements satisfied.</li>
+    <li>A narrow secondary miss can be reported without invalidating a broadly superior result; a hard scientific failure or material regression still stops promotion.</li>
+    <li>The recipe is frozen before one closeout evaluation, and no new technical model branch is opened afterward.</li>
+  </ul>
+</article>
+</main>
+<script>
+(() => {
+  const defaults = {
+    hard: "yes",
+    accuracy: 0.80,
+    macro: 0.75,
+    "delta-quality": 0.02,
+    "delta-target": 0.05,
+    "delta-worst": 0.00,
+    "delta-f1": 0.02,
+    "delta-edit": 1.0,
+    "delta-bg": 0.00,
+    control: 0.05,
+    probability: 0.90,
+    "class-floor": 0.60
+  };
+  const ids = Object.keys(defaults);
+  const values = () => Object.fromEntries(ids.map(id => {
+    const node = document.getElementById(id);
+    return [id, id === "hard" ? node.value : Number(node.value)];
+  }));
+  function evaluate() {
+    const v = values();
+    const hardFailures = [];
+    if (v.hard !== "yes") hardFailures.push("a hard contract failed");
+    if (v.control < 0.05) hardFailures.push("negative controls are too close");
+    if (v["class-floor"] < 0.60) hardFailures.push("a target class is below the F1 floor");
+
+    const material = [];
+    if (v["delta-worst"] < -0.05) material.push("worst-subject regression");
+    if (v["delta-f1"] < -0.03) material.push("F1@50 regression");
+    if (v["delta-edit"] < -3) material.push("edit regression");
+    if (v["delta-bg"] > 0.03) material.push("background false-positive regression");
+
+    const targetReached = v.accuracy >= 0.80 && v.macro >= 0.75;
+    const primaryGain = v["delta-target"] >= 0.05;
+    let decision, body;
+    if (hardFailures.length) {
+      decision = "Stop";
+      body = `Hard failure: ${hardFailures.join("; ")}. More seeds or training are not authorized.`;
+    } else if (material.length) {
+      decision = "Stop";
+      body = `Material regression: ${material.join("; ")}. The result is not a harmless threshold miss.`;
+    } else if ((targetReached || primaryGain) && v["delta-quality"] >= 0.02 && v.probability >= 0.90) {
+      decision = "Promote";
+      body = "The candidate clears hard contracts, the requested target or primary gain, weighted quality, controls, and the confidence requirement.";
+    } else if ((targetReached || primaryGain) && v["delta-quality"] >= 0 && v.probability >= 0.70) {
+      decision = "Review and confirm";
+      body = "The primary result is promising and no material harm is present, but one registered confirmation seed or uncertainty check is required. Do not tune thresholds.";
+    } else {
+      decision = "Stop";
+      body = "The candidate does not show enough primary or weighted improvement to justify more compute.";
+    }
+    document.getElementById("decision-title").textContent = decision;
+    document.getElementById("decision-body").textContent = body;
+    return { decision, reason: body, inputs: v, evaluatedAt: new Date().toISOString() };
+  }
+  ids.forEach(id => document.getElementById(id).addEventListener("input", evaluate));
+  document.getElementById("reset").addEventListener("click", () => {
+    ids.forEach(id => { document.getElementById(id).value = defaults[id]; });
+    document.getElementById("copy-status").textContent = "";
+    evaluate();
+  });
+  document.getElementById("copy-json").addEventListener("click", async () => {
+    const payload = JSON.stringify(evaluate(), null, 2);
+    try {
+      await navigator.clipboard.writeText(payload);
+      document.getElementById("copy-status").textContent = "Copied.";
+    } catch (_) {
+      document.getElementById("copy-status").textContent = "Clipboard unavailable; use the displayed values.";
+    }
+  });
+  evaluate();
+})();
+</script>
+</body>
+</html>

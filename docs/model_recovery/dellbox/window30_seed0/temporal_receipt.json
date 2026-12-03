@@ -1,0 +1,41 @@
+{
+  "artifact_version": 1,
+  "artifacts": {
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/temporal/window30_stride5_target2_consistency0_seed0/best.pt": "bd25e3f3a08e7480599424ecb2a7f927199a850073d3f8dd40fdb5523c5feb25",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/temporal/window30_stride5_target2_consistency0_seed0/complete.json": "76fb547d80942370b28e3be6b3c5771fc67054d35211ddb49d396232e3613da4",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/temporal/window30_stride5_target2_consistency0_seed0/config.json": "92989db4e44ba70a34d5119b3c776b70802aff3fac56347d7a8153ad0857b607",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/temporal/window30_stride5_target2_consistency0_seed0/history.json": "dc8c68daa588ca64c52d6b280204ff9995204f72aa5224421e68bcb3610c3f46",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/temporal/window30_stride5_target2_consistency0_seed0/last.pt": "8c41e1217b9981bd7c32ce17242c2a159a4b23a96260d1a6956cf981c78f57a9",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/temporal/window30_stride5_target2_consistency0_seed0/train_state.pt": "bb9f2cd1242e028b426802471cddd71908fb8c34640b49fe04b351cb2bb06071"
+  },
+  "command": [
+    "/home/zwatx/code/har-true-s3-cpu-2026-07-27/package/har_hpc/.venv/bin/python",
+    "scripts/train_temporal.py",
+    "--data",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/generated/embeddings/window30_stride5_seed0",
+    "--out",
+    "/home/zwatx/code/har-window30-stride5-seed0-2026-07-28/work/run/results/temporal/window30_stride5_target2_consistency0_seed0",
+    "--seed",
+    "0",
+    "--epochs",
+    "60",
+    "--device",
+    "cpu",
+    "--target-class-ids",
+    "2",
+    "3",
+    "8",
+    "9",
+    "--target-weight",
+    "2",
+    "--consistency-weight",
+    "0",
+    "--save-state",
+    "--calibration-only-protocol",
+    "--min-epochs",
+    "15",
+    "--early-stopping-patience",
+    "10"
+  ],
+  "exit_code": 0
+}

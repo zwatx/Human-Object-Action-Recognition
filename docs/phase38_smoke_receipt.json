@@ -1,0 +1,30 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_non_promotable_implementation_smoke_receipt",
+  "scientific_status": "implementation_only_not_benchmark_evidence",
+  "b3_target_fusion": {
+    "command": "PYTHONPATH=src:scripts .venv/bin/python scripts/phase38_target_fusion.py --data data/phase16_fusion_s0 --out outputs/phase38/target_fusion_smoke_s0 --rgb-epochs 1 --gate-epochs 1 --device cpu --implementation-smoke",
+    "source_report_sha256": "cec8e0c4ee5c33fd92f5667bbf4f7fc4d9f4ffe5c24d7c35b8acd4951b557155",
+    "status": "smoke_passed",
+    "benchmark_eligible": false,
+    "rgb_epochs": 1,
+    "gate_epochs": 1,
+    "gate_passed": false,
+    "gate_decision": "stop_target_fusion_at_local_screen",
+    "missing_rgb_exact_skeleton": true
+  },
+  "b4_runtime": {
+    "command": "PYTHONPATH=src:scripts .venv/bin/python scripts/phase38_target_runtime.py --data data/phase16_fusion_s0 --run outputs/phase38/target_fusion_smoke_s0 --out outputs/phase38/target_runtime_smoke.json --warmup 2 --repeats 10 --device cpu",
+    "source_report_sha256": "601996ca78604db8b83e2bb849bb5b774a1abd816f1756b396052bbb0592a313",
+    "status": "smoke_passed",
+    "benchmark_eligible": false,
+    "source_run_status": "implementation_smoke",
+    "recording": "P13_R02",
+    "updates": 912,
+    "corrected_causal_rgb_contract": true,
+    "missing_rgb_exact_skeleton": true,
+    "finite_outputs": true,
+    "p95_ms_per_update_cpu": 0.001262554985914265,
+    "cache_megabytes_per_second": 284.775217332898
+  }
+}

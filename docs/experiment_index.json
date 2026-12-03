@@ -397,6 +397,1051 @@
         "status": "failed",
         "decision": "stop_at_calibration"
       }
+    },
+    {
+      "id": "phase38_pre_hpc_target_action_benchmarks",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase38_target_contract.py --out docs/phase38_target_contract.json",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase38_visibility_audit.py --out docs/phase38_visibility_audit --maximum-per-class 25",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase38_recover_visibility_media.py --manifest docs/phase38_visibility_audit/visibility_audit_manifest.json --out docs/phase38_visibility_audit",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase38_visibility_audit.py --manifest docs/phase38_visibility_audit/visibility_audit_manifest.json --out docs/phase38_visibility_audit --annotations visibility_annotations.json",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase38_target_probe.py",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/phase38_target_diagnostics.py",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_phase38_manifest.py"
+      ],
+      "inputs": [
+        "data/phase21_local_rgb",
+        "data/phase18_embeddings_dev_s0"
+      ],
+      "outputs": [
+        "docs/phase38_results_manifest.json",
+        "docs/phase38_target_probe_predictions.npz"
+      ],
+      "portable_evidence": [
+        "docs/phase38_results.md",
+        "docs/phase38_results_manifest.json",
+        "docs/phase38_target_contract.json",
+        "docs/phase38_visibility_audit/visibility_audit_manifest.json",
+        "docs/phase38_visibility_audit/visibility_review_media.json",
+        "docs/phase38_visibility_audit/visibility_contact_sheet.jpg",
+        "docs/phase38_visibility_audit/visibility_annotation_review.html",
+        "docs/phase38_target_probe_manifest.json",
+        "docs/phase38_target_probe_predictions.npz",
+        "docs/phase38_target_diagnostics.json",
+        "docs/phase38_smoke_receipt.json"
+      ],
+      "reference_metrics": {
+        "ordered_target_macro_f1": 0.4052373525529893,
+        "localized_cls_target_macro_f1": 0.5148579708924536,
+        "ordered_minus_strongest_control": -0.10962061833946424,
+        "rendered_visibility_crops": 100,
+        "localized_cls_paired_net_wins": 27,
+        "sampled_crop_edge_clamp_rate": 0.03
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "stop_before_target_fusion_screen"
+      }
+    },
+    {
+      "id": "causal_decoder_benchmark_20261125",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/evaluate_causal_benchmark.py --plan configs/causal_temporal_benchmark_20261125.json --decoder-plan configs/causal_decoder_benchmark_20261125.json --manifest outputs/backbone_ablation_20260904/payload/reference/manifest.json --streams data/processed_xsubject_phase16/streams --frozen outputs/backbone_ablation_20260904 --out outputs/causal_benchmark_20261125/decoder"
+      ],
+      "inputs": [
+        "outputs/backbone_ablation_20260904/campaign_manifest.json",
+        "data/processed_xsubject_phase16/streams"
+      ],
+      "outputs": [
+        "outputs/causal_benchmark_20261125/decoder/report.json",
+        "outputs/causal_benchmark_20261125/decoder/predictions.npz"
+      ],
+      "portable_evidence": [
+        "configs/causal_decoder_benchmark_20261125.json",
+        "docs/research/causal_benchmark_results_20261125.json"
+      ],
+      "reference_metrics": {
+        "evaluated_backbones": 3,
+        "matched_prediction_conditions": 27,
+        "argmax_target_macro_f1": 0.5844800265066635,
+        "prior_adjusted_target_macro_f1_delta": 0.02171271193434887
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "development_replay_only"
+      }
+    },
+    {
+      "id": "causal_temporal_head_benchmark_20261125",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/cache_causal_benchmark_embeddings.py --plan configs/causal_temporal_benchmark_20261125.json --payload outputs/backbone_ablation_20260904/payload --out outputs/causal_benchmark_20261125/embeddings",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/train_causal_benchmark_heads.py --plan configs/causal_temporal_benchmark_20261125.json --manifest outputs/backbone_ablation_20260904/payload/reference/manifest.json --embeddings outputs/causal_benchmark_20261125/embeddings --streams data/processed_xsubject_phase16/streams --out outputs/causal_benchmark_20261125/heads --backbone {seed}",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/evaluate_causal_benchmark.py --plan configs/causal_temporal_benchmark_20261125.json --decoder-plan configs/causal_decoder_benchmark_20261125.json --manifest outputs/backbone_ablation_20260904/payload/reference/manifest.json --streams data/processed_xsubject_phase16/streams --frozen outputs/backbone_ablation_20260904 --out outputs/causal_benchmark_20261125/temporal --heads outputs/causal_benchmark_20261125/heads --embedding-receipt outputs/causal_benchmark_20261125/embeddings/receipt.json",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/profile_causal_benchmark.py --plan configs/causal_temporal_benchmark_20261125.json --heads outputs/causal_benchmark_20261125/heads --out outputs/causal_benchmark_20261125/head_latency.json"
+      ],
+      "inputs": [
+        "outputs/backbone_ablation_20260904/payload/payload_receipt.json",
+        "data/processed_xsubject_phase16/streams"
+      ],
+      "outputs": [
+        "outputs/causal_benchmark_20261125/temporal/report.json",
+        "outputs/causal_benchmark_20261125/temporal/predictions.npz",
+        "outputs/causal_benchmark_20261125/head_latency.json"
+      ],
+      "portable_evidence": [
+        "configs/causal_temporal_benchmark_20261125.json",
+        "docs/research/causal_benchmark_results_20261125.json"
+      ],
+      "reference_metrics": {
+        "completed_fits": 81,
+        "epochs_per_fit": 60,
+        "aligned_minus_delayed_appearance_target_macro_f1": -0.01378301616630172
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "development_comparison_only"
+      }
+    },
+    {
+      "id": "causal_endpoint_benchmark_20261125",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_endpoint_benchmark.py --plan configs/causal_endpoint_benchmark_20261125.json --prepared work/har-research-20261125/endpoint-data --out outputs/causal_benchmark_20261125/endpoints --device mps",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/evaluate_causal_endpoint_benchmark.py --plan configs/causal_endpoint_benchmark_20261125.json --temporal-plan configs/causal_temporal_benchmark_20261125.json --payload outputs/backbone_ablation_20260904/payload --windows work/har-research-20261125/payload/windows.npy --streams data/processed_xsubject_phase16/streams --runs outputs/causal_benchmark_20261125/endpoints --out outputs/causal_benchmark_20261125/endpoint_eval"
+      ],
+      "inputs": [
+        "work/har-research-20261125/endpoint-data/contract.json",
+        "outputs/backbone_ablation_20260904/payload/payload_receipt.json"
+      ],
+      "outputs": [
+        "outputs/causal_benchmark_20261125/endpoints/launch.json",
+        "outputs/causal_benchmark_20261125/endpoint_eval/report.json",
+        "outputs/causal_benchmark_20261125/endpoint_eval/predictions.npz"
+      ],
+      "portable_evidence": [
+        "configs/causal_endpoint_benchmark_20261125.json",
+        "docs/research/causal_benchmark_results_20261125.json"
+      ],
+      "reference_metrics": {
+        "completed_fits": 9,
+        "epochs_per_fit": 60,
+        "joint_bone_velocity_target_macro_f1_delta": 0.02914126130996762
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "development_comparison_only"
+      }
+    },
+    {
+      "id": "causal_background_threshold_20261126",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_background_threshold.py crossfit --plan configs/causal_background_threshold_20261126.json --output outputs/causal_background_threshold_20261126 --backbone {seed}",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_background_threshold.py lock --plan configs/causal_background_threshold_20261126.json --output outputs/causal_background_threshold_20261126",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_background_threshold.py replay --plan configs/causal_background_threshold_20261126.json --output outputs/causal_background_threshold_20261126",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_background_threshold.py verify --plan configs/causal_background_threshold_20261126.json --output outputs/causal_background_threshold_20261126",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/check_causal_background_threshold.py --plan configs/causal_background_threshold_20261126.json --output outputs/causal_background_threshold_20261126",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/replay_causal_head_ensembles.py --plan configs/causal_background_threshold_20261126.json --threshold outputs/causal_background_threshold_20261126 --out outputs/causal_background_threshold_20261126/ensemble"
+      ],
+      "inputs": [
+        "outputs/backbone_ablation_20260904/payload/payload_receipt.json",
+        "outputs/causal_benchmark_20261125/embeddings/receipt.json",
+        "outputs/causal_benchmark_20261125/temporal/report.json",
+        "outputs/causal_benchmark_20261125/heads",
+        "data/processed_xsubject_phase16/streams"
+      ],
+      "outputs": [
+        "outputs/causal_background_threshold_20261126/fit_s{seed}.npz",
+        "outputs/causal_background_threshold_20261126/fit_s{seed}.json",
+        "outputs/causal_background_threshold_20261126/lock.json",
+        "outputs/causal_background_threshold_20261126/predictions.npz",
+        "outputs/causal_background_threshold_20261126/report.json",
+        "outputs/causal_background_threshold_20261126/verified_summary.json",
+        "outputs/causal_background_threshold_20261126/ensemble/ensemble_replay.json",
+        "outputs/causal_background_threshold_20261126/ensemble/ensemble_predictions.npz"
+      ],
+      "portable_evidence": [
+        "configs/causal_background_threshold_20261126.json",
+        "docs/research/causal_background_threshold_20261126.md"
+      ],
+      "reference_metrics": {
+        "head_only_crossfits": 12,
+        "guarded_nonzero_thresholds_selected": 0,
+        "raw_update_accuracy": 0.6908027644869751,
+        "full_prior_update_accuracy": 0.6916002126528442,
+        "action_only_prior_target_macro_f1_delta": 0.010062150294623528
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "development_replay_only_keep_argmax"
+      }
+    },
+    {
+      "id": "causal_hard_negative_20261126",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_hard_negative.py lock --plan configs/causal_hard_negative_20261126.json --out outputs/causal_hard_negative_20261126",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_hard_negative.py replay --plan configs/causal_hard_negative_20261126.json --out outputs/causal_hard_negative_20261126",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_hard_negative.py verify --plan configs/causal_hard_negative_20261126.json --out outputs/causal_hard_negative_20261126",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/profile_causal_ensemble.py --plan configs/causal_hard_negative_20261126.json --classifier outputs/causal_hard_negative_20261126 --payload outputs/backbone_ablation_20260904/payload --windows work/har-research-20261125/payload/windows.npy --out outputs/causal_hard_negative_20261126/latency --threads 1",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/profile_causal_ensemble.py --plan configs/causal_hard_negative_20261126.json --classifier outputs/causal_hard_negative_20261126 --payload outputs/backbone_ablation_20260904/payload --windows work/har-research-20261125/payload/windows.npy --out outputs/causal_hard_negative_20261126/latency --threads 4"
+      ],
+      "inputs": [
+        "outputs/causal_background_threshold_20261126/lock.json",
+        "outputs/causal_background_threshold_20261126/report.json",
+        "outputs/causal_background_threshold_20261126/ensemble/ensemble_replay.json",
+        "outputs/causal_benchmark_20261125/embeddings/receipt.json",
+        "outputs/backbone_ablation_20260904/payload/payload_receipt.json",
+        "work/har-research-20261125/payload/windows.npy"
+      ],
+      "outputs": [
+        "outputs/causal_hard_negative_20261126/fit.npz",
+        "outputs/causal_hard_negative_20261126/lock.json",
+        "outputs/causal_hard_negative_20261126/report.json",
+        "outputs/causal_hard_negative_20261126/predictions.npz",
+        "outputs/causal_hard_negative_20261126/verification.json",
+        "outputs/causal_hard_negative_20261126/latency/cpu_1.json",
+        "outputs/causal_hard_negative_20261126/latency/cpu_1_samples.npz",
+        "outputs/causal_hard_negative_20261126/latency/cpu_4.json",
+        "outputs/causal_hard_negative_20261126/latency/cpu_4_samples.npz"
+      ],
+      "portable_evidence": [
+        "configs/causal_hard_negative_20261126.json",
+        "docs/research/causal_hard_negative_20261126.md"
+      ],
+      "reference_metrics": {
+        "fitted_binary_models": 30,
+        "hard_negative_diagnostic_accuracy_delta": -0.0028708133971291844,
+        "single_cpu_1_p95_ms": 8.102800049999999,
+        "shared_three_vote_cpu_1_p95_ms": 8.3317438,
+        "nine_head_mean_cpu_1_p95_ms": 24.6131517,
+        "nine_head_vote_cpu_1_p95_ms": 24.650189299999997
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "development_only_keep_single_reference_benchmark_ensembles"
+      }
+    },
+    {
+      "id": "causal_development_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_causal_palm_probe.py outputs/causal_palm_probe_20261201 --verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_window_kinematics.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_rgb_observation.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_target_marginals.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_patch_motion.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_two_contexts.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python scripts/run_causal_full_backbone_m5.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_backbone_kinematics_blend.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_phase_augmentation.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_dense_observations.py verify"
+      ],
+      "inputs": [
+        "work/har-morning-20261201/window-kinematics-parity-v2.json",
+        "work/har-morning-20261201/label_cadence_audit.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_window_kinematics_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_rgb_observation_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_target_marginals_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_patch_motion_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_two_contexts_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_full_backbone_m5_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_backbone_kinematics_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_phase_augmentation_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_dense_observations_20261201/registration.json"
+      ],
+      "outputs": [
+        "outputs/causal_palm_probe_20261201/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_window_kinematics_20261201/results/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_rgb_observation_20261201/results/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_target_marginals_20261201/results/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_patch_motion_20261201/results/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_two_contexts_20261201/results/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_full_backbone_m5_20261201/stage1/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_backbone_kinematics_20261201/results/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_phase_augmentation_20261201/results/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_dense_observations_20261201/results/verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_morning_20261201.md",
+        "scripts/run_causal_palm_probe.py"
+      ],
+      "reference_metrics": {
+        "canonical_fit_updates": 18156,
+        "operating_reference_correct": 14847,
+        "kinematics_blend_correct": 14968,
+        "kinematics_matched_gain_correct": 16,
+        "rgb_matched_gain_correct": -34,
+        "target_marginals_matched_gain_correct": -10,
+        "patch_motion_matched_gain_correct": -26,
+        "two_contexts_matched_gain_correct": 20,
+        "m5_full_backbone_correct": 15002,
+        "m5_full_backbone_matched_gain_correct": 45,
+        "m5_and_kinematics_correct": 15016,
+        "m5_and_kinematics_matched_gain_correct": 38,
+        "phase_augmentation_matched_gain_correct": 9,
+        "dense_observations_matched_gain_correct": 4
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "keep_operating_reference_after_fit_only_comparisons"
+      }
+    },
+    {
+      "id": "impact_front_external_development_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/prepare_impact_front.py data/impact_v1_1_20261201",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/train_impact_front.py verify data/impact_v1_1_20261201 outputs/impact_front_20261201",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/run_impact_pickup_probe.py verify data/impact_v1_1_20261201 outputs/impact_pickup_probe_20261201"
+      ],
+      "inputs": [
+        "data/impact_v1_1_20261201/front_subset.json",
+        "data/impact_v1_1_20261201/front_receipt.json",
+        "data/impact_v1_1_20261201/cache/manifest.json"
+      ],
+      "outputs": [
+        "outputs/impact_front_20261201/evidence/verification.json",
+        "outputs/impact_pickup_probe_20261201/evidence/verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_morning_20261201.md",
+        "scripts/prepare_impact_front.py",
+        "scripts/cache_impact_front_features.py",
+        "scripts/impact/SampleFront.swift",
+        "scripts/train_impact_front.py",
+        "scripts/run_impact_pickup_probe.py"
+      ],
+      "reference_metrics": {
+        "front_recordings": 39,
+        "front_updates": 20188,
+        "held_foreground_verb_macro_f1_rgb": 0.08448531297947463,
+        "held_foreground_verb_macro_f1_rgb_hand": 0.09515010134963274,
+        "held_conditional_pickup_balanced_accuracy_rgb": 0.722888953152111,
+        "held_conditional_pickup_balanced_accuracy_rgb_hand": 0.7971009253903991
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "external_worker_disjoint_development_only"
+      }
+    },
+    {
+      "id": "impact_gradient_extension_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/extend_impact_gradient.py download data/impact_v1_1_20261201 data/impact_v1_1_gradient_extension_20261201",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/train_impact_more_data.py verify data/impact_v1_1_20261201 data/impact_v1_1_gradient_extension_20261201 outputs/impact_more_data_20261201"
+      ],
+      "inputs": [
+        "data/impact_v1_1_20261201/cache/manifest.json",
+        "data/impact_v1_1_gradient_extension_20261201/gradient_extension.json",
+        "data/impact_v1_1_gradient_extension_20261201/front_receipt.json",
+        "data/impact_v1_1_gradient_extension_20261201/cache/manifest.json"
+      ],
+      "outputs": [
+        "outputs/impact_more_data_20261201/registration.json",
+        "outputs/impact_more_data_20261201/evidence/report.json",
+        "outputs/impact_more_data_20261201/evidence/verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_impact_more_data_20261201.md",
+        "scripts/extend_impact_gradient.py",
+        "scripts/train_impact_more_data.py"
+      ],
+      "reference_metrics": {
+        "new_recordings": 30,
+        "new_gradient_updates": 14393,
+        "optimizer_steps_per_fit": 720,
+        "held_correct_original_gradient": 4546,
+        "held_correct_extended_gradient": 4841,
+        "held_hand_updates": 9712,
+        "held_foreground_macro_f1_original_gradient": 0.09811888103810656,
+        "held_foreground_macro_f1_extended_gradient": 0.1141642991531045
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "external_more_data_comparison_only"
+      }
+    },
+    {
+      "id": "inhard_dt_wrist_external_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/prepare_inhard_dt_skeletons.py data/inhard_dt_20261201 annotations",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/prepare_inhard_dt_skeletons.py data/inhard_dt_20261201 skeletons",
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/train_inhard_dt_wrist.py verify data/inhard_dt_20261201 outputs/inhard_dt_wrist_20261201"
+      ],
+      "inputs": [
+        "data/inhard_dt_20261201/registration.json",
+        "data/inhard_dt_20261201/annotations_receipt.json",
+        "data/inhard_dt_20261201/skeletons_receipt.json",
+        "data/inhard_dt_20261201/updates/registration.json",
+        "work/har-morning-20261201/dt-alignment/report.json"
+      ],
+      "outputs": [
+        "outputs/inhard_dt_wrist_20261201/evidence/report.json",
+        "outputs/inhard_dt_wrist_20261201/evidence/verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_inhard_dt_wrist_20261201.md",
+        "scripts/prepare_inhard_dt_skeletons.py",
+        "scripts/cache_inhard_dt_updates.py",
+        "scripts/train_inhard_dt_wrist.py"
+      ],
+      "reference_metrics": {
+        "recordings": 26,
+        "participants": 12,
+        "held_updates": 9587,
+        "held_body_accuracy": 0.8783769688119328,
+        "held_body_wrist_accuracy": 0.8931886930218004,
+        "held_body_target_macro_f1": 0.24732970748429917,
+        "held_body_wrist_target_macro_f1": 0.24498515814824215
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "digital_twin_development_only"
+      }
+    },
+    {
+      "id": "impact_causal_hand_regions_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "PYTHONPATH=src:scripts .venv/bin/python scripts/train_impact_hand_regions.py verify data/impact_v1_1_20261201 data/impact_v1_1_20261201/hand_regions work/har-morning-20261201/sample-impact-hand-regions outputs/impact_hand_regions_20261201",
+        "PYTHONPATH=src:scripts .venv/bin/python work/har-morning-20261201/impact-expanded-regions.py verify"
+      ],
+      "inputs": [
+        "data/impact_v1_1_20261201/cache/manifest.json",
+        "data/impact_v1_1_20261201/hand_regions/registration.json",
+        "data/impact_v1_1_gradient_extension_20261201/hand_regions/registration.json",
+        "work/har-morning-20261201/roi-visual-audit/visibility_labels.json"
+      ],
+      "outputs": [
+        "outputs/impact_hand_regions_20261201/registration.json",
+        "outputs/impact_hand_regions_20261201/evidence/report.json",
+        "outputs/impact_hand_regions_20261201/evidence/verification.json",
+        "outputs/impact_expanded_regions_20261201/registration.json",
+        "outputs/impact_expanded_regions_20261201/evidence/report.json",
+        "outputs/impact_expanded_regions_20261201/evidence/verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_impact_hand_regions_20261201.md",
+        "scripts/impact/SampleHandRegions.swift",
+        "scripts/cache_impact_hand_regions.py",
+        "scripts/train_impact_hand_regions.py"
+      ],
+      "reference_metrics": {
+        "held_hand_updates": 9712,
+        "held_accuracy_full_frame": 0.45459225700164746,
+        "held_accuracy_current_regions": 0.4750823723228995,
+        "held_accuracy_lagged_locations": 0.4617998352553542,
+        "held_macro_f1_current_regions": 0.1108530924923269,
+        "held_expanded_accuracy_current_regions": 0.4966021416803954,
+        "held_expanded_accuracy_full_frame": 0.48702635914332787,
+        "held_expanded_macro_f1_current_regions": 0.12941537008605544
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "external_hand_region_comparison_only"
+      }
+    },
+    {
+      "id": "causal_two_seed_full_backbone_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python scripts/run_causal_full_backbone_m5_second_seed.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_m5_two_seed_blend.py verify"
+      ],
+      "inputs": [
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_full_backbone_m5_20261201/stage1/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_full_backbone_m5_second_seed_20261201/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_m5_two_seed_blend_20261201/registration.json"
+      ],
+      "outputs": [
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_full_backbone_m5_second_seed_20261201/stage1/report.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_full_backbone_m5_second_seed_20261201/stage1/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_m5_two_seed_blend_20261201/results/report.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_m5_two_seed_blend_20261201/results/verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_morning_20261201.md"
+      ],
+      "reference_metrics": {
+        "fresh_fit_count": 8,
+        "fresh_single_matched_correct_gain": 58,
+        "raw_two_seed_correct": 15019,
+        "raw_two_seed_matched_correct_gain": 73,
+        "raw_two_seed_matched_p11_f1_50_delta": -0.012472467691001188
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "stop_raw_two_seed_reliability_screen"
+      }
+    },
+    {
+      "id": "causal_two_seed_trailing_readout_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python scripts/run_causal_two_seed_trailing_readout.py verify"
+      ],
+      "inputs": [
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_m5_two_seed_blend_20261201/results/verification.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_two_seed_trailing_readout_20261201/registration.json"
+      ],
+      "outputs": [
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_two_seed_trailing_readout_20261201/results/report.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_two_seed_trailing_readout_20261201/results/verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_morning_20261201.md"
+      ],
+      "reference_metrics": {
+        "fit_updates": 18156,
+        "joint_trailing_correct": 14997,
+        "frozen_trailing_correct": 14941,
+        "operating_reference_correct": 14847,
+        "joint_trailing_accuracy": 0.8260079312623926,
+        "archive_comparison_passed_checks": 23,
+        "matched_comparison_passed_checks": 23
+      },
+      "gate": {
+        "status": "passed",
+        "decision": "retrospective_fit_screen_pass_no_promotion"
+      }
+    },
+    {
+      "id": "causal_two_seed_unseen_workers_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python ../har-unseen-20261201/validate.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python ../har-unseen-20261201/audit.py metrics",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python ../har-unseen-20261201/audit.py prefix",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts ../../.venv/bin/python ../har-unseen-20261201/compare_backends.py"
+      ],
+      "inputs": [
+        "work/har-unseen-20261201/three/registration.json",
+        "work/har-unseen-20261201/three_mps_batched/registration.json",
+        "work/har-safeguarded-accuracy-20261128-worker/outputs/causal_two_seed_trailing_readout_20261201/results/verification.json"
+      ],
+      "outputs": [
+        "work/har-unseen-20261201/three/report.json",
+        "work/har-unseen-20261201/three/verify.json",
+        "work/har-unseen-20261201/three/metric_audit.json",
+        "work/har-unseen-20261201/three/causal_prefix.json",
+        "work/har-unseen-20261201/three_mps_batched/verification.json",
+        "work/har-unseen-20261201/backend_parity.json",
+        "work/har-unseen-20261201/fit_parity.json",
+        "work/har-unseen-20261201/source_audit.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_unseen_20261201.md"
+      ],
+      "reference_metrics": {
+        "selection_workers": 2,
+        "selection_recordings": 3,
+        "selection_updates": 2069,
+        "joint_trailing_correct": 1553,
+        "operating_reference_correct": 1529,
+        "frozen_trailing_correct": 1533,
+        "joint_trailing_accuracy": 0.75060415659739,
+        "reference_rate_and_worker_checks_met": 10,
+        "matched_rate_and_worker_checks_met": 10
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "selection_diagnostic_20_rate_and_worker_checks_met_full_fit_gate_not_evaluable_no_promotion"
+      }
+    },
+    {
+      "id": "causal_inhard_dt_frozen_transfer_20261201",
+      "status": "complete_not_promoted",
+      "commands": [
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-transfer-20261201/run.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-transfer-20261201/run.py prefix"
+      ],
+      "inputs": [
+        "work/har-dt-transfer-20261201/registration.json",
+        "work/har-unseen-20261201/three/registration.json",
+        "data/inhard_dt_20261201/registration.json"
+      ],
+      "outputs": [
+        "work/har-dt-transfer-20261201/report.json",
+        "work/har-dt-transfer-20261201/verify.json",
+        "work/har-dt-transfer-20261201/prefix.json",
+        "work/har-dt-transfer-20261201/collapse_audit.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_dt_transfer_20261201.md"
+      ],
+      "reference_metrics": {
+        "dt_workers": 2,
+        "dt_recordings": 4,
+        "dt_updates": 9583,
+        "joint_correct": 5411,
+        "joint_foreground_correct": 3,
+        "dt_foreground_support": 4045,
+        "joint_target_macro_f1": 0.0,
+        "joint_segment_f1_at_50": 0.0,
+        "gain_vs_operating_reference": -92,
+        "gain_vs_matched_frozen": 80
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "exploratory_vr_transfer_failed_foreground_recognition_no_promotion"
+      }
+    },
+    {
+      "id": "causal_inhard_dt_heading_and_adaptation_20261202",
+      "status": "complete_not_promoted",
+      "commands": [
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-repair-20261202/orientation_replay.py checkpoint verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-repair-20261202/evaluate_adaptation.py verify"
+      ],
+      "inputs": [
+        "work/har-dt-repair-20261202/adaptation/registration.json",
+        "work/har-dt-repair-20261202/adaptation/held_registration.json",
+        "work/har-dt-transfer-20261201/verify.json"
+      ],
+      "outputs": [
+        "work/har-dt-repair-20261202/orientation.json",
+        "work/har-dt-repair-20261202/physical_counterfactual.json",
+        "work/har-dt-repair-20261202/orientation_checkpoint/report.json",
+        "work/har-dt-repair-20261202/orientation_checkpoint/verification.json",
+        "work/har-dt-repair-20261202/adaptation/feature_audit.json",
+        "work/har-dt-repair-20261202/adaptation/decision.json",
+        "work/har-dt-repair-20261202/adaptation/held_report.json",
+        "work/har-dt-repair-20261202/adaptation/held_verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_dt_repair_20261202.md"
+      ],
+      "reference_metrics": {
+        "dt_held_workers": 2,
+        "dt_held_updates": 9583,
+        "dt_held_foreground_updates": 4045,
+        "old_correct": 5411,
+        "adapted_correct": 6252,
+        "old_foreground_correct": 3,
+        "adapted_foreground_correct": 1763,
+        "adapted_target_macro_f1": 0.3377910951405725,
+        "adapted_f1_at_50": 0.25120307988450435,
+        "adapted_proxy_background_fpr": 0.20308467862929844
+      },
+      "gate": {
+        "status": "registered",
+        "decision": "dt_specific_repair_recovered_foreground_no_physical_promotion"
+      }
+    },
+    {
+      "id": "causal_inhard_dt_false_positive_and_component_release_20261202",
+      "status": "complete_not_promoted",
+      "commands": [
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201:../har-dt-repair-20261202 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-precision-20261202/fusion_policy.py search",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201:../har-dt-repair-20261202 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-precision-20261202/fusion_policy.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201:../har-dt-repair-20261202 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-precision-20261202/fusion_prefix.py",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201:../har-dt-repair-20261202 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-precision-20261202/selective.py search",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201:../har-dt-repair-20261202 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-precision-20261202/selective.py verify",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201:../har-dt-repair-20261202 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-precision-20261202/foreground_only.py search",
+        "cd work/har-safeguarded-accuracy-20261128-worker && PYTHONPATH=src:scripts:../../src:../../scripts:../har-unseen-20261201:../har-dt-transfer-20261201:../har-dt-repair-20261202 PYTORCH_ENABLE_MPS_FALLBACK=0 ../../.venv/bin/python ../har-dt-precision-20261202/foreground_only.py verify"
+      ],
+      "inputs": [
+        "work/har-dt-repair-20261202/adaptation/held_verification.json",
+        "work/har-dt-precision-20261202/fusion/registration.json",
+        "work/har-dt-precision-20261202/fusion/policy_registration.json",
+        "work/har-dt-precision-20261202/fusion/held_registration.json",
+        "work/har-dt-precision-20261202/fusion/pre_held_sources.sha256",
+        "work/har-dt-precision-20261202/selective/registration.json",
+        "work/har-dt-precision-20261202/selective/held_registration.json",
+        "work/har-dt-precision-20261202/foreground_only/registration.json",
+        "work/har-dt-precision-20261202/foreground_only/held_registration.json"
+      ],
+      "outputs": [
+        "work/har-dt-precision-20261202/checkpoint_selection.json",
+        "work/har-dt-precision-20261202/specialist/selection.json",
+        "work/har-dt-precision-20261202/fusion/selection.json",
+        "work/har-dt-precision-20261202/fusion/held_report.json",
+        "work/har-dt-precision-20261202/fusion/held_verification.json",
+        "work/har-dt-precision-20261202/fusion/causal_prefix.json",
+        "work/har-dt-precision-20261202/selective/selection.json",
+        "work/har-dt-precision-20261202/selective/held_report.json",
+        "work/har-dt-precision-20261202/selective/held_verification.json",
+        "work/har-dt-precision-20261202/foreground_only/selection.json",
+        "work/har-dt-precision-20261202/foreground_only/held_report.json",
+        "work/har-dt-precision-20261202/foreground_only/held_verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_dt_precision_20261202.md"
+      ],
+      "reference_metrics": {
+        "held_workers": 2,
+        "held_updates": 9583,
+        "held_foreground_updates": 4045,
+        "fusion_held_checks_passed": 4,
+        "selective_held_checks_passed": 4,
+        "foreground_only_held_checks_passed": 1,
+        "held_checks_total": 7,
+        "baseline_correct": 6252,
+        "baseline_foreground_correct": 1763,
+        "baseline_target_macro_f1": 0.3377910951405725,
+        "baseline_segment_f1_at_50": 0.25120307988450435,
+        "baseline_gap_frame_fpr": 0.20308467862929844,
+        "baseline_put_down_component_correct": 1,
+        "baseline_put_down_component_f1": 0.024691358024691357,
+        "fusion_correct": 6279,
+        "fusion_foreground_correct": 1662,
+        "fusion_target_macro_f1": 0.32470550441196827,
+        "fusion_segment_f1_at_50": 0.22818791946308725,
+        "fusion_gap_frame_fpr": 0.1829562503750825,
+        "fusion_put_down_component_correct": 2,
+        "fusion_put_down_component_f1": 0.04597701149425287,
+        "selective_correct": 6251,
+        "selective_foreground_correct": 1763,
+        "selective_target_macro_f1": 0.35780939965258546,
+        "selective_segment_f1_at_50": 0.2469018112488084,
+        "selective_gap_frame_fpr": 0.20331272880033607,
+        "selective_put_down_component_correct": 6,
+        "selective_put_down_component_f1": 0.11320754716981132,
+        "foreground_only_correct": 6246,
+        "foreground_only_foreground_correct": 1754,
+        "foreground_only_target_macro_f1": 0.3305970906932612,
+        "foreground_only_segment_f1_at_50": 0.24653607262302915,
+        "foreground_only_gap_frame_fpr": 0.2025445598031567,
+        "foreground_only_put_down_component_correct": 1,
+        "foreground_only_put_down_component_f1": 0.021505376344086023
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "dt_foreground_only_rule_failed_paired_holdout_guards_reused_vr_workers_no_physical_promotion"
+      }
+    },
+    {
+      "id": "causal_inhard_dt_worker_disjoint_context_20261202",
+      "status": "complete_not_promoted",
+      "commands": [
+        "zsh work/har-dt-contextual-20261202/run_local.sh context_policy.py search",
+        "zsh work/har-dt-contextual-20261202/run_local.sh replay_audit.py checkpoint",
+        "zsh work/har-dt-contextual-20261202/run_local.sh guarded_context.py search",
+        "zsh work/har-dt-contextual-20261202/run_local.sh context_policy.py verify",
+        "zsh work/har-dt-contextual-20261202/run_local.sh guarded_context.py verify",
+        "zsh work/har-dt-contextual-20261202/run_local.sh replay_audit.py held"
+      ],
+      "inputs": [
+        "work/har-dt-repair-20261202/adaptation/held_verification.json",
+        "work/har-dt-contextual-20261202/registration.json",
+        "work/har-dt-contextual-20261202/policy_registration.json",
+        "work/har-dt-contextual-20261202/calibration/registration.json",
+        "work/har-dt-contextual-20261202/guarded/registration.json",
+        "work/har-dt-contextual-20261202/held_registration.json",
+        "work/har-dt-contextual-20261202/guarded/held_registration.json"
+      ],
+      "outputs": [
+        "work/har-dt-contextual-20261202/development.json",
+        "work/har-dt-contextual-20261202/selection.json",
+        "work/har-dt-contextual-20261202/checkpoint_audit.json",
+        "work/har-dt-contextual-20261202/calibration/fit.json",
+        "work/har-dt-contextual-20261202/calibration/selection.json",
+        "work/har-dt-contextual-20261202/guarded/selection.json",
+        "work/har-dt-contextual-20261202/held_report.json",
+        "work/har-dt-contextual-20261202/held_verification.json",
+        "work/har-dt-contextual-20261202/guarded/held_report.json",
+        "work/har-dt-contextual-20261202/guarded/held_verification.json",
+        "work/har-dt-contextual-20261202/held_audit.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_dt_contextual_20261202.md"
+      ],
+      "reference_metrics": {
+        "checkpoint_baseline_correct": 8925,
+        "checkpoint_baseline_foreground_correct": 1331,
+        "checkpoint_baseline_target_f1": 0.2065221240458184,
+        "checkpoint_baseline_rare_correct": 4,
+        "checkpoint_baseline_rare_f1": 0.04790419161676647,
+        "checkpoint_baseline_gap_fpr": 0.1771604714415231,
+        "checkpoint_baseline_f1_at_50": 0.16181549087321165,
+        "checkpoint_context_correct": 9411,
+        "checkpoint_context_foreground_correct": 1519,
+        "checkpoint_context_target_f1": 0.26579705429189937,
+        "checkpoint_context_rare_correct": 18,
+        "checkpoint_context_rare_f1": 0.13584905660377358,
+        "checkpoint_context_gap_fpr": 0.1450009066183137,
+        "checkpoint_context_f1_at_50": 0.1955215729109776,
+        "held_context_checks_passed": 6,
+        "held_context_baseline_correct": 6252,
+        "held_context_baseline_foreground_correct": 1763,
+        "held_context_baseline_target_macro_f1": 0.3377910951405725,
+        "held_context_baseline_f1_at_50": 0.25120307988450435,
+        "held_context_baseline_gap_fpr": 0.20308467862929844,
+        "held_context_baseline_rare_correct": 1,
+        "held_context_baseline_rare_f1": 0.024691358024691357,
+        "held_context_candidate_correct": 6421,
+        "held_context_candidate_foreground_correct": 1934,
+        "held_context_candidate_target_macro_f1": 0.3644924428115945,
+        "held_context_candidate_f1_at_50": 0.2760444209413009,
+        "held_context_candidate_gap_fpr": 0.20451299285842886,
+        "held_context_candidate_rare_correct": 4,
+        "held_context_candidate_rare_f1": 0.06557377049180328,
+        "held_guarded_checks_passed": 7,
+        "held_guarded_baseline_correct": 6252,
+        "held_guarded_baseline_foreground_correct": 1763,
+        "held_guarded_baseline_target_macro_f1": 0.3377910951405725,
+        "held_guarded_baseline_f1_at_50": 0.25120307988450435,
+        "held_guarded_baseline_gap_fpr": 0.20308467862929844,
+        "held_guarded_baseline_rare_correct": 1,
+        "held_guarded_baseline_rare_f1": 0.024691358024691357,
+        "held_guarded_candidate_correct": 6511,
+        "held_guarded_candidate_foreground_correct": 1876,
+        "held_guarded_candidate_target_macro_f1": 0.3671457102386213,
+        "held_guarded_candidate_f1_at_50": 0.275599128540305,
+        "held_guarded_candidate_gap_fpr": 0.1787553261717578,
+        "held_guarded_candidate_rare_correct": 4,
+        "held_guarded_candidate_rare_f1": 0.07547169811320754
+      },
+      "gate": {
+        "status": "passed",
+        "decision": "context_passed_seven_paired_dt_diagnostic_safeguards_on_reused_workers"
+      }
+    },
+    {
+      "id": "causal_inhard_dt_worker_and_release_repair_20261202",
+      "status": "complete_not_promoted",
+      "commands": [
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh reserve_policy.py search",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh audit_sequence.py",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh worker_repair.py search",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh worker_repair.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh motion_policy.py search",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh motion_policy.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh sequence_policy.py search",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh sequence_policy.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh entry_policy.py search",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh entry_policy.py verify"
+      ],
+      "inputs": [
+        "work/har-dt-contextual-20261202/guarded/held_verification.json",
+        "work/har-dt-worker-repair-20261202/registration.json",
+        "work/har-dt-worker-repair-20261202/reserve/registration.json",
+        "work/har-dt-worker-repair-20261202/motion/registration.json",
+        "work/har-dt-worker-repair-20261202/motion/policy_registration.json",
+        "work/har-dt-worker-repair-20261202/held_registration.json",
+        "work/har-dt-worker-repair-20261202/motion/held_registration.json",
+        "work/har-dt-worker-repair-20261202/sequence/registration.json",
+        "work/har-dt-worker-repair-20261202/sequence/held_registration.json",
+        "work/har-dt-worker-repair-20261202/entry/registration.json",
+        "work/har-dt-worker-repair-20261202/entry/held_registration.json"
+      ],
+      "outputs": [
+        "work/har-dt-worker-repair-20261202/reserve/selection.json",
+        "work/har-dt-worker-repair-20261202/selection.json",
+        "work/har-dt-worker-repair-20261202/held_report.json",
+        "work/har-dt-worker-repair-20261202/held_verification.json",
+        "work/har-dt-worker-repair-20261202/motion/selection.json",
+        "work/har-dt-worker-repair-20261202/motion/held_report.json",
+        "work/har-dt-worker-repair-20261202/motion/held_verification.json",
+        "work/har-dt-worker-repair-20261202/motion/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/sequence/selection.json",
+        "work/har-dt-worker-repair-20261202/sequence/held_report.json",
+        "work/har-dt-worker-repair-20261202/sequence/held_verification.json",
+        "work/har-dt-worker-repair-20261202/sequence/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/entry/selection.json",
+        "work/har-dt-worker-repair-20261202/entry/held_report.json",
+        "work/har-dt-worker-repair-20261202/entry/held_verification.json",
+        "work/har-dt-worker-repair-20261202/entry/checkpoint_verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_dt_worker_repair_20261202.md"
+      ],
+      "reference_metrics": {
+        "worker_repair_held_checks": 0,
+        "worker_repair_held_pooled_correct": 6496,
+        "worker_repair_held_foreground_correct": 1870,
+        "worker_repair_held_d12_foreground": 1081,
+        "worker_repair_held_gap_fpr": 0.18038768529076396,
+        "worker_repair_held_release_correct": 4,
+        "worker_repair_held_release_f1": 0.07079646017699115,
+        "worker_repair_held_target_f1": 0.3627802779571643,
+        "worker_repair_held_segment_f1_50": 0.2740462117141322,
+        "motion_policy_held_checks": 1,
+        "motion_policy_held_pooled_correct": 6494,
+        "motion_policy_held_foreground_correct": 1863,
+        "motion_policy_held_d12_foreground": 1068,
+        "motion_policy_held_gap_fpr": 0.17947548460661344,
+        "motion_policy_held_release_correct": 4,
+        "motion_policy_held_release_f1": 0.07207207207207207,
+        "motion_policy_held_target_f1": 0.3727273145878254,
+        "motion_policy_held_segment_f1_50": 0.267515923566879,
+        "sequence_policy_held_checks": 8,
+        "sequence_policy_held_pooled_correct": 6531,
+        "sequence_policy_held_foreground_correct": 1897,
+        "sequence_policy_held_d12_foreground": 1096,
+        "sequence_policy_held_gap_fpr": 0.17899537898337634,
+        "sequence_policy_held_release_correct": 5,
+        "sequence_policy_held_release_f1": 0.09009009009009009,
+        "sequence_policy_held_target_f1": 0.3780475264788447,
+        "sequence_policy_held_segment_f1_50": 0.2782891174878181,
+        "entry_policy_held_checks": 8,
+        "entry_policy_held_pooled_correct": 6534,
+        "entry_policy_held_foreground_correct": 1899,
+        "entry_policy_held_d12_foreground": 1097,
+        "entry_policy_held_gap_fpr": 0.17929544499789954,
+        "entry_policy_held_release_correct": 5,
+        "entry_policy_held_release_f1": 0.09009009009009009,
+        "entry_policy_held_target_f1": 0.3780475264788447,
+        "entry_policy_held_segment_f1_50": 0.27735644637053086
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "worker_and_release_refinements_failed_eleven_reused_dt_safeguards_without_physical_promotion"
+      }
+    },
+    {
+      "id": "causal_inhard_dt_last_decision_recovery_20261203",
+      "status": "complete_not_promoted",
+      "commands": [
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh lastmile_policy.py search",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh continuity_policy.py prove",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh continuity_policy.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh stratified_policy.py prove",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh stratified_policy.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh audit_continuity.py"
+      ],
+      "inputs": [
+        "work/har-dt-worker-repair-20261202/lastmile/registration.json",
+        "work/har-dt-worker-repair-20261202/continuity/registration.json",
+        "work/har-dt-worker-repair-20261202/stratified/registration.json",
+        "work/har-dt-worker-repair-20261202/continuity/held_registration.json",
+        "work/har-dt-worker-repair-20261202/stratified/held_registration.json"
+      ],
+      "outputs": [
+        "work/har-dt-worker-repair-20261202/lastmile/selection.json",
+        "work/har-dt-worker-repair-20261202/continuity/selection.json",
+        "work/har-dt-worker-repair-20261202/stratified/selection.json",
+        "work/har-dt-worker-repair-20261202/continuity/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/continuity/held_report.json",
+        "work/har-dt-worker-repair-20261202/continuity/held_verification.json",
+        "work/har-dt-worker-repair-20261202/stratified/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/stratified/held_report.json",
+        "work/har-dt-worker-repair-20261202/stratified/held_verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_dt_last_decision_20261203.md"
+      ],
+      "reference_metrics": {
+        "continuity_d12_correct_fg": 1111,
+        "continuity_d11_correct_fg": 792,
+        "continuity_pooled_gap_fp": 14807,
+        "continuity_d12_gap_fp": 8777,
+        "continuity_release_correct": 5,
+        "continuity_checks_passed": 10,
+        "class_specific_d12_correct_fg": 1110,
+        "class_specific_d11_correct_fg": 800,
+        "class_specific_pooled_gap_fp": 14871,
+        "class_specific_d12_gap_fp": 8808,
+        "class_specific_release_correct": 5,
+        "class_specific_checks_passed": 10
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "pooled_gains_and_release_retained_worker_safeguards_incomplete"
+      }
+    },
+    {
+      "id": "causal_inhard_dt_worker_balance_20261203",
+      "status": "complete_not_promoted",
+      "commands": [
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh balance_policy.py prove",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh balance_policy.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh support_policy.py prove",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh support_policy.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh screwdriver_policy.py prove",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh screwdriver_policy.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh finish_balance.py prove",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh finish_balance.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh pick_rebalance.py prove",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh pick_rebalance.py verify",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh audit_balance.py",
+        "zsh work/har-dt-worker-repair-20261202/run_local.sh audit_screwdriver.py"
+      ],
+      "inputs": [
+        "work/har-dt-worker-repair-20261202/worker_balance/registration.json",
+        "work/har-dt-worker-repair-20261202/worker_balance/policy_registration.json",
+        "work/har-dt-worker-repair-20261202/support/registration.json",
+        "work/har-dt-worker-repair-20261202/screwdriver/registration.json",
+        "work/har-dt-worker-repair-20261202/foreground_finish/registration.json",
+        "work/har-dt-worker-repair-20261202/pick_rebalance/registration.json",
+        "work/har-dt-worker-repair-20261202/worker_balance/held_registration.json",
+        "work/har-dt-worker-repair-20261202/support/held_registration.json",
+        "work/har-dt-worker-repair-20261202/screwdriver/held_registration.json",
+        "work/har-dt-worker-repair-20261202/foreground_finish/held_registration.json",
+        "work/har-dt-worker-repair-20261202/pick_rebalance/held_registration.json"
+      ],
+      "outputs": [
+        "work/har-dt-worker-repair-20261202/worker_balance/selection.json",
+        "work/har-dt-worker-repair-20261202/worker_balance/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/worker_balance/held_report.json",
+        "work/har-dt-worker-repair-20261202/worker_balance/held_verification.json",
+        "work/har-dt-worker-repair-20261202/support/selection.json",
+        "work/har-dt-worker-repair-20261202/support/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/support/held_report.json",
+        "work/har-dt-worker-repair-20261202/support/held_verification.json",
+        "work/har-dt-worker-repair-20261202/screwdriver/selection.json",
+        "work/har-dt-worker-repair-20261202/screwdriver/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/screwdriver/held_report.json",
+        "work/har-dt-worker-repair-20261202/screwdriver/held_verification.json",
+        "work/har-dt-worker-repair-20261202/foreground_finish/selection.json",
+        "work/har-dt-worker-repair-20261202/foreground_finish/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/foreground_finish/held_report.json",
+        "work/har-dt-worker-repair-20261202/foreground_finish/held_verification.json",
+        "work/har-dt-worker-repair-20261202/pick_rebalance/selection.json",
+        "work/har-dt-worker-repair-20261202/pick_rebalance/checkpoint_verification.json",
+        "work/har-dt-worker-repair-20261202/pick_rebalance/held_report.json",
+        "work/har-dt-worker-repair-20261202/pick_rebalance/held_verification.json"
+      ],
+      "portable_evidence": [
+        "docs/research/har_dt_worker_balance_20261203.md"
+      ],
+      "reference_metrics": {
+        "worker_balance_D11_fg": 794,
+        "worker_balance_D12_fg": 1109,
+        "worker_balance_D12_gap_fp": 8842,
+        "worker_balance_segment_f1_pct": 27.934782608695652,
+        "worker_balance_release_matches": 5,
+        "worker_balance_checks_passed": 10,
+        "worker_balance_recent_comparisons_passed": 2,
+        "support_D11_fg": 800,
+        "support_D12_fg": 1109,
+        "support_D12_gap_fp": 8808,
+        "support_segment_f1_pct": 28.185745140388768,
+        "support_release_matches": 5,
+        "support_checks_passed": 10,
+        "support_recent_comparisons_passed": 2,
+        "screwdriver_D11_fg": 800,
+        "screwdriver_D12_fg": 1110,
+        "screwdriver_D12_gap_fp": 8740,
+        "screwdriver_segment_f1_pct": 28.10810810810811,
+        "screwdriver_release_matches": 5,
+        "screwdriver_checks_passed": 12,
+        "screwdriver_recent_comparisons_passed": 4,
+        "foreground_finish_D11_fg": 800,
+        "foreground_finish_D12_fg": 1111,
+        "foreground_finish_D12_gap_fp": 8740,
+        "foreground_finish_segment_f1_pct": 28.10810810810811,
+        "foreground_finish_release_matches": 5,
+        "foreground_finish_checks_passed": 12,
+        "foreground_finish_recent_comparisons_passed": 4,
+        "pick_rebalance_D11_fg": 801,
+        "pick_rebalance_D12_fg": 1111,
+        "pick_rebalance_D12_gap_fp": 8770,
+        "pick_rebalance_segment_f1_pct": 27.984873041599133,
+        "pick_rebalance_release_matches": 5,
+        "pick_rebalance_checks_passed": 11,
+        "pick_rebalance_recent_comparisons_passed": 4
+      },
+      "gate": {
+        "status": "failed",
+        "decision": "worker_specific_and_prior_gain_safeguards_remain_jointly_unmet"
+      }
     }
   ]
 }

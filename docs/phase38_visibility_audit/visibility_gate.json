@@ -1,0 +1,37 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_target_visibility_gate",
+  "audit_manifest_sha256": "a4192983d5fab6c515293413640fecd29d4f886209e3a0d2d5bf3aaed2ec50f8",
+  "annotation_sha256": "5f2f5a9e5902373d45f8366659f30ad4a688ceee2ccc0418766a94aedea72f27",
+  "visibility_gate": {
+    "status": "failed",
+    "passed": false,
+    "decision_counts": {
+      "yes": 61,
+      "no": 23,
+      "uncertain": 16,
+      "pending": 0
+    },
+    "human_qc": {
+      "required_count": 59,
+      "submitted_count": 59,
+      "queue_valid": true,
+      "completed": true
+    },
+    "final_decision_counts": {
+      "yes": 63,
+      "no": 37,
+      "uncertain": 0,
+      "pending": 0
+    },
+    "reviewer_type": "model_assisted",
+    "model_id": "openai-codex-multimodal-agent",
+    "evidence_level": "model_assisted_with_human_qc",
+    "criterion": "every sampled endpoint ends as yes after deterministic human QC",
+    "reason": "at least one human-adjudicated visibility decision is not yes"
+  },
+  "object_lane": {
+    "status": "stopped",
+    "reason": "at least one human-adjudicated visibility decision is not yes"
+  }
+}

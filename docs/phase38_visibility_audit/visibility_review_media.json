@@ -1,0 +1,1018 @@
+{
+  "artifact_version": 1,
+  "kind": "phase38_target_visibility_review_media",
+  "audit_manifest_sha256": "a4192983d5fab6c515293413640fecd29d4f886209e3a0d2d5bf3aaed2ec50f8",
+  "labels_blinded_in_images": true,
+  "raw_future_frames_written": false,
+  "video_root_override_used": true,
+  "crops": [
+    {
+      "sample_id": "P10_R03-u00629-c2",
+      "review_id": "V-8D49A6EEBE0D",
+      "path": "crops/V-8D49A6EEBE0D.jpg",
+      "sha256": "addc0c3a8c65463aee60a6167562b0e2ca241fdab9cca35027759079da015bc0",
+      "source_video_sha256": "79540b2a00530435f3a0d28b077c670ab8c7c649be94771ee42a68dc672bccd8",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 317.8333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00235-c2",
+      "review_id": "V-6D172ADB6481",
+      "path": "crops/V-6D172ADB6481.jpg",
+      "sha256": "6a2ec4ef5e579f2c9c9788356bcd4920b29127781098cb6e51710fdd6e624d0b",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 118.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P01_R01-u00381-c2",
+      "review_id": "V-CBF8E8E709F2",
+      "path": "crops/V-CBF8E8E709F2.jpg",
+      "sha256": "5aba90d7a45650db3fdabc307d1607093a9e4e411afc96d59ae7de80e993eefb",
+      "source_video_sha256": "3a4c998cb7d82a34dde069632b2cc37ad70fb165571b9959a6b176480b1abd0f",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 192.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00560-c2",
+      "review_id": "V-586751159B44",
+      "path": "crops/V-586751159B44.jpg",
+      "sha256": "cf67ac6659210e7c0557793e18161f345323c3cf92f4f4db3001481349c2aeb9",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 282.6666666666667,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P01_R03-u00597-c2",
+      "review_id": "V-58F4A8F9F0A6",
+      "path": "crops/V-58F4A8F9F0A6.jpg",
+      "sha256": "00ddbdf552a18320eb074943566e9827c965af5dc6077fee073201a9093ab053",
+      "source_video_sha256": "8973ef90a746f51de7733316d33c47c017e47369c3f0a7c0dd553bfae0250da8",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 301.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00746-c2",
+      "review_id": "V-AB770FC18C2A",
+      "path": "crops/V-AB770FC18C2A.jpg",
+      "sha256": "311a5cb03958132153cc44251e21389d02e3fb05712382cb8ac7cbf6cd4f046c",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 359.0,
+      "decode_stop_seconds": 376.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P12_R02-u00511-c2",
+      "review_id": "V-A8384C8F4CF2",
+      "path": "crops/V-A8384C8F4CF2.jpg",
+      "sha256": "493f6ff38dd19e679e4cd07a79183e9ee90b5cf0b946236784f82c7968d19d31",
+      "source_video_sha256": "a10dad20c072f2399deb76e84374cc3a02c92e86ca3c18f809422bf99fc19ec0",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 258.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00056-c2",
+      "review_id": "V-44CA496141EA",
+      "path": "crops/V-44CA496141EA.jpg",
+      "sha256": "bcce0203a0b2ee136752e075cc091d5eddd15313bcdb7816af6932b210f6fdfa",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 28.666666666666668,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P01_R03-u00442-c2",
+      "review_id": "V-7D39E0419B82",
+      "path": "crops/V-7D39E0419B82.jpg",
+      "sha256": "74d376a386fc7b6a32c2081eb5cc8ca76e4e39635496d15b7da59ea6209799d1",
+      "source_video_sha256": "8973ef90a746f51de7733316d33c47c017e47369c3f0a7c0dd553bfae0250da8",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 223.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00202-c2",
+      "review_id": "V-6F4A07B92E13",
+      "path": "crops/V-6F4A07B92E13.jpg",
+      "sha256": "c9d7e8aa2db02c39311ec848505654013816543d266e4b72b70389b70d16c2bb",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 102.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R04-u00072-c2",
+      "review_id": "V-56485AD85301",
+      "path": "crops/V-56485AD85301.jpg",
+      "sha256": "4a42feff97340237ea658d61247ff9b46d445474f747838c0b0175c92f247852",
+      "source_video_sha256": "c64562ee96977a331a238b290046451973fe8bc22d1dbe852f11d0e6ba4521f1",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 36.666666666666664,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00508-c2",
+      "review_id": "V-E5DFA3923AD6",
+      "path": "crops/V-E5DFA3923AD6.jpg",
+      "sha256": "261306ef890dd0e424cba196c0adf7a9012e758f13b77da1b07db6a877b0e913",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 256.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P11_R02-u00684-c2",
+      "review_id": "V-39885C3CBD72",
+      "path": "crops/V-39885C3CBD72.jpg",
+      "sha256": "5a93f3935268dd916703a5459f018ba5c900d9772e10e531b9ef3da017324f5e",
+      "source_video_sha256": "d58746b62d56c81c9a6ac39b32e8c541f8caef22e06384f412474c78d960d034",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 345.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00399-c2",
+      "review_id": "V-9955B4D9D72E",
+      "path": "crops/V-9955B4D9D72E.jpg",
+      "sha256": "d3db58961313712905112731ffb0c0161b4b1a274c24474931a610b31db022bd",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 201.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R02-u00529-c2",
+      "review_id": "V-C566DE84D888",
+      "path": "crops/V-C566DE84D888.jpg",
+      "sha256": "b8f1dcfbaf0f2da90a2c7dcf9aeeae534ba579b301411bb508a9acb1d9b99549",
+      "source_video_sha256": "35e0d0c0ece66fabc5de12468f38768f0dcb13d309ff4f094c18bc2180f4a99e",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 267.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00287-c2",
+      "review_id": "V-8D5C60861E88",
+      "path": "crops/V-8D5C60861E88.jpg",
+      "sha256": "a84827cf5b3aefbf0deb004705961141158c09fe638efe1959d5d0f7ff739a1d",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 145.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P12_R01-u00720-c2",
+      "review_id": "V-6893AB25E61A",
+      "path": "crops/V-6893AB25E61A.jpg",
+      "sha256": "d696391409a0198a25edd955da0e3bb10b81eda118a27dbd466edcda844546c6",
+      "source_video_sha256": "d23a3c1000834f5d78e8dbac9386965de11078aa84d5ad129e05dbea275952d3",
+      "decode_start_seconds": 359.0,
+      "decode_stop_seconds": 363.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00172-c2",
+      "review_id": "V-C8D388E4A2AC",
+      "path": "crops/V-C8D388E4A2AC.jpg",
+      "sha256": "09eb1acefb49a98fe48c91b36f0846ef1f5d3484feffc5a36f17a64c2a1e8c75",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 87.16666666666667,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P10_R03-u00524-c2",
+      "review_id": "V-2D08A961804A",
+      "path": "crops/V-2D08A961804A.jpg",
+      "sha256": "d0ff667fafe961b3efffd11b1fbc9d2697a00503593754106466f9250911f9ad",
+      "source_video_sha256": "79540b2a00530435f3a0d28b077c670ab8c7c649be94771ee42a68dc672bccd8",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 264.8333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00171-c2",
+      "review_id": "V-3EE1127855C5",
+      "path": "crops/V-3EE1127855C5.jpg",
+      "sha256": "f0bc92e9a251dc2edb454b33cf056a10b9b3a52919185e758e7ae60c06a1b65a",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 86.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R01-u00199-c2",
+      "review_id": "V-D60A5EE9F47C",
+      "path": "crops/V-D60A5EE9F47C.jpg",
+      "sha256": "4b09cf6f005bab750afff693c0131d8bd0c44d909af851016991adf2ec235c52",
+      "source_video_sha256": "2e7f44f21a40855367bf0a62ec9a4cbb85b40fbf61e5c4ed325bc3c16c6a56ac",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 100.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00464-c2",
+      "review_id": "V-9E44930F84B3",
+      "path": "crops/V-9E44930F84B3.jpg",
+      "sha256": "92901f7ea77a7ab35b491edb237594755a2d7da613a8cede0f2d14d5e4ab4b33",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 234.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P01_R02-u00233-c2",
+      "review_id": "V-4BFCDAB9EFE4",
+      "path": "crops/V-4BFCDAB9EFE4.jpg",
+      "sha256": "d5bce89f95a27b8c8c895b3e0b5ca18bd69c89939414833b9c7fb58ebcc13250",
+      "source_video_sha256": "484a7bc1f7f67df4c8690f9c7ffa7f42ed133d4627c09cdf9cc395771a491136",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 117.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00170-c2",
+      "review_id": "V-32DBD4C96FBD",
+      "path": "crops/V-32DBD4C96FBD.jpg",
+      "sha256": "83360d5d717623f40615b2833bd65905f2ed83ede0da579e49252b26d3317172",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 86.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P12_R02-u00278-c2",
+      "review_id": "V-6D828D26D59A",
+      "path": "crops/V-6D828D26D59A.jpg",
+      "sha256": "cb66385c213269283b06dd7fa20d85eef366b1c4c84f66368ad9a8837e561318",
+      "source_video_sha256": "a10dad20c072f2399deb76e84374cc3a02c92e86ca3c18f809422bf99fc19ec0",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 140.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P09_R01-u00221-c3",
+      "review_id": "V-BD1072B840B6",
+      "path": "crops/V-BD1072B840B6.jpg",
+      "sha256": "b460e55625d7a2051c8b3e12373d4fe695b36ae7dee0e1ce4232fde3caa4977e",
+      "source_video_sha256": "1f6165cc7b9312ae3d8dda92ffc9f895fef8ddd1e3d8f07b0ee1d967beccd436",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 111.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00486-c3",
+      "review_id": "V-B0C87E259DFA",
+      "path": "crops/V-B0C87E259DFA.jpg",
+      "sha256": "2d692d17896f926db560ef1e9affc17df77d3903e3b1fa3ce7a68dc7b90f9cba",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 245.33333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P01_R03-u00728-c3",
+      "review_id": "V-BCAA89BE2949",
+      "path": "crops/V-BCAA89BE2949.jpg",
+      "sha256": "7a5d03f5aa33703a993c5c76ba1e0bab8020c539ffc22af8c2a3cbf6adafa15a",
+      "source_video_sha256": "8973ef90a746f51de7733316d33c47c017e47369c3f0a7c0dd553bfae0250da8",
+      "decode_start_seconds": 359.0,
+      "decode_stop_seconds": 367.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00456-c3",
+      "review_id": "V-1C045CE72359",
+      "path": "crops/V-1C045CE72359.jpg",
+      "sha256": "21e45947de75fe4848e67f5a77cf2a72690b80695a413aa300388185b24a7188",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 230.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P10_R02-u00052-c3",
+      "review_id": "V-4380221F2C66",
+      "path": "crops/V-4380221F2C66.jpg",
+      "sha256": "575f010bdefbc974e680ee04d44e8012bee3b1ca49bac3a0abb78375bc989f05",
+      "source_video_sha256": "787771adc4989e6be222a6293bdbce016ce19b8949176702c579f9904df441b9",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 26.666666666666668,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00323-c3",
+      "review_id": "V-2E89091A1DAD",
+      "path": "crops/V-2E89091A1DAD.jpg",
+      "sha256": "36fafc85222940e6e7badb752a68c669ab7221f9af984279f588032771ea6892",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 163.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P01_R02-u00641-c3",
+      "review_id": "V-8B395EFABBBF",
+      "path": "crops/V-8B395EFABBBF.jpg",
+      "sha256": "7d3fc20a6786e003f468dbb2058a43ca229f8d57343be0eda3986096069135ee",
+      "source_video_sha256": "484a7bc1f7f67df4c8690f9c7ffa7f42ed133d4627c09cdf9cc395771a491136",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 323.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00179-c3",
+      "review_id": "V-D67583EA7A73",
+      "path": "crops/V-D67583EA7A73.jpg",
+      "sha256": "7d5880fc93d4f808f162466575d45394d7aa97e853052ef12a7c56de1fa99160",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 90.66666666666667,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P10_R01-u00066-c3",
+      "review_id": "V-1604B6D8F294",
+      "path": "crops/V-1604B6D8F294.jpg",
+      "sha256": "9b519fa5398bd6be61be54aa873b1422a890559e1494570d60c1539ef82941b9",
+      "source_video_sha256": "c7a1593da08099b48ee734bd897b1e6561558325633d45a50aed8374aa753708",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 33.666666666666664,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00606-c3",
+      "review_id": "V-1D569BC818A3",
+      "path": "crops/V-1D569BC818A3.jpg",
+      "sha256": "17131090587b695cd88820321d59c78befbc61b8c7c5b2b510c913e5f415b35e",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 305.8333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P10_R03-u00120-c3",
+      "review_id": "V-277813240A3C",
+      "path": "crops/V-277813240A3C.jpg",
+      "sha256": "6e111ec8d7a825e5c9fb1de5f18cc4d1eef32c230b429b3d3aff6ab077e2a608",
+      "source_video_sha256": "79540b2a00530435f3a0d28b077c670ab8c7c649be94771ee42a68dc672bccd8",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 61.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00373-c3",
+      "review_id": "V-DD2E81185798",
+      "path": "crops/V-DD2E81185798.jpg",
+      "sha256": "18e6c2a52cc2f64887b558ba9399d01a37fc39cc83b436906212579f57895180",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 188.33333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P03_R03-u00316-c3",
+      "review_id": "V-4DBE07A3458B",
+      "path": "crops/V-4DBE07A3458B.jpg",
+      "sha256": "c8cb35d8f4dc87834e05723a7f9ad5ccaf5bd74151d47f8adc0b53a1c3fc3d96",
+      "source_video_sha256": "abe442cdc9507773e87939cdc2d1917adb21c83ba1c91e004d305a7d3181ed70",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 159.66666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00685-c3",
+      "review_id": "V-5241F77AE5BF",
+      "path": "crops/V-5241F77AE5BF.jpg",
+      "sha256": "fa658df8a7048abbd9dd84783f7afc866da692b567c200229688013ee40edf69",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 345.6666666666667,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P09_R01-u00489-c3",
+      "review_id": "V-261CCE8E39D0",
+      "path": "crops/V-261CCE8E39D0.jpg",
+      "sha256": "b45b58938dc0785670995af987d66d2a1d741b126b21e9eebeee7d1e0f771a30",
+      "source_video_sha256": "1f6165cc7b9312ae3d8dda92ffc9f895fef8ddd1e3d8f07b0ee1d967beccd436",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 246.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00568-c3",
+      "review_id": "V-D34B5F045EBC",
+      "path": "crops/V-D34B5F045EBC.jpg",
+      "sha256": "ac39a0ceed57e8c34b6d36bea47a2cc25ed973e512e8b3942548b3ae816a2a9b",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 286.6666666666667,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P10_R03-u00642-c3",
+      "review_id": "V-C2493DE58EB8",
+      "path": "crops/V-C2493DE58EB8.jpg",
+      "sha256": "a85e09c28180b947bae8544bb7606991914ea4346b09ed83b89a350cf9ab471f",
+      "source_video_sha256": "79540b2a00530435f3a0d28b077c670ab8c7c649be94771ee42a68dc672bccd8",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 324.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00211-c3",
+      "review_id": "V-E528E869CCC9",
+      "path": "crops/V-E528E869CCC9.jpg",
+      "sha256": "42d00493dfec6c5aa9f5cd535933c8c50a3573487a8dbc8a50bf8fa107d0b7d7",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 106.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P03_R04-u00558-c3",
+      "review_id": "V-EA3030BB5799",
+      "path": "crops/V-EA3030BB5799.jpg",
+      "sha256": "4566bef269b4993ecbf50cc0a5fb3d1c36ad620b368bc001eaf1b7882239b268",
+      "source_video_sha256": "8948a7ac30ed5331acb2e502579adcd39758f952d666f5a4fb829b2444f8e1d1",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 281.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00065-c3",
+      "review_id": "V-B406409C9425",
+      "path": "crops/V-B406409C9425.jpg",
+      "sha256": "be909114bd67f99ae81088a16f402fb6a5ca7f82c60aa0a2cb523c0bdcaed6b7",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 33.166666666666664,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P03_R03-u00396-c3",
+      "review_id": "V-EB96DA298EA4",
+      "path": "crops/V-EB96DA298EA4.jpg",
+      "sha256": "6eac77592debcf8bdb7580f2ac8ecc47cd7192bf4126c57dd4c6aeb0a3d354a2",
+      "source_video_sha256": "abe442cdc9507773e87939cdc2d1917adb21c83ba1c91e004d305a7d3181ed70",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 200.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00762-c3",
+      "review_id": "V-3D54BFC3DFEC",
+      "path": "crops/V-3D54BFC3DFEC.jpg",
+      "sha256": "4ec649b76b1ea90e8fe50127c67d6ebdc8023883a9b9482281392a7ae0953c22",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 359.0,
+      "decode_stop_seconds": 384.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P11_R01-u00185-c3",
+      "review_id": "V-C8FD120E4A8B",
+      "path": "crops/V-C8FD120E4A8B.jpg",
+      "sha256": "56823b7b0c55302a4a83057363cf0fc4f5790eecd7230f31c37151e4ba5a5b8b",
+      "source_video_sha256": "903c54ef9d04cc6079ce45a5f22c2f62352811f8c8c9ee153d40a1977ecce034",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 93.66666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00325-c3",
+      "review_id": "V-151B8AED4675",
+      "path": "crops/V-151B8AED4675.jpg",
+      "sha256": "0343b66c6b2a94a4fe01247af870b08e234bdb276a4161bf0d3cf6659d3db550",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 164.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P09_R01-u00357-c3",
+      "review_id": "V-06DAB1E52B4E",
+      "path": "crops/V-06DAB1E52B4E.jpg",
+      "sha256": "9dc42c10ee1ac757a0d554900202be20f93cfef67e5c8fa40d6247a41a96d8a1",
+      "source_video_sha256": "1f6165cc7b9312ae3d8dda92ffc9f895fef8ddd1e3d8f07b0ee1d967beccd436",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 180.33333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P12_R02-u00702-c8",
+      "review_id": "V-1C803D1B3DF0",
+      "path": "crops/V-1C803D1B3DF0.jpg",
+      "sha256": "b4f1718ac80d3d73c59f009d0d1a7494329e089c9f9951d8909e63760faeed40",
+      "source_video_sha256": "a10dad20c072f2399deb76e84374cc3a02c92e86ca3c18f809422bf99fc19ec0",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 354.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00308-c8",
+      "review_id": "V-19A1ED1404DD",
+      "path": "crops/V-19A1ED1404DD.jpg",
+      "sha256": "d48910e88f1d41675be4ae9d9fdbb0834e6180c01977e1cc274b079573c6bd12",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 155.66666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R02-u00669-c8",
+      "review_id": "V-BB29AFF38D34",
+      "path": "crops/V-BB29AFF38D34.jpg",
+      "sha256": "7c4a8f605f675e65fd8e20c18d71abbc83359da8941598037521e8188f3d4328",
+      "source_video_sha256": "35e0d0c0ece66fabc5de12468f38768f0dcb13d309ff4f094c18bc2180f4a99e",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 338.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00459-c8",
+      "review_id": "V-87994682A1E4",
+      "path": "crops/V-87994682A1E4.jpg",
+      "sha256": "12c51eb262ba024a34a87366525d9daa8360d7c76c50d06c49bdc2701e6148e1",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 231.66666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P03_R01-u00956-c8",
+      "review_id": "V-19C3B003D781",
+      "path": "crops/V-19C3B003D781.jpg",
+      "sha256": "922c4cfe006e2c6b80119a08319283f7f109ef739a3062d7744780d67f68a344",
+      "source_video_sha256": "27d7ca185b30233497fb8d27fd05bad188ed0ca079f1686bd08b318b07e749c5",
+      "decode_start_seconds": 479.0,
+      "decode_stop_seconds": 482.1666666666667,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00268-c8",
+      "review_id": "V-B2D0B5E148D1",
+      "path": "crops/V-B2D0B5E148D1.jpg",
+      "sha256": "a607b36af65b8347992e28903b4169b71bc3094e16cb911ea2eb735ee2b61dff",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 135.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P04_R02-u00840-c8",
+      "review_id": "V-493677B7FFD9",
+      "path": "crops/V-493677B7FFD9.jpg",
+      "sha256": "1ba619a3c0967438a511fcc58ec4b395ce212a730d987d4b16830be3f16a91f8",
+      "source_video_sha256": "917767f6c9e3248536ead7d2070ea0dd4a074b7c0553520a4b82d3cab2b8ecd1",
+      "decode_start_seconds": 419.0,
+      "decode_stop_seconds": 424.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00267-c8",
+      "review_id": "V-7F6D8B49896C",
+      "path": "crops/V-7F6D8B49896C.jpg",
+      "sha256": "95b448a1ce084d27a7e9db83f16347ee4b05fba966bc580ae711a61924a236c2",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 135.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P09_R02-u00141-c8",
+      "review_id": "V-42E738C79A8D",
+      "path": "crops/V-42E738C79A8D.jpg",
+      "sha256": "59c4e1cd2b70c2da9851690af56529e6e5b458808152b19bbc5b764c44a1550e",
+      "source_video_sha256": "229cf021d0b6118f423584ab39e7463f9028536c74042a1e56bb70bc465c6315",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 71.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00423-c8",
+      "review_id": "V-DB69562C6C5F",
+      "path": "crops/V-DB69562C6C5F.jpg",
+      "sha256": "b0e7b1e7bd7ab88ba216b0812caa116223d33485c522cdc2a3546b2b63cd9d99",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 213.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P09_R01-u00028-c8",
+      "review_id": "V-2EEE04CAE394",
+      "path": "crops/V-2EEE04CAE394.jpg",
+      "sha256": "a7fd3dc025e64b5054a6b426adbdf0b370a98ddd04793cebac87c4794d4febd4",
+      "source_video_sha256": "1f6165cc7b9312ae3d8dda92ffc9f895fef8ddd1e3d8f07b0ee1d967beccd436",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 14.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00226-c8",
+      "review_id": "V-F52334610391",
+      "path": "crops/V-F52334610391.jpg",
+      "sha256": "6f95dcd743ec8c65afb0c6be843970133907aa2489e54f68d822a1a405adbd35",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 114.33333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P09_R03-u00149-c8",
+      "review_id": "V-70E0B6D6EB86",
+      "path": "crops/V-70E0B6D6EB86.jpg",
+      "sha256": "a2f75fb367ba042b5fd1074abcfa8b0920d4a1687e61c6c81a388b1f6c2ae3a3",
+      "source_video_sha256": "f048e837b26df8c8de19f733e903d39b57ed2505436f2c2ec0e30cbdc6d4a4cd",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 75.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00323-c8",
+      "review_id": "V-C19345462401",
+      "path": "crops/V-C19345462401.jpg",
+      "sha256": "383b338778ee32ca82e772d6582cdb5be757842f52dfd886eff850d350ffbe61",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 163.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R03-u00034-c8",
+      "review_id": "V-8EF140A39047",
+      "path": "crops/V-8EF140A39047.jpg",
+      "sha256": "cb800b04ae684933acbbae9c3aa527c09ec01e9f5e50fe72c9f139004e91d76e",
+      "source_video_sha256": "8fa5c6fb2321e476bf4bbc0cb0e30ad5b436321d527b3b39d51b9b4ed7dfc616",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 17.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00186-c8",
+      "review_id": "V-A4750F8558B0",
+      "path": "crops/V-A4750F8558B0.jpg",
+      "sha256": "92ba148d95698d5a7a432bc97199bc4ad7cf1c9252fb109a84aa44f871c622f6",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 94.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P12_R02-u00269-c8",
+      "review_id": "V-2CFBC9B51EC3",
+      "path": "crops/V-2CFBC9B51EC3.jpg",
+      "sha256": "3aaa23405c7cec6e3094047bfed2b5f90e53aa9399dc3b452682abec24783704",
+      "source_video_sha256": "a10dad20c072f2399deb76e84374cc3a02c92e86ca3c18f809422bf99fc19ec0",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 136.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00403-c8",
+      "review_id": "V-07743BBC8993",
+      "path": "crops/V-07743BBC8993.jpg",
+      "sha256": "9a214044dc0b598b32d6e46e10bdf29d7304510e385a5717daf68c01653e425d",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 203.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P04_R01-u01152-c8",
+      "review_id": "V-7940EFFEA7F9",
+      "path": "crops/V-7940EFFEA7F9.jpg",
+      "sha256": "a26621244143cde46e9dd4d5e90b7903aa3dcb056c4e5082dbb759b6211f2673",
+      "source_video_sha256": "7c5c60ee62447bb9a19bbfc00d08e260559bfc29216f0f03bfc3644a6020a5d2",
+      "decode_start_seconds": 539.0,
+      "decode_stop_seconds": 581.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00298-c8",
+      "review_id": "V-95F4DE761FA6",
+      "path": "crops/V-95F4DE761FA6.jpg",
+      "sha256": "b879c7275addc68917582581a93afe5607950beb960caeb19049383473896148",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 150.66666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R02-u00425-c8",
+      "review_id": "V-BDEDC9E70F14",
+      "path": "crops/V-BDEDC9E70F14.jpg",
+      "sha256": "81cc8b0d86dd4ca8aac0feaa298deb6bb05bb22ce8d4ca2ad5e83ad3a7440a37",
+      "source_video_sha256": "35e0d0c0ece66fabc5de12468f38768f0dcb13d309ff4f094c18bc2180f4a99e",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 214.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00037-c8",
+      "review_id": "V-F77C7D6551BD",
+      "path": "crops/V-F77C7D6551BD.jpg",
+      "sha256": "0be9f8eaf4a97e9c823d2226cfb78e53efbb1724e463a070b52fd57c7e818015",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 19.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P04_R01-u00865-c8",
+      "review_id": "V-D55ACEE3C839",
+      "path": "crops/V-D55ACEE3C839.jpg",
+      "sha256": "8d8c84e3b2c971931e289c621b70251654c61f8670eadcf8dc18a47dfbcdb12d",
+      "source_video_sha256": "7c5c60ee62447bb9a19bbfc00d08e260559bfc29216f0f03bfc3644a6020a5d2",
+      "decode_start_seconds": 419.0,
+      "decode_stop_seconds": 436.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00158-c8",
+      "review_id": "V-4E6C6A46881E",
+      "path": "crops/V-4E6C6A46881E.jpg",
+      "sha256": "2c9b72a2f070e67cc8bc8c89eae288f51032c29250aae54cc89511b4e68922e2",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 80.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P03_R03-u00358-c8",
+      "review_id": "V-B8DDD9E403E7",
+      "path": "crops/V-B8DDD9E403E7.jpg",
+      "sha256": "a168b36d661a4a62bd004ba29f8af566dedc00f8270e2938bef90630d4405647",
+      "source_video_sha256": "abe442cdc9507773e87939cdc2d1917adb21c83ba1c91e004d305a7d3181ed70",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 180.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P12_R01-u00415-c9",
+      "review_id": "V-2182273BE447",
+      "path": "crops/V-2182273BE447.jpg",
+      "sha256": "58660ee51ae838bd89d46b0f3818b11934bfcfed9072ddd789e1b638f309f282",
+      "source_video_sha256": "d23a3c1000834f5d78e8dbac9386965de11078aa84d5ad129e05dbea275952d3",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 209.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00131-c9",
+      "review_id": "V-347B7A4A73CA",
+      "path": "crops/V-347B7A4A73CA.jpg",
+      "sha256": "ddac9cb6831f02a57b018d983dd97c09917e2b014bf3df4114ff604a14fbc69b",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 66.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R01-u00242-c9",
+      "review_id": "V-B0F0F253A7FD",
+      "path": "crops/V-B0F0F253A7FD.jpg",
+      "sha256": "0e777cc3a43dba773da0a8da114801eb4cebe71b2013fc7d7138aa47e42e032a",
+      "source_video_sha256": "2e7f44f21a40855367bf0a62ec9a4cbb85b40fbf61e5c4ed325bc3c16c6a56ac",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 122.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00136-c9",
+      "review_id": "V-2E8694BB2136",
+      "path": "crops/V-2E8694BB2136.jpg",
+      "sha256": "4f2cd2ab35984a35e19748db52d10bc68d2dfd8a4e8ed3bcb324d4310d489b17",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 69.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R02-u00190-c9",
+      "review_id": "V-115B4C26D665",
+      "path": "crops/V-115B4C26D665.jpg",
+      "sha256": "898228a22c006dabf1c0088e08b55b987f421848794193caf59b564aa393a606",
+      "source_video_sha256": "35e0d0c0ece66fabc5de12468f38768f0dcb13d309ff4f094c18bc2180f4a99e",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 96.33333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00444-c9",
+      "review_id": "V-2A42E86C4C4E",
+      "path": "crops/V-2A42E86C4C4E.jpg",
+      "sha256": "28bc15ac72ea26a3ba73c14827af6cd269373d13e48515c3061a0a98bbec9066",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 224.16666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R01-u00280-c9",
+      "review_id": "V-B086FE371B87",
+      "path": "crops/V-B086FE371B87.jpg",
+      "sha256": "464fadb49f953afe0fe944143ee25f53ca81b3c18f25ff7af87afdd376d54d5a",
+      "source_video_sha256": "2e7f44f21a40855367bf0a62ec9a4cbb85b40fbf61e5c4ed325bc3c16c6a56ac",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 141.66666666666666,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00856-c9",
+      "review_id": "V-913605D94431",
+      "path": "crops/V-913605D94431.jpg",
+      "sha256": "bed4033686c75b114b9896cadd31cbfb4af5b4e77ee44826ac8de0a75663d102",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 419.0,
+      "decode_stop_seconds": 431.8333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P04_R01-u00022-c9",
+      "review_id": "V-515826D4DBCD",
+      "path": "crops/V-515826D4DBCD.jpg",
+      "sha256": "ae984f63e2c9df1d96c737fea588564fd92aafc2c91b59e5fe543667fbf6c0db",
+      "source_video_sha256": "7c5c60ee62447bb9a19bbfc00d08e260559bfc29216f0f03bfc3644a6020a5d2",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 11.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00492-c9",
+      "review_id": "V-EB5B812A720D",
+      "path": "crops/V-EB5B812A720D.jpg",
+      "sha256": "e9eb19d921bf00ceba16b364fd79c7675f2978288b5404c0a3040f5eb91a10fc",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 248.33333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P12_R02-u00676-c9",
+      "review_id": "V-2561C0001AC9",
+      "path": "crops/V-2561C0001AC9.jpg",
+      "sha256": "8b5d21fcd3bd2f78e3aaf7d2f1a7ac8852e4c44377c51d57c6d277dceeaf5037",
+      "source_video_sha256": "a10dad20c072f2399deb76e84374cc3a02c92e86ca3c18f809422bf99fc19ec0",
+      "decode_start_seconds": 299.0,
+      "decode_stop_seconds": 341.1666666666667,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00230-c9",
+      "review_id": "V-C1E7C5026F36",
+      "path": "crops/V-C1E7C5026F36.jpg",
+      "sha256": "edc5cae178232c70f14a8e679bc149a27d290594d93901ba4c39da68f395c3d7",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 116.33333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P12_R01-u00250-c9",
+      "review_id": "V-D9A7FB50FBB9",
+      "path": "crops/V-D9A7FB50FBB9.jpg",
+      "sha256": "7fbefa9325f4b2687c365b601b1e65a060977a233dee73378d3a5ab85dc44687",
+      "source_video_sha256": "d23a3c1000834f5d78e8dbac9386965de11078aa84d5ad129e05dbea275952d3",
+      "decode_start_seconds": 119.0,
+      "decode_stop_seconds": 126.33333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00371-c9",
+      "review_id": "V-001DB8E7FB5A",
+      "path": "crops/V-001DB8E7FB5A.jpg",
+      "sha256": "29dddd526eca53eb21f68dd1ebc8d1cb2d13a729ab605d6144e369d959e1e4f2",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 187.33333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R03-u00018-c9",
+      "review_id": "V-3060FDD3F393",
+      "path": "crops/V-3060FDD3F393.jpg",
+      "sha256": "96dbfd0ec618bcebbde1157e59f94afa99b11d925475a37c3dde8b81a1f8b18b",
+      "source_video_sha256": "8fa5c6fb2321e476bf4bbc0cb0e30ad5b436321d527b3b39d51b9b4ed7dfc616",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 9.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P13_R02-u00229-c9",
+      "review_id": "V-B9068C8002F1",
+      "path": "crops/V-B9068C8002F1.jpg",
+      "sha256": "dbebc0e0004b16eade68adcf0cb38f7591edac83c6da1b692f6d2b1af5502161",
+      "source_video_sha256": "c79927b742824455afa3a4fc9f50d08cfde367127ba5be6a956c1493af6f7651",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 115.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P09_R01-u00144-c9",
+      "review_id": "V-886402BC1C17",
+      "path": "crops/V-886402BC1C17.jpg",
+      "sha256": "efb261b0327b073e5f535dbdccb0e5f3d1bfa625faf30b01021e04a84ca18626",
+      "source_video_sha256": "1f6165cc7b9312ae3d8dda92ffc9f895fef8ddd1e3d8f07b0ee1d967beccd436",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 73.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00126-c9",
+      "review_id": "V-4A777B32C939",
+      "path": "crops/V-4A777B32C939.jpg",
+      "sha256": "dc1195cb0d55f4fe2f810c7a35d0a263193a9167969ca8536ee57e65a73a8392",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 64.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P04_R02-u00551-c9",
+      "review_id": "V-F999DA78E826",
+      "path": "crops/V-F999DA78E826.jpg",
+      "sha256": "144e53c7c9885d7395e883044a4cf82c92175bc916e0a1fdb891e86710cefaa0",
+      "source_video_sha256": "917767f6c9e3248536ead7d2070ea0dd4a074b7c0553520a4b82d3cab2b8ecd1",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 278.3333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R01-u00397-c9",
+      "review_id": "V-D5E31748EDB5",
+      "path": "crops/V-D5E31748EDB5.jpg",
+      "sha256": "f0aa2eaaabc4b1bb74fd08edeb1af11d3d3ded627b4631e1763443e647fdb3e0",
+      "source_video_sha256": "85e5df1db34eccfe91963aa977c14e028f34b401ff2b17fce0e8efee0e17d83a",
+      "decode_start_seconds": 179.0,
+      "decode_stop_seconds": 200.5,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P04_R01-u00983-c9",
+      "review_id": "V-F76F81994ED0",
+      "path": "crops/V-F76F81994ED0.jpg",
+      "sha256": "7ded8edac3affcfc4a1c9386116587e90f6e6c9b2c367898b8ac75f0455995c1",
+      "source_video_sha256": "7c5c60ee62447bb9a19bbfc00d08e260559bfc29216f0f03bfc3644a6020a5d2",
+      "decode_start_seconds": 479.0,
+      "decode_stop_seconds": 495.8333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00015-c9",
+      "review_id": "V-18A16DF9DE71",
+      "path": "crops/V-18A16DF9DE71.jpg",
+      "sha256": "acdf18f9032573a7913ec14570c72e2831652ba78e0420e4583649f50c399cc7",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 0.0,
+      "decode_stop_seconds": 8.0,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P08_R01-u00770-c9",
+      "review_id": "V-7E98963A80D6",
+      "path": "crops/V-7E98963A80D6.jpg",
+      "sha256": "1adec2a9ab1598e49bece1b0ce29563381fa9d4605a689543511bba2d4b7f277",
+      "source_video_sha256": "2e7f44f21a40855367bf0a62ec9a4cbb85b40fbf61e5c4ed325bc3c16c6a56ac",
+      "decode_start_seconds": 359.0,
+      "decode_stop_seconds": 388.8333333333333,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P14_R02-u00491-c9",
+      "review_id": "V-E09B46F41595",
+      "path": "crops/V-E09B46F41595.jpg",
+      "sha256": "9897eceb07eac8fd3115abae229ebf6a461873457bf649845fcee39fba507ab8",
+      "source_video_sha256": "a4a6761ea17569a35573c91fa1de348535cf7d270659023921c1828c76dff3e7",
+      "decode_start_seconds": 239.0,
+      "decode_stop_seconds": 247.83333333333334,
+      "no_future_frame": true
+    },
+    {
+      "sample_id": "P11_R02-u00217-c9",
+      "review_id": "V-CF841A40596C",
+      "path": "crops/V-CF841A40596C.jpg",
+      "sha256": "216bad8cd18633338a3cbc3cb67c0429ac713a51a2a6fd81bd46b39bb9007d74",
+      "source_video_sha256": "d58746b62d56c81c9a6ac39b32e8c541f8caef22e06384f412474c78d960d034",
+      "decode_start_seconds": 59.0,
+      "decode_stop_seconds": 109.83333333333334,
+      "no_future_frame": true
+    }
+  ],
+  "contact_sheet": {
+    "path": "visibility_contact_sheet.jpg",
+    "sha256": "dd967688afeeaad6b81201f3f827cb8c73ca79304d31429f865fabbc0718d59f"
+  },
+  "annotation_review": {
+    "path": "visibility_annotation_review.html",
+    "sha256": "8bd24b5f8eeb90bbefb3eda28002c8292f64608f8ed7f04f924ed8eaa010f9ad"
+  }
+}

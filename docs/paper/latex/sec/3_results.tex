@@ -1,0 +1,157 @@
+\section{Results}
+\label{sec:results}
+
+The results follow the temporal boundary in
+Fig.~\ref{fig:protocol-comparison}. Trimmed clips establish whether localized
+appearance contains object-sensitive information once an action is isolated.
+Online evaluation asks whether the same premise remains reliable before future
+frames are visible.
+
+\subsection{Appearance Resolves Trimmed Object Ambiguity}
+\label{sec:historical-results}
+
+Table~\ref{tab:historical-results} establishes the positive premise across two
+assembly datasets. On InHARD, frozen hand-region DINOv2 features raised
+macro-F1 from $0.691$ to $0.783$ while reducing same-verb confusion from
+$6.7\%$ to $4.4\%$. On IKEA ASM, the factorized model reached $0.394$
+macro-F1, compared with $0.225$ for the skeleton baseline. These gains show
+that localized appearance contains the object information missing from motion
+when the complete interaction is observable.
+
+\begin{table*}[t]
+    \centering
+    \caption{Trimmed-clip results as three-seed mean $\pm$ population SD.
+    Appearance improves macro-F1 on both datasets after the complete action
+    segment is known. SV conf.: same-verb confusion (\%); CV err.: cross-verb
+    error (\%).}
+    \label{tab:historical-results}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Dataset and model & Top-1 & Macro-F1 & SV conf. & CV err. \\
+        \midrule
+        InHARD ST-GCN & $76.6\pm1.5$ & $0.691\pm0.018$ & $6.7\pm0.7$ & $6.6\pm1.5$ \\
+        InHARD + DINOv2 & $83.3\pm0.1$ & $0.783\pm0.011$ & $4.4\pm0.7$ & $7.7\pm0.9$ \\
+        InHARD + factorized & $83.1\pm1.0$ & $0.786\pm0.025$ & $5.1\pm0.7$ & $7.7\pm1.5$ \\
+        IKEA ASM ST-GCN & $50.9\pm2.4$ & $0.225\pm0.038$ & $19.0\pm1.9$ & $16.0\pm1.2$ \\
+        IKEA ASM + DINOv2 & $63.0\pm2.0$ & $0.373\pm0.007$ & $7.2\pm0.6$ & $19.5\pm2.2$ \\
+        IKEA ASM + factorized & $66.9\pm1.4$ & $0.394\pm0.014$ & $8.3\pm0.8$ & $14.8\pm0.6$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+The aligned IKEA ASM embeddings also reduced same-verb confusion relative to a
+shuffle control: confusion increased from $7.2\%$ to $21.1\%$ after shuffling.
+The factorized head further reduced the concatenation model's cross-verb error
+from $19.5\%$ to $14.8\%$. Alignment therefore mattered inside the trimmed
+protocol. The remaining question was whether that object evidence would survive
+online timing, occlusion, and missing crops.
+
+\subsection{Online Representation and Object Visibility}
+\label{sec:online-representation}
+
+The simpler localized CLS descriptor provided the strongest online visual
+representation. As Table~\ref{tab:representation-probe} shows, localized CLS
+exceeded the ordered grid-and-position representation by $0.1096$ target
+macro-F1. The difference remained negative for the ordered representation on
+both calibration subjects ($-0.1900$ and $-0.0850$), showing that additional
+spatial structure did not compensate for weak object evidence.
+
+\begin{table}[t]
+    \centering
+    \caption{Online representation comparison on the two calibration subjects.
+    Localized CLS provides the strongest target macro-F1.}
+    \label{tab:representation-probe}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lr}
+        \toprule
+        Representation & Target macro-F1 \\
+        \midrule
+        Localized CLS & 0.5149 \\
+        Ordered grid and position & 0.4052 \\
+        Spatial permutation & 0.3386 \\
+        Temporal shuffle & 0.2201 \\
+        Wrong-object substitution & 0.1158 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Across 5,000 deterministic, class-stratified bootstrap resamples of 111
+contiguous target runs, the paired ordered-minus-CLS estimate remained
+$-0.1096$, with a 95\% interval of $[-0.1910,-0.0268]$. This interval
+describes uncertainty among the observed runs rather than variation across new
+subjects.
+
+Object visibility created the more consequential boundary. Human review found
+the manipulated object identifiable in 81 of 100 online crops; 15 were not
+identifiable and four remained uncertain. Detector evaluation was therefore not
+pursued under the strict visibility requirement. This result does not rule out
+object detection under a different crop or camera policy. It identifies the
+observation itself as the bottleneck: a fresh feature cannot encode an object
+that is occluded, out of frame, or visually ambiguous.
+
+\subsection{Online Fusion and Attribution Controls}
+\label{sec:fusion-results}
+
+Aligned localized-CLS fusion raised target macro-F1 from $0.5418$ to $0.5485$,
+an absolute gain of $0.0067$. The two calibration subjects moved in opposite
+directions ($-0.0072$ and $+0.0078$), limiting the stability of the aggregate
+change. More importantly, within-recording shuffle reached $0.5531$ and
+wrong-object substitution reached $0.5508$. Both controls exceeded aligned
+fusion, so the improvement cannot be attributed to correctly timed object
+identity. The branch changed the score, but it did not establish the mechanism
+required for object-aware recognition. Aligned fusion also changed global
+macro-F1 from $0.4621$ to $0.4737$, F1@50 from $0.6213$ to $0.6236$, edit score
+from $65.62$ to $66.03$, and background false-positive rate from $0.4151$ to
+$0.4108$.
+
+\begin{table}[t]
+    \centering
+    \caption{Target macro-F1 under the six online conditions. Deltas are
+    relative to the fixed skeleton source.}
+    \label{tab:primary-fusion}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrr}
+        \toprule
+        Condition & Target macro-F1 & $\Delta$ \\
+        \midrule
+        Skeleton only & $0.5418$ & $0.0000$ \\
+        Appearance only & $0.1150$ & $-0.4268$ \\
+        Aligned fusion & $0.5485$ & $+0.0067$ \\
+        Within-recording shuffle & $0.5531\pm0.0027$ & $+0.0112$ \\
+        Wrong object & $0.5508$ & $+0.0090$ \\
+        Forced missing & $0.5418$ & $0.0000$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/control_results.pdf}
+    \caption{Correspondence-breaking controls exceed the aligned gain. Shuffled
+    and wrong-object appearance produce larger changes than aligned appearance,
+    preventing object-specific attribution. Forced missing appearance returns
+    exactly to the skeleton score.}
+    \label{fig:control-results}
+\end{figure*}
+
+The exact fallback provides a second, independent result. Forced-missing
+appearance reproduced both the skeleton probabilities and decoded labels
+element by element. The online system can therefore decline unreliable visual
+evidence without weakening its motion-based prediction.
+
+\subsection{Robustness Checks}
+\label{sec:robustness}
+
+Additional tests asked whether the attribution result arose from a weak
+skeleton source or an overly simple merger. A joint--bone--velocity retrain and
+a shorter 30-frame window did not improve both calibration subjects
+consistently, even though the shorter window reduced mixed-action labels by
+$29.9\%$. Learned stackers evaluated on two later development subjects either
+matched the skeleton reference or traded a target gain for a larger overall
+accuracy loss. These checks do not provide an independent performance claim,
+but they reinforce the same practical conclusion: increasing model flexibility
+redistributed errors without repairing the missing object evidence.

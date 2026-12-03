@@ -1,0 +1,47 @@
+WINDOW-30 RESULTS — SPEAKER SCRIPT
+Target: about 1 minute 50 seconds
+
+[TITLE]
+
+This is the experiment we spent the final training cycle on. We tested whether
+shorter, denser windows could remove mixed-action noise and recover the
+skeleton model.
+
+[TOP ROW — LEFT TO RIGHT]
+
+The hypothesis was that the old 45-frame windows often contained more than one
+action, which made the training label less reliable.
+
+We registered one direct change: shorten the window from 45 frames to 30, use a
+stride of 5, and run seed zero only.
+
+The rule had two stages. The data had to become cleaner first. Only then could
+we train one model and compare it with the locked window-45 result.
+
+[LEFT RESULT — DATA GATE]
+
+The data gate passed. Mixed-action windows fell from 67.84 percent to 47.58
+percent, a drop of 20.26 points.
+
+The shorter windows also kept every target event: 964 out of 964. That gave us
+permission to start the seed-zero training run.
+
+[RIGHT RESULT — MODEL GATE]
+
+The model result was different. P13 target macro-F1 improved by 0.0382, and the
+background false-positive rate improved by 0.0062.
+
+But the result failed across the larger set of checks. P14 target macro-F1 fell
+by 0.0902, and overall target macro-F1 fell by 0.0534.
+
+Frame macro-F1 dropped by 0.0609, F1 at 50 dropped by 0.0653, and the edit score
+dropped by 4.03 points.
+
+[BOTTOM DECISION]
+
+So the experiment did what we asked at the data level, but that cleaner data
+did not improve the model. The registered gate failed.
+
+We stopped this skeleton lane, kept seeds one and two locked, and left the
+protected final closed. That result is why the next registered step moved to
+the G2 object-and-contact pilot.

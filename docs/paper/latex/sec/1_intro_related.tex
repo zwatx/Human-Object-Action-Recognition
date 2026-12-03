@@ -1,0 +1,128 @@
+\section{Introduction}
+\label{sec:intro}
+
+Human--robot collaboration turns recognition into a decision problem. A robot
+first receives sensor data, interprets the ongoing human activity, predicts
+what may happen next, and then chooses whether to assist, wait, or avoid the
+workspace~\cite{robinson2023roboticvision}. Recognition is the semantic bridge
+in that sequence. When it supplies the wrong action or object state, later
+prediction and motion planning can remain internally consistent while still
+producing an unsafe response.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/hrc_objective.pdf}
+    \caption{Online action--object recognition inside the HRC loop. This work
+    studies whether present and past RGB evidence can resolve the manipulated
+    object without weakening the skeleton-based action prediction.}
+    \label{fig:hrc-objective}
+\end{figure*}
+
+Fine-grained assembly actions expose a specific weakness in motion-only
+recognition. Taking a screwdriver and taking a component share a reach and
+grasp, while putting either object down shares a release. Skeleton trajectories
+represent these movements efficiently and support strong spatiotemporal graph
+models~\cite{yan2018stgcn,shi2019twostream,liu2020msg3d}, but a skeleton does
+not reveal what is held at the hand. When the class is defined by both verb and
+object, that missing detail separates a useful prediction from a confidently
+wrong one.
+
+Appearance can supply the missing distinction, but temporal access determines
+what an improvement can prove. A trimmed clip reveals the complete action before
+classification, allowing a model to summarize the full interaction. An online
+recognizer receives no such advantage: it predicts through background,
+transitions, occlusion, and missing crops using only observations available at
+the current update. Throughout this paper, \emph{causal} refers to this strictly
+present-and-past online access, not to a causal-inference claim. Because trimmed
+and online protocols expose different information, a gain from complete clips
+cannot be carried into streaming deployment by assumption.
+
+We study that gap with a skeleton-primary fusion mechanism for two verb
+families, \emph{Take} and \emph{Put down}, each paired with screwdriver and
+component alternatives. A localized appearance branch may redistribute
+probability only between the two objects inside the current verb family; it
+cannot rewrite the broader skeleton prediction. Missing appearance restores the
+complete skeleton output exactly. Temporal-shuffle and wrong-object controls
+then test whether any improvement depends on correctly timed object evidence
+rather than recording context. This design connects a local modeling choice to
+a broader safety requirement: visual evidence should influence the recognition
+state only when the system can show why that evidence is trustworthy.
+
+The study makes four contributions:
+\begin{itemize}
+    \item We introduce a skeleton-primary fusion rule that preserves
+    verb-family probability mass while allowing localized appearance to resolve
+    object alternatives.
+    \item We enforce an exact missing-appearance invariant, returning the full
+    online prediction to the skeleton model whenever visual evidence is
+    unavailable.
+    \item We show across trimmed and online protocols that the value of
+    appearance depends on temporal access and object observability: large
+    clip-level gains do not automatically transfer to aligned online evidence.
+    \item We use temporal-shuffle and wrong-object controls to separate
+    aggregate improvement from object-specific attribution, revealing a failure
+    mode that standard unimodal ablations can miss.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Recognition for human--robot collaboration.}
+Robotic vision supports activity recognition, intention inference, and safe
+physical interaction, but HRC places these functions under occlusion, limited
+viewpoints, domain shift, and real-time constraints
+~\cite{robinson2023roboticvision}. InHARD makes that setting concrete by pairing
+industrial collaborative tasks with synchronized RGB and skeleton
+streams~\cite{dallel2020inhard}. The present work treats recognition as an
+interface to later reasoning: an object-aware action label is useful only when
+its evidence is available at decision time and its behavior under missing input
+is explicit.
+
+\paragraph{Skeleton action recognition.}
+ST-GCN models joints as a graph connected across the body and
+time~\cite{yan2018stgcn}. Adaptive topology and joint--bone
+streams~\cite{shi2019twostream}, followed by multiscale spatiotemporal
+aggregation~\cite{liu2020msg3d}, strengthen this motion-centered approach.
+These methods explain why skeletons provide a reliable primary signal, but their
+strength also clarifies the remaining ambiguity: motion can identify a verb
+without revealing the object that completes the class. We therefore hold the
+skeleton probabilities fixed and measure what localized appearance adds to the
+object alternatives it confuses.
+
+\paragraph{Objects and appearance in assembly.}
+Assembly datasets increasingly expose the object information that skeletons
+cannot capture. InHARD provides synchronized RGB and skeleton data for
+collaborative robotics~\cite{dallel2020inhard}; IKEA ASM provides multiview
+actions, objects, and pose~\cite{benshabat2021ikeaasm}; and MECCANO,
+Assembly101, and HA-ViD expand object-aware procedural understanding across
+egocentric, multiview, and industrial settings
+~\cite{ragusa2023meccano,sener2022assembly101,zheng2023havid}. This scale makes
+object-sensitive recognition measurable, but it does not establish that a
+specific fusion branch uses the manipulated object rather than subject,
+workstation, lighting, or recording context.
+
+Aganian et al.~\cite{aganian2023object} pursue the closest model-level goal by
+representing object centers as additional skeleton joints and reporting
+assembly-classification gains. Their result demonstrates the value of explicit
+object information under trimmed evaluation. Our work asks the complementary
+online question by holding the skeleton stream fixed, restricting appearance to
+within-family corrections, and requiring aligned features to exceed controls
+that contradict timing or object identity. DINOv2 supplies the localized visual
+descriptor~\cite{oquab2023dinov2}; unlike CLIP's image-language
+alignment~\cite{radford2021clip}, its CLS token carries no explicit object name.
+We therefore treat it as a descriptor rather than a detector, box, mask, or
+verified identity.
+
+\paragraph{Online action understanding.}
+Temporal access changes the problem as much as the representation does.
+Temporal convolutional models distinguish causal from acausal receptive
+fields~\cite{lea2017tcn}, while MS-TCN refinement is designed for offline
+segmentation~\cite{abufarha2019mstcn}. Online detection and localization instead
+restrict each decision to present and past observations
+~\cite{xu2019trn,kang2021cagqil}. Ghoddoosian et
+al.~\cite{ghoddoosian2022online} use current-and-past inference for weakly
+supervised online segmentation, and Shen and
+Elhamifar~\cite{shen2024progress} use progress and task structure for online
+egocentric procedures. These systems address recognition before the future is
+visible. This paper adds an attribution question: when appearance improves an
+online prediction, does the improvement depend on the intended object evidence?

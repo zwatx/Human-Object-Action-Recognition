@@ -1,0 +1,125 @@
+HAR PRESENTATION RECOVERY TALK TRACK
+Target: 8–9 minutes plus Q&A
+Core slides: 1–9
+Backup slides: 10–12
+
+OPENING — SLIDE 1 — 35 seconds
+
+The latest experiment produced a result that initially looks disappointing:
+cleaner temporal windows made recognition worse. But because this was a
+registered comparison with a stopping rule, the failure is useful. It tells us
+to stop tuning this skeleton lane and to test the missing-signal hypothesis
+directly before spending more compute.
+
+SLIDE 2 — 45 seconds
+
+This is the basic ambiguity. These frames come from the same IKEA assembly
+recording. The motion is “pick up” in both cases, but the handled part changes
+the useful action label from leg to shelf. Pose can describe the verb while
+failing to identify the noun.
+
+SLIDE 3 — 45 seconds
+
+Our baseline is an ST-GCN that learns how connected joints move through time.
+The evaluation is deliberately strict: every prediction uses trailing frames
+only, development and calibration subjects stay separated, and the protected
+final remains sealed. The result I am showing is a development diagnostic, not
+a promotion or protected-final claim.
+
+SLIDE 4 — 60 seconds
+
+The project has tested distinct explanations rather than running one broad
+hyperparameter sweep. The baseline established the skeleton reference. A
+localized appearance screen failed its controls. A true joint-bone-velocity
+representation regressed. The latest test isolated window impurity by shortening
+the causal window to 30 frames with stride 5.
+
+SLIDE 5 — 50 seconds
+
+That windowing change worked mechanically. Mixed-label windows fell from 67.84
+percent to 47.58 percent, and every target event was still represented. This
+passed the registered purity gate and authorized exactly one seed-0 run.
+
+SLIDE 6 — 80 seconds
+
+This is the central result. Green means the registered check passed; red means
+it failed. P13 improved and the background false-positive rate improved, but
+the global target score, P14, frame macro-F1, F1@50, and edit score all moved
+backward. The edit score fell by 4.03 points. Under the registered contract,
+that stops this lane, keeps seeds 1 and 2 locked, and leaves the protected final
+closed.
+
+SLIDE 7 — 60 seconds
+
+The result supports a narrow conclusion. Cleaner windows were not sufficient
+to recover this seed-0 skeleton lane. It does not prove that object and contact
+are the root cause, that every skeleton model will fail, or that a CPU
+diagnostic is a promotion run. Object/contact observability is the next
+registered hypothesis, not today’s conclusion.
+
+SLIDE 8 — 70 seconds
+
+The next step is G2: a six-subject, 480-event observability pilot. We first
+inspect causal frames, then annotate object identity and hand-object contact,
+and finally apply eight conjunctive protocol conditions. The slide shows three
+headline thresholds: at least 95 percent usable visibility, kappa of at least
+0.85, and a leave-one-subject-out oracle target macro-F1 gain of at least 0.10.
+The full protocol also requires 20 percent independent double annotation,
+boundary disagreement no greater than 0.20 seconds, gains of at least 0.15 for
+both component classes, shuffled and wrong-object controls that remove at least
+half the oracle gain, and shortcut probes that remain at chance. Missing any
+condition stops the lane before full multimodal training.
+
+SLIDE 9 — 30 seconds
+
+The ask is bounded: approve the six-subject data capture and annotation pilot.
+Keep seeds 1 and 2 and the protected final locked. Train again only if all G2
+conditions pass.
+
+EXPECTED CORE TIME
+
+Approximately 7 minutes 55 seconds. Leave at least one minute of margin in a
+9-minute slot and at least two minutes in a 10-minute slot.
+
+Q&A — WHY NOT RUN MORE SEEDS?
+
+The seed-0 comparison was the registered spending control. More seeds estimate
+variance, but they do not erase a broad failed gate. Unlocking them after the
+failure would change the rule after seeing the answer.
+
+Q&A — COULD THE CPU EXPLAIN THE FAILURE?
+
+This run is explicitly diagnostic and non-promotable. It supports the
+development stop/continue decision under the registered data and comparison
+contract. It does not establish GPU equivalence or protected-final performance.
+Hardware affects throughput, but it does not authorize ignoring the failed
+diagnostic gate.
+
+Q&A — WHAT WOULD CHANGE THE DIRECTION?
+
+The multimodal lane earns a full run only if all eight registered G2 conditions
+pass. The three headline thresholds are visibility of at least 95 percent,
+kappa of at least 0.85, and an oracle target macro-F1 gain of at least 0.10.
+Double annotation, boundary agreement, both component-class gains, negative
+controls, and shortcut probes must pass as well. Any miss stops the lane.
+
+NUMBERS TO COPY, NOT RECREATE
+
+Window-45 mixed-label rate: 67.84135240572171%
+Window-30 mixed-label rate: 47.58127438231469%
+Target event retention: 100%
+P13 target macro-F1 delta: +0.03818623810966304
+Background false-positive-rate delta: -0.006174571989896127
+Target macro-F1 delta: -0.053410477941565615
+P14 target macro-F1 delta: -0.09021273002613184
+Frame macro-F1 delta: -0.06092898635927779
+F1@50 delta: -0.06532620943941497
+Edit-score delta: -4.025404271210107
+
+CANONICAL SOURCES
+
+docs/model_recovery/evidence_ledger.json
+docs/model_recovery/window30_vs45_label_purity.json
+docs/model_recovery/dellbox/window30_seed0/comparison_gate.json
+docs/model_recovery/dellbox/window30_seed0/campaign_metrics.json
+docs/model_recovery/object_contact_pilot_protocol.md

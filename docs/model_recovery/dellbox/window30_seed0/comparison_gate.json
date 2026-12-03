@@ -1,0 +1,30 @@
+{
+  "artifact_version": 1,
+  "baseline_sha256": "21814ea1a85f1f7ddc5ad17c4011dd4425fd8917c171e763e73decebbe1e6fd5",
+  "candidate_sha256": "789aecee5787f8328aebc643ba064d0bb39b8100651266954b4a1609239eb423",
+  "checks": {
+    "P13_target_macro_f1_delta_gte_0": true,
+    "P14_target_macro_f1_delta_gte_0": false,
+    "background_false_positive_rate_delta_lte_0.02": true,
+    "edit_delta_gte_minus_1": false,
+    "f1_50_delta_gte_0": false,
+    "frame_macro_f1_delta_gte_minus_0.01": false,
+    "target_macro_f1_delta_gte_0.03": false
+  },
+  "decision": "diagnostic_only_no_promotion_authority",
+  "deltas": {
+    "P13_target_macro_f1": 0.03818623810966304,
+    "P14_target_macro_f1": -0.09021273002613184,
+    "background_false_positive_rate": -0.006174571989896127,
+    "edit_score": -4.025404271210107,
+    "f1_50": -0.06532620943941497,
+    "frame_macro_f1": -0.06092898635927779,
+    "target_macro_f1": -0.053410477941565615
+  },
+  "kind": "window30_vs_locked_window45_gate",
+  "non_promotable": true,
+  "passed": false,
+  "promotion_authority": "none",
+  "protected_final_data_opened": false,
+  "seeds_1_2_remain_locked": true
+}
