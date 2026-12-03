@@ -13,6 +13,7 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset, WeightedRandomSampler
 
 from .augment import LEVELS, augment
+from .evidence import atomic_write_json
 from .graph import Graph
 from .model import SPATIAL_OPERATORS, STGCN, load_class_families
 from .protocol import (
@@ -25,9 +26,22 @@ from .streams import build_streams
 
 
 def get_device():
+    if torch.cuda.is_available():
+        return torch.device("cuda")
     if torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")
+
+
+def resolve_device(value="auto"):
+    if value == "auto":
+        return get_device()
+    device = torch.device(value)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        raise ValueError("CUDA was requested but is unavailable")
+    if device.type == "mps" and not torch.backends.mps.is_available():
+        raise ValueError("MPS was requested but is unavailable")
+    return device
 
 
 def load_split(data_dir, split, with_progress=False):
@@ -122,7 +136,9 @@ def save_training_state(path, model, optimizer, scheduler, history, best_acc,
         "numpy_rng_state": np.random.get_state(),
         "ema_shadow": None if ema is None else ema.shadow,
     }
-    if device.type == "mps":
+    if device.type == "cuda":
+        state["cuda_rng_state_all"] = torch.cuda.get_rng_state_all()
+    elif device.type == "mps":
         state["mps_rng_state"] = torch.mps.get_rng_state()
     path = Path(path)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -142,6 +158,8 @@ def load_training_state(path, model, optimizer, scheduler, sampler_generator,
         )
     if (state.get("ema_shadow") is None) != (ema is None):
         raise ValueError("resume state EMA configuration does not match")
+    if device.type == "cuda" and "cuda_rng_state_all" not in state:
+        raise ValueError("resume state is missing CUDA RNG state")
     model.load_state_dict(state["model"])
     optimizer.load_state_dict(state["optimizer"])
     scheduler.load_state_dict(state["scheduler"])
@@ -149,10 +167,13 @@ def load_training_state(path, model, optimizer, scheduler, sampler_generator,
     augment_generator.set_state(state["augment_generator_state"])
     torch.set_rng_state(state["torch_rng_state"])
     np.random.set_state(state["numpy_rng_state"])
-    if device.type == "mps" and "mps_rng_state" in state:
+    if device.type == "cuda":
+        torch.cuda.set_rng_state_all(state["cuda_rng_state_all"])
+    elif device.type == "mps" and "mps_rng_state" in state:
         torch.mps.set_rng_state(state["mps_rng_state"])
     if ema is not None:
-        ema.shadow = state["ema_shadow"]
+        for name, shadow in ema.shadow.items():
+            shadow.copy_(state["ema_shadow"][name])
     return state["epoch"] + 1, state["history"], state["best_acc"]
 
 
@@ -192,15 +213,21 @@ def _resume_contracts_match(stored, expected):
             "spatial_operator": "stgcn",
             "development_protocol": False,
             "clean_development_protocol": False,
+            "device": "auto",
+            "min_epochs": 1,
+            "early_stopping_patience": 0,
         }
         return expected == {**stored, **legacy_defaults}
 
-    # Other historical states predate only the operator field and are ST-GCN by
-    # definition. This keeps their existing compatibility without making the
-    # Phase 16 exception apply to arbitrary partial contracts.
-    stored.setdefault("spatial_operator", "stgcn")
-    expected.setdefault("spatial_operator", "stgcn")
-    return stored == expected
+    # Expand only fields whose historical behavior is known.
+    defaults = {
+        "spatial_operator": "stgcn",
+        "clean_development_protocol": False,
+        "device": "auto",
+        "min_epochs": 1,
+        "early_stopping_patience": 0,
+    }
+    return {**defaults, **stored} == {**defaults, **expected}
 
 
 def invocation_stop_epoch(start_epoch, total_epochs, epochs_this_invocation=None):
@@ -210,6 +237,18 @@ def invocation_stop_epoch(start_epoch, total_epochs, epochs_this_invocation=None
     if epochs_this_invocation < 1:
         raise ValueError("epochs_this_invocation must be at least 1")
     return min(total_epochs, start_epoch + epochs_this_invocation)
+
+
+def early_stopping_due(epoch, best_epoch, min_epochs, patience):
+    """Return whether a completed epoch satisfies the bounded patience rule."""
+
+    if min_epochs < 1 or patience < 0 or best_epoch > epoch:
+        raise ValueError("invalid early-stopping state")
+    return bool(
+        patience
+        and epoch + 1 >= min_epochs
+        and epoch - best_epoch >= patience
+    )
 
 
 def training_resume_contract(args, out, development_contract=None):
@@ -247,6 +286,9 @@ def training_resume_contract(args, out, development_contract=None):
         "clean_development_protocol": getattr(
             args, "clean_development_protocol", False
         ),
+        "device": getattr(args, "device", "auto"),
+        "min_epochs": getattr(args, "min_epochs", 1),
+        "early_stopping_patience": getattr(args, "early_stopping_patience", 0),
     }
     if development_contract is not None:
         contract["protocol_id"] = development_contract["protocol_id"]
@@ -282,6 +324,13 @@ def main():
     ap.add_argument("--lr", type=float, default=0.05)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument(
+        "--device",
+        default="auto",
+        help="explicit torch device such as cuda:0; auto prefers CUDA, then MPS",
+    )
+    ap.add_argument("--min-epochs", type=int, default=1)
+    ap.add_argument("--early-stopping-patience", type=int, default=0)
     ap.add_argument("--save-state", action="store_true",
                     help="atomically save train_state.pt after every epoch")
     ap.add_argument("--resume-state", default=None,
@@ -344,6 +393,10 @@ def main():
         raise SystemExit("--epochs-this-invocation requires --save-state or --resume-state")
     if args.development_protocol and args.clean_development_protocol:
         raise SystemExit("development protocol modes are mutually exclusive")
+    if not 1 <= args.min_epochs <= args.epochs:
+        raise SystemExit("--min-epochs must be between 1 and --epochs")
+    if args.early_stopping_patience < 0:
+        raise SystemExit("--early-stopping-patience must be nonnegative")
     try:
         invocation_stop_epoch(0, args.epochs, args.epochs_this_invocation)
     except ValueError as exc:
@@ -385,7 +438,10 @@ def main():
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    device = get_device()
+    try:
+        device = resolve_device(args.device)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     print("device:", device)
 
     train_values, val_values, development_contract = load_training_arrays(
@@ -479,8 +535,6 @@ def main():
         run_config["block_heads"] = [block.gcn.num_heads for block in model.blocks]
     if development_contract is not None:
         run_config["protocol"] = development_contract
-    with open(out / "config.json", "w") as f:
-        json.dump(run_config, f, indent=2)
     opt = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay, nesterov=True)
     if args.warmup_epochs > 0:
         sched = torch.optim.lr_scheduler.SequentialLR(opt, [
@@ -514,10 +568,25 @@ def main():
             )
         except (OSError, ValueError, KeyError) as exc:
             raise SystemExit(f"cannot resume training: {exc}") from exc
+        if start_epoch and not (out / "best.pt").is_file():
+            raise SystemExit("cannot resume training: best.pt is missing from the run")
         print(f"resumed {args.resume_state} at epoch {start_epoch}")
+    config_path = out / "config.json"
+    if not args.resume_state or not config_path.is_file():
+        atomic_write_json(config_path, run_config)
     stop_epoch = invocation_stop_epoch(
         start_epoch, args.epochs, args.epochs_this_invocation
     )
+    best_epoch = min(
+        (row["epoch"] for row in history if row.get("val_acc") == best_acc),
+        default=-1,
+    )
+    early_stopped = False
+    if start_epoch and early_stopping_due(
+        start_epoch - 1, best_epoch, args.min_epochs, args.early_stopping_patience
+    ):
+        stop_epoch = start_epoch
+        early_stopped = True
     for epoch in range(start_epoch, stop_epoch):
         model.train()
         t0 = time.time()
@@ -569,8 +638,9 @@ def main():
                 prog_se_sum / prog_mask_sum.clamp(min=1.0)
             ).item()
         history.append(row)
-        if val_acc > best_acc:
+        if not (out / "best.pt").is_file() or val_acc > best_acc:
             best_acc = val_acc
+            best_epoch = epoch
             torch.save(model.state_dict(), out / "best.pt")
         if ema is not None:
             model.load_state_dict(raw_state)
@@ -585,7 +655,19 @@ def main():
                 out / "train_state.pt", model, opt, sched, history, best_acc,
                 epoch, gen, aug_gen, device, resume_contract, ema=ema,
             )
-    if stop_epoch < args.epochs:
+        if early_stopping_due(
+            epoch,
+            best_epoch,
+            args.min_epochs,
+            args.early_stopping_patience,
+        ):
+            early_stopped = True
+            print(
+                f"early stopping after epoch {epoch}; "
+                f"best validation accuracy was epoch {best_epoch}"
+            )
+            break
+    if not early_stopped and stop_epoch < args.epochs:
         print(
             f"paused after epoch {stop_epoch - 1}; "
             f"exact state saved for epoch {stop_epoch}"

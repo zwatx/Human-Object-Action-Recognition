@@ -15,6 +15,7 @@ from har.protocol import (
     SELECTION_SUBJECTS,
 )
 from har.train import (
+    get_device,
     invocation_stop_epoch,
     load_training_arrays,
     load_training_state,
@@ -24,6 +25,16 @@ from har.train import (
 
 
 class TrainingResumeTests(unittest.TestCase):
+    @patch("har.train.torch.backends.mps.is_available", return_value=True)
+    @patch("har.train.torch.cuda.is_available", return_value=True)
+    def test_device_prefers_cuda_over_mps(self, _cuda, _mps):
+        self.assertEqual(get_device(), torch.device("cuda"))
+
+    @patch("har.train.torch.backends.mps.is_available", return_value=True)
+    @patch("har.train.torch.cuda.is_available", return_value=False)
+    def test_device_uses_mps_when_cuda_is_unavailable(self, _cuda, _mps):
+        self.assertEqual(get_device(), torch.device("mps"))
+
     def test_development_arrays_load_train_once_and_never_load_val(self):
         train_subjects = [
             *sorted(FIT_SUBJECTS),
@@ -153,6 +164,51 @@ class TrainingResumeTests(unittest.TestCase):
             self.assertTrue(
                 torch.equal(torch.rand(3, generator=restored_augment), expected_augment)
             )
+
+    def test_cuda_training_state_saves_and_restores_every_device_rng(self):
+        model = torch.nn.Linear(2, 2)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=2)
+        sampler = torch.Generator().manual_seed(1)
+        augment = torch.Generator().manual_seed(2)
+        cuda_states = [torch.tensor([1, 2], dtype=torch.uint8)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "state.pt"
+            with patch(
+                "har.train.torch.cuda.get_rng_state_all", return_value=cuda_states
+            ) as get_cuda_rng:
+                save_training_state(
+                    path, model, optimizer, scheduler, [], 0.0, 0, sampler,
+                    augment, torch.device("cuda"), {"seed": 0},
+                )
+            get_cuda_rng.assert_called_once_with()
+
+            with patch("har.train.torch.cuda.set_rng_state_all") as set_cuda_rng:
+                load_training_state(
+                    path, model, optimizer, scheduler, sampler, augment,
+                    torch.device("cuda"), {"seed": 0},
+                )
+            restored = set_cuda_rng.call_args.args[0]
+            self.assertEqual(len(restored), 1)
+            self.assertTrue(torch.equal(restored[0], cuda_states[0]))
+
+    def test_cuda_resume_rejects_state_without_cuda_rng(self):
+        model = torch.nn.Linear(2, 2)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=2)
+        sampler = torch.Generator().manual_seed(1)
+        augment = torch.Generator().manual_seed(2)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "state.pt"
+            save_training_state(
+                path, model, optimizer, scheduler, [], 0.0, 0, sampler,
+                augment, torch.device("cpu"), {"seed": 0},
+            )
+            with self.assertRaisesRegex(ValueError, "missing CUDA RNG state"):
+                load_training_state(
+                    path, model, optimizer, scheduler, sampler, augment,
+                    torch.device("cuda"), {"seed": 0},
+                )
 
     def test_training_state_rejects_contract_drift(self):
         model = torch.nn.Linear(2, 2)
