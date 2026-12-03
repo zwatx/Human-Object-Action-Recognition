@@ -33,6 +33,7 @@ from har.g2a_evidence import (
 )
 from har.g2a_readiness import build_readiness_report, classify_oracle
 from har.prepare_data import BODY_JOINTS
+from tests.local_evidence import require_local_evidence
 
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -204,7 +205,11 @@ class G2AEvidenceTests(unittest.TestCase):
             vectors.append(vector)
         return np.stack(vectors)
 
+    def _require_skeleton_runs(self) -> None:
+        require_local_evidence(self, ENDPOINT_RUN, TEMPORAL_RUN, CONTRACT_DATA)
+
     def _pipeline(self, root: Path) -> dict[str, Path]:
+        self._require_skeleton_runs()
         rows = self._close_both(root)
         skeleton = root / "oracle/skeleton_endpoint_predictions.json"
         build_skeleton_endpoint(
@@ -616,6 +621,7 @@ class G2AEvidenceTests(unittest.TestCase):
             validate_control_strength("matched_wrong_object", 79, 80)
 
     def test_relative_runbook_builder_paths_resolve_inside_exact_pilot_root(self):
+        self._require_skeleton_runs()
         with tempfile.TemporaryDirectory() as temporary:
             root = self._kit(Path(temporary))
             self._close_both(root)

@@ -7,6 +7,8 @@ import unittest
 
 import numpy as np
 
+from tests.local_evidence import require_local_evidence
+
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("backbone_cache", ROOT / "scripts/build_backbone_ablation_cache.py")
@@ -57,6 +59,7 @@ class BackboneCacheTests(unittest.TestCase):
 
     def test_all_checkpoint_protocols_and_chains_match_frozen_plan(self):
         plan = json.loads((ROOT / "configs/backbone_ablation_20260904.json").read_text())
+        require_local_evidence(self, plan["checkpoint_root"])
         for seed in plan["backbone_seeds"]:
             root = ROOT / plan["checkpoint_root"] / f"s{seed}"
             endpoint = json.loads((root / "endpoint/config.json").read_text())

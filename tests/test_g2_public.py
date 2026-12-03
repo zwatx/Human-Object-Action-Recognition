@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 from har import g2_public
+from tests.local_evidence import require_local_evidence
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,21 @@ BASE_CONFIG = json.loads(
 )
 V1_CONFIG_PATH = REPOSITORY_ROOT / "configs" / "g2_public_v1.json"
 V1_CONFIG_SHA256 = "3ba1649aa701535761d0721db4e8e88f941a3cbe8a19c6eff0c4b803c944535e"
+# Fetch receipts and selection claims are local-only; tests replaying them skip on a fresh clone.
+SOURCE_CONTRACT_EVIDENCE = (
+    "configs/g2_public_v1.json",
+    "docs/model_recovery/g2_public_source_contract_v2.json",
+    "outputs/g2_public_v1.selection-claim.json",
+    "outputs/g2_public_v1/private/selection_bundle_complete.json",
+    "g2-public-fetch-render.status",
+    "g2-public-fetch-render.exit",
+    "g2-public-fetch-render.finished",
+    "g2-public-fetch-render.log",
+    *[
+        f"review_inputs/g2_public_source_contract_v2/{recording}.json"
+        for recording in g2_public.RECORDINGS
+    ],
+)
 
 
 class G2PublicTests(unittest.TestCase):
@@ -29,21 +45,8 @@ class G2PublicTests(unittest.TestCase):
         path.write_text(g2_public.canonical_json(value))
 
     def _copy_source_contract_evidence(self, repository_root: Path) -> None:
-        relative_paths = [
-            "configs/g2_public_v1.json",
-            "docs/model_recovery/g2_public_source_contract_v2.json",
-            "outputs/g2_public_v1.selection-claim.json",
-            "outputs/g2_public_v1/private/selection_bundle_complete.json",
-            "g2-public-fetch-render.status",
-            "g2-public-fetch-render.exit",
-            "g2-public-fetch-render.finished",
-            "g2-public-fetch-render.log",
-            *[
-                f"review_inputs/g2_public_source_contract_v2/{recording}.json"
-                for recording in g2_public.RECORDINGS
-            ],
-        ]
-        for relative in relative_paths:
+        require_local_evidence(self, *SOURCE_CONTRACT_EVIDENCE)
+        for relative in SOURCE_CONTRACT_EVIDENCE:
             destination = repository_root / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes((REPOSITORY_ROOT / relative).read_bytes())
@@ -456,6 +459,7 @@ class G2PublicTests(unittest.TestCase):
         self.assertEqual(V1_CONFIG_PATH.read_bytes(), before)
 
     def test_v2_replays_exact_receipt_derived_source_contract(self):
+        require_local_evidence(self, *SOURCE_CONTRACT_EVIDENCE)
         validated = g2_public._validate_config(
             copy.deepcopy(BASE_CONFIG), REPOSITORY_ROOT
         )

@@ -18,6 +18,7 @@ from har.prediction_cache import (
     save_prediction_cache,
     validate_prediction_cache,
 )
+from tests.local_evidence import require_local_evidence
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -185,6 +186,7 @@ class StrictCacheSchemaTests(unittest.TestCase):
 
 class Phase38ReconstructionTests(unittest.TestCase):
     def test_rgb_checkpoint_reconstruction_shape_and_repeatability(self):
+        require_local_evidence(self, DATA / "train.npz", RGB_RUN / "rgb.pt")
         with np.load(DATA / "train.npz", allow_pickle=False) as values:
             features = np.asarray(values["rgb_features"][:7], dtype=np.float32)
         first = reconstruct_rgb_logits(features, RGB_RUN / "rgb.pt", 768, 14)

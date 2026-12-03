@@ -10,6 +10,7 @@ from scipy.spatial.transform import Rotation
 
 import audit_fit_kinematics as audit
 from har.bvh import Joint
+from tests.local_evidence import require_local_evidence
 
 
 def chain(names, parents, offsets):
@@ -19,6 +20,7 @@ def chain(names, parents, offsets):
 
 class FitKinematicsTests(unittest.TestCase):
     def test_rejects_role_spoofing_before_recording_io(self):
+        require_local_evidence(self, audit.MANIFEST)
         manifest = json.loads(audit.MANIFEST.read_text())
         fit = audit.fit_rows(manifest)
         self.assertEqual({r["subject"] for r in fit}, audit.FIT_SUBJECTS)

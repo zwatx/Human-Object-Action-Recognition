@@ -19,8 +19,19 @@ from har.evidence import (
 from har.target_visibility import visibility_review_id
 from phase38_target_diagnostics import build_diagnostics
 
+# Participant crops and their contact sheet are kept out of git. They are
+# hash-checked whenever present; a fresh clone still validates every other
+# record and every crop's metadata.
+PARTICIPANT_MEDIA = "docs/phase38_visibility_audit/visibility_contact_sheet.jpg"
 
-def validate_manifest(root: Path, manifest: dict) -> dict[str, object]:
+
+def participant_media_present(root: Path) -> bool:
+    return (root / PARTICIPANT_MEDIA).is_file()
+
+
+def validate_manifest(
+    root: Path, manifest: dict, *, require_participant_media: bool = True
+) -> dict[str, object]:
     if (
         manifest.get("artifact_version") != 1
         or manifest.get("phase") != 38
@@ -87,8 +98,18 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, object]:
         or b4.get("missing_rgb_exact_skeleton") is not True
     ):
         raise EvidenceError("Phase 38 B3/B4 smoke labeling drifted")
-    validated = validate_artifact_records(root, manifest.get("portable_inputs", []))
-    if len(validated) != 9:
+    declared = manifest.get("portable_inputs", [])
+    checked = (
+        declared
+        if require_participant_media
+        else [row for row in declared if row.get("path") != PARTICIPANT_MEDIA]
+    )
+    validated = validate_artifact_records(root, checked)
+    if (
+        len(declared) != 9
+        or sum(row.get("path") == PARTICIPANT_MEDIA for row in declared) != 1
+        or len(validated) != len(checked)
+    ):
         raise EvidenceError("Phase 38 portable input set drifted")
     sources = {path.relative_to(root).as_posix(): json.loads(path.read_text()) for path in validated if path.suffix == ".json"}
     contract = sources["docs/phase38_target_contract.json"]
@@ -146,16 +167,21 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, object]:
         sample = samples_by_id[crop["sample_id"]]
         expected_review_id = visibility_review_id(crop["sample_id"])
         expected_path = f"crops/{expected_review_id}.jpg"
-        crop_path = confined_path(
-            root,
-            media_path.parent.relative_to(root) / str(crop.get("path", "")),
-            kind="file",
-        )
+        if require_participant_media:
+            crop_path = confined_path(
+                root,
+                media_path.parent.relative_to(root) / str(crop.get("path", "")),
+                kind="file",
+            )
+            if media_root not in crop_path.parents or crop.get(
+                "sha256"
+            ) != sha256_file(crop_path):
+                raise EvidenceError(
+                    f"Phase 38 B1 crop evidence drifted: {crop.get('sample_id')}"
+                )
         if (
-            media_root not in crop_path.parents
-            or crop.get("review_id") != expected_review_id
+            crop.get("review_id") != expected_review_id
             or crop.get("path") != expected_path
-            or crop.get("sha256") != sha256_file(crop_path)
             or crop.get("source_video_sha256")
             != sample.get("source", {}).get("video", {}).get("sha256")
             or crop.get("no_future_frame") is not True
@@ -166,17 +192,19 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, object]:
                 f"Phase 38 B1 crop evidence drifted: {crop.get('sample_id')}"
             )
     contact = media.get("contact_sheet", {})
-    contact_path = confined_path(
-        root,
-        media_path.parent.relative_to(root) / str(contact.get("path", "")),
-        kind="file",
-    )
-    if (
-        media_root != contact_path.parent
-        or contact.get("path") != "visibility_contact_sheet.jpg"
-        or contact.get("sha256") != sha256_file(contact_path)
-    ):
+    if contact.get("path") != "visibility_contact_sheet.jpg":
         raise EvidenceError("Phase 38 B1 contact-sheet evidence drifted")
+    if require_participant_media:
+        contact_path = confined_path(
+            root,
+            media_path.parent.relative_to(root) / str(contact.get("path", "")),
+            kind="file",
+        )
+        if (
+            media_root != contact_path.parent
+            or contact.get("sha256") != sha256_file(contact_path)
+        ):
+            raise EvidenceError("Phase 38 B1 contact-sheet evidence drifted")
     annotation_review = media.get("annotation_review", {})
     annotation_path = confined_path(
         root,
@@ -258,7 +286,13 @@ def validate_manifest(root: Path, manifest: dict) -> dict[str, object]:
         or abs(smoke_b4.get("cache_megabytes_per_second") - b4["cache_megabytes_per_second"]) > 1e-12
     ):
         raise EvidenceError("Phase 38 B3/B4 summary drifted from its receipt")
-    return {"decision": manifest["decision"], "portable_inputs": len(validated)}
+    return {
+        "decision": manifest["decision"],
+        "portable_inputs": len(validated),
+        "participant_media": (
+            "validated" if require_participant_media else "not_in_checkout"
+        ),
+    }
 
 
 def main() -> None:

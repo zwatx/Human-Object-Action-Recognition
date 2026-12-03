@@ -21,7 +21,11 @@ from check_phase28_usefulness_pregate import validate_manifest as validate_phase
 from check_phase29_protected_final_decision import validate_manifest as validate_phase29_manifest
 from check_phase30_evidence_hardening import validate_manifest as validate_phase30_manifest
 from check_phase31_manifest import validate_manifest as validate_phase31_manifest
-from check_phase38_manifest import validate_manifest as validate_phase38_manifest
+from check_phase38_manifest import (
+    PARTICIPANT_MEDIA,
+    participant_media_present,
+    validate_manifest as validate_phase38_manifest,
+)
 from har.evidence import EvidenceError, confined_path
 
 
@@ -29,7 +33,9 @@ STATUSES = {"complete_promoted", "complete_not_promoted", "planned"}
 GATE_STATUSES = {"passed", "failed", "registered"}
 
 
-def validate_experiment_index(root: Path, index: dict) -> dict[str, int]:
+def validate_experiment_index(
+    root: Path, index: dict, *, absent_local_media: frozenset[str] = frozenset()
+) -> dict[str, int]:
     if index.get("artifact_version") != 1:
         raise EvidenceError("experiment index artifact version drifted")
     experiments = index.get("experiments")
@@ -37,6 +43,7 @@ def validate_experiment_index(root: Path, index: dict) -> dict[str, int]:
         raise EvidenceError("experiment index must contain experiments")
     ids = set()
     portable_files = 0
+    local_media_skipped = 0
     for experiment in experiments:
         expected = {
             "id",
@@ -70,6 +77,9 @@ def validate_experiment_index(root: Path, index: dict) -> dict[str, int]:
         if not isinstance(experiment["portable_evidence"], list) or not experiment["portable_evidence"]:
             raise EvidenceError(f"{experiment_id}: portable evidence is missing")
         for value in experiment["portable_evidence"]:
+            if value in absent_local_media:
+                local_media_skipped += 1
+                continue
             confined_path(root, value, kind="file")
             portable_files += 1
         metrics = experiment["reference_metrics"]
@@ -87,7 +97,11 @@ def validate_experiment_index(root: Path, index: dict) -> dict[str, int]:
             or not gate["decision"]
         ):
             raise EvidenceError(f"{experiment_id}: gate contract drifted")
-    return {"experiments": len(experiments), "portable_files": portable_files}
+    return {
+        "experiments": len(experiments),
+        "portable_files": portable_files,
+        "local_media_not_in_checkout": local_media_skipped,
+    }
 
 
 def validate_phase21_manifest(manifest: dict) -> dict[str, int]:
@@ -180,9 +194,13 @@ def main() -> None:
     phase30 = json.loads((root / "docs/phase30_results_manifest.json").read_text())
     phase31 = json.loads((root / "docs/phase31_results_manifest.json").read_text())
     phase38 = json.loads((root / "docs/phase38_results_manifest.json").read_text())
+    media_present = participant_media_present(root)
+    absent_media = frozenset() if media_present else frozenset({PARTICIPANT_MEDIA})
     contract_path = root / "docs/inhard_structured_contract_v1.json"
     result = {
-        "experiment_index": validate_experiment_index(root, index),
+        "experiment_index": validate_experiment_index(
+            root, index, absent_local_media=absent_media
+        ),
         "phase16": validate_phase16_manifest(phase16),
         "phase21": validate_phase21_manifest(phase21),
         "phase22": validate_phase22_manifest(phase22),
@@ -203,7 +221,9 @@ def main() -> None:
         ),
         "phase30": validate_phase30_manifest(root, phase30),
         "phase31": validate_phase31_manifest(root, phase31),
-        "phase38": validate_phase38_manifest(root, phase38),
+        "phase38": validate_phase38_manifest(
+            root, phase38, require_participant_media=media_present
+        ),
     }
     run_portable_checker(root, "check_paper_results.py")
     run_portable_checker(root, "check_phase15_gate.py")
