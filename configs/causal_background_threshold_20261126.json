@@ -1,0 +1,27 @@
+{
+  "schema": "har_background_threshold_v1",
+  "scope": "exploratory, with head-only cross-fitting and reused calibration",
+  "parent_plan_sha256": "36648ab2fbb3fa250a36304447d9f96d6e8f937b76c1cf186619f42fd502e4c7",
+  "embedding_receipt_sha256": "30e21addb68ae0cadf1f41f9ddea1b598f3d8903bf6354b74ea123e80c8fd7e1",
+  "temporal_report_sha256": "5d0a1ad1114198b48a79181f136babb69456a1f1b87f4d51b7888c41c7e31f23",
+  "fit_subject_folds": [["P01", "P11"], ["P03", "P10"], ["P04", "P08"], ["P09", "P12"]],
+  "crossfit_head_seed": 177,
+  "torch_threads": 2,
+  "prior_strength": 0.15,
+  "threshold_families": ["global", "dominant_class", "entry"],
+  "threshold_bases": ["raw", "full_prior"],
+  "margin_grid": [0.0, 0.10, 0.20, 0.35, 0.50, 0.75, 1.0, 1.5, 2.0],
+  "dominant_class_rule": "Most common predicted action on fit crossfit background updates under raw argmax, summed across three backbones. Ties use lowest class index.",
+  "guardrails": {
+    "target_macro_f1": -0.01,
+    "global_macro_f1": -0.01,
+    "f1_at_50": -0.01,
+    "target_onset_at_1s": -0.02,
+    "background_fpr": 0.0
+  },
+  "min_accuracy_gain": 0.001,
+  "selection_rule": "For each base and family, maximize mean update accuracy across three backbone-specific pooled fit-crossfit scores. Each nonzero margin must satisfy all mean guardrails against its own base and keep mean target F1 at least raw argmax. Choose smaller margin on exact ties. Use zero if no positive margin qualifies. Also lock the unconstrained fit-accuracy maximizer for a separate trade-off diagnostic.",
+  "action_only_prior": "Keep the raw background mask; when raw predicts an action, choose the highest prior-adjusted action logit.",
+  "reporting": "Replay once on the nine saved long heads across the same three calibration recordings. Report matched guardrails and deltas to raw and own base, both subjects, all recording omissions, and class 8/9. Fit crossfits hold subjects out of head training and checkpointing only. No tuning on replay data.",
+  "promotion": "none"
+}

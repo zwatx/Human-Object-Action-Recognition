@@ -1,0 +1,36 @@
+{
+  "schema": "har_fresh_encoder_temporal_v1",
+  "scope": "exploratory_reused_inhard_calibration",
+  "families": ["joint", "joint_bone_velocity"],
+  "encoder_seeds": [0, 1, 2],
+  "head_seeds": [177, 241, 307],
+  "fit_recipe": {
+    "epochs": 60,
+    "batch_size": 32,
+    "hidden_dim": 128,
+    "dropout": 0.2,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001
+  },
+  "ema_decay": 0.99,
+  "feature_batch_size": 32,
+  "target_classes": [2, 3, 8, 9],
+  "checkpoint": "Independently select the first minimum gradient-weighted boundary BCE plus unadjusted class CE on the eight fit-internal checkpoint recordings.",
+  "primary": "Mean of nine paired raw-head target update macro-F1 differences, motion streams minus joint, matching encoder and head seeds.",
+  "secondary": "Within each family, compare EMA with its paired raw head. Report nine-member equal probability means for each family and variant as descriptive evidence.",
+  "promotion": "none",
+  "source_sha256": {
+    "configs/causal_endpoint_benchmark_20261125.json": "0c47b5a2121d35ca4909cc52e5b4afd3f57f621bd2ea79bbd18715623d5cb7db",
+    "configs/causal_temporal_benchmark_20261125.json": "36648ab2fbb3fa250a36304447d9f96d6e8f937b76c1cf186619f42fd502e4c7",
+    "outputs/backbone_ablation_20260904/payload/payload_receipt.json": "37d71167a0dc91a5d9801a22185b4b043d6753ac8f8cf92b45e7e298cce99d1b",
+    "work/har-research-20261125/endpoint-data/contract.json": "60cd8c96e7b7594dd5249c13445c2df517bb43aeed28f3f67b64b45f2fb4400b",
+    "outputs/causal_benchmark_20261125/endpoints/launch.json": "4ad4844095e24846f52c539e140d6010899dbfd001c355139a12696b6afda9a0",
+    "outputs/causal_benchmark_20261125/endpoints/joint_s0/benchmark_complete.json": "5e4e9f85005d5ef8de491fbaced32ebd4f0cf68c69f83d98c880df9888a386ba",
+    "outputs/causal_benchmark_20261125/endpoints/joint_s1/benchmark_complete.json": "af99d40d623392de6bfe5eb8169559ec4346bfc6ee0052016b190525a55700c7",
+    "outputs/causal_benchmark_20261125/endpoints/joint_s2/benchmark_complete.json": "2d678053977baab9233db90bfce2f7ebd921f870290f435fcd558adc6d4ad604",
+    "outputs/causal_benchmark_20261125/endpoints/joint_bone_velocity_s0/benchmark_complete.json": "27e25f1388b37b271dac7323c388056c983af2a8d7adcab8d8466af5ee3b313e",
+    "outputs/causal_benchmark_20261125/endpoints/joint_bone_velocity_s1/benchmark_complete.json": "899c406109e12298b68b00fdfb2c91af902e53c4c74589ae58a51535e94136bd",
+    "outputs/causal_benchmark_20261125/endpoints/joint_bone_velocity_s2/benchmark_complete.json": "7dbe61b7e9ca5031c518cc043180a28f29a5592d47c08e63f71bfc2010f3a593",
+    "outputs/causal_benchmark_20261125/endpoint_eval/report.json": "c0b6fa3a80ba6f987d9bd71885d4cd19b26e1aa02249fc4a8bf71e20d366cba6"
+  }
+}

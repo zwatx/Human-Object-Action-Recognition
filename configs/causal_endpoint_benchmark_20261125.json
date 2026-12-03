@@ -1,0 +1,17 @@
+{
+  "schema": "har_causal_endpoint_benchmark_v1",
+  "scope": "paired_fit_internal_inhard_development_only",
+  "prepared_contract_sha256": "60cd8c96e7b7594dd5249c13445c2df517bb43aeed28f3f67b64b45f2fb4400b",
+  "seeds": [0, 1, 2],
+  "epochs": 60,
+  "batch_size": 32,
+  "learning_rate": 0.05,
+  "conditions": {
+    "joint": [],
+    "joint_bone_velocity": ["--skeleton-streams", "joint,bone,vel", "--stream-format", "3d"],
+    "joint_adjusted_ce": ["--logit-adjust", "0.5"]
+  },
+  "checkpoint": "First epoch with maximal accuracy on the eight fit-internal checkpoint recordings.",
+  "evaluation": "Evaluate frozen checkpoints independently on P13/P14 with identical trailing pose windows and no decoder. Report differences against the matched joint refit; historical endpoint results used an upstream calibration checkpoint and are descriptive context.",
+  "promotion": "none"
+}

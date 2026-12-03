@@ -1,0 +1,23 @@
+{
+  "schema": "har_causal_decoder_benchmark_v1",
+  "backbone_campaign_sha256": "da100d228790dd17401c3246b5aac726c4edd7a3a14c66adcb69637b4dc4b81e",
+  "settings": {
+    "argmax": [{}],
+    "historical": [{}],
+    "persistence": [{"sustain": 2}, {"sustain": 3}],
+    "margin": [{"log_margin": 0.25}, {"log_margin": 0.5}, {"log_margin": 1.0}],
+    "margin_or_persistence": [
+      {"sustain": 2, "log_margin": 0.5, "boundary_bonus": 0},
+      {"sustain": 2, "log_margin": 1.0, "boundary_bonus": 0},
+      {"sustain": 2, "log_margin": 1.0, "boundary_bonus": 0.5},
+      {"sustain": 2, "log_margin": 1.0, "boundary_bonus": 1.0},
+      {"sustain": 3, "log_margin": 1.0, "boundary_bonus": 0.5}
+    ],
+    "ema": [{"memory": 0.1}, {"memory": 0.25}, {"memory": 0.45}],
+    "transition_filter": [{"strength": 0.1}, {"strength": 0.25}, {"strength": 0.5}],
+    "prior_adjusted": [{"strength": 0.15}, {"strength": 0.3}, {"strength": 0.5}, {"strength": 0.8}]
+  },
+  "fit_selection": "Within each method, maximize the mean of all-row target macro-F1 over three backbones on fit recordings. Use first listed policy on exact ties. Frozen backbone predictions on fit rows are in-sample.",
+  "evaluation": "Score the selected recipe for every method on the three development calibration recordings. The delayed-boundary diagnostic replays the selected combined policy with a causal 12-update delay and identical parameters.",
+  "promotion": "none"
+}

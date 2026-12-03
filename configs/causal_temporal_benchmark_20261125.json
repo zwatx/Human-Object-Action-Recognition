@@ -1,0 +1,31 @@
+{
+  "schema": "har_causal_temporal_benchmark_v1",
+  "scope": "exploratory_inhard_development_only",
+  "payload_receipt_sha256": "37d71167a0dc91a5d9801a22185b4b043d6753ac8f8cf92b45e7e298cce99d1b",
+  "backbones": [0, 1, 2],
+  "head_seeds": [177, 241, 307],
+  "epochs": 60,
+  "batch_size": 32,
+  "hidden_dim": 128,
+  "dropout": 0.2,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "conditions": [
+    {"name": "pointwise", "history": "none", "features": "current", "prior_strength": 0},
+    {"name": "short_tcn", "history": "short", "features": "current", "prior_strength": 0},
+    {"name": "tcn", "history": "long", "features": "current", "prior_strength": 0},
+    {"name": "pooled_history", "history": "none", "features": "pooled", "prior_strength": 0},
+    {"name": "tcn_previous", "history": "long", "features": "previous", "prior_strength": 0},
+    {"name": "tcn_difference", "history": "long", "features": "difference", "prior_strength": 0},
+    {"name": "tcn_adjusted_ce", "history": "long", "features": "current", "prior_strength": 0.5},
+    {"name": "tcn_appearance", "history": "long", "features": "appearance", "prior_strength": 0},
+    {"name": "tcn_delayed_appearance", "history": "long", "features": "delayed_appearance", "prior_strength": 0}
+  ],
+  "decoder_candidates": ["argmax", "historical", "persistence", "margin", "margin_or_persistence", "ema", "transition_filter", "prior_adjusted"],
+  "target_classes": [2, 3, 8, 9],
+  "primary_metric": "target_update_macro_f1_all_rows",
+  "secondary_metrics": ["global_update_macro_f1", "update_accuracy", "frame_f1_at_10_25_50", "frame_edit", "background_false_positive_rate", "confirmed_onset_recall_and_delay", "cpu_p95_head_latency"],
+  "fit": "Head gradients use only a fixed fit-recording subset. One recording per fit subject is reserved for checkpoint selection by unadjusted class CE plus weighted boundary BCE. Frozen endpoints previously selected checkpoints on calibration.",
+  "evaluation": "Report all arms on the same three calibration recordings. Do not use later selection or protected-final data. Frozen-posterior decoder choice uses fit-recording labels only and is evaluated on calibration as reused development evidence.",
+  "promotion": "none"
+}

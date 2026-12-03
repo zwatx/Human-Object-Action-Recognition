@@ -1,0 +1,40 @@
+{
+  "schema": "har_causal_hard_negative_v1",
+  "scope": "exploratory fit-only classifier selection and replay on reused P13/P14",
+  "threshold_plan_sha256": "afec4708ea6f256892be1d2e801af274f12730384e86cbf094c436bbedc052b8",
+  "threshold_lock_sha256": "8e39156bed6175efce4d4a259178da025e82117e798a7b8227cf16e29cb71a20",
+  "threshold_report_sha256": "1e27a33ca138bad3a114efd80890c3cb81b78c691dfbb2daa9b111142f762e04",
+  "ensemble_receipt_sha256": "8afe5b524c63fa9c67566411abac5813d734445a4ada97f34a24a9326c87c2d1",
+  "class_id": 10,
+  "history_updates": 4,
+  "features": "current skeleton embedding concatenated with trailing causal mean including current, reset at recording start",
+  "training": "L2 logistic regression on true class 10 and background. Standardize on binary gradient rows only. Mine highest-scoring true background from the fold-local uniform classifier; upweight a quarter by 3. The held subjects are excluded from both classifiers and the mining.",
+  "logistic_c": 0.05,
+  "hard_negative_fraction": 0.25,
+  "hard_negative_weight": 3,
+  "recipes": ["static", "uniform", "hard_negative"],
+  "mix_weights": [0.25, 0.5, 0.75, 1.0],
+  "background_biases": [-0.5, 0.0, 0.5],
+  "decision": "When class 10 is the top non-background label, interpolate its original logit gap against background with the binary log odds. Predict class 10 if the blend is at least the registered background bias. Preserve every other label. Weight zero and bias zero are exact raw argmax.",
+  "accuracy_min_gain": 0.0025,
+  "minimum_positive_folds": 3,
+  "guardrails": {
+    "target_macro_f1": -0.01,
+    "global_macro_f1": -0.01,
+    "f1_at_50": -0.01,
+    "target_onset_at_1s": -0.02,
+    "background_fpr": 0.0
+  },
+  "selection": "Within each recipe use mean accuracy across the three backbones. Require the registered accuracy floor, positive mean accuracy across at least three folds and guardrails versus raw. Break exact ties by smaller weight, then smaller absolute bias, then smaller signed bias. Fall back to raw. Also record fit-accuracy-only winners as diagnostics. Select the lead among guarded recipes on fit only.",
+  "latency": {
+    "device": "cpu",
+    "threads": [1, 4],
+    "backbone": 0,
+    "head_seed": 177,
+    "updates_per_recording": 96,
+    "repeats": 3,
+    "warmup_updates": 16,
+    "scope": "resident prepared float32 windows through frozen backbone, normalization, cached heads, optional binary classifier and decision. Serial backbone calls and single-update inference."
+  },
+  "promotion": "none"
+}
