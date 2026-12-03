@@ -17,8 +17,11 @@ Requires: 7zz, curl, py7zr, multivolumefile.
 """
 
 import argparse
-import struct
+import hashlib
+import json
 import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import multivolumefile
@@ -31,6 +34,14 @@ VOL_SIZE = 4290772992  # volumes .001-.011
 LAST_VOL_SIZE = 2848107233  # volume .012
 NUM_VOLS = 12
 HEADER_TAIL = 33554432  # 32 MiB tail of .012 covers the compressed file table
+HEADER_BYTES = 1048576
+HEADER_SHA256 = "cc0448335e6adb4cc2c2eee648fc6cc38a5b81cbfe8472ab523a497e70225299"
+TAIL_SHA256 = "f8d516f3a6eb86d868101e6493cfef1c6e95af6cb2d3f2687272678aa273d08a"
+ARCHIVE_MARKER = ARCHIVE_DIR / "sparse_archive_owner.json"
+RANGE_DIR = ARCHIVE_DIR / "_ranges"
+SPARSE_ARCHIVE_MAX_ALLOCATED_BYTES = 8_000_000_000
+RANGE_PART_BYTES = 128 * 1024 * 1024
+RANGE_WORKERS = 8
 
 
 def vol_name(i):
@@ -41,19 +52,169 @@ def vol_size(i):
     return LAST_VOL_SIZE if i == NUM_VOLS else VOL_SIZE
 
 
+def _append_chunk(chunk, part, remaining):
+    received = chunk.stat().st_size if chunk.exists() else 0
+    if received > remaining:
+        chunk.unlink(missing_ok=True)
+        raise RuntimeError(f"server ignored range request for {part.name}")
+    if received:
+        with open(part, "ab") as output, open(chunk, "rb") as source:
+            while data := source.read(1 << 24):
+                output.write(data)
+    chunk.unlink(missing_ok=True)
+    return received
+
+
+def _download_range_part(vol, url, start, end, part):
+    expected = end - start + 1
+    if part.exists() and part.stat().st_size > expected:
+        raise RuntimeError(f"partial range part is larger than expected: {part}")
+    stalled_attempts = 0
+    while (part.stat().st_size if part.exists() else 0) < expected:
+        have = part.stat().st_size if part.exists() else 0
+        chunk = part.with_suffix(part.suffix + ".chunk")
+        received = _append_chunk(chunk, part, expected - have) if chunk.exists() else 0
+        have += received
+        if have == expected:
+            break
+        result = subprocess.run(
+            [
+                "curl", "-L", "--fail", "--silent", "--show-error",
+                "-r", f"{start + have}-{end}",
+                "-o", str(chunk), url,
+            ],
+            check=False,
+        )
+        received = _append_chunk(chunk, part, expected - have)
+        if received:
+            stalled_attempts = 0
+        else:
+            stalled_attempts += 1
+        if part.exists() and part.stat().st_size == expected:
+            break
+        if result.returncode == 0 and received == 0:
+            raise RuntimeError(f"empty successful range response for {vol}")
+        if stalled_attempts >= 5:
+            raise subprocess.CalledProcessError(result.returncode, result.args)
+        print(
+            f"range interrupted; resuming {vol} at byte {start + (part.stat().st_size if part.exists() else 0)}",
+            flush=True,
+        )
+        time.sleep(10)
+    return part
+
+
 def range_download(vol, start, end, dest, dest_offset):
-    """Download bytes [start, end] of a volume into dest at dest_offset."""
+    """Resumably download bytes [start, end] using bounded parallel ranges."""
+
     url = f"{RECORD}/{vol}?download=1"
-    tmp = dest.parent / f"{vol}.range.tmp"
-    subprocess.run(
-        ["curl", "-L", "--retry", "5", "--retry-delay", "10",
-         "-r", f"{start}-{end}", "-o", str(tmp), url],
-        check=True)
-    with open(tmp, "rb") as src, open(dest, "r+b") as out:
-        out.seek(dest_offset)
-        while chunk := src.read(1 << 24):
-            out.write(chunk)
-    tmp.unlink()
+    RANGE_DIR.mkdir(parents=True, exist_ok=True)
+    parts = []
+    part_start = start
+    while part_start <= end:
+        part_end = min(end, part_start + RANGE_PART_BYTES - 1)
+        parts.append(
+            (part_start, part_end, RANGE_DIR / f"{vol}.{part_start}-{part_end}.part")
+        )
+        part_start = part_end + 1
+
+    whole = RANGE_DIR / f"{vol}.{start}-{end}.range.tmp"
+    if whole.exists():
+        remaining = whole.stat().st_size
+        if remaining > end - start + 1 or any(path.exists() for _, _, path in parts):
+            raise RuntimeError(f"cannot safely migrate legacy partial range: {whole}")
+        with open(whole, "rb") as source:
+            for part_start, part_end, path in parts:
+                take = min(remaining, part_end - part_start + 1)
+                if take:
+                    with open(path, "wb") as output:
+                        left = take
+                        while left:
+                            data = source.read(min(1 << 24, left))
+                            if not data:
+                                raise RuntimeError(f"legacy partial range ended early: {whole}")
+                            output.write(data)
+                            left -= len(data)
+                    remaining -= take
+                if not remaining:
+                    break
+        whole.unlink()
+
+    print(
+        f"downloading {len(parts)} resumable part(s) with {min(RANGE_WORKERS, len(parts))} connection(s)",
+        flush=True,
+    )
+    with ThreadPoolExecutor(max_workers=min(RANGE_WORKERS, len(parts))) as pool:
+        futures = {
+            pool.submit(_download_range_part, vol, url, part_start, part_end, path): path
+            for part_start, part_end, path in parts
+        }
+        completed = 0
+        for future in as_completed(futures):
+            future.result()
+            completed += 1
+            print(f"completed range part {completed}/{len(parts)}", flush=True)
+
+    with open(dest, "r+b") as output:
+        for part_start, _, path in parts:
+            output.seek(dest_offset + part_start - start)
+            with open(path, "rb") as source:
+                while data := source.read(1 << 24):
+                    output.write(data)
+            path.unlink()
+
+
+def region_sha256(path, start, length):
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        source.seek(start)
+        remaining = length
+        while remaining:
+            chunk = source.read(min(1 << 24, remaining))
+            if not chunk:
+                break
+            digest.update(chunk)
+            remaining -= len(chunk)
+    return digest.hexdigest() if remaining == 0 else None
+
+
+def allocated_archive_bytes():
+    return sum(
+        (ARCHIVE_DIR / vol_name(i)).stat().st_blocks * 512
+        for i in range(1, NUM_VOLS + 1)
+        if (ARCHIVE_DIR / vol_name(i)).exists()
+    )
+
+
+def assert_sparse_archive_owned():
+    if not ARCHIVE_MARKER.is_file():
+        raise RuntimeError("refusing to reset an archive without the sparse-owner marker")
+    marker = json.loads(ARCHIVE_MARKER.read_text())
+    if marker != {
+        "artifact_version": 1,
+        "kind": "inhard_sparse_range_archive",
+        "stem": STEM,
+        "volumes": NUM_VOLS,
+    }:
+        raise RuntimeError("refusing to reset an archive with an invalid sparse-owner marker")
+    allocated = allocated_archive_bytes()
+    if allocated > SPARSE_ARCHIVE_MAX_ALLOCATED_BYTES:
+        raise RuntimeError(
+            f"refusing to reset archive with {allocated / 1e9:.1f} GB allocated; it may be a full copy"
+        )
+
+
+def skeleton_structure_ready():
+    paths = [ARCHIVE_DIR / vol_name(i) for i in range(1, NUM_VOLS + 1)]
+    if any(not path.is_file() for path in paths):
+        return False
+    if any(path.stat().st_size != vol_size(i) for i, path in enumerate(paths, start=1)):
+        return False
+    tail_start = LAST_VOL_SIZE - HEADER_TAIL
+    return (
+        region_sha256(paths[0], 0, HEADER_BYTES) == HEADER_SHA256
+        and region_sha256(paths[-1], tail_start, HEADER_TAIL) == TAIL_SHA256
+    )
 
 
 def ensure_skeleton():
@@ -64,23 +225,53 @@ def ensure_skeleton():
         if not p.exists():
             with open(p, "wb") as f:
                 f.truncate(vol_size(i))
+        elif p.stat().st_size != vol_size(i):
+            raise RuntimeError(f"archive volume has unexpected logical size: {p}")
     p001 = ARCHIVE_DIR / vol_name(1)
-    with open(p001, "rb") as f:
-        have_sig = f.read(6) == b"7z\xbc\xaf\x27\x1c"
-    if not have_sig:
-        range_download(vol_name(1), 0, 1048575, p001, 0)
+    if region_sha256(p001, 0, HEADER_BYTES) != HEADER_SHA256:
+        range_download(vol_name(1), 0, HEADER_BYTES - 1, p001, 0)
+    if region_sha256(p001, 0, HEADER_BYTES) != HEADER_SHA256:
+        raise RuntimeError("downloaded InHARD start header failed its official digest")
     p012 = ARCHIVE_DIR / vol_name(NUM_VOLS)
     tail_start = LAST_VOL_SIZE - HEADER_TAIL
-    with open(p012, "rb") as f:
-        f.seek(LAST_VOL_SIZE - 41)
-        have_tail = any(f.read(41))
-    if not have_tail:
+    if region_sha256(p012, tail_start, HEADER_TAIL) != TAIL_SHA256:
         range_download(vol_name(NUM_VOLS), tail_start, LAST_VOL_SIZE - 1, p012, tail_start)
+    if region_sha256(p012, tail_start, HEADER_TAIL) != TAIL_SHA256:
+        raise RuntimeError("downloaded InHARD file table failed its official digest")
+    if not ARCHIVE_MARKER.exists():
+        allocated = allocated_archive_bytes()
+        if allocated > SPARSE_ARCHIVE_MAX_ALLOCATED_BYTES:
+            raise RuntimeError(
+                f"refusing to adopt archive with {allocated / 1e9:.1f} GB allocated as sparse"
+            )
+        ARCHIVE_MARKER.write_text(
+            json.dumps(
+                {
+                    "artifact_version": 1,
+                    "kind": "inhard_sparse_range_archive",
+                    "stem": STEM,
+                    "volumes": NUM_VOLS,
+                },
+                indent=2,
+            )
+            + "\n"
+        )
+    assert_sparse_archive_owned()
 
 
 def locate_target(target):
     """Return (pack_start_abs, pack_bytes_needed) for the solid block prefix
     that must be present to decompress through the target file."""
+    expected_volumes = {vol_name(i) for i in range(1, NUM_VOLS + 1)}
+    unexpected = sorted(
+        path.name
+        for path in ARCHIVE_DIR.glob(f"{STEM}.*")
+        if path.name not in expected_volumes
+    )
+    if unexpected:
+        raise RuntimeError(
+            f"archive directory contains unexpected volume-prefixed files: {unexpected}"
+        )
     with multivolumefile.open(str(ARCHIVE_DIR / STEM), mode="rb") as mv:
         z = SevenZipFile(mv, "r")
         h = z.header
@@ -109,8 +300,8 @@ def locate_target(target):
 
 def fetch_pack_range(abs_start, length):
     """Range-download [abs_start, abs_start+length) of the concatenated
-    archive into the sparse volumes, skipping already-present ranges is NOT
-    attempted -- re-fetching overlaps is simpler and correct."""
+    archive into the sparse volumes. Interrupted HTTP ranges resume from a
+    persistent temporary file; completed sparse-volume bytes are re-fetched."""
     remaining = length
     pos = abs_start
     while remaining > 0:
