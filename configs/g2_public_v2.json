@@ -1,0 +1,111 @@
+{
+  "clip_recipe": {
+    "adjacent_target_policy": "exclude_candidates_whose_fixed_context_overlaps_another_target_event",
+    "encoder_preset": "medium",
+    "encoder_threads": 1,
+    "frame_rate": "preserve_official_source",
+    "frame_selection": "source_frame_indices_start_inclusive_stop_exclusive",
+    "geometry": "preserve_official_source_1280x720",
+    "lossless_mode": "crf_0",
+    "metadata_policy": "strip_all_input_metadata_and_chapters",
+    "minimum_post_boundary_frames": 5,
+    "name": "full_official_source_composite_v1",
+    "pixel_format": "yuv420p",
+    "post_context_frames": 30,
+    "pre_context_frames": 45,
+    "video_codec": "libx264"
+  },
+  "events_per_subject_class": 10,
+  "fetch_helper_sha256": "e20f6d883037e2a40a23fd1dae23523cb3866009838a21fb1e3fe6c23194b486",
+  "minimum_recording_support_when_multiple_have_candidates": 2,
+  "official_source_contract": {
+    "archive_prefix": "Online/RGB",
+    "decoded_frame_hash_method": "ffmpeg_framemd5_sha256_ordered_v1",
+    "expected_decoded_frames": {
+      "P15_R01": 10414,
+      "P15_R02": 8730,
+      "P16_R01": 19463,
+      "P16_R02": 12137
+    },
+    "expected_source_bytes": {
+      "P15_R01": 257918740,
+      "P15_R02": 216426185,
+      "P16_R01": 479669479,
+      "P16_R02": 300671964
+    },
+    "expected_source_sha256": {
+      "P15_R01": "b03472df10ff535bf50e1e6585198d313e8a50366ea13aa98c6cee56c1524b19",
+      "P15_R02": "fc908c894b83e5a6dec72bc90b190a33e97effbf63c30ef84bd57deb72e04106",
+      "P16_R01": "96e9f8e1b89ae19d68abefad65c69766e8dd7007803dd76483b5971dcae15a8c",
+      "P16_R02": "faac5b4850ac9267e4227f466a752ae155d40f4ab49eee2d94aaa6a30183a969"
+    },
+    "frames_per_second": 29.97002997002997,
+    "frames_per_second_tolerance": 1e-09,
+    "height": 720,
+    "pixel_format": "yuv420p",
+    "video_stream_count": 1,
+    "width": 1280,
+    "zenodo_record": 4003541
+  },
+  "path_name": "G2-Public",
+  "primary_order_seed": 2026072901,
+  "private_object_alias_by_class": {
+    "2": "object_a",
+    "3": "object_a",
+    "8": "object_b",
+    "9": "object_b"
+  },
+  "recordings": [
+    "P15_R01",
+    "P15_R02",
+    "P16_R01",
+    "P16_R02"
+  ],
+  "schema": "har_g2_public_config",
+  "schema_version": 2,
+  "secondary_qa_per_subject_class": 4,
+  "secondary_qa_seed": 2026072902,
+  "selection_seed": 20260729,
+  "selection_sequence_frame_counts": {
+    "P15_R01": 10342,
+    "P15_R02": 8669,
+    "P16_R01": 19329,
+    "P16_R02": 12052
+  },
+  "source_contract_evidence": {
+    "path": "docs/model_recovery/g2_public_source_contract_v2.json",
+    "sha256": "369172d1dc605877d1c63dc6399934c09e01b5263ec1e35da56cf26469e0d849"
+  },
+  "source_sha256": {
+    "classes.json": "5c9171a428b174d206969934de692eee51353134069565e4ad598f8a1e994566",
+    "clean_oof_manifest.json": "f745ff5fa26bdd4cbb441349c84e88b1afc1573fc9594e56dfd1efb4d10ac321",
+    "sequence_index.json": "70c06340e35cacdaaa508a0de7f340efe1269db063fce2b417b2520af156b668"
+  },
+  "subjects": {
+    "P15": "A",
+    "P16": "B"
+  },
+  "supersedes": {
+    "reason": "The v1 values were the accepted selection sequence frame counts, not the decoded official MP4 frame counts. The historical Phase21 receipts bind all four official MP4 counts, and the immutable real P15_R01 probe independently agrees on 10414 decoded frames.",
+    "v1_artifacts": [
+      {
+        "path": "configs/g2_public_v1.json",
+        "sha256": "3ba1649aa701535761d0721db4e8e88f941a3cbe8a19c6eff0c4b803c944535e"
+      },
+      {
+        "path": "outputs/g2_public_v1.selection-claim.json",
+        "sha256": "08a990cf41a3aba80f6199978c38ccebe7cc19f7edc7ab555e72f65ee6fbf96e"
+      },
+      {
+        "path": "outputs/g2_public_v1/private/selection_bundle_complete.json",
+        "sha256": "5dafe93736909a9eaab2a03f752c9ac15f127935e25e64c7853a0ca1c52f7873"
+      }
+    ]
+  },
+  "target_classes": {
+    "2": "Take screwdriver",
+    "3": "Put down screwdriver",
+    "8": "Take component",
+    "9": "Put down component"
+  }
+}

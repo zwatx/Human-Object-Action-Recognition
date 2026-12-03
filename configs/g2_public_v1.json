@@ -1,0 +1,72 @@
+{
+  "schema": "har_g2_public_config",
+  "schema_version": 1,
+  "path_name": "G2-Public",
+  "selection_seed": 20260729,
+  "primary_order_seed": 2026072901,
+  "secondary_qa_seed": 2026072902,
+  "subjects": {
+    "P15": "A",
+    "P16": "B"
+  },
+  "recordings": [
+    "P15_R01",
+    "P15_R02",
+    "P16_R01",
+    "P16_R02"
+  ],
+  "target_classes": {
+    "2": "Take screwdriver",
+    "3": "Put down screwdriver",
+    "8": "Take component",
+    "9": "Put down component"
+  },
+  "private_object_alias_by_class": {
+    "2": "object_a",
+    "3": "object_a",
+    "8": "object_b",
+    "9": "object_b"
+  },
+  "events_per_subject_class": 10,
+  "secondary_qa_per_subject_class": 4,
+  "minimum_recording_support_when_multiple_have_candidates": 2,
+  "fetch_helper_sha256": "e20f6d883037e2a40a23fd1dae23523cb3866009838a21fb1e3fe6c23194b486",
+  "official_source_contract": {
+    "zenodo_record": 4003541,
+    "archive_prefix": "Online/RGB",
+    "video_stream_count": 1,
+    "width": 1280,
+    "height": 720,
+    "pixel_format": "yuv420p",
+    "frames_per_second": 29.97002997002997,
+    "frames_per_second_tolerance": 1e-09,
+    "decoded_frame_hash_method": "ffmpeg_framemd5_sha256_ordered_v1",
+    "expected_decoded_frames": {
+      "P15_R01": 10342,
+      "P15_R02": 8669,
+      "P16_R01": 19329,
+      "P16_R02": 12052
+    }
+  },
+  "clip_recipe": {
+    "name": "full_official_source_composite_v1",
+    "pre_context_frames": 45,
+    "post_context_frames": 30,
+    "minimum_post_boundary_frames": 5,
+    "adjacent_target_policy": "exclude_candidates_whose_fixed_context_overlaps_another_target_event",
+    "frame_selection": "source_frame_indices_start_inclusive_stop_exclusive",
+    "geometry": "preserve_official_source_1280x720",
+    "frame_rate": "preserve_official_source",
+    "metadata_policy": "strip_all_input_metadata_and_chapters",
+    "video_codec": "libx264",
+    "pixel_format": "yuv420p",
+    "lossless_mode": "crf_0",
+    "encoder_preset": "medium",
+    "encoder_threads": 1
+  },
+  "source_sha256": {
+    "sequence_index.json": "70c06340e35cacdaaa508a0de7f340efe1269db063fce2b417b2520af156b668",
+    "classes.json": "5c9171a428b174d206969934de692eee51353134069565e4ad598f8a1e994566",
+    "clean_oof_manifest.json": "f745ff5fa26bdd4cbb441349c84e88b1afc1573fc9594e56dfd1efb4d10ac321"
+  }
+}
