@@ -1,0 +1,9 @@
+# Install CUDA-enabled PyTorch separately with setup_environment.sh.
+# These are the non-PyTorch dependencies used by the Phase 32 path and notebook.
+ipykernel>=6.29,<8
+jupyterlab>=4.4,<5
+matplotlib==3.11.0
+numpy==2.5.0
+pandas==3.0.3
+scikit-learn==1.9.0
+scipy==1.18.0
