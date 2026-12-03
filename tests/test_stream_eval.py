@@ -12,6 +12,17 @@ from har import stream_eval
 
 
 class StreamEvalRegressionTests(unittest.TestCase):
+    def test_onset_confirmation_uses_observed_grid_and_stops_at_segment_end(self):
+        segments = [
+            {"class_id": 1, "start": 0, "end": 5, "duration_frames": 6},
+            {"class_id": 2, "start": 6, "end": 10, "duration_frames": 5},
+            {"class_id": 1, "start": 11, "end": 20, "duration_frames": 10},
+        ]
+        report = stream_eval.onset_stats(segments, [0, 5, 10, 15, 20, 25], [1, 1, 2, 0, 1, 1], 5, 2, 10)
+        self.assertEqual(report["detected"], 1)
+        self.assertEqual(report["skipped_short_segments"], 1)
+        self.assertEqual(report["latencies_sec"], [0.5])
+
     def test_window2_recomputes_oracle_features(self):
         """W72 and W128 must not reuse the same oracle feature assignment."""
         with tempfile.TemporaryDirectory() as tmp:

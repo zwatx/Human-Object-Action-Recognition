@@ -69,7 +69,9 @@ def main():
     parser.add_argument("--embeddings", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
+    parser.add_argument(
+        "--device", choices=("auto", "cpu", "mps", "cuda"), default="auto"
+    )
     args = parser.parse_args()
     video_cache, local_rgb, embeddings, out = map(
         Path, (args.video_cache, args.local_rgb, args.embeddings, args.out)

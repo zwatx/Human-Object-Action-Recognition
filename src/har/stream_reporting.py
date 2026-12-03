@@ -6,6 +6,7 @@ import numpy as np
 
 from .causal_seg import (
     TRANSITION_KINDS,
+    WINDOW_FRAMES,
     boundary_aware_decode,
     boundary_event_counts,
     duration_bucket_recall,
@@ -232,6 +233,7 @@ def aggregate_stream_predictions(
     decoder_refractory_updates=1,
     boundary_tolerance_frames=15,
     typed_transition_probabilities=None,
+    window_frames=WINDOW_FRAMES,
 ):
     """Aggregate aligned causal update predictions with the Phase16 metrics."""
 
@@ -315,7 +317,7 @@ def aggregate_stream_predictions(
             cadence_excluded_transitions += int(
                 np.count_nonzero(gt[ends[-1] + 1 :] != gt[ends[-1] : -1])
             )
-        context_buckets = window_context_buckets(gt, ends)
+        context_buckets = window_context_buckets(gt, ends, window=window_frames)
         decoded_typed_targets = decoded_transition_targets(decoded, background_id)
         all_class_probabilities.append(class_probs)
         all_boundary_probabilities.append(boundary_probs)

@@ -119,8 +119,8 @@ class AnnotationAuditUnitTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         data = root / "data/processed_xsubject_phase16"
         data_root = root / "data/InHARD"
-        if not data.exists() or not data_root.exists():
-            self.skipTest("registered InHARD development artifacts are unavailable")
+        if not (data / "train.npz").is_file() or not data_root.is_dir():
+            self.skipTest("registered InHARD train archive or annotation root is unavailable")
         loaded_arrays = []
         opened_paths = []
         real_load = np.load

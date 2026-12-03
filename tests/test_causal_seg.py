@@ -15,7 +15,6 @@ from har.causal_seg import (
     CausalTCN,
     RecordingChunkCandidateDataset,
     RecordingChunkDataset,
-    TRANSITION_KINDS,
     boundary_aware_decode,
     boundary_event_counts,
     duration_bucket_recall,
@@ -40,6 +39,32 @@ from har.stream_reporting import (
 
 
 class CausalSegmentationTests(unittest.TestCase):
+    def test_unpadded_recording_head_matches_streaming_with_bias(self):
+        torch.manual_seed(17)
+        model = CausalTCN(4, input_dim=8, hidden_dim=6, dropout=0.0).eval()
+        features = torch.randn(35, 8)
+        dataset = RecordingChunkDataset(
+            features, torch.zeros(35), torch.zeros(35),
+            [{"start": 0, "stop": 35}], pad_recording_start=False,
+        )
+        with torch.inference_mode():
+            stream_logits, _, _ = model.forward_stream(features.unsqueeze(0))
+            chunk_logits = []
+            for inputs, _, _, mask in dataset:
+                logits, _ = model(inputs.unsqueeze(0))
+                chunk_logits.append(logits[0, mask])
+        torch.testing.assert_close(torch.cat(chunk_logits), stream_logits[0])
+
+    def test_pointwise_stream_carries_no_history(self):
+        model = CausalTCN(4, input_dim=8, kernel_size=1, expected_memory_updates=0).eval()
+        features = torch.randn(1, 4, 8)
+        logits, _, state = model.forward_stream(features[:, :2])
+        later, _, next_state = model.forward_stream(features[:, 2:], state)
+        self.assertEqual(state.shape, (1, 0, 8))
+        self.assertEqual(next_state.shape, state.shape)
+        expected, _ = model(features)
+        torch.testing.assert_close(torch.cat([logits, later], dim=1), expected)
+
     def test_dense_tcn_preserves_six_seconds_of_causal_state(self):
         model = CausalTCN(
             num_classes=4,

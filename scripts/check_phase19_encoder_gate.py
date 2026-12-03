@@ -123,7 +123,7 @@ def load_endpoint_reports(paths):
         index_path = _require_hashed_path(provenance.get("sequence_index", {}), "sequence index")
         train_path = _require_hashed_path(provenance.get("train_arrays", {}), "train arrays")
         config_path = _require_hashed_path(provenance.get("run_config", {}), "run config")
-        history_path = _require_hashed_path(provenance.get("history", {}), "history")
+        _require_hashed_path(provenance.get("history", {}), "history")
         checkpoint_path = _require_hashed_path(provenance.get("checkpoint", {}), "checkpoint")
         index = json.loads(index_path.read_text())
         protocol = protocol_contract(index)

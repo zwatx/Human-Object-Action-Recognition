@@ -7,7 +7,8 @@ import argparse
 import json
 from pathlib import Path
 
-from har.stream_audit import atomic_write_json, audit_stream_predictions, sha256_file
+from har.evidence import atomic_write_json, sha256_file
+from har.stream_audit import audit_stream_predictions
 
 
 def _existing_reference(value: str, report_path: Path) -> Path:

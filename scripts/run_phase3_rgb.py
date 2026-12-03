@@ -15,6 +15,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import os
 import shutil
 import subprocess
@@ -23,8 +24,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from fetch_inhard_rgb import (  # noqa: E402
-    ARCHIVE_DIR, HEADER_TAIL, LAST_VOL_SIZE, NUM_VOLS,
-    ensure_skeleton, fetch_pack_range, locate_target, vol_name, vol_size,
+    ARCHIVE_DIR, HEADER_BYTES, HEADER_SHA256, HEADER_TAIL, LAST_VOL_SIZE, NUM_VOLS,
+    TAIL_SHA256,
+    assert_sparse_archive_owned, ensure_skeleton, fetch_pack_range, locate_target,
+    vol_name, vol_size,
 )
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
@@ -35,7 +38,6 @@ RGB_DIR = Path("data/InHARD/Online/RGB")
 CROPS_DIR = Path("data/rgb_crops")
 HEADER_BAK = ARCHIVE_DIR / "header_v001.bak"
 TAIL_BAK = ARCHIVE_DIR / "tail_v012.bak"
-HEADER_BYTES = 1048576
 MIN_FREE_GB = 10
 
 
@@ -46,10 +48,10 @@ def free_gb():
 def backup_header_tail():
     """Save the real header/tail bytes so volume resets stay offline."""
     ensure_skeleton()
-    if not HEADER_BAK.exists():
+    if not HEADER_BAK.exists() or hashlib.sha256(HEADER_BAK.read_bytes()).hexdigest() != HEADER_SHA256:
         with open(ARCHIVE_DIR / vol_name(1), "rb") as f:
             HEADER_BAK.write_bytes(f.read(HEADER_BYTES))
-    if not TAIL_BAK.exists():
+    if not TAIL_BAK.exists() or hashlib.sha256(TAIL_BAK.read_bytes()).hexdigest() != TAIL_SHA256:
         with open(ARCHIVE_DIR / vol_name(NUM_VOLS), "rb") as f:
             f.seek(LAST_VOL_SIZE - HEADER_TAIL)
             TAIL_BAK.write_bytes(f.read(HEADER_TAIL))
@@ -57,6 +59,7 @@ def backup_header_tail():
 
 def reset_volumes():
     """Recreate sparse volumes with header/tail restored from local backup."""
+    assert_sparse_archive_owned()
     for i in range(1, NUM_VOLS + 1):
         p = ARCHIVE_DIR / vol_name(i)
         p.unlink(missing_ok=True)

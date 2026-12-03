@@ -13,7 +13,7 @@ from har.causal_seg import UPDATE_STRIDE, WINDOW_FRAMES
 from har.evaluate import load_model
 from har.model import SPATIAL_OPERATORS
 from har.protocol import CLEAN_PROTOCOL_ID, PROTOCOL_ID
-from har.train import get_device
+from har.train import get_device, resolve_device
 
 
 ARTIFACT_VERSION = 1
@@ -45,6 +45,9 @@ def main():
     parser.add_argument("--run", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument(
+        "--device", choices=("auto", "cpu", "mps", "cuda"), default="auto"
+    )
     parser.add_argument("--update-stride", type=int, default=UPDATE_STRIDE)
     parser.add_argument(
         "--development-protocol",
@@ -95,7 +98,7 @@ def main():
             "development embeddings require a clean selection-checkpoint endpoint run"
         )
 
-    device = get_device()
+    device = get_device() if args.device == "auto" else resolve_device(args.device)
     model, classes, _ = load_model(run, data, device)
     parameter_count = sum(parameter.numel() for parameter in model.parameters())
     recorded_parameter_count = run_config.get("parameter_count")

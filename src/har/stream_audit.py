@@ -14,7 +14,8 @@ from typing import Any, Iterable
 import numpy as np
 
 from .causal_seg import boundary_aware_decode, endpoint_targets, window_context_buckets
-from .evidence import atomic_write_json, sha256_file
+from .evidence import atomic_write_json as atomic_write_json
+from .evidence import sha256_file
 from .stream_eval import (
     aggregate_frame_metrics,
     edit_score,
@@ -386,6 +387,9 @@ def audit_stream_predictions(
         raise ValueError(f"{report_path}: missing prediction_artifact contract")
     if prediction_contract.get("path") != prediction_path.name:
         raise ValueError("report prediction artifact path does not match the audited file")
+    prediction_hash = sha256_file(prediction_path)
+    if "sha256" in prediction_contract and prediction_contract["sha256"] != prediction_hash:
+        raise ValueError("prediction artifact SHA-256 does not match the report")
 
     required = {
         "artifact_version", "class_probabilities", "boundary_probabilities",
@@ -604,7 +608,7 @@ def audit_stream_predictions(
             "calibration": "probabilities produced directly from raw class logits before temporal decoding",
         },
         "provenance": {
-            "prediction": {"path": str(prediction_path), "sha256": sha256_file(prediction_path)},
+            "prediction": {"path": str(prediction_path), "sha256": prediction_hash},
             "report": {"path": str(report_path), "sha256": sha256_file(report_path)},
             "sequence_index": {"path": str(index_path), "sha256": sha256_file(index_path)},
             "source_data": str(source_data),

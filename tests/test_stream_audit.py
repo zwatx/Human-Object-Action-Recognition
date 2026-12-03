@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -107,6 +108,15 @@ class StreamAuditTest(unittest.TestCase):
         self._write_prediction(target_class_ids=np.asarray([2, 1, 1]))
         with self.assertRaisesRegex(ValueError, "target classes disagree"):
             self.audit()
+
+    def test_rejects_report_prediction_hash_before_loading_array(self):
+        report = json.loads(self.report.read_text())
+        report["prediction_artifact"]["sha256"] = "0" * 64
+        self.report.write_text(json.dumps(report))
+        with patch("har.stream_audit.np.load") as load:
+            with self.assertRaisesRegex(ValueError, "prediction artifact SHA-256"):
+                self.audit()
+            load.assert_not_called()
 
     def test_reports_raw_deployed_and_boundary_oracle_behavior(self):
         result = self.audit()

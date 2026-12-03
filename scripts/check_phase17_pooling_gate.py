@@ -280,7 +280,6 @@ def load_reports(paths) -> dict[tuple[str, int], dict]:
                 f"{path}: prediction artifact does not reproduce from best.pt"
             )
         labels = arrays["target_class_ids"]
-        context = arrays["context_bucket_ids"]
         expected_grid = {
             "target_class_ids": expected_labels,
             "context_bucket_ids": expected_context_ids,

@@ -240,9 +240,9 @@ class CausalTCN(nn.Module):
             self.typed_transition_head(x).transpose(1, 2),
         )
 
-    def forward_stream(self, embeddings, state=None):
-        """Run a causal chunk and carry the exact raw-embedding state forward."""
-
+    def _stream_input(self, embeddings, state):
+        if embeddings.ndim != 3 or not embeddings.shape[1]:
+            raise ValueError("streaming embeddings must be a nonempty (B,L,D) chunk")
         if state is not None:
             if state.ndim != 3 or state.shape[0] != embeddings.shape[0]:
                 raise ValueError("state must have shape (B,S,D) with the same batch")
@@ -251,25 +251,21 @@ class CausalTCN(nn.Module):
             combined = torch.cat([state, embeddings], dim=1)
         else:
             combined = embeddings
+        next_state = combined[:, max(0, combined.shape[1] - self.memory_updates):].detach()
+        return combined, embeddings.shape[1], next_state
+
+    def forward_stream(self, embeddings, state=None):
+        """Run a causal chunk and carry the exact raw-embedding state forward."""
+
+        combined, length, next_state = self._stream_input(embeddings, state)
         class_logits, boundary_logits = self(combined)
-        length = embeddings.shape[1]
-        next_state = combined[:, -self.memory_updates :].detach()
         return class_logits[:, -length:], boundary_logits[:, -length:], next_state
 
     def forward_stream_with_features(self, embeddings, state=None):
         """Stream registered logits and hidden features with the same raw state."""
 
-        if state is not None:
-            if state.ndim != 3 or state.shape[0] != embeddings.shape[0]:
-                raise ValueError("state must have shape (B,S,D) with the same batch")
-            if state.shape[-1] != self.input_dim or state.shape[1] > self.memory_updates:
-                raise ValueError("state has an incompatible feature or history dimension")
-            combined = torch.cat([state, embeddings], dim=1)
-        else:
-            combined = embeddings
+        combined, length, next_state = self._stream_input(embeddings, state)
         class_logits, boundary_logits, features = self.forward_with_features(combined)
-        length = embeddings.shape[1]
-        next_state = combined[:, -self.memory_updates :].detach()
         return (
             class_logits[:, -length:],
             boundary_logits[:, -length:],
@@ -278,17 +274,8 @@ class CausalTCN(nn.Module):
         )
 
     def forward_stream_with_typed(self, embeddings, state=None):
-        if state is not None:
-            if state.ndim != 3 or state.shape[0] != embeddings.shape[0]:
-                raise ValueError("state must have shape (B,S,D) with the same batch")
-            if state.shape[-1] != self.input_dim or state.shape[1] > self.memory_updates:
-                raise ValueError("state has an incompatible feature or history dimension")
-            combined = torch.cat([state, embeddings], dim=1)
-        else:
-            combined = embeddings
+        combined, length, next_state = self._stream_input(embeddings, state)
         class_logits, boundary_logits, typed_logits = self.forward_with_typed(combined)
-        length = embeddings.shape[1]
-        next_state = combined[:, -self.memory_updates :].detach()
         return (
             class_logits[:, -length:],
             boundary_logits[:, -length:],
@@ -444,12 +431,17 @@ class RecordingChunkDataset(Dataset):
         sequences,
         warmup=MEMORY_UPDATES,
         body=CHUNK_BODY_UPDATES,
+        *,
+        pad_recording_start=True,
     ):
         self.embeddings = torch.as_tensor(embeddings, dtype=torch.float32)
         self.labels = torch.as_tensor(labels, dtype=torch.long)
         self.boundaries = torch.as_tensor(boundaries, dtype=torch.float32)
         self.warmup = warmup
         self.body = body
+        self.pad_recording_start = pad_recording_start
+        if warmup < 0 or body < 1:
+            raise ValueError("chunk body must be positive and warm-up nonnegative")
         if not (
             len(self.embeddings) == len(self.labels) == len(self.boundaries)
         ):
@@ -486,17 +478,11 @@ class RecordingChunkDataset(Dataset):
             self.embeddings.shape[1],
             dtype=self.embeddings.dtype,
         )
-        # Recording heads have no real prior updates. Their zero warm-up is
-        # masked from loss; every interior chunk receives real preceding state.
         labels = torch.zeros(length, dtype=torch.long)
         boundaries = torch.zeros(length, dtype=torch.float32)
         mask = torch.zeros(length, dtype=torch.bool)
 
-        requested_start = spec.body_start - self.warmup
-        source_start = max(spec.sequence_start, requested_start)
-        source_stop = spec.body_stop
-        destination_start = source_start - requested_start
-        destination_stop = destination_start + source_stop - source_start
+        source_start, source_stop, destination_start, destination_stop = self.chunk_copy_range(index)
         features[destination_start:destination_stop] = self.embeddings[
             source_start:source_stop
         ]
@@ -504,8 +490,8 @@ class RecordingChunkDataset(Dataset):
         boundaries[destination_start:destination_stop] = self.boundaries[
             source_start:source_stop
         ]
-        supervised = spec.body_stop - spec.body_start
-        mask[self.warmup : self.warmup + supervised] = True
+        body_start = destination_start + spec.body_start - source_start
+        mask[body_start:destination_stop] = True
         return features, labels, boundaries, mask
 
     def chunk_copy_range(self, index):
@@ -513,7 +499,9 @@ class RecordingChunkDataset(Dataset):
         requested_start = spec.body_start - self.warmup
         source_start = max(spec.sequence_start, requested_start)
         source_stop = spec.body_stop
-        destination_start = source_start - requested_start
+        # Historical recipes include zero input rows before the recording.
+        # Starting at position zero instead uses the model's own causal padding.
+        destination_start = source_start - requested_start if self.pad_recording_start else 0
         destination_stop = destination_start + source_stop - source_start
         return source_start, source_stop, destination_start, destination_stop
 

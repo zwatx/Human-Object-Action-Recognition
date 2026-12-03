@@ -20,7 +20,6 @@ Usage: PYTHONPATH=src .venv/bin/python scripts/phase8_latency.py
 
 import json
 import statistics
-import subprocess
 import tempfile
 import time
 from pathlib import Path

@@ -97,7 +97,17 @@ def protocol_partitions(sequence_index):
     partitions = _partition_split(
         splits["train"], set().union(*_TRAIN_ROLES.values()), "train"
     )
-    partitions.update(_partition_split(splits["val"], FINAL_SUBJECTS, "val"))
+    if sequence_index.get("protected_final_redacted") is True:
+        if splits["val"]:
+            raise ValueError("redacted protocol must not list protected-final recordings")
+        partitions["final"] = {
+            "subjects": FINAL_SUBJECTS,
+            "sequences": [],
+            "indices": np.asarray([], dtype=np.int64),
+            "source_split": "val",
+        }
+    else:
+        partitions.update(_partition_split(splits["val"], FINAL_SUBJECTS, "val"))
     return partitions
 
 

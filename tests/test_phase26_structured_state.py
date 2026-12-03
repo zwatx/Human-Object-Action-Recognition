@@ -63,8 +63,6 @@ class Phase26StructuredStateTests(unittest.TestCase):
             validate_manifest(ROOT, promoted)
 
     def test_real_local_checker_reconstructs_fields_metrics_and_temporal_identity(self):
-        artifact = ROOT / self.manifest["artifact"]["path"]
-        source = ROOT / self.manifest["inputs"][1]["path"]
         if not self.local_artifacts_are_current():
             self.skipTest("Phase 26 artifact awaits regeneration from Phase 25")
         result = validate_local_artifact(ROOT, self.manifest)

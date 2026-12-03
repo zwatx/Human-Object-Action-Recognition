@@ -511,33 +511,31 @@ def prediction_timeline(length, ends, pred):
 # ---------------------------------------------------------------------------
 
 def onset_stats(segments, ends, pred_updates, stride, sustain, fps):
+    """Count confirmation only when enough on-grid observations fit the segment."""
+    if stride < 1 or sustain < 1 or fps <= 0:
+        raise ValueError("stride, sustain and fps must be positive")
+    ends = np.asarray(ends)
+    pred_updates = np.asarray(pred_updates)
+    if ends.ndim != 1 or pred_updates.shape != ends.shape or np.any(np.diff(ends) <= 0):
+        raise ValueError("onset predictions must align to a strictly increasing update grid")
     detected = 0
     skipped_short = 0
     latencies = []
     latency_fracs = []
     for seg in segments:
-        seg_pred = False
-        min_len = sustain * stride
-        if seg["duration_frames"] < min_len:
+        first = np.searchsorted(ends, seg["start"], side="left")
+        stop = np.searchsorted(ends, seg["end"], side="right")
+        if stop - first < sustain:
             skipped_short += 1
-        for i, end in enumerate(ends):
-            if end < seg["start"]:
-                continue
+            continue
+        for i in range(first, stop - sustain + 1):
             j = i + sustain - 1
-            if j >= len(ends) or ends[j] > seg["end"]:
-                break
             if np.all(pred_updates[i : j + 1] == seg["class_id"]):
                 detected += 1
-                seg_pred = True
-                if seg["duration_frames"] >= min_len:
-                    # detection is only confirmed at the sustain-completing
-                    # window ends[j], not the first agreeing window
-                    latency = ends[j] - seg["start"]
-                    latencies.append(latency / fps)
-                    latency_fracs.append(latency / max(seg["duration_frames"], 1))
+                latency = ends[j] - seg["start"]
+                latencies.append(latency / fps)
+                latency_fracs.append(latency / max(seg["duration_frames"], 1))
                 break
-        if not seg_pred:
-            continue
     return {
         "segments": len(segments),
         "detected": detected,
@@ -647,7 +645,13 @@ def aggregate_frame_metrics(gt_all, pred_all, num_classes):
     return {
         "frame_accuracy": float((y_true == y_pred).mean()) if len(y_true) else 0.0,
         "frame_macro_f1": float(
-            f1_score(y_true, y_pred, labels=np.arange(num_classes + 1), average="macro")
+            f1_score(
+                y_true,
+                y_pred,
+                labels=np.arange(num_classes + 1),
+                average="macro",
+                zero_division=0,
+            )
         )
         if len(y_true)
         else 0.0,

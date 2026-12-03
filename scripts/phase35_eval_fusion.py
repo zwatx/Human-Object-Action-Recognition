@@ -28,7 +28,9 @@ def main():
     parser.add_argument("--force-missing-video", action="store_true")
     parser.add_argument("--shuffle-seed", type=int, default=3501)
     parser.add_argument("--protected-final-freeze")
-    parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
+    parser.add_argument(
+        "--device", choices=("auto", "cpu", "mps", "cuda"), default="auto"
+    )
     args = parser.parse_args()
     final_evaluation = args.protected_final_freeze is not None
     if args.mode == "skeleton" and (args.shuffle_video or args.force_missing_video):

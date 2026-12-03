@@ -7,7 +7,6 @@ import hashlib
 import html
 import io
 import json
-from collections import defaultdict
 from pathlib import Path
 
 import numpy as np

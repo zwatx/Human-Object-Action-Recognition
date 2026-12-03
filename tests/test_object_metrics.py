@@ -1,8 +1,37 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
+import torch
 
-from har.evaluate import object_identity_metrics
+from har.evaluate import object_identity_metrics, plot_confusion, plot_per_class, simulate_online_delay
+
+
+class EvaluationPlotTests(unittest.TestCase):
+    def test_absent_class_keeps_its_taxonomy_position(self):
+        truth = np.array([0, 2])
+        labels = ["first", "absent", "last"]
+        with tempfile.TemporaryDirectory() as temporary:
+            matrix = plot_confusion(truth, truth, labels, Path(temporary))
+            rows = plot_per_class(truth, truth, labels, [1, 0, 1], Path(temporary))
+        np.testing.assert_array_equal(matrix, np.diag([1, 0, 1]))
+        self.assertEqual({row["label"]: row["accuracy"] for row in rows},
+                         {"first": 1.0, "absent": 0.0, "last": 1.0})
+
+    def test_clip_prefix_uses_actual_time_dimension(self):
+        x = torch.arange(64).reshape(1, 1, 64, 1)
+        seen = []
+
+        def predict(_model, batch, _device):
+            seen.append(int(batch.max()))
+            return torch.ones((len(batch), 1))
+
+        with tempfile.TemporaryDirectory() as temporary, patch("har.evaluate.batched_forward", side_effect=predict):
+            simulate_online_delay(torch.nn.Identity(), x, torch.zeros(1), None, "cpu", Path(temporary))
+        self.assertEqual(seen[:2], [5, 11])
+        self.assertEqual(seen[-1], 63)
 
 
 class ObjectIdentityMetricsTests(unittest.TestCase):

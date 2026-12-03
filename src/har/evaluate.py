@@ -221,7 +221,7 @@ def plot_training_curves(run, fig_dir):
 
 
 def plot_confusion(y_true, y_pred, labels, fig_dir):
-    cm = confusion_matrix(y_true, y_pred, normalize="true")
+    cm = confusion_matrix(y_true, y_pred, labels=range(len(labels)), normalize="true")
     fig, ax = plt.subplots(figsize=(9, 8))
     im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
     ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, rotation=90, fontsize=8)
@@ -240,9 +240,15 @@ def plot_confusion(y_true, y_pred, labels, fig_dir):
 
 
 def plot_per_class(y_true, y_pred, labels, counts, fig_dir):
-    cm = confusion_matrix(y_true, y_pred)
+    cm = confusion_matrix(y_true, y_pred, labels=range(len(labels)))
     per_acc = cm.diagonal() / cm.sum(1).clip(min=1)
-    per_f1 = f1_score(y_true, y_pred, average=None, labels=range(len(labels)))
+    per_f1 = f1_score(
+        y_true,
+        y_pred,
+        average=None,
+        labels=range(len(labels)),
+        zero_division=0,
+    )
     order = np.argsort(per_acc)
     fig, ax = plt.subplots(figsize=(9, 6))
     yy = np.arange(len(labels))
@@ -316,9 +322,11 @@ def measure_latency(model, X, fig_dir):
     return results
 
 
-def simulate_online_delay(model, X, y, meta, device, fig_dir, t_full=120):
-    """For each val clip, feed growing prefixes (padded to T) and record the earliest
-    fraction of the action observed before the prediction locks onto the final label."""
+def simulate_online_delay(model, X, y, meta, device, fig_dir, t_full=None):
+    """Measure accuracy on growing clip prefixes padded with the latest frame."""
+    t_full = X.shape[2] if t_full is None else t_full
+    if not 1 <= t_full <= X.shape[2]:
+        raise ValueError("clip prefix length must fit the input time axis")
     fracs = np.linspace(0.1, 1.0, 10)
     model.eval()
     n = min(400, len(X))  # subsample for speed
@@ -326,11 +334,9 @@ def simulate_online_delay(model, X, y, meta, device, fig_dir, t_full=120):
     acc_by_frac = []
     with torch.no_grad():
         for f in fracs:
-            k = max(4, int(t_full * f))
+            k = max(1, int(t_full * f))
             xb = X[idx].clone()
-            # zero-out (pad) frames beyond the observed prefix, then repeat last seen frame
-            for b in range(n):
-                xb[b, :, k:, :] = xb[b, :, k - 1 : k, :]
+            xb[:, :, k:, :] = xb[:, :, k - 1 : k, :]
             preds = batched_forward(model, xb, device).argmax(1).numpy()
             acc_by_frac.append((preds == y[idx].numpy()).mean())
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -393,7 +399,7 @@ def main():
     np.savez(Path(args.run) / f"val_preds{suffix}.npz", y_true=y_true, y_pred=y_pred, logits=logits.numpy())
     counts = np.bincount(y_true, minlength=len(labels))
     overall_acc = float((y_pred == y_true).mean())
-    macro_f1 = float(f1_score(y_true, y_pred, average="macro"))
+    macro_f1 = float(f1_score(y_true, y_pred, average="macro", zero_division=0))
     print(f"val accuracy {overall_acc:.4f}  macro-F1 {macro_f1:.4f}")
 
     plot_training_curves(args.run, fig_dir)

@@ -30,7 +30,9 @@ def main():
     parser.add_argument("--rgb-epochs", type=int, default=30)
     parser.add_argument("--gate-epochs", type=int, default=60)
     parser.add_argument("--modality-dropout", type=float, default=0.2)
-    parser.add_argument("--device", choices=("auto", "cpu", "mps"), default="auto")
+    parser.add_argument(
+        "--device", choices=("auto", "cpu", "mps", "cuda"), default="auto"
+    )
     args = parser.parse_args()
     if min(args.rgb_epochs, args.gate_epochs) < 1:
         raise ValueError("training epochs must be positive")

@@ -30,6 +30,7 @@ from har.rgb import (
     view_crop,
 )
 from har.video_probe import causal_clip_indices
+from har.train import get_device
 
 
 CLIP_FRAMES = 16
@@ -173,7 +174,9 @@ def main():
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--recordings", nargs="*")
     parser.add_argument("--fetch-missing", action="store_true")
-    parser.add_argument("--device", choices=("cpu", "mps"), default="mps")
+    parser.add_argument(
+        "--device", choices=("auto", "cpu", "mps", "cuda"), default="auto"
+    )
     args = parser.parse_args()
     checkpoint = Path(args.checkpoint)
     pretraining = json.loads(Path(args.pretraining_manifest).read_text())
@@ -224,7 +227,7 @@ def main():
         checkpoint, local_files_only=True
     )
     model = VideoMAEModel.from_pretrained(checkpoint, local_files_only=True)
-    device = torch.device(args.device)
+    device = get_device() if args.device == "auto" else torch.device(args.device)
     model = model.to(device).eval()
     model.requires_grad_(False)
     embedding_config = json.loads((embeddings / "embedding_config.json").read_text())
