@@ -1,0 +1,54 @@
+{
+  "schema": "har_arbiter_component_ablation",
+  "schema_version": 1,
+  "base_protocol": "configs/result_arbiter_single_reviewer_protocol_v1.json",
+  "reference_report": "outputs/result_arbiter_single_reviewer_20260731/report.json",
+  "reference_predictions": "outputs/result_arbiter_single_reviewer_20260731/cross_subject_predictions.npz",
+  "output_directory": "outputs/arbiter_component_ablation_20260904",
+  "candidate": {
+    "family": "stacker",
+    "C": 0.1,
+    "target_weight": 4.0,
+    "object_use": true,
+    "seed": 7
+  },
+  "conditions": {
+    "full": [
+      "strict",
+      "full_context",
+      "object"
+    ],
+    "without_strict": [
+      "full_context",
+      "object"
+    ],
+    "without_full_context": [
+      "strict",
+      "object"
+    ],
+    "without_object": [
+      "strict",
+      "full_context"
+    ]
+  },
+  "recipe_rationale": "Both historical training-only selected stackers used C=0.1 and target_weight=4.0. Freeze that common recipe for all eight matched refits; force all three inputs for the full condition. No new hyperparameter selection or held-result-driven change.",
+  "calibration": "Reuse original scalar-temperature fitter on each refit subject only; unused full-context calibration has no effect when that expert is removed.",
+  "evaluation": "Reuse exactly the original P15-to-P16 and P16-to-P15 directions. Refit each condition from scratch; remove expert logits AND derived reliability columns, not merely zero inputs at inference.",
+  "limitations": [
+    "Exploratory component sensitivity conditional on frozen upstream experts and a fixed historical recipe; not independently confirmed component effects.",
+    "P15/P16 outcomes were previously inspected; historical full-context upstream selection also used these subjects.",
+    "Full-context skeleton is not strict causal online inference.",
+    "Object expert failed its original standalone calibration gate and remains auxiliary.",
+    "Two evaluation subjects do not support a generalization or significance claim; deterministic logistic solver seed replication would not measure backbone uncertainty.",
+    "Original selected arbiter mixed full and no-object conditions across folds; it is reported separately from the forced full three-expert condition."
+  ],
+  "reference_sha256": {
+    "reference_report": "ce3f9fb228eb9bacfd9a1a5c66b9bff008f0267338b18b5f6ad6a1fc636acaa4",
+    "reference_predictions": "0204854087bed8b050fc8599881d4d7cb5af4cccefe2937768487ad8368cfe78"
+  },
+  "excluded_legacy_authorization_only_inputs": [
+    "primary_observation_authorization_only",
+    "observation_evidence_authorization_only"
+  ],
+  "authorization": "The user explicitly authorized these additional exploratory refits on 2026-09-04. The legacy completed primary-observation authorization file is absent locally. Exclude both legacy authorization-only bindings, whose roles prohibit model use; retain every numerical, model, mapping, and scientific-provenance hash unchanged. This is a derived input-verification protocol, not successful verification or rerun of the original one-shot protocol."
+}

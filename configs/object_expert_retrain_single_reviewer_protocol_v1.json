@@ -1,0 +1,247 @@
+{
+  "schema": "har_object_expert_retrain_single_reviewer_protocol",
+  "schema_version": 1,
+  "created_date": "2026-07-31",
+  "immutable_preregistration": true,
+  "protected_final_accessed": false,
+  "sole_reviewer_waiver": true,
+  "user_training_authorized": true,
+  "user_merger_training_authorized": true,
+  "evidence_scope": "iterative_development_evidence_not_untouched_confirmatory_test",
+  "accepted_inputs": {
+    "phase16_train": {
+      "path": "data/phase16_fusion_s0/train.npz",
+      "sha256": "796c64a2102430dffc019b0146656c29aa2d3d3eb1626d4a7a5894043dafafff"
+    },
+    "phase16_sequence_index": {
+      "path": "data/phase16_fusion_s0/sequence_index.json",
+      "sha256": "70c06340e35cacdaaa508a0de7f340efe1269db063fce2b417b2520af156b668"
+    },
+    "phase16_classes": {
+      "path": "data/phase16_fusion_s0/classes.json",
+      "sha256": "5c9171a428b174d206969934de692eee51353134069565e4ad598f8a1e994566"
+    },
+    "phase16_fusion_config": {
+      "path": "data/phase16_fusion_s0/fusion_config.json",
+      "sha256": "5f80e3f35165830a91262b8c050364b3c07d0b4b5dd6b3d88fb3052d76257570"
+    },
+    "accepted_strict_cache_manifest": {
+      "path": "outputs/oof_prediction_cache_phase32_clean_s0_v2/expert_predictions.manifest.json",
+      "sha256": "f745ff5fa26bdd4cbb441349c84e88b1afc1573fc9594e56dfd1efb4d10ac321",
+      "declared_manifest_sha256": "006761beb67a3e1205e399276eace0b41befb8a2ed92f5cd3a4d34442223a200"
+    },
+    "accepted_strict_cache_npz": {
+      "path": "outputs/oof_prediction_cache_phase32_clean_s0_v2/expert_predictions.npz",
+      "sha256": "63193e6bc2ccd54c4f872d1f912522f4469c3429157dd9c99dd0e5ecc4324427"
+    },
+    "primary_observations_authorization_only": {
+      "path": "outputs/g2_public_v3/private/completed_observations/primary.json",
+      "sha256": "293758b8f82c37b9821b65e5b0bc9100b09f1a12a5f85ba212a0d7e675cfaca5",
+      "prohibited_as_model_input_label_threshold_or_feature": true
+    },
+    "observation_evidence_authorization_only": {
+      "path": "outputs/g2_public_v3/private/observation_evidence_v1.json",
+      "sha256": "45c0753dcf529a1b484aadc2bec13eadffa44524064fe8715252b49626e0b3fd",
+      "prohibited_as_model_input_label_threshold_or_feature": true
+    },
+    "rejected_full_class_report": {
+      "path": "outputs/full_class_merger_single_reviewer_20260731/report.json",
+      "sha256": "69e2c44b481bb6d68a53d9eb81e25b8dcbc6049f4d9b156391394bb5da94d234",
+      "authorization_and_baseline_provenance_only": true
+    },
+    "rejected_full_class_predictions": {
+      "path": "outputs/full_class_merger_single_reviewer_20260731/cross_subject_predictions.npz",
+      "sha256": "0205380054f1151dafc9c9254091def03de438ec3edd203f2781835b2c540a93",
+      "authorization_and_baseline_provenance_only": true
+    }
+  },
+  "forbidden_runtime_inputs": [
+    "protected-final",
+    "protected_final",
+    "outputs/oof_prediction_cache_phase38_s0",
+    "outputs/oof_prediction_cache_phase32_clean_s0"
+  ],
+  "roles": {
+    "object_fit_subjects": ["P01", "P03", "P04", "P08", "P09", "P10", "P11", "P12"],
+    "object_calibration_and_selection_subjects": ["P13", "P14"],
+    "strict_cache_and_merger_evaluation_subjects": ["P15", "P16"]
+  },
+  "target_classes": [
+    {"id": 2, "name": "Take screwdriver"},
+    {"id": 3, "name": "Put down screwdriver"},
+    {"id": 8, "name": "Take component"},
+    {"id": 9, "name": "Put down component"}
+  ],
+  "object_expert": {
+    "feature_source": "rgb_features",
+    "feature_definition": "raw_frozen_768_dimensional_DINO_only",
+    "fit_rows": "target_class_rows_from_object_fit_subjects_only",
+    "selection_rows": "concatenated_target_class_rows_from_P13_and_P14",
+    "candidate_grid": {
+      "C": [0.001, 0.01, 0.1, 1.0, 10.0],
+      "class_weight": [null, "balanced"],
+      "seed": [7],
+      "pipeline": {
+        "standard_scaler": {"with_mean": true, "with_std": true},
+        "logistic_regression": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "max_iter": 3000,
+          "tol": 1e-8,
+          "random_state": 7,
+          "multinomial_full_class_loss": true
+        }
+      }
+    },
+    "selection_objective_order": [
+      "calibration_target_accuracy",
+      "calibration_target_supported_macro_f1",
+      "worst_subject_target_accuracy",
+      "stronger_regularization",
+      "no_class_weight",
+      "lower_seed"
+    ],
+    "refit_rows": "target_class_rows_from_object_fit_and_object_calibration_subjects",
+    "gate": {
+      "calibration_target_accuracy_minimum_inclusive": 0.8,
+      "calibration_target_supported_macro_f1_minimum_inclusive": 0.75,
+      "each_calibration_subject_target_accuracy_minimum_inclusive": 0.65,
+      "ordered_target_accuracy_strictly_exceeds_within_recording_shuffled_feature_control": true,
+      "ordered_target_accuracy_strictly_exceeds_wrong_object_opposite_class_feature_control": true,
+      "all_four_target_classes_present": true,
+      "optimizer_converged": true,
+      "evidence_model": "selected_pre_refit_pipeline_trained_on_object_fit_subjects_only",
+      "P15_P16_used_for_selection_or_gate": false
+    },
+    "controls": {
+      "within_recording_shuffled_feature_control": {
+        "shuffle_unit": "full_DINO_feature_vector",
+        "permutation_scope": "within_exact_recording",
+        "seed": 7
+      },
+      "wrong_object_opposite_class_feature_control": {
+        "source_scope": "same_evaluated_fit_or_calibration_role_only",
+        "source_class": "deterministic_opposite_target_class",
+        "opposite_mapping": {"2": 3, "3": 2, "8": 9, "9": 8},
+        "no_label_or_identifier_as_inference_feature": true
+      }
+    }
+  },
+  "object_output_directory": "outputs/object_expert_retrain_20260731",
+  "cache": {
+    "created_only_if_object_gate_passes": true,
+    "output_directory": "outputs/oof_prediction_cache_object_retrain_20260731",
+    "required_row_count": 3357,
+    "mapping_checks": ["recording", "window_position_and_order", "label", "per_recording_row_count"],
+    "preserve_accepted_source_arrays_except": ["object_raw_logits", "object_calibrated_logits"],
+    "object_logit_expansion": "four_class_logits_to_fixed_14_columns_at_class_ids_2_3_8_9",
+    "preserve_fields": ["availability", "fresh", "quality", "all_row_identity_fields"],
+    "fit_and_calibration_influence_only": true,
+    "P15_P16_excluded_from_object_fit_selection_and_gate": true
+  },
+  "merger": {
+    "created_only_if_object_gate_passes": true,
+    "output_directory": "outputs/learned_merger_object_retrain_20260731",
+    "target_class_ids": [2, 3, 8, 9],
+    "feature_sets": {
+      "merged_raw_logits": ["skeleton_raw_logits", "new_object_logits_expanded_to_14_columns"],
+      "merged_raw_logits_with_row_local_reliability": [
+        "skeleton_raw_logits",
+        "new_object_logits_expanded_to_14_columns",
+        "skeleton_probability_max",
+        "skeleton_probability_entropy",
+        "object_probability_max",
+        "object_probability_entropy",
+        "object_available",
+        "object_fresh",
+        "object_quality"
+      ],
+      "skeleton_only_calibration_ablation": ["skeleton_raw_logits"],
+      "object_only_ablation": ["new_object_logits_expanded_to_14_columns"]
+    },
+    "candidate_grid": {
+      "C": [0.01, 0.1, 1.0, 10.0],
+      "target_class_weight": [1.0, 2.0, 4.0],
+      "blend_strength": [0.25, 0.5, 0.75, 1.0],
+      "seed": [7],
+      "pipeline": {
+        "standard_scaler": {"with_mean": true, "with_std": true},
+        "logistic_regression": {
+          "solver": "lbfgs",
+          "penalty": "l2",
+          "max_iter": 3000,
+          "tol": 1e-8,
+          "random_state": 7
+        }
+      }
+    },
+    "directions": [
+      {
+        "fit_recordings": ["P15_R01"],
+        "selection_recordings": ["P15_R02"],
+        "held_evaluation_subject": "P16",
+        "refit_recordings": ["P15_R01", "P15_R02"]
+      },
+      {
+        "fit_recordings": ["P16_R01"],
+        "selection_recordings": ["P16_R02"],
+        "held_evaluation_subject": "P15",
+        "refit_recordings": ["P16_R01", "P16_R02"]
+      }
+    ],
+    "selection_objective_order": [
+      "selection_target_accuracy",
+      "selection_target_supported_macro_f1",
+      "selection_overall_accuracy",
+      "selection_overall_macro_f1",
+      "simpler_feature_set",
+      "stronger_regularization",
+      "lower_target_class_weight",
+      "lower_blend_strength",
+      "lower_seed"
+    ],
+    "simplicity_order": [
+      "merged_raw_logits",
+      "merged_raw_logits_with_row_local_reliability",
+      "skeleton_only_calibration_ablation",
+      "object_only_ablation"
+    ],
+    "held_subject_used_for_selection": false,
+    "held_predictions_concatenated_before_pooled_metrics": true,
+    "invalid_object_fallback": "bit_exact_original_skeleton_probabilities_for_missing_or_stale_rows",
+    "baselines_and_ablations": [
+      "original_skeleton",
+      "new_target_object_expert",
+      "factorized_0.5",
+      "full_probability_average",
+      "skeleton_only_learned_calibration",
+      "object_only_learned",
+      "learned_full_class_merger"
+    ],
+    "controls": [
+      "within_recording_shuffled_new_object_logits",
+      "wrong_opposite_target",
+      "training_subject_mean_object",
+      "missing",
+      "stale"
+    ],
+    "target_supported_macro_f1_function": "har.target_fusion.supported_macro_f1",
+    "promotion_rule": "pooled_learned_full_class_target_accuracy_strictly_above_every_measured_baseline_target_accuracy",
+    "overall_and_macro_tradeoffs": "reported_not_random_hard_failures",
+    "deployment_development_candidate": {
+      "fit_after_directional_fold_selection": true,
+      "fit_subjects": ["P15", "P16"],
+      "external_test_claim": false,
+      "hyperparameter_rule": "modal_complete_fold_selected_tuple_then_registered_simplicity_and_regularization_tie_break"
+    },
+    "tune_or_relaunch_after_held_results": false
+  },
+  "feature_prohibitions": [
+    "labels",
+    "subject_id",
+    "recording_id",
+    "window_position",
+    "future_values",
+    "sole_reviewer_annotations"
+  ]
+}

@@ -190,6 +190,116 @@ class ReliabilityFusionGate(nn.Module):
         return fused, weights
 
 
+class CausalFactorizedReliabilityStacker(nn.Module):
+    """Small causal reliability model with exact invalid-evidence fallback."""
+
+    def __init__(
+        self,
+        families,
+        hidden_dim=32,
+        object_cap=0.8,
+        boundary_residual_cap=0.2,
+        quality_threshold=0.05,
+    ):
+        super().__init__()
+        if hidden_dim != 32:
+            raise ValueError("the registered stacker hidden width is 32")
+        if not 0 <= object_cap <= 1 or not 0 <= boundary_residual_cap <= 1:
+            raise ValueError("stacker caps must be in [0,1]")
+        self.families = tuple(tuple(int(v) for v in family) for family in families)
+        self.object_cap = float(object_cap)
+        self.boundary_residual_cap = float(boundary_residual_cap)
+        self.quality_threshold = float(quality_threshold)
+        self.temporal = nn.Sequential(
+            nn.Conv1d(9, hidden_dim, kernel_size=3, padding=0),
+            nn.ReLU(inplace=True),
+            nn.Conv1d(hidden_dim, hidden_dim, kernel_size=3, padding=0),
+            nn.ReLU(inplace=True),
+        )
+        self.weight_head = nn.Linear(hidden_dim, 1)
+        self.boundary_head = nn.Linear(hidden_dim, 1)
+
+    @staticmethod
+    def _causal_conv(network, features):
+        values = features.transpose(1, 2)
+        for layer in network:
+            if isinstance(layer, nn.Conv1d):
+                values = F.pad(values, (layer.kernel_size[0] - 1, 0))
+            values = layer(values)
+        return values.transpose(1, 2)
+
+    def forward(
+        self,
+        skeleton_probabilities,
+        object_probabilities,
+        boundary_probabilities,
+        availability,
+        fresh_detection,
+        object_quality,
+    ):
+        if skeleton_probabilities.ndim != 3:
+            raise ValueError("stacker probabilities must have shape (B,T,C)")
+        if object_probabilities.shape != skeleton_probabilities.shape:
+            raise ValueError("expert probabilities must align")
+        batch, length, classes = skeleton_probabilities.shape
+        for value, name in (
+            (boundary_probabilities, "boundary"),
+            (availability, "availability"),
+            (fresh_detection, "fresh detection"),
+            (object_quality, "object quality"),
+        ):
+            if value.shape != (batch, length):
+                raise ValueError(f"{name} must have shape (B,T)")
+        object_is_valid = (
+            torch.isfinite(object_probabilities).all(dim=2)
+            & (object_probabilities >= 0).all(dim=2)
+            & (object_probabilities.sum(dim=2) > 0)
+        )
+        valid = (
+            availability.bool()
+            & fresh_detection.bool()
+            & object_is_valid
+            & torch.isfinite(object_quality)
+            & (object_quality >= self.quality_threshold)
+        )
+        safe_object_probabilities = torch.where(
+            object_is_valid.unsqueeze(2), object_probabilities, skeleton_probabilities
+        )
+        flat_skeleton = skeleton_probabilities.reshape(-1, classes)
+        flat_object = safe_object_probabilities.reshape(-1, classes)
+        weights, residuals = [], []
+        for family_index, family in enumerate(self.families):
+            features = reliability_features(
+                flat_skeleton,
+                flat_object,
+                family,
+                boundary_probabilities.reshape(-1),
+                availability.reshape(-1),
+                fresh_detection.reshape(-1),
+                family_index,
+            ).reshape(batch, length, 9)
+            hidden = self._causal_conv(self.temporal, features)
+            weight = self.object_cap * torch.sigmoid(self.weight_head(hidden).squeeze(-1))
+            weight = weight * object_quality.clamp(0, 1)
+            weight = torch.where(valid, weight, torch.zeros_like(weight))
+            weights.append(weight)
+            residuals.append(
+                self.boundary_residual_cap
+                * torch.tanh(self.boundary_head(hidden).squeeze(-1))
+            )
+        stacked_weights = torch.stack(weights, dim=2)
+        fused = factorized_fusion(
+            flat_skeleton,
+            flat_object,
+            self.families,
+            stacked_weights.reshape(-1, len(self.families)),
+        ).reshape_as(skeleton_probabilities)
+        fused = torch.where(valid.unsqueeze(2), fused, skeleton_probabilities)
+        boundary_residual = torch.stack(residuals, dim=2).mean(2)
+        boundary_residual = torch.where(valid, boundary_residual, torch.zeros_like(boundary_residual))
+        return fused, stacked_weights, boundary_residual
+
+
 def fusion_cross_entropy(probabilities, labels):
     if probabilities.ndim != 2 or labels.shape != (len(probabilities),):
         raise ValueError("fused probabilities and labels must align")

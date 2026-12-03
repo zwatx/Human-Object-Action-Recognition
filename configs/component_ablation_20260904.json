@@ -1,0 +1,56 @@
+{
+  "schema": "har_component_ablation_plan_v1",
+  "created_utc": "2026-09-04T21:56:55.132450+00:00",
+  "scope": "primary_causal_fusion_exploratory_calibration_not_confirmatory",
+  "reference_paper": {
+    "title": "Multi-granular crew activity recognition for construction monitoring",
+    "doi": "10.1016/j.autcon.2025.106428",
+    "section": "4.5",
+    "tables": [
+      4,
+      5,
+      6
+    ]
+  },
+  "input_directory": "data/appearance_skeleton_screen_input_v1",
+  "input_manifest_sha256": "705c3e3070c07470e2e05f3e21ef83959feea4e5a3d365e6020d8921dc555c12",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "fixed_appearance_weights": [
+    0.1,
+    0.3,
+    0.5,
+    0.7,
+    0.9
+  ],
+  "conditions": [
+    "skeleton_only",
+    "appearance_only_with_skeleton_timing",
+    "full_learned_gate",
+    "fixed_family_weights",
+    "learned_intercept_only_gate",
+    "full_class_average_0.5",
+    "full_fusion_without_decoder",
+    "within_recording_shuffle",
+    "wrong_object",
+    "forced_missing"
+  ],
+  "primary_metric": "target_macro_f1",
+  "target_class_ids": [
+    2,
+    3,
+    8,
+    9
+  ],
+  "no_held_subject_selection": true,
+  "protected_final_access_authorized": false,
+  "execution_policy": {
+    "initial_cached_screen": "local",
+    "jobs_estimated_over_seconds": 7200,
+    "long_job_host": "dellbox"
+  },
+  "plan_path": ".plans/2026-09-04_har_component_ablation.html"
+}

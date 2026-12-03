@@ -21,6 +21,7 @@ from check_phase28_usefulness_pregate import validate_manifest as validate_phase
 from check_phase29_protected_final_decision import validate_manifest as validate_phase29_manifest
 from check_phase30_evidence_hardening import validate_manifest as validate_phase30_manifest
 from check_phase31_manifest import validate_manifest as validate_phase31_manifest
+from check_phase38_manifest import validate_manifest as validate_phase38_manifest
 from har.evidence import EvidenceError, confined_path
 
 
@@ -178,6 +179,7 @@ def main() -> None:
     phase29 = json.loads((root / "docs/phase29_results_manifest.json").read_text())
     phase30 = json.loads((root / "docs/phase30_results_manifest.json").read_text())
     phase31 = json.loads((root / "docs/phase31_results_manifest.json").read_text())
+    phase38 = json.loads((root / "docs/phase38_results_manifest.json").read_text())
     contract_path = root / "docs/inhard_structured_contract_v1.json"
     result = {
         "experiment_index": validate_experiment_index(root, index),
@@ -201,6 +203,7 @@ def main() -> None:
         ),
         "phase30": validate_phase30_manifest(root, phase30),
         "phase31": validate_phase31_manifest(root, phase31),
+        "phase38": validate_phase38_manifest(root, phase38),
     }
     run_portable_checker(root, "check_paper_results.py")
     run_portable_checker(root, "check_phase15_gate.py")

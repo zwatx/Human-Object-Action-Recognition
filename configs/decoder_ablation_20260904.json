@@ -1,0 +1,22 @@
+{
+  "schema": "har_matched_decoder_ablation_v1",
+  "created_utc": "2026-09-04T22:10:06.323163+00:00",
+  "input_directory": "data/appearance_skeleton_screen_input_v1",
+  "input_manifest_sha256": "705c3e3070c07470e2e05f3e21ef83959feea4e5a3d365e6020d8921dc555c12",
+  "baseline_report": "outputs/component_ablation_20260904/report.json",
+  "baseline_report_sha256": "782a28c92f644aa0a31f07b75a4817d0e0f1ab522bd429bfcabb462ec3b4a8d5",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "conditions": [
+    "skeleton_decoded",
+    "skeleton_argmax",
+    "fusion_decoded",
+    "fusion_argmax"
+  ],
+  "method": "Replay frozen prior predictions and compute missing skeleton argmax; no retraining or selection",
+  "evidence_scope": "exploratory_calibration_already_inspected",
+  "protected_final_accessed": false
+}

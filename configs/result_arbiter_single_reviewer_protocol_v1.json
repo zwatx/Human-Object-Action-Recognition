@@ -1,0 +1,205 @@
+{
+  "schema": "har_result_arbiter_single_reviewer_protocol",
+  "schema_version": 1,
+  "immutable_preregistration": true,
+  "sole_reviewer_waiver": true,
+  "training_authorized": true,
+  "merger_training_authorized": true,
+  "protected_final_accessed": false,
+  "run_policy": {
+    "one_shot": true,
+    "relaunch_or_post_held_tuning": false,
+    "output_directory": "outputs/result_arbiter_single_reviewer_20260731"
+  },
+  "evidence_limitations": [
+    "This is iterative development evidence, not an untouched confirmatory test.",
+    "Phase16 full-context skeleton upstream was historically selected using P15/P16, so no untouched or final-test claim is allowed.",
+    "P15/P16 labels have already been inspected repeatedly.",
+    "The completed primary observation and observation-evidence files are authorization/provenance only and are prohibited from labels, features, thresholds, candidate selection, calibration, or model inputs.",
+    "The frozen-DINO object expert failed its standalone P13/P14 gate at 0.5353535353535354 target accuracy and is auxiliary evidence only."
+  ],
+  "known_development_evidence": {
+    "rows": 3357,
+    "strict_causal_skeleton_overall_accuracy": 0.6899016979445934,
+    "full_context_skeleton_overall_accuracy": 0.8552278820375335,
+    "strict_target_accuracy": 0.6346938775510204,
+    "full_context_target_accuracy": 0.8183673469387756,
+    "either_skeleton_target_oracle": 0.8448979591836735,
+    "either_skeleton_overall_oracle": 0.8927613941018767,
+    "object_standalone_p13_p14_target_accuracy": 0.5353535353535354
+  },
+  "accepted_inputs": {
+    "phase16_train": {
+      "path": "data/phase16_fusion_s0/train.npz",
+      "sha256": "796c64a2102430dffc019b0146656c29aa2d3d3eb1626d4a7a5894043dafafff",
+      "role": "historical_full_context_logits_rgb_features_and_training_targets"
+    },
+    "phase16_sequence_index": {
+      "path": "data/phase16_fusion_s0/sequence_index.json",
+      "sha256": "70c06340e35cacdaaa508a0de7f340efe1269db063fce2b417b2520af156b668",
+      "role": "exact_recording_start_mapping"
+    },
+    "strict_cache_npz": {
+      "path": "outputs/oof_prediction_cache_phase32_clean_s0_v2/expert_predictions.npz",
+      "sha256": "63193e6bc2ccd54c4f872d1f912522f4469c3429157dd9c99dd0e5ecc4324427",
+      "role": "accepted_strict_causal_skeleton_logits_and_row_keys"
+    },
+    "strict_cache_manifest": {
+      "path": "outputs/oof_prediction_cache_phase32_clean_s0_v2/expert_predictions.manifest.json",
+      "sha256": "f745ff5fa26bdd4cbb441349c84e88b1afc1573fc9594e56dfd1efb4d10ac321",
+      "declared_manifest_sha256": "006761beb67a3e1205e399276eace0b41befb8a2ed92f5cd3a4d34442223a200",
+      "role": "strict_cache_scientific_eligibility"
+    },
+    "object_refit_pipeline": {
+      "path": "outputs/object_expert_retrain_20260731/selected_refit_pipeline.pkl",
+      "sha256": "c2d551698ff7996c9650532971ffecbf4036cc0447b9d9aeabe8d5093284264f",
+      "role": "frozen_auxiliary_target_action_expert"
+    },
+    "object_report": {
+      "path": "outputs/object_expert_retrain_20260731/report.json",
+      "sha256": "69846bef2c76050c0d324d8379949c4c37f794d4680595481c1e41b7ae493dc7",
+      "role": "failed_gate_provenance"
+    },
+    "primary_observation_authorization_only": {
+      "path": "outputs/g2_public_v3/private/completed_observations/primary.json",
+      "sha256": "293758b8f82c37b9821b65e5b0bc9100b09f1a12a5f85ba212a0d7e675cfaca5",
+      "role": "authorization_provenance_only_prohibited_from_model_input"
+    },
+    "observation_evidence_authorization_only": {
+      "path": "outputs/g2_public_v3/private/observation_evidence_v1.json",
+      "sha256": "45c0753dcf529a1b484aadc2bec13eadffa44524064fe8715252b49626e0b3fd",
+      "role": "authorization_provenance_only_prohibited_from_model_input"
+    }
+  },
+  "row_mapping": {
+    "formula": "phase16_sequence_index_start_for_exact_recording_plus_cache_causal_update_ordinal",
+    "required_rows": 3357,
+    "required_subjects": ["P15", "P16"],
+    "require_unique_rows": true,
+    "require_bit_exact_labels": true,
+    "require_exact_recording_coverage_and_ordinal_order": true,
+    "cross_recording_access": false
+  },
+  "directions": [
+    {
+      "fit_recordings": ["P15_R01"],
+      "selection_recordings": ["P15_R02"],
+      "refit_recordings": ["P15_R01", "P15_R02"],
+      "evaluation_subject": "P16"
+    },
+    {
+      "fit_recordings": ["P16_R01"],
+      "selection_recordings": ["P16_R02"],
+      "refit_recordings": ["P16_R01", "P16_R02"],
+      "evaluation_subject": "P15"
+    }
+  ],
+  "full_context_calibration": {
+    "method": "scalar_temperature_log_loss",
+    "bounds": [0.01831563888873418, 54.598150033144236],
+    "fit_inside_each_directional_training_partition_only": true,
+    "global_calibration": false
+  },
+  "candidate_families": {
+    "deterministic_arbitration": {
+      "margin_difference_thresholds": [-0.2, -0.1, 0.0, 0.1, 0.2, 0.3],
+      "object_veto_confidence_thresholds": [0.5, 0.65, 0.8],
+      "default_expert": "full_context",
+      "override_expert": "strict",
+      "object_rule": "when_enabled_strict_override_requires_object_top_target_class_agreement_and_minimum_confidence"
+    },
+    "learned_binary_selector": {
+      "C": [0.01, 0.1, 1.0, 10.0],
+      "class_weight": [null, "balanced"],
+      "override_probability_threshold": [0.35, 0.5, 0.65],
+      "seed": [7],
+      "object_feature_use": [false, true],
+      "target": "one_only_when_strict_correct_and_full_context_wrong_else_zero",
+      "pipeline": {
+        "standard_scaler": true,
+        "penalty": "l2",
+        "solver": "lbfgs",
+        "max_iter": 3000,
+        "tol": 1e-08
+      }
+    },
+    "full_class_stacker": {
+      "C": [0.01, 0.1, 1.0, 10.0],
+      "target_class_weight": [1.0, 2.0, 4.0],
+      "object_feature_use": [false, true],
+      "seed": [7],
+      "pipeline": {
+        "standard_scaler": true,
+        "penalty": "l2",
+        "solver": "lbfgs",
+        "max_iter": 3000,
+        "tol": 1e-08,
+        "multinomial": true
+      }
+    },
+    "skeleton_only_learned_calibration_ablation": {
+      "separate_ablation": true,
+      "must_not_be_called_merged": true
+    }
+  },
+  "selection": {
+    "lexicographic_order": [
+      "target_accuracy",
+      "overall_accuracy",
+      "target_supported_macro_f1",
+      "overall_macro_f1",
+      "true_multi_expert_use",
+      "family_simplicity_deterministic_then_selector_then_stacker",
+      "stronger_regularization",
+      "higher_override_threshold_or_lower_target_weight",
+      "no_object_features",
+      "seed"
+    ],
+    "selection_rows_never_used_for_candidate_fit": true
+  },
+  "controls": [
+    "strict_causal_skeleton",
+    "full_context_skeleton",
+    "auxiliary_object_target_action_expert",
+    "full_probability_average_strict_full_context",
+    "factorized_half_strict_full_context",
+    "selected_learned_arbiter",
+    "learned_arbiter_object_missing",
+    "learned_arbiter_object_stale",
+    "learned_arbiter_object_logits_shuffled_within_recording",
+    "learned_arbiter_strict_missing",
+    "learned_arbiter_full_context_missing",
+    "either_skeleton_oracle_unattainable_label_diagnostic"
+  ],
+  "fallbacks": {
+    "object_missing_or_stale": "bit_exact_no_object_inference_path",
+    "strict_missing": "bit_exact_full_context_probabilities",
+    "full_context_missing": "bit_exact_strict_probabilities"
+  },
+  "promotion": {
+    "target_accuracy_strictly_above": 0.8183673469387756,
+    "target_accuracy_strictly_above_every_non_oracle_baseline": true,
+    "overall_accuracy_minimum": 0.8452278820375335,
+    "each_held_subject_target_accuracy_minimum": 0.8,
+    "object_shuffled_must_not_outperform_ordered": true,
+    "exact_missing_and_stale_fallbacks_required": true,
+    "all_selected_and_final_optimizers_must_converge": true,
+    "failure_action": "retain_full_context_as_best_measured_development_baseline_and_reject_arbiter"
+  },
+  "deployment": {
+    "candidate_only_if_promoted": true,
+    "refit_subjects": ["P15", "P16"],
+    "candidate_choice": "modal_selected_candidate_with_registered_lexicographic_tie_break",
+    "external_performance_claimed": false
+  },
+  "inference_feature_prohibitions": [
+    "labels",
+    "subject_ids",
+    "recording_ids",
+    "row_ordinals",
+    "future_values",
+    "qa_annotations",
+    "object_aliases",
+    "authorization_or_provenance_observation_contents"
+  ]
+}

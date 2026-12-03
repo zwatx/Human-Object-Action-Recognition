@@ -1,0 +1,59 @@
+{
+  "schema": "har_backbone_ablation_v1",
+  "created_utc": "2026-09-04T22:13:53.424440+00:00",
+  "scope": "independent_dense_backbone_seed_sensitivity_exploratory_calibration",
+  "backbone_seeds": [
+    0,
+    1,
+    2
+  ],
+  "fusion_seeds": [
+    0,
+    1,
+    2
+  ],
+  "component_plan": "configs/component_ablation_20260904.json",
+  "component_plan_sha256": "22619972674b922eeac535797903e55f1e4adca2c4bf6f70660b8a0705eba8f7",
+  "decoder_comparison": "matched_skeleton_and_fusion_with_and_without_decoder",
+  "training": "reuse_existing_independently_trained_60_epoch_endpoints_and_temporal_heads",
+  "checkpoint_selection": "P13/P14 calibration used for endpoint accuracy and temporal loss checkpoint selection; evaluation is not untouched",
+  "new_training": false,
+  "protected_final_opened": false,
+  "source_data": "data/processed_xsubject_phase16",
+  "source_input": "data/appearance_skeleton_screen_input_v1",
+  "checkpoint_root": "outputs/phase32/hpc_2026-07-22_return/har_hpc/results/training",
+  "source_hashes": {
+    "train.npz": "bba0e5ef706c61ae36ad608f1c5156e27cd54d8ed25c994ea88726b0bafc8673",
+    "sequence_index.json": "70c06340e35cacdaaa508a0de7f340efe1269db063fce2b417b2520af156b668",
+    "parents.json": "aa5104991c3e1596479470c95c40741deccf050630e2af63091cfee150b00149",
+    "classes.json": "5c9171a428b174d206969934de692eee51353134069565e4ad598f8a1e994566"
+  },
+  "input_manifest_sha256": "705c3e3070c07470e2e05f3e21ef83959feea4e5a3d365e6020d8921dc555c12",
+  "checkpoint_hashes": {
+    "0": {
+      "endpoint/config.json": "c0f6b108a74443a24e81889554b350d234659ab0bed38efc7b5038e0c1140c01",
+      "endpoint/best.pt": "eb2f705a844917e7f62a70c25e3672ea48f9149c72a265c3d65064af6f683b70",
+      "temporal/config.json": "05cc1fd18556293fdb9dd1a66782c1705c74fc5dddd392fff1380cbb52b8b38d",
+      "temporal/best.pt": "bbfa2bc448c188383eb5b6df93f63802cb3ae0468bc01a09a1d8ccd00eed159e"
+    },
+    "1": {
+      "endpoint/config.json": "e8d0c4e5095c5460c9297568b5bb37542b19e7a10f7e0aade5e6c69e93bd98cc",
+      "endpoint/best.pt": "63a9c65ba72c5ba13e73fce7484b49551b2b77df7f434493f7c4cdd11d0c63ae",
+      "temporal/config.json": "7012acb25b406a603d9d2bb2ac42c844677e0e57d03866ea0d01034ac7aa99dd",
+      "temporal/best.pt": "5dbaf2a38f9d4cc1ca41c6e7734873693bcc3a1c581aaf99a13410cae3d1c4c0"
+    },
+    "2": {
+      "endpoint/config.json": "8688f341298817872970e23b311cb458579661191f5d6ba1c6f2c6fceebc087a",
+      "endpoint/best.pt": "4136324d84ce3dd3680a063e1e98bf466deb57044d302d497ce0ee949a2bb84a",
+      "temporal/config.json": "d07601e7bd245a6a0b856ebe4b2d1104ab4b7e3c767491588184b1a66b3c47dd",
+      "temporal/best.pt": "2add3691bb0d6f3ed3b916fb94c0d844d5284cecfb24c1a4f6c26c06e3af6b49"
+    }
+  },
+  "seed0_reconstruction_tolerance": {
+    "atol": 1e-05,
+    "rtol": 1e-05
+  },
+  "seed0_publication_policy": "after full-array reconstruction passes retain byte-exact existing reference input probabilities",
+  "no_held_subject_selection": true,
+  "all_conditions_and_seeds_reported": true
+}
