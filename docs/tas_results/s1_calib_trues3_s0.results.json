@@ -1,0 +1,85 @@
+{
+  "args": {
+    "cmd": "cv",
+    "cache": "data/tas_cache",
+    "out": "outputs/tas/s1_calib_trues3_s0",
+    "folds": "calib",
+    "train_set": "true_s3",
+    "fingers": false,
+    "decim": 2,
+    "hidden": 96,
+    "stages": 3,
+    "layers": 11,
+    "dropout": 0.3,
+    "epochs": 40,
+    "steps_per_epoch": 25,
+    "batch": 8,
+    "crop": 1800,
+    "lr": 0.002,
+    "weight_decay": 0.01,
+    "smooth": 0.15,
+    "class_weight_power": 0.5,
+    "yaw_aug": 25.0,
+    "abs_root": false,
+    "jitter": 2.0,
+    "seed": 0,
+    "device": "auto"
+  },
+  "device": "mps",
+  "up_axis": "y",
+  "folds": {
+    "calib": {
+      "frame_accuracy": 0.6848960827506944,
+      "frame_macro_f1": 0.5084583834377722,
+      "background_false_positive_rate": 0.4575385050162498,
+      "per_class_f1": {
+        "0": 0.0,
+        "1": 0.6939890710382514,
+        "2": 0.7102065613608749,
+        "3": 0.7119078104993598,
+        "4": 0.6635238656452563,
+        "5": 0.8221138211382114,
+        "6": 0.3770491803278688,
+        "7": 0.24622030237580994,
+        "8": 0.46906474820143884,
+        "9": 0.4065934065934066,
+        "10": 0.8078875603104678,
+        "11": 0.23291139240506328,
+        "12": 0.4452690166975881
+      },
+      "target_macro_f1": 0.57444313166377,
+      "f1_10": 0.6419753086419754,
+      "f1_25": 0.5948372615039281,
+      "f1_50": 0.5005611672278338,
+      "edit_score": 55.04730449535635,
+      "short_action_recall_majority": 0.3333333333333333,
+      "short_actions": 39,
+      "by_subject": {
+        "P13": 0.5135913238036457,
+        "P14": 0.5963999418292061
+      },
+      "train_recordings": [
+        "P01_R01",
+        "P01_R02",
+        "P03_R01",
+        "P03_R03",
+        "P04_R01",
+        "P08_R01",
+        "P08_R02",
+        "P08_R03",
+        "P09_R01",
+        "P09_R02",
+        "P10_R01",
+        "P10_R02",
+        "P11_R01",
+        "P12_R01"
+      ],
+      "test_recordings": [
+        "P13_R02",
+        "P14_R01",
+        "P14_R02"
+      ],
+      "train_seconds": 148.1934790611267
+    }
+  }
+}

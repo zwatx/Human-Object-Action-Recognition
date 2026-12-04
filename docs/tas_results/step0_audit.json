@@ -1,0 +1,331 @@
+{
+  "joints": [
+    "Hips",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "Spine",
+    "Spine1",
+    "Spine2",
+    "Spine3",
+    "Neck",
+    "Head",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "RightHandThumb1",
+    "RightHandThumb2",
+    "RightHandThumb3",
+    "RightInHandIndex",
+    "RightHandIndex1",
+    "RightHandIndex2",
+    "RightHandIndex3",
+    "RightInHandMiddle",
+    "RightHandMiddle1",
+    "RightHandMiddle2",
+    "RightHandMiddle3",
+    "RightInHandRing",
+    "RightHandRing1",
+    "RightHandRing2",
+    "RightHandRing3",
+    "RightInHandPinky",
+    "RightHandPinky1",
+    "RightHandPinky2",
+    "RightHandPinky3",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "LeftHandThumb1",
+    "LeftHandThumb2",
+    "LeftHandThumb3",
+    "LeftInHandIndex",
+    "LeftHandIndex1",
+    "LeftHandIndex2",
+    "LeftHandIndex3",
+    "LeftInHandMiddle",
+    "LeftHandMiddle1",
+    "LeftHandMiddle2",
+    "LeftHandMiddle3",
+    "LeftInHandRing",
+    "LeftHandRing1",
+    "LeftHandRing2",
+    "LeftHandRing3",
+    "LeftInHandPinky",
+    "LeftHandPinky1",
+    "LeftHandPinky2",
+    "LeftHandPinky3"
+  ],
+  "up_axis_guess": "y",
+  "fingers": {
+    "Right": {
+      "count": 19,
+      "mean_local_std": 6.808180332183838,
+      "max_local_std": 10.929373741149902,
+      "per_joint": {
+        "RightHandThumb1": 3.463137149810791,
+        "RightHandThumb2": 5.9193596839904785,
+        "RightHandThumb3": 7.663276195526123,
+        "RightInHandIndex": 3.157087564468384,
+        "RightHandIndex1": 7.115803241729736,
+        "RightHandIndex2": 9.57207202911377,
+        "RightHandIndex3": 10.764657020568848,
+        "RightInHandMiddle": 2.7590458393096924,
+        "RightHandMiddle1": 6.665128231048584,
+        "RightHandMiddle2": 9.435396194458008,
+        "RightHandMiddle3": 10.929373741149902,
+        "RightInHandRing": 2.6191229820251465,
+        "RightHandRing1": 6.106988906860352,
+        "RightHandRing2": 8.513623237609863,
+        "RightHandRing3": 9.94300365447998,
+        "RightInHandPinky": 2.592446804046631,
+        "RightHandPinky1": 5.779007911682129,
+        "RightHandPinky2": 7.673025608062744,
+        "RightHandPinky3": 8.683859825134277
+      }
+    },
+    "Left": {
+      "count": 19,
+      "mean_local_std": 6.877582550048828,
+      "max_local_std": 11.045964241027832,
+      "per_joint": {
+        "LeftHandThumb1": 3.1791555881500244,
+        "LeftHandThumb2": 5.521644115447998,
+        "LeftHandThumb3": 7.240332126617432,
+        "LeftInHandIndex": 2.9477152824401855,
+        "LeftHandIndex1": 6.863539218902588,
+        "LeftHandIndex2": 9.379640579223633,
+        "LeftHandIndex3": 10.590328216552734,
+        "LeftInHandMiddle": 2.712226629257202,
+        "LeftHandMiddle1": 6.689850330352783,
+        "LeftHandMiddle2": 9.540485382080078,
+        "LeftHandMiddle3": 11.045964241027832,
+        "LeftInHandRing": 2.7112083435058594,
+        "LeftHandRing1": 6.3792572021484375,
+        "LeftHandRing2": 8.868728637695312,
+        "LeftHandRing3": 10.304574966430664,
+        "LeftInHandPinky": 2.8450241088867188,
+        "LeftHandPinky1": 6.287739276885986,
+        "LeftHandPinky2": 8.274103164672852,
+        "LeftHandPinky3": 9.292545318603516
+      }
+    }
+  },
+  "heading": {
+    "P03_R03": {
+      "hips_mean": [
+        -10.600000381469727,
+        175.6999969482422,
+        211.0
+      ],
+      "hips_std": [
+        37.0,
+        0.699999988079071,
+        10.300000190734863
+      ],
+      "shoulder_heading_median_deg": -83.8351821899414,
+      "shoulder_heading_iqr_deg": 17.790618896484375
+    },
+    "P04_R02": {
+      "hips_mean": [
+        0.0,
+        186.0,
+        0.0
+      ],
+      "hips_std": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shoulder_heading_median_deg": -64.87373352050781,
+      "shoulder_heading_iqr_deg": 26.393470764160156
+    },
+    "P08_R02": {
+      "hips_mean": [
+        96.19999694824219,
+        197.8000030517578,
+        295.1000061035156
+      ],
+      "hips_std": [
+        11.800000190734863,
+        0.5,
+        71.5999984741211
+      ],
+      "shoulder_heading_median_deg": -80.978515625,
+      "shoulder_heading_iqr_deg": 26.17929458618164
+    },
+    "P08_R03": {
+      "hips_mean": [
+        58.20000076293945,
+        197.6999969482422,
+        128.1999969482422
+      ],
+      "hips_std": [
+        33.400001525878906,
+        0.699999988079071,
+        71.19999694824219
+      ],
+      "shoulder_heading_median_deg": -80.2204818725586,
+      "shoulder_heading_iqr_deg": 27.132614135742188
+    },
+    "P08_R04": {
+      "hips_mean": [
+        16.100000381469727,
+        197.6999969482422,
+        145.0
+      ],
+      "hips_std": [
+        28.200000762939453,
+        0.699999988079071,
+        70.4000015258789
+      ],
+      "shoulder_heading_median_deg": -79.36940002441406,
+      "shoulder_heading_iqr_deg": 24.184268951416016
+    },
+    "P09_R01": {
+      "hips_mean": [
+        33.5,
+        209.5,
+        27.5
+      ],
+      "hips_std": [
+        21.899999618530273,
+        0.4000000059604645,
+        18.399999618530273
+      ],
+      "shoulder_heading_median_deg": -86.89824676513672,
+      "shoulder_heading_iqr_deg": 17.75330352783203
+    },
+    "P09_R02": {
+      "hips_mean": [
+        79.30000305175781,
+        209.5,
+        108.19999694824219
+      ],
+      "hips_std": [
+        11.199999809265137,
+        0.4000000059604645,
+        15.199999809265137
+      ],
+      "shoulder_heading_median_deg": -86.86659240722656,
+      "shoulder_heading_iqr_deg": 17.57818603515625
+    },
+    "P09_R03": {
+      "hips_mean": [
+        -9.600000381469727,
+        209.5,
+        7.699999809265137
+      ],
+      "hips_std": [
+        16.399999618530273,
+        0.5,
+        10.300000190734863
+      ],
+      "shoulder_heading_median_deg": -86.48422241210938,
+      "shoulder_heading_iqr_deg": 22.12751007080078
+    },
+    "P10_R02": {
+      "hips_mean": [
+        48.099998474121094,
+        203.10000610351562,
+        56.599998474121094
+      ],
+      "hips_std": [
+        16.899999618530273,
+        0.5,
+        32.400001525878906
+      ],
+      "shoulder_heading_median_deg": -70.29315185546875,
+      "shoulder_heading_iqr_deg": 21.35491943359375
+    },
+    "P10_R03": {
+      "hips_mean": [
+        126.30000305175781,
+        203.1999969482422,
+        51.400001525878906
+      ],
+      "hips_std": [
+        26.100000381469727,
+        0.5,
+        29.899999618530273
+      ],
+      "shoulder_heading_median_deg": -70.41645812988281,
+      "shoulder_heading_iqr_deg": 24.23708724975586
+    },
+    "P12_R01": {
+      "hips_mean": [
+        89.19999694824219,
+        192.6999969482422,
+        -77.69999694824219
+      ],
+      "hips_std": [
+        12.399999618530273,
+        1.5,
+        27.0
+      ],
+      "shoulder_heading_median_deg": -54.21995544433594,
+      "shoulder_heading_iqr_deg": 22.963607788085938
+    },
+    "P12_R02": {
+      "hips_mean": [
+        90.5,
+        192.60000610351562,
+        55.79999923706055
+      ],
+      "hips_std": [
+        18.200000762939453,
+        1.7999999523162842,
+        16.399999618530273
+      ],
+      "shoulder_heading_median_deg": -50.110923767089844,
+      "shoulder_heading_iqr_deg": 26.423442840576172
+    },
+    "P13_R02": {
+      "hips_mean": [
+        40.099998474121094,
+        197.5,
+        35.400001525878906
+      ],
+      "hips_std": [
+        33.099998474121094,
+        0.699999988079071,
+        23.5
+      ],
+      "shoulder_heading_median_deg": -88.18495178222656,
+      "shoulder_heading_iqr_deg": 18.993881225585938
+    },
+    "P14_R01": {
+      "hips_mean": [
+        -100.80000305175781,
+        187.3000030517578,
+        55.0
+      ],
+      "hips_std": [
+        28.899999618530273,
+        0.5,
+        21.5
+      ],
+      "shoulder_heading_median_deg": -81.84647369384766,
+      "shoulder_heading_iqr_deg": 18.38579559326172
+    },
+    "P14_R02": {
+      "hips_mean": [
+        -131.5,
+        187.3000030517578,
+        99.0999984741211
+      ],
+      "hips_std": [
+        16.299999237060547,
+        0.5,
+        16.799999237060547
+      ],
+      "shoulder_heading_median_deg": -84.75060272216797,
+      "shoulder_heading_iqr_deg": 17.755775451660156
+    }
+  },
+  "parents_ok": true
+}
