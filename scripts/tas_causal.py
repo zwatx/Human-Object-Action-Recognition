@@ -1,0 +1,583 @@
+"""Frame-level causal temporal action segmentation (TAS) on InHARD skeletons.
+
+First-principles rebuild (docs/first_principles_rethink.md, Step 0/1): instead of
+average-pooled 1.5 s ST-GCN windows feeding a frozen 6 s TCN, run one end-to-end
+causal model over every frame at 15 Hz with a ~2 min receptive field.
+
+Subcommands
+  prepare  BVH + InHARD.csv -> data/tas_cache/<rec>.npz (all 59 joints, 30 Hz, gt).
+           Protected-final (P02/P05/P06/P07) and selection (P15/P16) recordings are
+           never read, so they stay sealed by construction.
+  audit    Step 0 data checks on the cache (finger-joint motion, heading spread).
+  cv       Subject-grouped cross-validation over the 10 dev subjects; fold "calib"
+           (train on fit subjects, test on P13/P14) is the like-for-like comparison
+           with the true-S3 calibration reference.
+
+Run with PYTHONPATH=src.
+"""
+
+import argparse
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+
+from har.protocol import CALIBRATION_SUBJECTS, FINAL_SUBJECTS, FIT_SUBJECTS, SELECTION_SUBJECTS
+from har.prepare_data import BODY_JOINTS, OUT_FPS, S_TRAIN, S_VAL
+
+ROOT = Path(__file__).resolve().parents[1]
+CLASSES_JSON = ROOT / "docs/model_recovery/true_s3/source_artifacts/prepared/source_data/classes.json"
+NUM_CLASSES = 13
+BG = NUM_CLASSES  # background index inside the model
+TARGET_CLASS_IDS = (2, 3, 8, 9)
+DEV_SUBJECTS = sorted(FIT_SUBJECTS | CALIBRATION_SUBJECTS)
+# Two held-out subjects per fold; the last fold is the true-S3 calibration split.
+FOLDS = {
+    "f1": ("P01", "P03"),
+    "f2": ("P04", "P08"),
+    "f3": ("P09", "P10"),
+    "f4": ("P11", "P12"),
+    "calib": ("P13", "P14"),
+}
+# The 14 recordings true-S3 trained on (its other 8 fit recordings selected checkpoints).
+TRUE_S3_TRAIN = [
+    "P01_R01", "P01_R02", "P03_R01", "P03_R03", "P04_R01", "P08_R01", "P08_R02",
+    "P08_R03", "P09_R01", "P09_R02", "P10_R01", "P10_R02", "P11_R01", "P12_R01",
+]
+FINGER_HINTS = ("Thumb", "Index", "Middle", "Ring", "Pinky", "InHand")
+
+
+def dev_recordings():
+    recs = sorted(set(S_TRAIN + S_VAL))
+    return [r for r in recs if r[:3] in DEV_SUBJECTS]
+
+
+# ---------------------------------------------------------------------------
+# prepare
+# ---------------------------------------------------------------------------
+
+def reconstruct_from_windows(clips, ends, window, stride):
+    """Invert the phase-15 T1 window contract back into one continuous stream.
+
+    Each clip is pos[end-window+1 : end+1] minus the root of its first frame (head
+    windows are front-padded with frame 0). Consecutive clips overlap, so the
+    per-clip offsets chain exactly. Returns (T, V, 3) positions relative to the
+    recording's first-frame root, T = ends[-1] + 1.
+    """
+    x = clips.transpose(0, 2, 3, 1)  # (n, window, V, 3)
+    order = np.argsort(ends)
+    x, ends = x[order], ends[order]
+    if not np.array_equal(ends, stride * np.arange(1, len(ends) + 1)):
+        raise ValueError("window ends are not a contiguous stride grid")
+    offsets = np.zeros((len(ends), 3), dtype=np.float64)
+    overlap = window - stride
+    for k in range(1, len(ends)):
+        # frames end_{k-1}-overlap+1 .. end_{k-1} appear in both clips
+        prev = x[k - 1, window - overlap :]
+        cur = x[k, :overlap]
+        offsets[k] = offsets[k - 1] + (prev - cur).reshape(-1, 3).mean(0)
+    T = int(ends[-1]) + 1
+    pos = np.zeros((T, x.shape[2], 3), dtype=np.float64)
+    for k, end in enumerate(ends):
+        lo = max(0, end - window + 1)
+        pos[lo : end + 1] = x[k, window - (end + 1 - lo) :] + offsets[k]
+    return pos.astype(np.float32)
+
+
+DT_LONG_GAP_S = 3.0  # InHARD-DT gaps longer than this are unlabeled, not background
+
+
+def prepare_dt(args, class_map):
+    """InHARD-DT 'gradient' recordings -> same cache format (21 body joints, 30 Hz).
+
+    Only the registration's gradient role is read; checkpoint/held stay untouched.
+    Labels: annotated spans -> class, gaps <= 3 s -> background (-1), longer
+    gaps -> -2 (ignored by the loss).
+    """
+    import pandas as pd
+
+    from har import bvh
+
+    src = Path(args.dt_dir)
+    reg = json.loads((src / "registration.json").read_text())["records"]
+    label_id = {c["label"]: c["id"] for c in json.loads(CLASSES_JSON.read_text()) if c["meta_num"] >= 0}
+    out = Path(args.cache)
+    out.mkdir(parents=True, exist_ok=True)
+    for rec, info in sorted(reg.items()):
+        if info["role"] != "gradient":
+            continue
+        dst = out / f"{rec}.npz"
+        if dst.exists() and not args.force:
+            print(f"{rec}: cached")
+            continue
+        mocap = bvh.load(str(src / "skeletons" / f"{rec}.bvh"))
+        step = max(1, round((1.0 / mocap.frame_time) / OUT_FPS))
+        names = mocap.joint_names
+        keep = [names.index(n) for n in BODY_JOINTS]
+        pos = mocap.world_positions()[::step][:, keep].astype(np.float32)
+        pos = pos - pos[0:1, 0:1]  # same convention as the window-reconstructed cache
+        fps = 1.0 / (mocap.frame_time * step)
+        ann = pd.read_csv(src / "annotations" / f"{rec}.csv").sort_values("Action_start")
+        gt = np.full(len(pos), -2, dtype=np.int64)
+        starts = (ann["Action_start"].to_numpy() * fps).astype(int)
+        ends = np.ceil(ann["Action_end"].to_numpy() * fps).astype(int)
+        for a, b in zip(ends[:-1], starts[1:]):  # short gaps between actions are background
+            if 0 < b - a <= DT_LONG_GAP_S * fps:
+                gt[a:b] = -1
+        for lab, a, b in zip(ann["Action"], starts, ends):
+            gt[max(a, 0) : min(b, len(gt))] = label_id[lab]
+        np.savez_compressed(dst, pos=pos, gt=gt, names=np.array(BODY_JOINTS),
+                            parents=np.array([0] * len(BODY_JOINTS)), step=np.int64(step),
+                            frame_time=np.float64(mocap.frame_time))
+        print(f"{rec}: T={len(pos)} fps={fps:.2f} labeled={np.mean(gt >= 0):.2f} bg={np.mean(gt == -1):.2f} "
+              f"ignored={np.mean(gt == -2):.2f}", flush=True)
+
+
+def cmd_prepare(args):
+    import pandas as pd
+
+    from har import bvh
+    from har.stream_eval import inhard_timeline
+
+    if args.source == "dt":
+        classes = json.loads(CLASSES_JSON.read_text())
+        return prepare_dt(args, {c["meta_num"]: c["id"] for c in classes})
+
+    classes = json.loads(CLASSES_JSON.read_text())
+    class_map = {c["meta_num"]: c["id"] for c in classes if c["meta_num"] >= 0}
+    root = Path(args.data_root)
+    df = pd.read_csv(next(root.glob("**/InHARD.csv")))
+    out = Path(args.cache)
+    out.mkdir(parents=True, exist_ok=True)
+    if args.source == "windows":
+        src = Path(args.windows)
+        meta = json.loads((src / "train_meta.json").read_text())
+        cfg = json.loads((src / "t1_config.json").read_text())
+        hier = json.loads((src / "parents.json").read_text())
+        clips = np.load(src / "train.npz")["X"]
+    for rec in dev_recordings():
+        assert rec[:3] not in FINAL_SUBJECTS | SELECTION_SUBJECTS
+        dst = out / f"{rec}.npz"
+        if dst.exists() and not args.force:
+            print(f"{rec}: cached")
+            continue
+        if args.source == "windows":
+            idx = [i for i, m in enumerate(meta) if m["file"] == rec]
+            ends = np.array([meta[i]["end_frame"] for i in idx])
+            pos = reconstruct_from_windows(clips[idx], ends, cfg["window"], cfg["stride"])
+            names, parents, step, frame_time = hier["names"], hier["parents"], 4, 1 / 120
+        else:
+            path = next(root.glob(f"**/Skeleton/{rec}.bvh"), None)
+            if path is None:
+                if args.skip_missing:
+                    print(f"{rec}: no BVH, skipped")
+                    continue
+                raise FileNotFoundError(f"missing BVH for {rec}")
+            mocap = bvh.load(str(path))
+            step = max(1, round((1.0 / mocap.frame_time) / OUT_FPS))
+            pos = mocap.world_positions()[::step].astype(np.float32)  # (T, 59, 3) at 30 Hz
+            names, parents, frame_time = mocap.joint_names, mocap.parents, mocap.frame_time
+        gt, _ = inhard_timeline(df[df["File"] == rec], len(pos), step, class_map)
+        np.savez_compressed(
+            dst, pos=pos, gt=gt, names=np.array(names), parents=np.array(parents),
+            step=np.int64(step), frame_time=np.float64(frame_time),
+        )
+        print(f"{rec}: T={len(pos)} joints={pos.shape[1]} step={step}", flush=True)
+
+
+def cmd_verify(args):
+    """Check window-reconstructed streams against raw BVH where both exist."""
+    rows = {}
+    for path in sorted(Path(args.bvh_cache).glob("*.npz")):
+        a, b = np.load(path), np.load(Path(args.cache) / path.name)
+        names = list(a["names"])
+        keep = [names.index(n) for n in BODY_JOINTS]
+        raw = a["pos"][:, keep]
+        raw = raw - raw[0:1, 0:1]
+        T = len(b["pos"])
+        err = np.abs(raw[:T] - b["pos"]).max()
+        rows[path.stem] = {"max_abs_err": float(err), "frames": T, "raw_frames": len(raw),
+                           "gt_equal": bool(np.array_equal(a["gt"][:T], b["gt"]))}
+        print(path.stem, rows[path.stem])
+    Path(args.out).write_text(json.dumps(rows, indent=2))
+
+
+def load_cache(cache, recs):
+    data = {}
+    for rec in recs:
+        if not (Path(cache) / f"{rec}.npz").exists():
+            continue
+        z = np.load(Path(cache) / f"{rec}.npz")
+        data[rec] = {k: z[k] for k in ("pos", "gt", "names", "parents")}
+    return data
+
+
+# ---------------------------------------------------------------------------
+# audit (Step 0)
+# ---------------------------------------------------------------------------
+
+def cmd_audit(args):
+    data = load_cache(args.cache, dev_recordings())
+    names = list(next(iter(data.values()))["names"])
+    parents = list(next(iter(data.values()))["parents"])
+    hips = names.index("Hips")
+    report = {"joints": names, "up_axis_guess": None, "fingers": {}, "heading": {}}
+    # Up axis: the coordinate along which head is consistently above hips.
+    d = np.concatenate([v["pos"][:, names.index("Head")] - v["pos"][:, hips] for v in data.values()])
+    up = int(np.argmax(np.abs(d.mean(0))))
+    report["up_axis_guess"] = "xyz"[up]
+    # Finger motion relative to the parent hand, in cm-ish BVH units.
+    for side in ("Right", "Left"):
+        hand = names.index(f"{side}Hand")
+        fingers = [i for i, n in enumerate(names) if n.startswith(side) and any(h in n for h in FINGER_HINTS)]
+        local_std = []
+        for v in data.values():
+            rel = v["pos"][:, fingers] - v["pos"][:, hand : hand + 1]
+            local_std.append(rel.std(0).mean(-1))  # per-finger-joint motion around the hand
+        local_std = np.mean(local_std, 0)
+        report["fingers"][side] = {
+            "count": len(fingers),
+            "mean_local_std": float(local_std.mean()),
+            "max_local_std": float(local_std.max()),
+            "per_joint": {names[i]: float(s) for i, s in zip(fingers, local_std)},
+        }
+    # Per-recording heading/position of the hips: does the world frame stay fixed per rig?
+    horiz = [a for a in range(3) if a != up]
+    for rec, v in data.items():
+        p = v["pos"]
+        sh = p[:, names.index("RightShoulder")] - p[:, names.index("LeftShoulder")]
+        ang = np.degrees(np.arctan2(sh[:, horiz[1]], sh[:, horiz[0]]))
+        report["heading"][rec] = {
+            "hips_mean": p[:, hips].mean(0).round(1).tolist(),
+            "hips_std": p[:, hips].std(0).round(1).tolist(),
+            "shoulder_heading_median_deg": float(np.median(ang)),
+            "shoulder_heading_iqr_deg": float(np.subtract(*np.percentile(ang, [75, 25]))),
+        }
+    # Label stats on the 30 Hz timeline.
+    report["parents_ok"] = len(parents) == len(names)
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(report, indent=2))
+    print(json.dumps({k: report[k] for k in ("up_axis_guess", "fingers")}, indent=1)[:3000])
+    for rec, h in report["heading"].items():
+        print(rec, h)
+
+
+# ---------------------------------------------------------------------------
+# features + model
+# ---------------------------------------------------------------------------
+
+def joint_indices(names, use_fingers):
+    names = list(names)
+    keep = [names.index(n) for n in BODY_JOINTS]
+    if use_fingers:
+        keep += [i for i, n in enumerate(names) if any(h in n for h in FINGER_HINTS)]
+    return keep
+
+
+def rotation_about(axis, deg):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    a, b = [i for i in range(3) if i != axis]
+    m = np.eye(3, dtype=np.float32)
+    m[a, a], m[a, b], m[b, a], m[b, b] = c, -s, s, c
+    return m
+
+
+def frame_features(pos, up, hips_idx, bone_parents, decim, abs_root=False):
+    """pos (T30, V, 3) world -> (T15, F) causal per-frame features.
+
+    Uses only frame t and t-1, so it is valid in a live stream.
+    """
+    p = pos[::decim]
+    hips = p[:, hips_idx : hips_idx + 1]
+    rel = p - hips  # body-relative joints
+    bones = p - p[:, bone_parents]
+    vel = np.diff(rel, axis=0, prepend=rel[:1])
+    root_vel = np.diff(hips[:, 0], axis=0, prepend=hips[:1, 0])
+    height = hips[:, 0, up : up + 1]
+    T = len(p)
+    parts = [rel.reshape(T, -1), bones.reshape(T, -1), vel.reshape(T, -1), root_vel, height]
+    if abs_root:  # Step 0: the mocap world frame is not anchored to the workstation
+        parts.append(hips[:, 0])
+    return np.concatenate(parts, axis=1).astype(np.float32)
+
+
+def build_model(in_dim, hidden, stages, layers, dropout):
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    class CausalResidual(nn.Module):
+        def __init__(self, dilation):
+            super().__init__()
+            self.pad = 2 * dilation
+            self.conv = nn.Conv1d(hidden, hidden, 3, dilation=dilation)
+            self.out = nn.Conv1d(hidden, hidden, 1)
+            self.drop = nn.Dropout(dropout)
+
+        def forward(self, x):
+            h = F.relu(self.conv(F.pad(x, (self.pad, 0))))
+            return x + self.drop(self.out(h))
+
+    class Stage(nn.Module):
+        def __init__(self, dim_in):
+            super().__init__()
+            self.inp = nn.Conv1d(dim_in, hidden, 1)
+            self.layers = nn.ModuleList(CausalResidual(2**i) for i in range(layers))
+            self.cls = nn.Conv1d(hidden, NUM_CLASSES + 1, 1)
+
+        def forward(self, x):
+            h = self.inp(x)
+            for layer in self.layers:
+                h = layer(h)
+            return self.cls(h)
+
+    class CausalMSTCN(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.encoder = nn.Sequential(  # per-frame pose encoder (no temporal mixing)
+                nn.Conv1d(in_dim, hidden, 1), nn.GELU(), nn.Dropout(dropout),
+                nn.Conv1d(hidden, hidden, 1), nn.GELU(),
+            )
+            self.stages = nn.ModuleList([Stage(hidden)] + [Stage(NUM_CLASSES + 1) for _ in range(stages - 1)])
+
+        def forward(self, x):  # x (B, F, T) -> list of (B, C, T)
+            h = self.encoder(x)
+            outs = [self.stages[0](h)]
+            for stage in self.stages[1:]:
+                outs.append(stage(F.softmax(outs[-1], dim=1)))
+            return outs
+
+    return CausalMSTCN()
+
+
+# ---------------------------------------------------------------------------
+# metrics
+# ---------------------------------------------------------------------------
+
+def stream_metrics(gts, preds):
+    """gts/preds: dict rec -> 30 Hz arrays with background = -1."""
+    from sklearn.metrics import f1_score
+
+    from har.stream_eval import edit_score, f1_overlap_counts, timeline_to_segments
+
+    g = np.concatenate(list(gts.values()))
+    p = np.concatenate(list(preds.values()))
+    yt, yp = np.where(g < 0, BG, g), np.where(p < 0, BG, p)
+    out = {
+        "frame_accuracy": float((yt == yp).mean()),
+        "frame_macro_f1": float(f1_score(yt, yp, labels=np.arange(NUM_CLASSES + 1), average="macro", zero_division=0)),
+        "background_false_positive_rate": float((p[g < 0] >= 0).mean()),
+    }
+    per_class = f1_score(yt, yp, labels=np.arange(NUM_CLASSES + 1), average=None, zero_division=0)
+    out["per_class_f1"] = {str(c): float(per_class[c]) for c in range(NUM_CLASSES)}
+    out["target_macro_f1"] = float(np.mean([per_class[c] for c in TARGET_CLASS_IDS]))
+    counts = {k: [0, 0, 0] for k in (10, 25, 50)}
+    edits, short_hit, short_n = [], 0, 0
+    for rec in gts:
+        gs, ps = timeline_to_segments(gts[rec]), timeline_to_segments(preds[rec])
+        edits.append(edit_score(gs, ps))
+        for k in counts:
+            tp, fp, fn = f1_overlap_counts(gs, ps, k / 100)
+            counts[k][0] += tp; counts[k][1] += fp; counts[k][2] += fn
+        for label, s, e in gs:  # <1 s action detected = majority of its frames correct
+            if e - s + 1 < 30:
+                short_n += 1
+                short_hit += int((preds[rec][s : e + 1] == label).mean() >= 0.5)
+    for k, (tp, fp, fn) in counts.items():
+        prec, rec_ = tp / max(tp + fp, 1), tp / max(tp + fn, 1)
+        out[f"f1_{k}"] = 2 * prec * rec_ / max(prec + rec_, 1e-12)
+    out["edit_score"] = float(np.mean(edits))
+    out["short_action_recall_majority"] = short_hit / max(short_n, 1)
+    out["short_actions"] = short_n
+    return out
+
+
+# ---------------------------------------------------------------------------
+# cv
+# ---------------------------------------------------------------------------
+
+def cmd_cv(args):
+    import torch
+    import torch.nn.functional as F
+
+    device = torch.device(args.device if args.device != "auto" else ("mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"))
+    recs = dev_recordings()
+    data = load_cache(args.cache, recs)
+    extra = sorted(p.stem for p in Path(args.extra_cache).glob("*.npz")) if args.extra_cache else []
+    data.update(load_cache(args.extra_cache, extra) if extra else {})
+    names = list(next(iter(data.values()))["names"])
+    parents = list(next(iter(data.values()))["parents"])
+    keep = joint_indices(names, args.fingers)
+    kept_parent = []
+    for j in keep:
+        p = parents[j]
+        while p >= 0 and p not in keep:
+            p = parents[p]
+        kept_parent.append(keep.index(p) if p >= 0 else keep.index(j))
+    head = names.index("Head")
+    up = int(np.argmax(np.abs(np.mean(
+        [(v["pos"][:, head] - v["pos"][:, names.index("Hips")]).mean(0) for v in data.values()], 0))))
+    hips_k = keep.index(names.index("Hips"))
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    folds = [f for f in args.folds.split(",")]
+    results = {"args": vars(args), "device": str(device), "up_axis": "xyz"[up], "folds": {}}
+    all_gt, all_pred = {}, {}
+
+    for fold in folds:
+        test_subj = FOLDS[fold]
+        train_recs = [r for r in recs if r[:3] not in test_subj]
+        if args.train_set == "true_s3" and fold == "calib":
+            train_recs = list(TRUE_S3_TRAIN)
+        train_recs = train_recs + extra  # external recordings are only ever trained on
+        test_recs = [r for r in recs if r[:3] in test_subj]
+        rng = np.random.default_rng(args.seed)
+        torch.manual_seed(args.seed)
+
+        def feats(rec, aug):
+            pos = data[rec]["pos"][:, keep]
+            gt = data[rec]["gt"]
+            if aug:
+                center = pos[:, hips_k].mean(0, keepdims=True)[:, None]
+                rot = rotation_about(up, rng.uniform(-args.yaw_aug, args.yaw_aug))
+                pos = (pos - center) @ rot.T * rng.uniform(0.9, 1.1) + center
+                pos = pos + rng.normal(0, args.jitter, size=(1, 1, 3)).astype(np.float32)  # rig offset
+                pos = pos + rng.normal(0, args.jitter * 0.1, size=pos.shape).astype(np.float32)
+                speed = rng.uniform(0.85, 1.15)
+                idx = np.clip(np.round(np.arange(0, len(pos) - 1, speed)).astype(int), 0, len(pos) - 1)
+                pos, gt = pos[idx], gt[idx]
+            x = frame_features(pos.astype(np.float32), up, hips_k, kept_parent, args.decim, args.abs_root)
+            y = gt[:: args.decim]
+            return x, np.where(y == -2, -100, np.where(y < 0, BG, y))  # -2: unlabeled (ignored)
+
+        # Normalisation from training recordings only.
+        stack = np.concatenate([feats(r, False)[0] for r in train_recs])
+        mu, sd = stack.mean(0), stack.std(0) + 1e-4
+        labels = np.concatenate([feats(r, False)[1] for r in train_recs])
+        counts = np.bincount(labels[labels >= 0], minlength=NUM_CLASSES + 1)
+        weights = (counts.sum() / np.maximum(counts, 1)) ** args.class_weight_power
+        weights = torch.tensor(weights / weights.mean(), dtype=torch.float32, device=device)
+
+        model = build_model(stack.shape[1], args.hidden, args.stages, args.layers, args.dropout).to(device)
+        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+        total_steps = args.epochs * args.steps_per_epoch
+        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=total_steps, pct_start=0.1)
+        t0 = time.time()
+        for epoch in range(args.epochs):
+            model.train()
+            losses = []
+            for _ in range(args.steps_per_epoch):
+                xs, ys = [], []
+                for _ in range(args.batch):
+                    rec = train_recs[rng.integers(len(train_recs))]
+                    x, y = feats(rec, True)
+                    L = min(args.crop, len(x))
+                    s = rng.integers(0, len(x) - L + 1)
+                    xs.append(np.pad((x[s : s + L] - mu) / sd, ((0, args.crop - L), (0, 0))))
+                    ys.append(np.pad(y[s : s + L], (0, args.crop - L), constant_values=-100))
+                xb = torch.tensor(np.stack(xs), device=device).transpose(1, 2)
+                yb = torch.tensor(np.stack(ys), device=device, dtype=torch.long)
+                outs = model(xb)
+                mask = (yb != -100).float()
+                if mask[:, 1:].sum() == 0:  # every crop landed in unlabeled external spans
+                    continue
+                loss = 0.0
+                for o in outs:
+                    loss = loss + F.cross_entropy(o, yb, weight=weights, ignore_index=-100)
+                    lp = F.log_softmax(o, dim=1)
+                    tmse = torch.clamp((lp[:, :, 1:] - lp.detach()[:, :, :-1]) ** 2, max=16).mean(1)
+                    loss = loss + args.smooth * (tmse * mask[:, 1:]).sum() / mask[:, 1:].sum()
+                opt.zero_grad()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step()
+                sched.step()
+                losses.append(loss.item())
+            if (epoch + 1) % max(1, args.epochs // 10) == 0:
+                print(f"[{fold}] epoch {epoch + 1}/{args.epochs} loss {np.mean(losses):.4f} ({time.time() - t0:.0f}s)", flush=True)
+
+        # Causal evaluation: whole recording through the causal model == streaming.
+        model.eval()
+        gts, preds, probs = {}, {}, {}
+        with torch.no_grad():
+            for rec in test_recs:
+                x, _ = feats(rec, False)
+                xb = torch.tensor((x - mu) / sd, device=device).T[None]
+                prob15 = torch.softmax(model(xb)[-1][0], 0).T.cpu().numpy()
+                probs[rec] = prob15.astype(np.float16)  # kept for post-hoc causal decoders (Step 2)
+                p15 = prob15.argmax(1)
+                gt30 = data[rec]["gt"]
+                p30 = p15[np.minimum(np.arange(len(gt30)) // args.decim, len(p15) - 1)]  # hold latest
+                gts[rec], preds[rec] = gt30, np.where(p30 == BG, -1, p30)
+        m = stream_metrics(gts, preds)
+        m["by_subject"] = {
+            s: stream_metrics({r: gts[r] for r in gts if r[:3] == s}, {r: preds[r] for r in gts if r[:3] == s})["target_macro_f1"]
+            for s in test_subj
+        }
+        m["train_recordings"], m["test_recordings"] = train_recs, test_recs
+        m["train_seconds"] = time.time() - t0
+        results["folds"][fold] = m
+        all_gt.update(gts); all_pred.update(preds)
+        np.savez_compressed(out_dir / f"pred_{fold}.npz", **{f"gt_{r}": gts[r] for r in gts}, **{f"pred_{r}": preds[r] for r in preds},
+                            **{f"prob15_{r}": probs[r] for r in probs})
+        print(f"[{fold}] acc {m['frame_accuracy']:.4f} mF1 {m['frame_macro_f1']:.4f} F1@50 {m['f1_50']:.4f} "
+              f"edit {m['edit_score']:.1f} target {m['target_macro_f1']:.4f} bgFP {m['background_false_positive_rate']:.3f} "
+              f"short {m['short_action_recall_majority']:.3f}", flush=True)
+        (out_dir / "results.json").write_text(json.dumps(results, indent=2))
+    if len(folds) > 1:
+        results["pooled"] = stream_metrics(all_gt, all_pred)
+        (out_dir / "results.json").write_text(json.dumps(results, indent=2))
+        print("POOLED", {k: round(v, 4) for k, v in results["pooled"].items() if isinstance(v, float)})
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("prepare")
+    p.add_argument("--data-root", default="data/InHARD")
+    p.add_argument("--cache", default="data/tas_cache")
+    p.add_argument("--force", action="store_true")
+    p.add_argument("--source", choices=["bvh", "windows", "dt"], default="bvh")
+    p.add_argument("--dt-dir", default="data/inhard_dt_20261201")
+    p.add_argument("--windows", default="data/processed_xsubject_t1")
+    p.add_argument("--skip-missing", action="store_true")
+    v = sub.add_parser("verify")
+    v.add_argument("--cache", default="data/tas_cache")
+    v.add_argument("--bvh-cache", default="data/tas_cache_bvh")
+    v.add_argument("--out", default="outputs/tas/window_reconstruction_check.json")
+    a = sub.add_parser("audit")
+    a.add_argument("--cache", default="data/tas_cache_bvh")
+    a.add_argument("--out", default="outputs/tas/step0_audit.json")
+    c = sub.add_parser("cv")
+    c.add_argument("--cache", default="data/tas_cache")
+    c.add_argument("--extra-cache", default=None, help="external training-only recordings (e.g. InHARD-DT)")
+    c.add_argument("--out", required=True)
+    c.add_argument("--folds", default="calib")
+    c.add_argument("--train-set", choices=["all_fit", "true_s3"], default="all_fit")
+    c.add_argument("--fingers", action="store_true")
+    c.add_argument("--decim", type=int, default=2)  # 30 Hz -> 15 Hz
+    c.add_argument("--hidden", type=int, default=96)
+    c.add_argument("--stages", type=int, default=3)
+    c.add_argument("--layers", type=int, default=11)  # dilations 1..1024 -> ~273 s receptive field
+    c.add_argument("--dropout", type=float, default=0.3)
+    c.add_argument("--epochs", type=int, default=40)
+    c.add_argument("--steps-per-epoch", type=int, default=25)
+    c.add_argument("--batch", type=int, default=8)
+    c.add_argument("--crop", type=int, default=1800)  # 2 min at 15 Hz
+    c.add_argument("--lr", type=float, default=2e-3)
+    c.add_argument("--weight-decay", type=float, default=1e-2)
+    c.add_argument("--smooth", type=float, default=0.15)
+    c.add_argument("--class-weight-power", type=float, default=0.5)
+    c.add_argument("--yaw-aug", type=float, default=25.0)
+    c.add_argument("--abs-root", action="store_true")
+    c.add_argument("--jitter", type=float, default=2.0)
+    c.add_argument("--seed", type=int, default=0)
+    c.add_argument("--device", default="auto")
+    args = ap.parse_args()
+    {"prepare": cmd_prepare, "verify": cmd_verify, "audit": cmd_audit, "cv": cmd_cv}[args.cmd](args)
+
+
+if __name__ == "__main__":
+    main()
