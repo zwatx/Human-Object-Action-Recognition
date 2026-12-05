@@ -1,0 +1,12 @@
+{
+  "variant": "all12",
+  "seed": 0,
+  "freeze_sha256": "2b892392ca7ff3919e743162fc836de95a36da216364caa2cc7936409dd50cb9",
+  "manifest_sha256": "52f3995aa0a0403caf70ae93326080eac8d5823357a50a24658ae44ef2baf619",
+  "device": "mps",
+  "artifacts_sha256": {
+    "pred_final.npz": "390e99cc5fc79e5c26345b3a59c51dee0ac70e1a16bafaa281d0fc5699ced894",
+    "results.json": "9a75549a3d3acad7d35e33aa080ae31adeb363cdde0285db0039767ccb0af5b9"
+  },
+  "completed_at": "2026-12-05T15:52:32-0600"
+}

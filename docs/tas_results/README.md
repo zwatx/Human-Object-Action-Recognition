@@ -205,6 +205,44 @@ absolute numbers are not comparable to the 25-recording tables above; the paired
 Extending this to every recording needs the rest of the raw BVH, which is in the access-restricted InHARD
 Zenodo record (not available to this project), so fingers are not part of the recipe.
 
+## Final evaluation: one shot on P02/P05/P06/P07
+
+Approved by the project owner on 2026-12-05. Recipe, seeds, training sets, decoder, scoring and every code and
+data digest were frozen in `final_freeze.json` (sha256 `2b892392...cb9`, pushed before any final-subject file
+was decoded). The final cache was built once; each (variant, seed) was claimed and trained once
+(`final/claims/`); training saved predictions only, and `scripts/tas_final.py` scored all six runs once
+(`final/final_report.json`). Two independent reviews of the protocol were resolved before the freeze.
+B40 / true-S3 could not be scored here: its checkpoints are not available, so there is no head-to-head
+comparison on these subjects and no promotion gate.
+
+- **fit8**: the recipe compared with B40 on P13/P14 and P15/P16 (22 fit recordings).
+- **all12**: the deliverable, adding P13/P14 and the spent P15/P16 (29 recordings).
+
+9 recordings, full-length ground truth (0-28 frames held at the tail), 3-seed probability ensemble:
+
+| Model | Decoder | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---|---:|---:|---:|---:|---:|---:|
+| fit8 | raw argmax | 0.611 | 0.466 | 0.431 | 52.7 | 0.495 | 0.420 |
+| fit8 | CUSUM (frozen) | 0.607 | 0.453 | 0.480 | 59.1 | 0.484 | 0.410 |
+| all12 | raw argmax | **0.614** | **0.511** | 0.436 | 54.4 | **0.513** | 0.386 |
+| **all12** | **CUSUM (frozen, primary)** | 0.611 | 0.505 | **0.486** | 58.9 | 0.498 | **0.376** |
+| all12 | mop(4, 1.0) (P15/P16 decoder) | 0.609 | 0.503 | 0.464 | 58.6 | 0.498 | 0.389 |
+
+all12 vs fit8 (CUSUM, paired by recording): frame macro-F1 +0.052 (8 of 9 recordings better), target
+macro-F1 +0.019 (6 of 9), F1@50 +0.009, edit -0.1, background false positives -0.035. Per class, the extra
+subjects mainly help rare actions (class 6 0.37 -> 0.56, class 11 0.22 -> 0.49, class 7 0.14 -> 0.28).
+Per subject (all12, CUSUM; macro-F1 / target / edit): P02 0.42 / 0.39 / 52.5, P05 0.56 / 0.53 / 58.5,
+P06 0.30 / 0.32 / 52.1, P07 0.59 / 0.66 / 69.7.
+
+Reproduction check: all three fit8 seeds reproduce the calib-fold controls on P13/P14 exactly.
+
+Reading: the final subjects are harder than P13/P14 for this recipe (all12 frame accuracy 0.61 vs 0.70 on
+calib, edit 59 vs 65), P06 and P02 most of all. For context only (different subjects, not a comparison):
+B40 scored frame accuracy 0.617 / macro-F1 0.390 / F1@50 0.451 / edit 64.1 / target 0.412 on P13/P14 and
+0.615 / 0.426 / 0.504 / 66.1 / 0.479 on P15/P16. As on P15/P16, recognition (macro-F1, target F1, background
+false positives) is this recipe's strength and edit its weakness; CUSUM lifts edit by ~5 over raw argmax but
+does not close it. No unopened split remains, so any further change to the recipe has no held-out test.
+
 ## Open directions
 
 1. Edit gap and background false positives: -1.8 edit on P13/P14 but -4.3 on P15/P16, with +7.5 pts
@@ -212,9 +250,8 @@ Zenodo record (not available to this project), so fingers are not part of the re
    the dominant remaining error is "Assemble system" vs background. Finger joints help (paired test above:
    +0.047 target macro-F1, +2.7 edit, -0.04 BG FP); using them for every recording, and adding video, both
    need the access-restricted InHARD release, which is not available.
-5. More data: the learning curve is not saturated. A final model trained on all 12 non-final subjects
-   (fit + P13/P14 + the spent P15/P16) should be stronger, but there is no untouched split left to
-   measure it on except the sealed final subjects (a protocol decision).
+5. Done (final evaluation): the all12 model is the deliverable; 4 more subjects gave +0.05 frame macro-F1 on
+   the final subjects. All splits are now spent; new recordings are the only route to a fresh test.
 2. Done (Round 4): InHARD-DT pretraining then InHARD fine-tune does not help (raises background FP).
 3. Done (Step 2e): promotion not passed (edit, class 3). A successor recipe has no unopened selection split
    left; any future claim needs a new protocol decision (e.g. new data, or the final subjects).

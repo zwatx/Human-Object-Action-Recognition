@@ -1,0 +1,12 @@
+{
+  "variant": "fit8",
+  "seed": 1,
+  "freeze_sha256": "2b892392ca7ff3919e743162fc836de95a36da216364caa2cc7936409dd50cb9",
+  "manifest_sha256": "52f3995aa0a0403caf70ae93326080eac8d5823357a50a24658ae44ef2baf619",
+  "device": "mps",
+  "artifacts_sha256": {
+    "pred_final.npz": "493a20df31a9c3b339879e61f839dfa0041284ea74c7661d0d179c1193b0e8ab",
+    "results.json": "7719a43c4e714fd2d96327b96c0c17e4add0c6fcb15459abcafe35239fccbfe4"
+  },
+  "completed_at": "2026-12-05T15:55:05-0600"
+}
