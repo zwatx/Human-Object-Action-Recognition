@@ -186,23 +186,25 @@ joints). Pooled over all 5 folds:
 
 | Run | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
 |---|---:|---:|---:|---:|---:|---:|
-| body, seed 0 / 1, raw | 0.640 / 0.652 | 0.479 / 0.489 | 0.445 / 0.454 | 53.6 / 54.0 | 0.536 / 0.549 | 0.429 / 0.407 |
-| +fingers, seed 0 / 1, raw | 0.673 / 0.668 | 0.526 / 0.526 | 0.500 / 0.490 | 55.2 / 56.6 | 0.592 / 0.579 | 0.393 / 0.352 |
-| body, 2-seed ensemble + CUSUM(0.5, 0.5) | 0.649 | 0.485 | 0.519 | 61.6 | 0.537 | 0.405 |
-| +fingers, 2-seed ensemble + CUSUM(0.5, 0.5) | **0.674** | **0.523** | **0.572** | **64.9** | **0.586** | **0.358** |
+| body, seeds 0 / 1 / 2, raw | .640 / .652 / .641 | .479 / .489 / .502 | .445 / .454 / .456 | 53.6 / 54.0 / 53.5 | .536 / .549 / .552 | .429 / .407 / .408 |
+| +fingers, seeds 0 / 1 / 2, raw | .673 / .668 / .673 | .526 / .526 / .528 | .500 / .490 / .503 | 55.2 / 56.6 / 56.4 | .592 / .579 / .590 | .393 / .352 / .392 |
+| body, 3-seed ensemble + CUSUM(0.5, 0.5) | 0.650 | 0.489 | 0.536 | 63.6 | 0.549 | 0.397 |
+| +fingers, 3-seed ensemble + CUSUM(0.5, 0.5) | **0.680** | **0.529** | **0.589** | **66.3** | **0.592** | **0.355** |
 
-Per recording (2-seed ensemble + CUSUM), fingers raise target macro-F1 by 0.057 on average and edit by 3.4,
-improving both on 15 of 15 recordings (frame macro-F1 +0.045, 13 of 15). Fingers lower background false
+Per recording (3-seed ensemble + CUSUM), fingers raise target macro-F1 by 0.047 on average (14 of 15
+recordings), edit by 2.7 (12 of 15) and frame macro-F1 by 0.045 (14 of 15), and lower background false
 positives, the error the body-only model cannot fix. These are 15 recordings with some folds small, so the
 absolute numbers are not comparable to the 25-recording tables above; the paired gain is the result.
+Extending this to every recording needs the rest of the raw BVH, which is in the access-restricted InHARD
+Zenodo record (not available to this project), so fingers are not part of the recipe.
 
 ## Open directions
 
 1. Edit gap and background false positives: -1.8 edit on P13/P14 but -4.3 on P15/P16, with +7.5 pts
    background FP. Round 4: a 3-seed ensemble + CUSUM decoder reaches +1.2 edit and -0.04 BG FP on P13/P14;
    the dominant remaining error is "Assemble system" vs background. Finger joints help (paired test above:
-   +0.057 target macro-F1, +3.4 edit, -0.05 BG FP, 15/15 recordings); using them for every recording, and
-   adding video, both need the full InHARD release (raw BVH for the other recordings).
+   +0.047 target macro-F1, +2.7 edit, -0.04 BG FP); using them for every recording, and adding video, both
+   need the access-restricted InHARD release, which is not available.
 5. More data: the learning curve is not saturated. A final model trained on all 12 non-final subjects
    (fit + P13/P14 + the spent P15/P16) should be stronger, but there is no untouched split left to
    measure it on except the sealed final subjects (a protocol decision).
