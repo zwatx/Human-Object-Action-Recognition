@@ -121,13 +121,19 @@ def prepare_dt(args, class_map):
         fps = 1.0 / (mocap.frame_time * step)
         ann = pd.read_csv(src / "annotations" / f"{rec}.csv").sort_values("Action_start")
         gt = np.full(len(pos), -2, dtype=np.int64)
-        starts = (ann["Action_start"].to_numpy() * fps).astype(int)
+        # Frame t (time t/fps) is inside [start, end) -> half-open frame range [ceil(start*fps), ceil(end*fps)).
+        starts = np.ceil(ann["Action_start"].to_numpy() * fps).astype(int)
         ends = np.ceil(ann["Action_end"].to_numpy() * fps).astype(int)
         for a, b in zip(ends[:-1], starts[1:]):  # short gaps between actions are background
             if 0 < b - a <= DT_LONG_GAP_S * fps:
                 gt[a:b] = -1
+        conflict = np.zeros(len(gt), dtype=bool)
         for lab, a, b in zip(ann["Action"], starts, ends):
-            gt[max(a, 0) : min(b, len(gt))] = label_id[lab]
+            span = slice(max(a, 0), min(b, len(gt)))
+            prev = gt[span]
+            conflict[span] |= (prev >= 0) & (prev != label_id[lab])
+            gt[span] = label_id[lab]
+        gt[conflict] = -2  # overlapping annotations with different labels: unknown
         np.savez_compressed(dst, pos=pos, gt=gt, names=np.array(BODY_JOINTS),
                             parents=np.array([0] * len(BODY_JOINTS)), step=np.int64(step),
                             frame_time=np.float64(mocap.frame_time))
@@ -303,7 +309,7 @@ def frame_features(pos, up, hips_idx, bone_parents, decim, abs_root=False):
     return np.concatenate(parts, axis=1).astype(np.float32)
 
 
-def build_model(in_dim, hidden, stages, layers, dropout):
+def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False):
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
@@ -321,11 +327,11 @@ def build_model(in_dim, hidden, stages, layers, dropout):
             return x + self.drop(self.out(h))
 
     class Stage(nn.Module):
-        def __init__(self, dim_in):
+        def __init__(self, dim_in, dim_out=NUM_CLASSES + 1):
             super().__init__()
             self.inp = nn.Conv1d(dim_in, hidden, 1)
             self.layers = nn.ModuleList(CausalResidual(2**i) for i in range(layers))
-            self.cls = nn.Conv1d(hidden, NUM_CLASSES + 1, 1)
+            self.cls = nn.Conv1d(hidden, dim_out, 1)
 
         def forward(self, x):
             h = self.inp(x)
@@ -341,13 +347,15 @@ def build_model(in_dim, hidden, stages, layers, dropout):
                 nn.Conv1d(hidden, hidden, 1), nn.GELU(),
             )
             self.stages = nn.ModuleList([Stage(hidden)] + [Stage(NUM_CLASSES + 1) for _ in range(stages - 1)])
+            # Action-start head: "a label change happened within the last few frames" (causal).
+            self.boundary = Stage(hidden, 1) if boundary_head else None
 
-        def forward(self, x):  # x (B, F, T) -> list of (B, C, T)
+        def forward(self, x):  # x (B, F, T) -> (list of (B, C, T), (B, T) boundary logits or None)
             h = self.encoder(x)
             outs = [self.stages[0](h)]
             for stage in self.stages[1:]:
                 outs.append(stage(F.softmax(outs[-1], dim=1)))
-            return outs
+            return outs, (self.boundary(h)[:, 0] if self.boundary is not None else None)
 
     return CausalMSTCN()
 
@@ -391,6 +399,16 @@ def stream_metrics(gts, preds):
     out["edit_score"] = float(np.mean(edits))
     out["short_action_recall_majority"] = short_hit / max(short_n, 1)
     out["short_actions"] = short_n
+    # Onset latency: time from a GT action's start to the first frame predicted with its label.
+    lat, n_seg = [], 0
+    for rec in gts:
+        for label, s, e in timeline_to_segments(gts[rec]):
+            n_seg += 1
+            hit = np.nonzero(preds[rec][s : e + 1] == label)[0]
+            if len(hit):
+                lat.append(hit[0] / 30.0)
+    out["segment_detection_rate"] = len(lat) / max(n_seg, 1)
+    out["onset_latency_median_s"] = float(np.median(lat)) if lat else None
     return out
 
 
@@ -406,6 +424,10 @@ def cmd_cv(args):
     recs = dev_recordings()
     data = load_cache(args.cache, recs)
     extra = sorted(p.stem for p in Path(args.extra_cache).glob("*.npz")) if args.extra_cache else []
+    # External data must never shadow or add InHARD recordings (any subject role).
+    bad = [r for r in extra if r[:1] == "P" or r in data]
+    if bad:
+        raise SystemExit(f"--extra-cache contains InHARD-named or colliding recordings: {bad}")
     data.update(load_cache(args.extra_cache, extra) if extra else {})
     names = list(next(iter(data.values()))["names"])
     parents = list(next(iter(data.values()))["parents"])
@@ -416,9 +438,10 @@ def cmd_cv(args):
         while p >= 0 and p not in keep:
             p = parents[p]
         kept_parent.append(keep.index(p) if p >= 0 else keep.index(j))
-    head = names.index("Head")
-    up = int(np.argmax(np.abs(np.mean(
-        [(v["pos"][:, head] - v["pos"][:, names.index("Hips")]).mean(0) for v in data.values()], 0))))
+    up = 1  # BVH is y-up (Step 0 audit); fixed so no evaluation recording influences preprocessing
+    # Select joints by name per recording so caches with different joint layouts can be mixed.
+    kept_names = [names[j] for j in keep]
+    keep_of = {rec: [list(v["names"]).index(n) for n in kept_names] for rec, v in data.items()}
     hips_k = keep.index(names.index("Hips"))
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -431,13 +454,16 @@ def cmd_cv(args):
         train_recs = [r for r in recs if r[:3] not in test_subj]
         if args.train_set == "true_s3" and fold == "calib":
             train_recs = list(TRUE_S3_TRAIN)
+        if args.holdout_calib and fold != "calib":
+            # Selection folds never see P13/P14, so settings chosen on f1-f4 stay independent of calib.
+            train_recs = [r for r in train_recs if r[:3] not in CALIBRATION_SUBJECTS]
         train_recs = train_recs + extra  # external recordings are only ever trained on
         test_recs = [r for r in recs if r[:3] in test_subj]
         rng = np.random.default_rng(args.seed)
         torch.manual_seed(args.seed)
 
         def feats(rec, aug):
-            pos = data[rec]["pos"][:, keep]
+            pos = data[rec]["pos"][:, keep_of[rec]]
             gt = data[rec]["gt"]
             if aug:
                 center = pos[:, hips_k].mean(0, keepdims=True)[:, None]
@@ -460,7 +486,8 @@ def cmd_cv(args):
         weights = (counts.sum() / np.maximum(counts, 1)) ** args.class_weight_power
         weights = torch.tensor(weights / weights.mean(), dtype=torch.float32, device=device)
 
-        model = build_model(stack.shape[1], args.hidden, args.stages, args.layers, args.dropout).to(device)
+        model = build_model(stack.shape[1], args.hidden, args.stages, args.layers, args.dropout,
+                            boundary_head=args.boundary_weight > 0).to(device)
         opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
         total_steps = args.epochs * args.steps_per_epoch
         sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=total_steps, pct_start=0.1)
@@ -479,7 +506,7 @@ def cmd_cv(args):
                     ys.append(np.pad(y[s : s + L], (0, args.crop - L), constant_values=-100))
                 xb = torch.tensor(np.stack(xs), device=device).transpose(1, 2)
                 yb = torch.tensor(np.stack(ys), device=device, dtype=torch.long)
-                outs = model(xb)
+                outs, bnd = model(xb)
                 mask = (yb != -100).float()
                 if mask[:, 1:].sum() == 0:  # every crop landed in unlabeled external spans
                     continue
@@ -488,7 +515,21 @@ def cmd_cv(args):
                     loss = loss + F.cross_entropy(o, yb, weight=weights, ignore_index=-100)
                     lp = F.log_softmax(o, dim=1)
                     tmse = torch.clamp((lp[:, :, 1:] - lp.detach()[:, :, :-1]) ** 2, max=16).mean(1)
-                    loss = loss + args.smooth * (tmse * mask[:, 1:]).sum() / mask[:, 1:].sum()
+                    pair = mask[:, 1:] * mask[:, :-1]
+                    loss = loss + args.smooth * (tmse * pair).sum() / pair.sum().clamp(min=1)
+                if bnd is not None:
+                    # Target 1 on the change frame and the next `boundary_radius` frames: a causal
+                    # detector can only confirm a start after it begins.
+                    change = torch.zeros_like(mask)
+                    change[:, 1:] = (yb[:, 1:] != yb[:, :-1]).float() * mask[:, 1:] * mask[:, :-1]
+                    r = args.boundary_radius
+                    target = F.max_pool1d(F.pad(change[:, None], (r, 0)), r + 1, stride=1)[:, 0]
+                    valid = mask.clone()
+                    valid[:, 1:] *= mask[:, :-1]
+                    pos = (target * valid).sum().clamp(min=1)
+                    pw = ((valid.sum() - pos) / pos).clamp(min=1, max=50)
+                    bce = F.binary_cross_entropy_with_logits(bnd, target, pos_weight=pw, reduction="none")
+                    loss = loss + args.boundary_weight * (bce * valid).sum() / valid.sum().clamp(min=1)
                 opt.zero_grad()
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -500,12 +541,15 @@ def cmd_cv(args):
 
         # Causal evaluation: whole recording through the causal model == streaming.
         model.eval()
-        gts, preds, probs = {}, {}, {}
+        gts, preds, probs, bnds = {}, {}, {}, {}
         with torch.no_grad():
             for rec in test_recs:
                 x, _ = feats(rec, False)
                 xb = torch.tensor((x - mu) / sd, device=device).T[None]
-                prob15 = torch.softmax(model(xb)[-1][0], 0).T.cpu().numpy()
+                outs, bnd = model(xb)
+                prob15 = torch.softmax(outs[-1][0], 0).T.cpu().numpy()
+                if bnd is not None:
+                    bnds[rec] = torch.sigmoid(bnd[0]).cpu().numpy().astype(np.float16)
                 probs[rec] = prob15.astype(np.float16)  # kept for post-hoc causal decoders (Step 2)
                 p15 = prob15.argmax(1)
                 gt30 = data[rec]["gt"]
@@ -521,7 +565,7 @@ def cmd_cv(args):
         results["folds"][fold] = m
         all_gt.update(gts); all_pred.update(preds)
         np.savez_compressed(out_dir / f"pred_{fold}.npz", **{f"gt_{r}": gts[r] for r in gts}, **{f"pred_{r}": preds[r] for r in preds},
-                            **{f"prob15_{r}": probs[r] for r in probs})
+                            **{f"prob15_{r}": probs[r] for r in probs}, **{f"bnd15_{r}": bnds[r] for r in bnds})
         print(f"[{fold}] acc {m['frame_accuracy']:.4f} mF1 {m['frame_macro_f1']:.4f} F1@50 {m['f1_50']:.4f} "
               f"edit {m['edit_score']:.1f} target {m['target_macro_f1']:.4f} bgFP {m['background_false_positive_rate']:.3f} "
               f"short {m['short_action_recall_majority']:.3f}", flush=True)
@@ -553,6 +597,7 @@ def main():
     c = sub.add_parser("cv")
     c.add_argument("--cache", default="data/tas_cache")
     c.add_argument("--extra-cache", default=None, help="external training-only recordings (e.g. InHARD-DT)")
+    c.add_argument("--holdout-calib", action="store_true", help="exclude P13/P14 from training in folds f1-f4")
     c.add_argument("--out", required=True)
     c.add_argument("--folds", default="calib")
     c.add_argument("--train-set", choices=["all_fit", "true_s3"], default="all_fit")
@@ -569,6 +614,8 @@ def main():
     c.add_argument("--lr", type=float, default=2e-3)
     c.add_argument("--weight-decay", type=float, default=1e-2)
     c.add_argument("--smooth", type=float, default=0.15)
+    c.add_argument("--boundary-weight", type=float, default=0.0, help=">0 adds the action-start head")
+    c.add_argument("--boundary-radius", type=int, default=2, help="15 Hz frames after a change labelled positive")
     c.add_argument("--class-weight-power", type=float, default=0.5)
     c.add_argument("--yaw-aug", type=float, default=25.0)
     c.add_argument("--abs-root", action="store_true")
