@@ -205,6 +205,24 @@ absolute numbers are not comparable to the 25-recording tables above; the paired
 Extending this to every recording needs the rest of the raw BVH, which is in the access-restricted InHARD
 Zenodo record (not available to this project), so fingers are not part of the recipe.
 
+## Post-hoc: the final recipe on the spent P15/P16 split
+
+The P15/P16 runs (Step 2e) are exactly the fit8 recipe, so their saved probabilities can be re-decoded with the
+Round 4 decoder (3-seed ensemble + CUSUM, chosen on f1-f4) and compared with B40 on the same subjects. This is
+a second look at a spent split, not a held-out test: the decoder was not tuned on P15/P16, but the Round 4
+work was motivated by the P15/P16 failure. Re-decoding the single models with the frozen mop decoder
+reproduces the Step 2e numbers exactly.
+
+| P15/P16, full-length frames | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---:|---:|---:|---:|---:|---:|
+| B40 / true-S3 reference (3-seed mean) | 0.615 | 0.426 | 0.504 | 66.1 | 0.479 | **0.457** |
+| TAS single models + mop (Step 2e, 3-seed mean) | 0.657 | 0.528 | 0.553 | 61.9 | 0.583 | 0.532 |
+| TAS 3-seed ensemble + CUSUM (final recipe) | **0.676** | **0.545** | **0.623** | **68.1** | **0.604** | 0.517 |
+
+With the registered `hpc_campaign.promotion` gate the final recipe passes all 11 checks (edit +2.0; target
+classes 2/3/8/9: 0.74/0.71/0.59/0.37 vs 0.67/0.70/0.39/0.16; P15 0.67 vs 0.50, P16 0.50 vs 0.40). The gate
+does not include background false positives, which remain worse than B40 here (+0.06).
+
 ## Final evaluation: one shot on P02/P05/P06/P07
 
 Approved by the project owner on 2026-12-05. Recipe, seeds, training sets, decoder, scoring and every code and
