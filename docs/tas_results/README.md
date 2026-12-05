@@ -15,10 +15,17 @@ on any evaluation subject.
 
 ## Protocol
 
-- P02/P05/P06/P07 (final) and P15/P16 (selection) are never read (`prepare` refuses them).
+- P02/P05/P06/P07 (final) and P15/P16 (selection) are never used for training, selection or
+  evaluation. Precisely: the final subjects are not in any file `prepare` opens; the window archive
+  `train.npz` does contain P15/P16 windows, which are loaded with the archive and discarded before the
+  cache is written (the annotation CSV is likewise read whole and filtered).
 - 5 folds over the 10 dev subjects: f1 P01/P03, f2 P04/P08, f3 P09/P10, f4 P11/P12, calib P13/P14.
 - Settings are chosen on pooled f1–f4 only; calib (P13/P14) is the like-for-like comparison with the
   true-S3 calibration reference (`docs/model_recovery/true_s3/reference/seed{0,1,2}.json`).
+- Caveat (independent review, GPT-6.2 Astra): in these runs the f1–f4 models were trained with
+  P13/P14 in their training set, so settings selected on f1–f4 (decoders, ablation choices) are not
+  fully independent of calib. The fixed-recipe Step 1 rows are unaffected. `cv --holdout-calib` now
+  removes P13/P14 from f1–f4 training for clean selection.
 - Metrics: frame accuracy and 14-class macro-F1, F1@50 and edit (background excluded, MS-TCN
   convention, pooled counts), frame-level target macro-F1 over classes 2/3/8/9, background FP rate.
 
@@ -54,18 +61,52 @@ Edit is the one regression. Under the old campaign gate (edit within -2) this ca
 
 ## Step 2: what did not move it
 
-- Post-hoc causal decoders (EMA, hysteresis; `step2_decoders_s0.json`): edit rises to ~61 on f1–f4
-  only by giving up frame accuracy, target F1 and short-action recall. The reference's edit comes from
-  its 1 s sustain lag, not from better recognition.
+- Post-hoc causal decoders (EMA, hysteresis; `step2_decoders_s0.json`): the selected EMA raises f1–f4
+  edit from 51.9 to 57.7; pushing edit to ~61 costs frame accuracy, target F1 and short-action recall.
+  This suggests, but does not prove, that much of the reference's edit advantage comes from its 1 s
+  sustain lag rather than better recognition.
 - Seed-0 ablations (no class weights, smoothing 0.3, bigger model, 80 epochs, 30 Hz input): all within
   seed noise. Smoothing 0.3 gives ~+1 edit at no cost. 15 Hz is sufficient.
 - InHARD-DT co-training (16 `gradient` recordings; checkpoint/held untouched; gaps > 3 s ignored),
   3 seeds vs matched control on f1–f4: F1@50, edit, target unchanged; frame macro-F1 -2.5 pts and
-  background FP +9 pts. Naive co-training does not help.
+  background FP +9 pts. Naive co-training does not help. (These runs predate a labelling fix: DT
+  frames covered by overlapping annotations with different labels are now ignored, and frame
+  intervals are half-open; leading/trailing DT gaps were and remain ignored.)
+
+## Step 2c/2d: action-start head and clean decoder selection
+
+- Action-start head (`--boundary-weight 1.0`): a causal BCE head predicting "a label change happened in
+  the last `--boundary-radius` 15 Hz frames", trained jointly; its score feeds the boundary bonus of the
+  repository's `margin_or_persistence` decoder (`src/har/online_decoding.py`).
+- Clean selection: f1–f4 models retrained with `--holdout-calib` (P13/P14 excluded from training);
+  decoder grid (argmax, EMA, margin_or_persistence over sustain/log-margin/boundary-bonus) selected on
+  those, then applied unchanged to the calib-fold models (`step2d_decoders_clean.json`; the full grid is
+  kept on the training machine, these copies omit it).
+- Selected decoder for the control model in all 3 seeds: margin_or_persistence, sustain 4 (0.27 s),
+  log-margin 1.0, no boundary bonus.
+
+P13/P14, mean over 3 seeds (all 22 fit recordings, smoothing 0.3):
+
+| Run | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP | Onset latency |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| true-S3 reference | 0.617 | 0.390 | 0.451 | 64.1 | 0.412 | 0.441 | — |
+| causal TAS + selected decoder | **0.698** | **0.547** | **0.565** | 62.3 ± 1.0 | **0.574** | **0.416** | 0.17–0.20 s |
+| + action-start head + selected decoder | 0.694 | 0.529 | 0.565 | 62.3 | 0.560 | 0.429 | 0.17–0.20 s |
+
+Per-class target F1 (decoded control vs reference): class 2 0.696 vs 0.597, class 3 0.713 vs 0.500,
+class 8 0.444 vs 0.354, class 9 0.440 vs 0.195. Per subject: P13 0.531 vs 0.324, P14 0.589 vs 0.438.
+
+- The action-start head does not help once a decoder is applied (raw onsets are faster, 0.13 vs 0.17 s,
+  but decoded metrics are equal or slightly lower). Variants (head weight 0.3, radius 4) were no better.
+- The short confirmation decoder closes most of the edit gap without the 1 s sustain lag.
+- Against `scripts/hpc_campaign.py`: the calibration `eligibility` gate passes every row except
+  `edit_within_minus_1` (-1.8). The `promotion` thresholds (macro-F1 +0.05, F1@50 +0.04, accuracy
+  +0.03, edit within -2, target +0.03, per-class and per-subject non-negative) are all met on P13/P14
+  means, but that gate is registered for P15/P16, which have not been opened.
 
 ## Open directions
 
-1. Edit gap: a model-level onset/boundary component instead of a sustain lag.
+1. Edit gap: closed to -1.8 by a 0.27 s confirmation decoder; the action-start head did not add to it.
 2. InHARD-DT as pretraining (then InHARD fine-tune) rather than co-training.
 3. One-shot confirmation on P15/P16 of a frozen recipe (protocol decision).
 4. Step 3 multi-view object state — needs InHARD video access (Zenodo now restricted).
