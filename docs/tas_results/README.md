@@ -139,10 +139,56 @@ Recognition improves clearly (macro-F1 and target F1 +0.10, class 9 more than do
 does not meet the registered bar. P15/P16 are now spent for this recipe and must not be used to tune a
 successor.
 
+## Round 4: fragmentation after the P15/P16 result (development folds only)
+
+All selection on pooled f1-f4 of the `--holdout-calib` runs; P13/P14 (calib) reported once per setting.
+P15/P16 are spent and were not used.
+
+**Where the edit is lost.** Calib, single model + frozen decoder: 457 predicted vs 356 GT segments; 274
+correct, 82 GT missed, 183 spurious (74 inside background, 90 wrong label, 19 split duplicates). Spurious
+segments are short (median 0.4 s, 70-77% under 1 s); correct ones have median 1.8 s. On f1-f4 (3-seed
+ensemble), "Assemble system" vs background accounts for 34% of all error frames and 197 spurious
+"Assemble system" segments sit in background; the next errors are background vs short manipulations and
+Turn sheets <-> Picking in front. Likely an information limit: body joints alone cannot tell assembling
+from idling at the workpiece.
+
+**What did not help** (seed 0, f1-f4 and calib, within seed noise of the control): smoothing weight 1.0,
+class-weight power 0.25, whole-recording training crops (fixes a real train/stream mismatch: the
+dilation-1024 conv's oldest tap, t-2048, never sees data inside 1800-frame crops), 8 layers (receptive
+field inside a crop), and a causal GRU refiner stacked on out-of-fold probabilities (calib macro-F1 0.521
+vs 0.552).
+
+**What helped: seed ensemble + constrained decoder** (`scripts/tas_decode.py --grid v2 --rule
+constrained`, runs joined with `+`). The rule keeps settings within 0.005 target macro-F1 and 0.01 frame
+macro-F1 of the previous decoder on f1-f4, then maximises edit. Selected for the 3-seed ensemble: CUSUM
+switching (threshold 0.5, drift 0.5, no background offset).
+
+P13/P14, 3-seed ensemble (models trained on the 22 fit recordings):
+
+| Run | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---:|---:|---:|---:|---:|---:|
+| B40 / true-S3 reference (3-seed mean) | 0.617 | 0.390 | 0.451 | 64.1 | 0.412 | 0.441 |
+| ensemble, raw argmax | **0.723** | **0.573** | 0.556 | 58.8 | **0.595** | 0.390 |
+| ensemble + previous decoder mop(4, 1.0) | 0.705 | 0.552 | 0.587 | 62.8 | 0.568 | 0.402 |
+| ensemble + CUSUM (selected) | 0.698 | 0.545 | **0.594** | **65.3** | 0.558 | 0.400 |
+
+Calib was optimistic for edit last time (-1.8 on calib became -4.3 on P15/P16), so +1.2 here is not a
+safe margin by itself.
+
+**Learning curve** (calib fold, raw, mean of 3 seeds with different dropped subjects): 4 fit subjects
+acc 0.637 / macro-F1 0.475 / F1@50 0.463 / edit 55.2 / target 0.514; 6 subjects 0.681 / 0.521 / 0.495 /
+55.6 / 0.536; 8 subjects (control) 0.707 / 0.556 / 0.524 / 56.8 / 0.586. Not saturated: more subjects still
+help recognition (edit barely moves).
+
 ## Open directions
 
 1. Edit gap and background false positives: -1.8 edit on P13/P14 but -4.3 on P15/P16, with +7.5 pts
-   background FP. This is the remaining blocker for promotion; fix it on development folds only.
+   background FP. Round 4: a 3-seed ensemble + CUSUM decoder reaches +1.2 edit and -0.04 BG FP on P13/P14;
+   the dominant remaining error is "Assemble system" vs background. Next tests: finger joints (paired test on
+   the 15 raw-BVH recordings, in progress) and video, both of which need the full InHARD release.
+5. More data: the learning curve is not saturated. A final model trained on all 12 non-final subjects
+   (fit + P13/P14 + the spent P15/P16) should be stronger, but there is no untouched split left to
+   measure it on except the sealed final subjects (a protocol decision).
 2. InHARD-DT as pretraining (then InHARD fine-tune) rather than co-training.
 3. Done (Step 2e): promotion not passed (edit, class 3). A successor recipe has no unopened selection split
    left; any future claim needs a new protocol decision (e.g. new data, or the final subjects).
