@@ -65,6 +65,9 @@ FINAL_CLAIMS = ROOT / "outputs/tas/final_claims"
 FINAL_WINDOW_FILES = ("val.npz", "val_meta.json", "t1_config.json", "parents.json")
 # fit8: the 22 fit recordings (the recipe compared with B40); all12: + P13/P14 + spent P15/P16.
 FINAL_VARIANTS = ("fit8", "all12")
+FINAL_FREEZE_KEYS = ("cv_args", "variants", "seeds", "training_recordings", "evaluation_recordings",
+                     "windows_sha256", "label_sources_sha256", "dev_cache_sha256", "selection_cache_sha256",
+                     "gt_streams", "decoder", "secondary_decoder", "reproduction_check", "code_sha256")
 FINGER_HINTS = ("Thumb", "Index", "Middle", "Ring", "Pinky", "InHand")
 
 
@@ -87,6 +90,25 @@ def final_out(variant, seed):
 
 def final_recordings():
     return sorted(r for r in set(S_TRAIN + S_VAL) if r[:3] in FINAL_SUBJECTS)
+
+
+def load_final_freeze():
+    """The complete final freeze, checked against the current code. Returns (freeze, its sha256).
+
+    Read once per process; claims, receipts and the manifest carry this digest, so a freeze edited
+    mid-run cannot be picked up silently."""
+    raw = FINAL_FREEZE.read_bytes()
+    freeze = json.loads(raw)
+    if missing := [k for k in FINAL_FREEZE_KEYS if k not in freeze]:
+        raise SystemExit(f"final freeze is incomplete (missing {missing}); nothing was opened")
+    for rel, digest in freeze["code_sha256"].items():
+        if sha256_file(ROOT / rel) != digest:
+            raise SystemExit(f"{rel} changed since the final freeze")
+    return freeze, hashlib.sha256(raw).hexdigest()
+
+
+def label_sources(data_root):
+    return {"InHARD.csv": next(Path(data_root).glob("**/InHARD.csv")), "classes.json": CLASSES_JSON}
 
 
 # ---------------------------------------------------------------------------
@@ -193,11 +215,16 @@ def cmd_prepare(args):
     if args.open_final and (args.open_selection or args.source != "windows" or Path(args.cache).resolve() != FINAL_CACHE):
         raise SystemExit(f"--open-final needs --source windows and --cache {FINAL_CACHE.relative_to(ROOT)}")
     if args.open_final:
-        frozen = json.loads(FINAL_FREEZE.read_text())["windows_sha256"]
+        freeze, freeze_sha = load_final_freeze()
+        if FINAL_CACHE.exists() and any(FINAL_CACHE.iterdir()):
+            raise SystemExit(f"{FINAL_CACHE} already exists: the final cache is prepared exactly once")
+        labels = {n: sha256_file(path) for n, path in label_sources(args.data_root).items()}
+        if labels != freeze["label_sources_sha256"]:
+            raise SystemExit("label sources differ from the final freeze; final cache not built")
         actual = {n: sha256_file(Path(args.windows) / n) for n in FINAL_WINDOW_FILES}
-        if actual != frozen:
+        if actual != freeze["windows_sha256"]:
             raise SystemExit("window archive differs from the final freeze; final cache not built")
-        args.force = True  # never reuse earlier final files
+        args.force = True
     if args.source == "dt":
         classes = json.loads(CLASSES_JSON.read_text())
         return prepare_dt(args, {c["meta_num"]: c["id"] for c in classes})
@@ -244,14 +271,21 @@ def cmd_prepare(args):
             step=np.int64(step), frame_time=np.float64(frame_time),
         )
         print(f"{rec}: T={len(pos)} joints={pos.shape[1]} step={step}", flush=True)
-    if args.open_selection or args.open_final:
+    if args.open_selection:
         manifest = {"windows_sha256": actual,
                     "recordings_sha256": {r: sha256_file(out / f"{r}.npz") for r in recs}}
         (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    if args.open_final:
+        manifest = {"freeze_sha256": freeze_sha, "windows_sha256": actual, "label_sources_sha256": labels,
+                    "recordings_sha256": {r: sha256_file(out / f"{r}.npz") for r in recs}}
+        with open(out / "manifest.json", "x") as handle:
+            json.dump(manifest, handle, indent=2)
 
 
 def cmd_verify(args):
     """Check window-reconstructed streams against raw BVH where both exist."""
+    if FINAL_CACHE in (Path(args.cache).resolve(), Path(args.bvh_cache).resolve()):
+        raise SystemExit("final-subject data is only read by a claimed final run")
     rows = {}
     for path in sorted(Path(args.bvh_cache).glob("*.npz")):
         a, b = np.load(path), np.load(Path(args.cache) / path.name)
@@ -267,7 +301,9 @@ def cmd_verify(args):
     Path(args.out).write_text(json.dumps(rows, indent=2))
 
 
-def load_cache(cache, recs):
+def load_cache(cache, recs, allow_final=False):
+    if not allow_final and (Path(cache).resolve() == FINAL_CACHE or any(r[:3] in FINAL_SUBJECTS for r in recs)):
+        raise SystemExit("final-subject data is only read by a claimed final run")
     data = {}
     for rec in recs:
         if not (Path(cache) / f"{rec}.npz").exists():
@@ -535,25 +571,27 @@ def write_selection_receipt(args, device):
 
 
 def open_final(args, dev_data):
-    """Deliberate one-time access to the protected final subjects for the frozen recipe.
+    """Validate everything a final run needs, without reading any final-subject array.
 
-    Returns the extra recordings the run needs: the spent P15/P16 (all12 training only) and the
-    final recordings. Every input is validated here, before the claim, so nothing can burn a seed.
+    Returns the run context (freeze and manifest digests) and the spent P15/P16 recordings that all12
+    trains on. The claim is taken afterwards, and only then are the final arrays loaded
+    (`load_final_arrays`), so a refused or failing launch never reads them.
     """
     if not args.open_final:
         raise SystemExit("fold 'final' needs --open-final")
-    freeze = json.loads(FINAL_FREEZE.read_text())
+    freeze, freeze_sha = load_final_freeze()
     drift = {k: (getattr(args, k), v) for k, v in freeze["cv_args"].items() if getattr(args, k) != v}
     if drift or args.seed not in freeze["seeds"] or args.variant not in freeze["variants"]:
         raise SystemExit(f"run does not match the final freeze: {drift or {'seed': args.seed, 'variant': args.variant}}")
     out = final_out(args.variant, args.seed)
     if Path(args.out).resolve() != out:
         raise SystemExit(f"--out must be {out.relative_to(ROOT)}")
-    if any(out.glob("*")):
+    claim = FINAL_CLAIMS / f"{args.variant}_seed{args.seed}.json"
+    for path in (claim, claim.with_suffix(".receipt.json")):
+        if path.exists():
+            raise SystemExit(f"{path} exists: final already opened for {args.variant} seed {args.seed}; do not rerun")
+    if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} is not empty; a final run never overwrites")
-    for rel, digest in freeze["code_sha256"].items():
-        if sha256_file(ROOT / rel) != digest:
-            raise SystemExit(f"{rel} changed since the final freeze")
     if Path(args.cache).resolve() != (ROOT / freeze["cv_args"]["cache"]).resolve():
         raise SystemExit(f"--cache must resolve to {ROOT / freeze['cv_args']['cache']}")
     needed = dev_recordings()
@@ -562,7 +600,7 @@ def open_final(args, dev_data):
     for rec in needed:
         if sha256_file(ROOT / freeze["cv_args"]["cache"] / f"{rec}.npz") != freeze["dev_cache_sha256"][rec]:
             raise SystemExit(f"development recording {rec} differs from the frozen cache")
-    extra = {}
+    selection = {}
     if args.variant == "all12":
         sel = selection_recordings()
         if sorted(freeze["selection_cache_sha256"]) != sel:
@@ -570,36 +608,56 @@ def open_final(args, dev_data):
         for rec in sel:
             if sha256_file(SELECTION_CACHE / f"{rec}.npz") != freeze["selection_cache_sha256"][rec]:
                 raise SystemExit(f"{rec} differs from the frozen selection cache")
-        extra.update(load_cache(SELECTION_CACHE, sel))
-    manifest = json.loads((FINAL_CACHE / "manifest.json").read_text())
-    if manifest["windows_sha256"] != freeze["windows_sha256"]:
-        raise SystemExit("final cache was not built from the frozen window archive")
+        selection = load_cache(SELECTION_CACHE, sel)
+    expected_train = (sorted(r for r in needed if r[:3] in FIT_SUBJECTS) if args.variant == "fit8"
+                      else sorted(needed + selection_recordings()))
+    if sorted(freeze["training_recordings"][args.variant]) != expected_train:
+        raise SystemExit(f"{args.variant} training recordings differ from the final freeze")
+    manifest_path = FINAL_CACHE / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    if manifest["freeze_sha256"] != freeze_sha or manifest["windows_sha256"] != freeze["windows_sha256"]:
+        raise SystemExit("final cache was not prepared under this freeze")
     recs = final_recordings()
     if recs != freeze["evaluation_recordings"] or sorted(manifest["recordings_sha256"]) != recs:
         raise SystemExit("final recordings differ from the freeze")
     for rec in recs:
         if sha256_file(FINAL_CACHE / f"{rec}.npz") != manifest["recordings_sha256"][rec]:
             raise SystemExit(f"{rec} does not match the final cache manifest")
-    extra.update(load_cache(FINAL_CACHE, recs))
-    return extra
+        gt_path = ROOT / freeze["gt_streams"]["dir"] / f"{rec}.npz"
+        if sha256_file(gt_path) != freeze["gt_streams"]["sha256"][rec]:
+            raise SystemExit(f"scoring stream {gt_path} differs from the freeze")
+    # Everything that could fail after the claim is exercised now: output dir, metric imports.
+    out.mkdir(parents=True, exist_ok=True)
+    probe = out / ".write_probe"
+    probe.write_text("ok")
+    probe.unlink()
+    import sklearn.metrics  # noqa: F401
+    import har.stream_eval  # noqa: F401
+    ctx = {"freeze_sha256": freeze_sha, "manifest_sha256": sha256_file(manifest_path)}
+    return ctx, selection
 
 
-def claim_final(args):
-    """Write-once claim per (variant, seed), taken only after inputs and device are validated."""
+def load_final_arrays(ctx):
+    if sha256_file(FINAL_CACHE / "manifest.json") != ctx["manifest_sha256"]:
+        raise SystemExit("final cache manifest changed after validation")
+    return load_cache(FINAL_CACHE, final_recordings(), allow_final=True)
+
+
+def claim_final(args, ctx):
+    """Write-once claim per (variant, seed), taken after validation and before any final array is read."""
     claim = FINAL_CLAIMS / f"{args.variant}_seed{args.seed}.json"
     claim.parent.mkdir(parents=True, exist_ok=True)
     try:
         with open(claim, "x") as handle:
-            json.dump({"variant": args.variant, "seed": args.seed, "freeze_sha256": sha256_file(FINAL_FREEZE),
+            json.dump({"variant": args.variant, "seed": args.seed, **ctx,
                        "opened_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}, handle, indent=2)
     except FileExistsError:
         raise SystemExit(f"{claim} exists: final already opened for {args.variant} seed {args.seed}; do not rerun")
 
 
-def write_final_receipt(args, device):
+def write_final_receipt(args, device, ctx):
     out = final_out(args.variant, args.seed)
-    receipt = {"variant": args.variant, "seed": args.seed, "freeze_sha256": sha256_file(FINAL_FREEZE),
-               "device": str(device),
+    receipt = {"variant": args.variant, "seed": args.seed, **ctx, "device": str(device),
                "artifacts_sha256": {n: sha256_file(out / n) for n in ("pred_final.npz", "results.json")},
                "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     with open(FINAL_CLAIMS / f"{args.variant}_seed{args.seed}.receipt.json", "x") as handle:
@@ -634,7 +692,11 @@ def cmd_cv(args):
     if "final" in folds:
         if folds != ["final"] or args.open_selection:
             raise SystemExit("fold 'final' must run alone (never pooled with other folds)")
-        data.update(open_final(args, data))
+        final_ctx, selection = open_final(args, data)
+        data.update(selection)
+        torch.zeros(8, device=device).sum().item()  # fail on a bad device before the claim
+        claim_final(args, final_ctx)
+        data.update(load_final_arrays(final_ctx))
     names = list(next(iter(data.values()))["names"])
     parents = list(next(iter(data.values()))["parents"])
     keep = joint_indices(names, args.fingers)
@@ -654,9 +716,6 @@ def cmd_cv(args):
     if folds == ["selection"]:
         torch.zeros(8, device=device).sum().item()  # fail on a bad device before the claim
         claim_selection(args)
-    if folds == ["final"]:
-        torch.zeros(8, device=device).sum().item()  # fail on a bad device before the claim
-        claim_final(args)
     results = {"args": vars(args), "device": str(device), "up_axis": "xyz"[up], "folds": {}}
     all_gt, all_pred = {}, {}
 
@@ -815,7 +874,7 @@ def cmd_cv(args):
         if fold == "selection":
             write_selection_receipt(args, device)
         if fold == "final":
-            write_final_receipt(args, device)
+            write_final_receipt(args, device, final_ctx)
     if len(folds) > 1:
         results["pooled"] = stream_metrics(all_gt, all_pred)
         (out_dir / "results.json").write_text(json.dumps(results, indent=2))
