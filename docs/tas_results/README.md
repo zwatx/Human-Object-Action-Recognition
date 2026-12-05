@@ -180,6 +180,13 @@ acc 0.637 / macro-F1 0.475 / F1@50 0.463 / edit 55.2 / target 0.514; 6 subjects 
 55.6 / 0.536; 8 subjects (control) 0.707 / 0.556 / 0.524 / 56.8 / 0.586. Not saturated: more subjects still
 help recognition (edit barely moves).
 
+**InHARD-DT pretraining does not help** (`--extra-cache data/tas_cache_dt2 --pretrain-epochs 20`: 20 epochs
+on the 16 DT `gradient` recordings, rebuilt with the labelling fix, then the usual 40 InHARD-only epochs;
+3 seeds vs the matched controls). Raw means, f1-f4: frame macro-F1 0.466 vs 0.452, target 0.501 vs 0.489,
+BG FP 0.402 vs 0.376; calib: macro-F1 0.539 vs 0.556, target 0.573 vs 0.586, BG FP 0.433 vs 0.407. With the
+3-seed ensemble and the constrained decoder (selected: CUSUM with a 0.25 background offset), calib edit is
+63.1 vs 65.3 and target 0.560 vs 0.558. Like co-training, DT raises background false positives.
+
 **Finger joints help.** Paired test on the 15 dev recordings that have raw BVH locally (P03-P14; f1-f4 +
 calib, same folds and seeds, `--cache data/tas_cache_bvh`): body only (21 joints) vs `--fingers` (plus 38 hand
 joints). Pooled over all 5 folds:
@@ -208,7 +215,7 @@ Zenodo record (not available to this project), so fingers are not part of the re
 5. More data: the learning curve is not saturated. A final model trained on all 12 non-final subjects
    (fit + P13/P14 + the spent P15/P16) should be stronger, but there is no untouched split left to
    measure it on except the sealed final subjects (a protocol decision).
-2. InHARD-DT as pretraining (then InHARD fine-tune) rather than co-training.
+2. Done (Round 4): InHARD-DT pretraining then InHARD fine-tune does not help (raises background FP).
 3. Done (Step 2e): promotion not passed (edit, class 3). A successor recipe has no unopened selection split
    left; any future claim needs a new protocol decision (e.g. new data, or the final subjects).
 4. Step 3 multi-view object state — needs InHARD video access (Zenodo now restricted).
