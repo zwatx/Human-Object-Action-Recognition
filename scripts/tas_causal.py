@@ -526,6 +526,8 @@ def cmd_cv(args):
     bad = [r for r in extra if r[:1] == "P" or r in data]
     if bad:
         raise SystemExit(f"--extra-cache contains InHARD-named or colliding recordings: {bad}")
+    if args.pretrain_epochs and not extra:
+        raise SystemExit("--pretrain-epochs needs a non-empty --extra-cache")
     data.update(load_cache(args.extra_cache, extra) if extra else {})
     folds = [f for f in args.folds.split(",")]
     if "selection" in folds:
@@ -567,7 +569,10 @@ def cmd_cv(args):
             train_recs = [r for r in train_recs if r[:3] not in CALIBRATION_SUBJECTS]
         if args.drop_subjects:  # learning-curve runs: train on fewer subjects
             train_recs = [r for r in train_recs if r[:3] not in args.drop_subjects.split(",")]
-        train_recs = train_recs + extra  # external recordings are only ever trained on
+        # External recordings are only ever trained on: mixed in (co-training) or, with
+        # --pretrain-epochs, used alone first and then dropped for InHARD fine-tuning.
+        pretrain_recs = extra if args.pretrain_epochs else []
+        train_recs = train_recs if args.pretrain_epochs else train_recs + extra
         test_recs = [r for r in recs if r[:3] in test_subj]
         if fold == "selection":
             test_recs = [r for r in recs if r[:3] in CALIBRATION_SUBJECTS] + selection_recordings()
@@ -590,66 +595,74 @@ def cmd_cv(args):
             y = gt[:: args.decim]
             return x, np.where(y == -2, -100, np.where(y < 0, BG, y))  # -2: unlabeled (ignored)
 
-        # Normalisation from training recordings only.
+        # Normalisation from (InHARD, when pretraining) training recordings only.
         stack = np.concatenate([feats(r, False)[0] for r in train_recs])
         mu, sd = stack.mean(0), stack.std(0) + 1e-4
-        labels = np.concatenate([feats(r, False)[1] for r in train_recs])
-        counts = np.bincount(labels[labels >= 0], minlength=NUM_CLASSES + 1)
-        weights = (counts.sum() / np.maximum(counts, 1)) ** args.class_weight_power
-        weights = torch.tensor(weights / weights.mean(), dtype=torch.float32, device=device)
+
+        def class_weights(recs_):
+            labels = np.concatenate([feats(r, False)[1] for r in recs_])
+            counts = np.bincount(labels[labels >= 0], minlength=NUM_CLASSES + 1)
+            w = (counts.sum() / np.maximum(counts, 1)) ** args.class_weight_power
+            return torch.tensor(w / w.mean(), dtype=torch.float32, device=device)
 
         model = build_model(stack.shape[1], args.hidden, args.stages, args.layers, args.dropout,
                             boundary_head=args.boundary_weight > 0).to(device)
-        opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
-        total_steps = args.epochs * args.steps_per_epoch
-        sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=total_steps, pct_start=0.1)
         t0 = time.time()
-        for epoch in range(args.epochs):
-            model.train()
-            losses = []
-            for _ in range(args.steps_per_epoch):
-                xs, ys = [], []
-                for _ in range(args.batch):
-                    rec = train_recs[rng.integers(len(train_recs))]
-                    x, y = feats(rec, True)
-                    L = min(args.crop, len(x))
-                    s = rng.integers(0, len(x) - L + 1)
-                    xs.append(np.pad((x[s : s + L] - mu) / sd, ((0, args.crop - L), (0, 0))))
-                    ys.append(np.pad(y[s : s + L], (0, args.crop - L), constant_values=-100))
-                xb = torch.tensor(np.stack(xs), device=device).transpose(1, 2)
-                yb = torch.tensor(np.stack(ys), device=device, dtype=torch.long)
-                outs, bnd = model(xb)
-                mask = (yb != -100).float()
-                if mask[:, 1:].sum() == 0:  # every crop landed in unlabeled external spans
-                    continue
-                loss = 0.0
-                for o in outs:
-                    loss = loss + F.cross_entropy(o, yb, weight=weights, ignore_index=-100)
-                    lp = F.log_softmax(o, dim=1)
-                    tmse = torch.clamp((lp[:, :, 1:] - lp.detach()[:, :, :-1]) ** 2, max=16).mean(1)
-                    pair = mask[:, 1:] * mask[:, :-1]
-                    loss = loss + args.smooth * (tmse * pair).sum() / pair.sum().clamp(min=1)
-                if bnd is not None:
-                    # Target 1 on the change frame and the next `boundary_radius` frames: a causal
-                    # detector can only confirm a start after it begins.
-                    change = torch.zeros_like(mask)
-                    change[:, 1:] = (yb[:, 1:] != yb[:, :-1]).float() * mask[:, 1:] * mask[:, :-1]
-                    r = args.boundary_radius
-                    target = F.max_pool1d(F.pad(change[:, None], (r, 0)), r + 1, stride=1)[:, 0]
-                    valid = mask.clone()
-                    valid[:, 1:] *= mask[:, :-1]
-                    pos = (target * valid).sum().clamp(min=1)
-                    pw = ((valid.sum() - pos) / pos).clamp(min=1, max=50)
-                    bce = F.binary_cross_entropy_with_logits(bnd, target, pos_weight=pw, reduction="none")
-                    loss = loss + args.boundary_weight * (bce * valid).sum() / valid.sum().clamp(min=1)
-                opt.zero_grad()
-                loss.backward()
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-                opt.step()
-                sched.step()
-                losses.append(loss.item())
-            if (epoch + 1) % max(1, args.epochs // 10) == 0:
-                print(f"[{fold}] epoch {epoch + 1}/{args.epochs} loss {np.mean(losses):.4f} ({time.time() - t0:.0f}s)", flush=True)
+
+        def train_phase(phase, phase_recs, epochs, weights):
+            opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+            total_steps = epochs * args.steps_per_epoch
+            sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=total_steps, pct_start=0.1)
+            for epoch in range(epochs):
+                model.train()
+                losses = []
+                for _ in range(args.steps_per_epoch):
+                    xs, ys = [], []
+                    for _ in range(args.batch):
+                        rec = phase_recs[rng.integers(len(phase_recs))]
+                        x, y = feats(rec, True)
+                        L = min(args.crop, len(x))
+                        s = rng.integers(0, len(x) - L + 1)
+                        xs.append(np.pad((x[s : s + L] - mu) / sd, ((0, args.crop - L), (0, 0))))
+                        ys.append(np.pad(y[s : s + L], (0, args.crop - L), constant_values=-100))
+                    xb = torch.tensor(np.stack(xs), device=device).transpose(1, 2)
+                    yb = torch.tensor(np.stack(ys), device=device, dtype=torch.long)
+                    outs, bnd = model(xb)
+                    mask = (yb != -100).float()
+                    if mask[:, 1:].sum() == 0:  # every crop landed in unlabeled external spans
+                        continue
+                    loss = 0.0
+                    for o in outs:
+                        loss = loss + F.cross_entropy(o, yb, weight=weights, ignore_index=-100)
+                        lp = F.log_softmax(o, dim=1)
+                        tmse = torch.clamp((lp[:, :, 1:] - lp.detach()[:, :, :-1]) ** 2, max=16).mean(1)
+                        pair = mask[:, 1:] * mask[:, :-1]
+                        loss = loss + args.smooth * (tmse * pair).sum() / pair.sum().clamp(min=1)
+                    if bnd is not None:
+                        # Target 1 on the change frame and the next `boundary_radius` frames: a causal
+                        # detector can only confirm a start after it begins.
+                        change = torch.zeros_like(mask)
+                        change[:, 1:] = (yb[:, 1:] != yb[:, :-1]).float() * mask[:, 1:] * mask[:, :-1]
+                        r = args.boundary_radius
+                        target = F.max_pool1d(F.pad(change[:, None], (r, 0)), r + 1, stride=1)[:, 0]
+                        valid = mask.clone()
+                        valid[:, 1:] *= mask[:, :-1]
+                        pos = (target * valid).sum().clamp(min=1)
+                        pw = ((valid.sum() - pos) / pos).clamp(min=1, max=50)
+                        bce = F.binary_cross_entropy_with_logits(bnd, target, pos_weight=pw, reduction="none")
+                        loss = loss + args.boundary_weight * (bce * valid).sum() / valid.sum().clamp(min=1)
+                    opt.zero_grad()
+                    loss.backward()
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                    opt.step()
+                    sched.step()
+                    losses.append(loss.item())
+                if (epoch + 1) % max(1, epochs // 10) == 0:
+                    print(f"[{fold}{'/' + phase if phase != 'train' else ''}] epoch {epoch + 1}/{epochs} loss {np.mean(losses):.4f} ({time.time() - t0:.0f}s)", flush=True)
+
+        phases = [("pretrain", pretrain_recs, args.pretrain_epochs)] if pretrain_recs else []
+        for phase, phase_recs, epochs in phases + [("train", train_recs, args.epochs)]:
+            train_phase(phase, phase_recs, epochs, class_weights(phase_recs))
 
         # Causal evaluation: whole recording through the causal model == streaming.
         model.eval()
@@ -716,6 +729,8 @@ def main():
     c = sub.add_parser("cv")
     c.add_argument("--cache", default="data/tas_cache")
     c.add_argument("--extra-cache", default=None, help="external training-only recordings (e.g. InHARD-DT)")
+    c.add_argument("--pretrain-epochs", type=int, default=0,
+                   help=">0: train on --extra-cache alone first, then fine-tune on InHARD only (no co-training)")
     c.add_argument("--holdout-calib", action="store_true", help="exclude P13/P14 from training in folds f1-f4")
     c.add_argument("--out", required=True)
     c.add_argument("--open-selection", action="store_true", help="allow fold 'selection' (P15/P16, one shot)")
