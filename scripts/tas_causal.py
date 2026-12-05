@@ -518,6 +518,9 @@ def cmd_cv(args):
     device = torch.device(args.device if args.device != "auto" else ("mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"))
     recs = dev_recordings()
     data = load_cache(args.cache, recs)
+    if missing := [r for r in recs if r not in data]:  # e.g. the 15-recording raw-BVH cache
+        print(f"cache {args.cache} lacks {len(missing)} recordings; CV runs on the rest: {missing}", flush=True)
+        recs = [r for r in recs if r in data]
     extra = sorted(p.stem for p in Path(args.extra_cache).glob("*.npz")) if args.extra_cache else []
     # External data must never shadow or add InHARD recordings (any subject role).
     bad = [r for r in extra if r[:1] == "P" or r in data]
@@ -562,6 +565,8 @@ def cmd_cv(args):
         if args.holdout_calib and fold != "calib":
             # Selection folds never see P13/P14, so settings chosen on f1-f4 stay independent of calib.
             train_recs = [r for r in train_recs if r[:3] not in CALIBRATION_SUBJECTS]
+        if args.drop_subjects:  # learning-curve runs: train on fewer subjects
+            train_recs = [r for r in train_recs if r[:3] not in args.drop_subjects.split(",")]
         train_recs = train_recs + extra  # external recordings are only ever trained on
         test_recs = [r for r in recs if r[:3] in test_subj]
         if fold == "selection":
@@ -669,7 +674,7 @@ def cmd_cv(args):
             m["calib_check"] = stream_metrics({r: gts[r] for r in check}, {r: preds[r] for r in check})
         m["by_subject"] = {
             s: stream_metrics({r: gts[r] for r in gts if r[:3] == s}, {r: preds[r] for r in gts if r[:3] == s})["target_macro_f1"]
-            for s in test_subj
+            for s in test_subj if any(r[:3] == s for r in gts)
         }
         m["train_recordings"], m["test_recordings"] = train_recs, test_recs
         m["train_seconds"] = time.time() - t0
@@ -716,6 +721,7 @@ def main():
     c.add_argument("--open-selection", action="store_true", help="allow fold 'selection' (P15/P16, one shot)")
     c.add_argument("--folds", default="calib")
     c.add_argument("--train-set", choices=["all_fit", "true_s3"], default="all_fit")
+    c.add_argument("--drop-subjects", default=None, help="comma-separated subjects removed from training")
     c.add_argument("--fingers", action="store_true")
     c.add_argument("--decim", type=int, default=2)  # 30 Hz -> 15 Hz
     c.add_argument("--hidden", type=int, default=96)
