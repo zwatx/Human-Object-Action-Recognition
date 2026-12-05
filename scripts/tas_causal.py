@@ -453,6 +453,22 @@ def frame_features(pos, up, hips_idx, bone_parents, decim, abs_root=False):
     return np.concatenate(parts, axis=1).astype(np.float32)
 
 
+def anchor_features(p, up, hips_idx, hand_idx, shoulder_idx):
+    """Oracle workstation anchor (Round 5 screen): hips and wrists relative to the recording's median
+    standing point, rotated into its mean shoulder heading, plus heading relative to it.
+
+    Uses the whole recording, so it is NOT causal: an upper bound for a running estimate."""
+    h = [i for i in range(3) if i != up]
+    hips = p[:, hips_idx]
+    sh = p[:, shoulder_idx[1]] - p[:, shoulder_idx[0]]
+    yaw = np.arctan2(sh[:, h[1]], sh[:, h[0]])
+    ref = np.arctan2(np.sin(yaw).mean(), np.cos(yaw).mean())
+    local = np.concatenate([hips[:, None], p[:, hand_idx]], 1) @ rotation_about(up, -math.degrees(ref)).T
+    local = local - np.median(local[:, 0], 0)  # median in the heading frame, so yaw-equivariant
+    rel = yaw - ref
+    return np.concatenate([local.reshape(len(p), -1), np.sin(rel)[:, None], np.cos(rel)[:, None]], 1).astype(np.float32)
+
+
 def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False):
     import torch
     import torch.nn as nn
@@ -762,6 +778,8 @@ def cmd_cv(args):
     kept_names = [names[j] for j in keep]
     keep_of = {rec: [list(v["names"]).index(n) for n in kept_names] for rec, v in data.items()}
     hips_k = keep.index(names.index("Hips"))
+    hands_k = [kept_names.index(n) for n in ("RightHand", "LeftHand")]
+    shoulders_k = [kept_names.index(n) for n in ("RightArm", "LeftArm")]
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     if folds == ["selection"]:
@@ -815,6 +833,10 @@ def cmd_cv(args):
                 idx = np.clip(np.round(np.arange(0, len(pos) - 1, speed)).astype(int), 0, len(pos) - 1)
                 pos, gt = pos[idx], gt[idx]
             x = frame_features(pos.astype(np.float32), up, hips_k, kept_parent, args.decim, args.abs_root)
+            if args.anchor == "oracle":
+                x = np.concatenate([x, anchor_features(pos[:: args.decim], up, hips_k, hands_k, shoulders_k)], 1)
+            if args.rec_norm == "oracle":  # whole-recording standardisation (not causal; Round 5 screen)
+                x = (x - x.mean(0)) / (x.std(0) + 1e-3)
             y = gt[:: args.decim]
             return x, np.where(y == -2, -100, np.where(y < 0, BG, y))  # -2: unlabeled (ignored)
 
@@ -990,6 +1012,10 @@ def main():
     c.add_argument("--yaw-aug", type=float, default=25.0)
     c.add_argument("--abs-root", action="store_true")
     c.add_argument("--jitter", type=float, default=2.0)
+    c.add_argument("--anchor", choices=["none", "oracle"], default="none",
+                   help="oracle: append whole-recording workstation-anchor features (upper-bound screen)")
+    c.add_argument("--rec-norm", choices=["none", "oracle"], default="none",
+                   help="oracle: standardise features per whole recording (upper-bound screen)")
     c.add_argument("--seed", type=int, default=0)
     c.add_argument("--device", default="auto")
     args = ap.parse_args()
