@@ -15,10 +15,10 @@ on any evaluation subject.
 
 ## Protocol
 
-- P02/P05/P06/P07 (final) and P15/P16 (selection) are never used for training, selection or
-  evaluation. Precisely: the final subjects are not in any file `prepare` opens; the window archive
-  `train.npz` does contain P15/P16 windows, which are loaded with the archive and discarded before the
-  cache is written (the annotation CSV is likewise read whole and filtered).
+- P02/P05/P06/P07 (final) are never used for training, selection or evaluation: no final recording is
+  reconstructed or scored (the shared annotation CSV and window archive are loaded whole and filtered).
+- P15/P16 (selection) were unused through Steps 0–2d and were then opened exactly once, for the frozen
+  recipe below (Step 2e). Nothing was trained, tuned or selected on them.
 - 5 folds over the 10 dev subjects: f1 P01/P03, f2 P04/P08, f3 P09/P10, f4 P11/P12, calib P13/P14.
 - Settings are chosen on pooled f1–f4 only; calib (P13/P14) is the like-for-like comparison with the
   true-S3 calibration reference (`docs/model_recovery/true_s3/reference/seed{0,1,2}.json`).
@@ -102,11 +102,48 @@ class 8 0.444 vs 0.354, class 9 0.440 vs 0.195. Per subject: P13 0.531 vs 0.324,
 - Against `scripts/hpc_campaign.py`: the calibration `eligibility` gate passes every row except
   `edit_within_minus_1` (-1.8). The `promotion` thresholds (macro-F1 +0.05, F1@50 +0.04, accuracy
   +0.03, edit within -2, target +0.03, per-class and per-subject non-negative) are all met on P13/P14
-  means, but that gate is registered for P15/P16, which have not been opened.
+  means, but that gate is registered for P15/P16 (see Step 2e).
+
+## Step 2e: one-shot confirmation on P15/P16 (`selection/`)
+
+The decoded control recipe (all 22 fit recordings, smoothing 0.3, margin_or_persistence sustain 4 /
+log-margin 1.0) was frozen in `selection_freeze.json` (commit 8f64f67, pushed before opening) and run once
+per seed on P15/P16 (`scripts/tas_causal.py cv --folds selection`, `scripts/tas_selection.py`). The freeze
+pins the training args, code, training-cache and window-archive hashes, the decoder, and the baseline.
+Each seed has a write-once claim and receipt. Two independent reviews (GPT-6.2 Astra) preceded the run.
+
+- Baseline: the B40 reference's own P15/P16 reports (`baseline_b40/`), i.e. the same model as the
+  "true-S3 reference" above. Both sides are scored on B40's full-length ground truth; TAS streams rebuilt
+  from windows end 8–28 frames early and hold their last causal prediction there (on P13/P14 this policy
+  changes metrics by at most 0.002, against TAS).
+- Reproduction: each selection model re-scored P13/P14 and matched the earlier control runs exactly.
+
+P15/P16, mean over 3 seeds:
+
+| Run | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---:|---:|---:|---:|---:|---:|
+| B40 reference | 0.615 | 0.426 | 0.504 | **66.1** | 0.479 | **0.457** |
+| causal TAS + frozen decoder | **0.657** | **0.528** | **0.553** | 61.9 | **0.583** | 0.532 |
+
+Per-class target F1: class 2 0.703 vs 0.668, class 3 0.682 vs 0.701, class 8 0.568 vs 0.391,
+class 9 0.380 vs 0.155. Per subject: P15 0.678 vs 0.500, P16 0.475 vs 0.397. Onset latency 0.20 s.
+
+**Promotion gate: not passed** (9 of 11 checks pass). Failing checks:
+
+- `edit_within_minus_2`: -4.25.
+- `target_class_3_f1_nonnegative_delta`: -0.019 (seeds 0.660 / 0.722 / 0.666 vs 0.701).
+
+Background false positives are also 7.5 points higher. This is not in the promotion gate, but it is the
+same failure mode as the edit gap: the model fires actions in background more often and fragments more.
+Recognition improves clearly (macro-F1 and target F1 +0.10, class 9 more than doubles), but the recipe
+does not meet the registered bar. P15/P16 are now spent for this recipe and must not be used to tune a
+successor.
 
 ## Open directions
 
-1. Edit gap: closed to -1.8 by a 0.27 s confirmation decoder; the action-start head did not add to it.
+1. Edit gap and background false positives: -1.8 edit on P13/P14 but -4.3 on P15/P16, with +7.5 pts
+   background FP. This is the remaining blocker for promotion; fix it on development folds only.
 2. InHARD-DT as pretraining (then InHARD fine-tune) rather than co-training.
-3. One-shot confirmation on P15/P16 of a frozen recipe (protocol decision).
+3. Done (Step 2e): promotion not passed (edit, class 3). A successor recipe has no unopened selection split
+   left; any future claim needs a new protocol decision (e.g. new data, or the final subjects).
 4. Step 3 multi-view object state — needs InHARD video access (Zenodo now restricted).

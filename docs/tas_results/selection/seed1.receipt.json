@@ -1,0 +1,10 @@
+{
+  "seed": 1,
+  "freeze_sha256": "c27c0767b23ecad00412ce5144a7abcb562305d63596f82c6e9a846d2a197cbb",
+  "device": "mps",
+  "artifacts_sha256": {
+    "pred_selection.npz": "32b67db343bb948012f3f868d2fc88e3c85a916755d6cd272de67fb331807aeb",
+    "results.json": "7d2dd9af57bb10609274748334a52e534773cc82b210efc0bf959766e906184d"
+  },
+  "completed_at": "2026-12-04T21:52:55-0600"
+}
