@@ -6,17 +6,24 @@ causal model over every frame at 15 Hz with a ~2 min receptive field.
 
 Subcommands
   prepare  BVH + InHARD.csv -> data/tas_cache/<rec>.npz (all 59 joints, 30 Hz, gt).
-           Protected-final (P02/P05/P06/P07) and selection (P15/P16) recordings are
-           never read, so they stay sealed by construction.
+           Protected-final (P02/P05/P06/P07) recordings are never reconstructed or
+           scored (the shared annotation CSV and window archive are loaded whole and
+           filtered). Selection (P15/P16) recordings are reconstructed only with
+           --open-selection, into data/tas_cache_selection with a hash manifest.
   audit    Step 0 data checks on the cache (finger-joint motion, heading spread).
   cv       Subject-grouped cross-validation over the 10 dev subjects; fold "calib"
            (train on fit subjects, test on P13/P14) is the like-for-like comparison
-           with the true-S3 calibration reference.
+           with the true-S3 calibration reference. Fold "selection" (P15/P16) is the
+           one-shot confirmation of a frozen recipe: it needs --open-selection, must match
+           docs/tas_results/selection_freeze.json (args, code and data hashes), writes to
+           outputs/tas/selection_s<seed>, and leaves a write-once claim and receipt per seed
+           in outputs/tas/selection_claims.
 
 Run with PYTHONPATH=src.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import time
@@ -46,12 +53,25 @@ TRUE_S3_TRAIN = [
     "P01_R01", "P01_R02", "P03_R01", "P03_R03", "P04_R01", "P08_R01", "P08_R02",
     "P08_R03", "P09_R01", "P09_R02", "P10_R01", "P10_R02", "P11_R01", "P12_R01",
 ]
+# One-shot selection evaluation: fixed locations so a seed cannot be re-run elsewhere unnoticed.
+SELECTION_FREEZE = ROOT / "docs/tas_results/selection_freeze.json"
+SELECTION_CACHE = ROOT / "data/tas_cache_selection"
+SELECTION_CLAIMS = ROOT / "outputs/tas/selection_claims"
+WINDOW_FILES = ("train.npz", "train_meta.json", "t1_config.json", "parents.json")
 FINGER_HINTS = ("Thumb", "Index", "Middle", "Ring", "Pinky", "InHand")
 
 
 def dev_recordings():
     recs = sorted(set(S_TRAIN + S_VAL))
     return [r for r in recs if r[:3] in DEV_SUBJECTS]
+
+
+def selection_out(seed):
+    return ROOT / f"outputs/tas/selection_s{seed}"
+
+
+def selection_recordings():
+    return sorted(r for r in set(S_TRAIN + S_VAL) if r[:3] in SELECTION_SUBJECTS)
 
 
 # ---------------------------------------------------------------------------
@@ -147,6 +167,14 @@ def cmd_prepare(args):
     from har import bvh
     from har.stream_eval import inhard_timeline
 
+    if args.open_selection and (args.source != "windows" or Path(args.cache).resolve() != SELECTION_CACHE):
+        raise SystemExit(f"--open-selection needs --source windows and --cache {SELECTION_CACHE.relative_to(ROOT)}")
+    if args.open_selection:
+        frozen = json.loads(SELECTION_FREEZE.read_text())["windows_sha256"]
+        actual = {n: sha256_file(Path(args.windows) / n) for n in WINDOW_FILES}
+        if actual != frozen:
+            raise SystemExit("window archive differs from the freeze; selection cache not built")
+        args.force = True  # never reuse earlier selection files
     if args.source == "dt":
         classes = json.loads(CLASSES_JSON.read_text())
         return prepare_dt(args, {c["meta_num"]: c["id"] for c in classes})
@@ -163,8 +191,10 @@ def cmd_prepare(args):
         cfg = json.loads((src / "t1_config.json").read_text())
         hier = json.loads((src / "parents.json").read_text())
         clips = np.load(src / "train.npz")["X"]
-    for rec in dev_recordings():
-        assert rec[:3] not in FINAL_SUBJECTS | SELECTION_SUBJECTS
+    recs = selection_recordings() if args.open_selection else dev_recordings()
+    for rec in recs:
+        assert rec[:3] not in FINAL_SUBJECTS
+        assert args.open_selection == (rec[:3] in SELECTION_SUBJECTS)
         dst = out / f"{rec}.npz"
         if dst.exists() and not args.force:
             print(f"{rec}: cached")
@@ -191,6 +221,10 @@ def cmd_prepare(args):
             step=np.int64(step), frame_time=np.float64(frame_time),
         )
         print(f"{rec}: T={len(pos)} joints={pos.shape[1]} step={step}", flush=True)
+    if args.open_selection:
+        manifest = {"windows_sha256": actual,
+                    "recordings_sha256": {r: sha256_file(out / f"{r}.npz") for r in recs}}
+        (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
 
 def cmd_verify(args):
@@ -376,7 +410,7 @@ def stream_metrics(gts, preds):
     out = {
         "frame_accuracy": float((yt == yp).mean()),
         "frame_macro_f1": float(f1_score(yt, yp, labels=np.arange(NUM_CLASSES + 1), average="macro", zero_division=0)),
-        "background_false_positive_rate": float((p[g < 0] >= 0).mean()),
+        "background_false_positive_rate": float((p[g < 0] >= 0).mean()) if (g < 0).any() else 0.0,
     }
     per_class = f1_score(yt, yp, labels=np.arange(NUM_CLASSES + 1), average=None, zero_division=0)
     out["per_class_f1"] = {str(c): float(per_class[c]) for c in range(NUM_CLASSES)}
@@ -416,6 +450,67 @@ def stream_metrics(gts, preds):
 # cv
 # ---------------------------------------------------------------------------
 
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def open_selection(args, dev_data):
+    """Deliberate one-time access to the selection subjects for the frozen recipe."""
+    if not args.open_selection:
+        raise SystemExit("fold 'selection' needs --open-selection")
+    freeze = json.loads(SELECTION_FREEZE.read_text())
+    drift = {k: (getattr(args, k), v) for k, v in freeze["cv_args"].items() if getattr(args, k) != v}
+    if drift or args.seed not in freeze["seeds"]:
+        raise SystemExit(f"run does not match the freeze: {drift or {'seed': args.seed}}")
+    if Path(args.out).resolve() != selection_out(args.seed):
+        raise SystemExit(f"--out must be {selection_out(args.seed).relative_to(ROOT)}")
+    if any(selection_out(args.seed).glob("*")):
+        raise SystemExit(f"{selection_out(args.seed)} is not empty; a selection run never overwrites")
+    for rel, digest in freeze["code_sha256"].items():
+        if sha256_file(ROOT / rel) != digest:
+            raise SystemExit(f"{rel} changed since the freeze")
+    # Validate every input before the claim, so a missing or changed file cannot burn a seed.
+    if Path(args.cache).resolve() != (ROOT / freeze["cv_args"]["cache"]).resolve():
+        raise SystemExit(f"--cache must resolve to {ROOT / freeze['cv_args']['cache']}")
+    needed = [r for r in dev_recordings() if r[:3] in FIT_SUBJECTS | CALIBRATION_SUBJECTS]
+    if sorted(r for r in dev_data if r in needed) != sorted(needed) or sorted(freeze["dev_cache_sha256"]) != sorted(needed):
+        raise SystemExit("development cache incomplete")
+    for rec in needed:
+        if sha256_file(ROOT / freeze["cv_args"]["cache"] / f"{rec}.npz") != freeze["dev_cache_sha256"][rec]:
+            raise SystemExit(f"development recording {rec} differs from the cache the control runs used")
+    manifest = json.loads((SELECTION_CACHE / "manifest.json").read_text())
+    if manifest["windows_sha256"] != freeze["windows_sha256"]:
+        raise SystemExit("selection cache was not built from the frozen window archive")
+    recs = selection_recordings()
+    if recs != freeze["evaluation_recordings"] or sorted(manifest["recordings_sha256"]) != recs:
+        raise SystemExit("selection recordings differ from the freeze")
+    for rec in recs:
+        if sha256_file(SELECTION_CACHE / f"{rec}.npz") != manifest["recordings_sha256"][rec]:
+            raise SystemExit(f"{rec} does not match the selection cache manifest")
+    return load_cache(SELECTION_CACHE, recs)
+
+
+def claim_selection(args):
+    """Write-once claim, taken only after every input and the device have been validated."""
+    claim = SELECTION_CLAIMS / f"seed{args.seed}.json"
+    claim.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(claim, "x") as handle:  # a second opening for this seed fails here
+            json.dump({"seed": args.seed, "freeze_sha256": sha256_file(SELECTION_FREEZE),
+                       "opened_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}, handle, indent=2)
+    except FileExistsError:
+        raise SystemExit(f"{claim} exists: selection already opened for seed {args.seed}; do not rerun")
+
+
+def write_selection_receipt(args, device):
+    out = selection_out(args.seed)
+    receipt = {"seed": args.seed, "freeze_sha256": sha256_file(SELECTION_FREEZE), "device": str(device),
+               "artifacts_sha256": {n: sha256_file(out / n) for n in ("pred_selection.npz", "results.json")},
+               "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    with open(SELECTION_CLAIMS / f"seed{args.seed}.receipt.json", "x") as handle:
+        json.dump(receipt, handle, indent=2)
+
+
 def cmd_cv(args):
     import torch
     import torch.nn.functional as F
@@ -429,6 +524,11 @@ def cmd_cv(args):
     if bad:
         raise SystemExit(f"--extra-cache contains InHARD-named or colliding recordings: {bad}")
     data.update(load_cache(args.extra_cache, extra) if extra else {})
+    folds = [f for f in args.folds.split(",")]
+    if "selection" in folds:
+        if folds != ["selection"]:
+            raise SystemExit("fold 'selection' must run alone (never pooled with development folds)")
+        data.update(open_selection(args, data))
     names = list(next(iter(data.values()))["names"])
     parents = list(next(iter(data.values()))["parents"])
     keep = joint_indices(names, args.fingers)
@@ -445,13 +545,18 @@ def cmd_cv(args):
     hips_k = keep.index(names.index("Hips"))
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    folds = [f for f in args.folds.split(",")]
+    if folds == ["selection"]:
+        torch.zeros(8, device=device).sum().item()  # fail on a bad device before the claim
+        claim_selection(args)
     results = {"args": vars(args), "device": str(device), "up_axis": "xyz"[up], "folds": {}}
     all_gt, all_pred = {}, {}
 
     for fold in folds:
-        test_subj = FOLDS[fold]
+        test_subj = tuple(sorted(SELECTION_SUBJECTS)) if fold == "selection" else FOLDS[fold]
         train_recs = [r for r in recs if r[:3] not in test_subj]
+        if fold == "selection":
+            # Same 22 fit recordings as the calib fold; P13/P14 are re-scored as a reproduction check.
+            train_recs = [r for r in recs if r[:3] in FIT_SUBJECTS]
         if args.train_set == "true_s3" and fold == "calib":
             train_recs = list(TRUE_S3_TRAIN)
         if args.holdout_calib and fold != "calib":
@@ -459,6 +564,8 @@ def cmd_cv(args):
             train_recs = [r for r in train_recs if r[:3] not in CALIBRATION_SUBJECTS]
         train_recs = train_recs + extra  # external recordings are only ever trained on
         test_recs = [r for r in recs if r[:3] in test_subj]
+        if fold == "selection":
+            test_recs = [r for r in recs if r[:3] in CALIBRATION_SUBJECTS] + selection_recordings()
         rng = np.random.default_rng(args.seed)
         torch.manual_seed(args.seed)
 
@@ -555,7 +662,11 @@ def cmd_cv(args):
                 gt30 = data[rec]["gt"]
                 p30 = p15[np.minimum(np.arange(len(gt30)) // args.decim, len(p15) - 1)]  # hold latest
                 gts[rec], preds[rec] = gt30, np.where(p30 == BG, -1, p30)
-        m = stream_metrics(gts, preds)
+        scored = [r for r in gts if r[:3] in test_subj]
+        m = stream_metrics({r: gts[r] for r in scored}, {r: preds[r] for r in scored})
+        if fold == "selection":
+            check = [r for r in gts if r[:3] in CALIBRATION_SUBJECTS]
+            m["calib_check"] = stream_metrics({r: gts[r] for r in check}, {r: preds[r] for r in check})
         m["by_subject"] = {
             s: stream_metrics({r: gts[r] for r in gts if r[:3] == s}, {r: preds[r] for r in gts if r[:3] == s})["target_macro_f1"]
             for s in test_subj
@@ -570,6 +681,8 @@ def cmd_cv(args):
               f"edit {m['edit_score']:.1f} target {m['target_macro_f1']:.4f} bgFP {m['background_false_positive_rate']:.3f} "
               f"short {m['short_action_recall_majority']:.3f}", flush=True)
         (out_dir / "results.json").write_text(json.dumps(results, indent=2))
+        if fold == "selection":
+            write_selection_receipt(args, device)
     if len(folds) > 1:
         results["pooled"] = stream_metrics(all_gt, all_pred)
         (out_dir / "results.json").write_text(json.dumps(results, indent=2))
@@ -587,6 +700,7 @@ def main():
     p.add_argument("--dt-dir", default="data/inhard_dt_20261201")
     p.add_argument("--windows", default="data/processed_xsubject_t1")
     p.add_argument("--skip-missing", action="store_true")
+    p.add_argument("--open-selection", action="store_true", help="read P15/P16 (selection) into a separate cache")
     v = sub.add_parser("verify")
     v.add_argument("--cache", default="data/tas_cache")
     v.add_argument("--bvh-cache", default="data/tas_cache_bvh")
@@ -599,6 +713,7 @@ def main():
     c.add_argument("--extra-cache", default=None, help="external training-only recordings (e.g. InHARD-DT)")
     c.add_argument("--holdout-calib", action="store_true", help="exclude P13/P14 from training in folds f1-f4")
     c.add_argument("--out", required=True)
+    c.add_argument("--open-selection", action="store_true", help="allow fold 'selection' (P15/P16, one shot)")
     c.add_argument("--folds", default="calib")
     c.add_argument("--train-set", choices=["all_fit", "true_s3"], default="all_fit")
     c.add_argument("--fingers", action="store_true")

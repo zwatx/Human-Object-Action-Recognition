@@ -1,0 +1,44 @@
+{
+  "artifact_version": 1,
+  "evaluation_role": "imported_previous_selection",
+  "split": "imported_selection",
+  "seed": 1,
+  "protected_final_opened": true,
+  "subjects": [
+    "P15",
+    "P16"
+  ],
+  "target_class_ids": [
+    2,
+    3,
+    8,
+    9
+  ],
+  "metrics": {
+    "frame_accuracy": 0.6115057945705668,
+    "frame_macro_f1": 0.4086846140480635,
+    "f1_50": 0.49628844114528103,
+    "edit_score": 66.78844031785208,
+    "background_false_positive_rate": 0.4211612731389,
+    "short_action_recall": 0.4976958525345622,
+    "target_macro_f1": 0.4658219450021012,
+    "per_class_f1": {
+      "2": 0.6481706259753771,
+      "3": 0.7126338329764454,
+      "8": 0.3934320669671603,
+      "9": 0.10905125408942203
+    },
+    "by_subject": {
+      "P15": {
+        "target_macro_f1": 0.5018413406539328
+      },
+      "P16": {
+        "target_macro_f1": 0.3797467631951235
+      }
+    }
+  },
+  "imported_evidence": {
+    "stream_report_sha256": "133c1ce0d0710f2d782115cdf9593863fb17960ce1792a083786b92b59d50a9c",
+    "stream_predictions_sha256": "5641b24f3eddb8240353f02d20df438f8075204723a500ceb7e55ad8657d675a"
+  }
+}
