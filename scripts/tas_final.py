@@ -13,9 +13,10 @@ The B40 / true-S3 reference cannot be scored on these subjects (its checkpoints 
 so the report has no promotion gate: it records the frozen recipe's numbers, the all12 vs fit8
 comparison and the fit8 P13/P14 reproduction check.
 
-Usage: PYTHONPATH=src python scripts/tas_final.py
+Usage: PYTHONPATH=src python scripts/tas_final.py --freeze-sha256 <sha256 of the pushed freeze>
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -24,14 +25,13 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tas_causal import (  # noqa: E402
-    BG, CALIBRATION_SUBJECTS, FINAL_CLAIMS, ROOT, dev_recordings, final_out, final_recordings,
+    BG, CALIBRATION_SUBJECTS, FINAL_CACHE, FINAL_CLAIMS, FINAL_MAX_TAIL, ROOT, dev_recordings, final_out,
     load_final_freeze, sha256_file, stream_metrics,
 )
 from tas_decode import decode  # noqa: E402
 
 REPORT = ROOT / "outputs/tas/final_report.json"
 ARTIFACTS = {"pred_final.npz", "results.json"}
-MAX_TAIL = 29  # 30 Hz frames: windows end at most one 1 s window early
 SUMMARY = ("frame_accuracy", "frame_macro_f1", "f1_50", "edit_score", "target_macro_f1",
            "background_false_positive_rate", "onset_latency_median_s")
 
@@ -40,11 +40,15 @@ def fail(msg):
     raise SystemExit(f"refused, nothing scored: {msg}")
 
 
-def load_run(freeze, freeze_sha, manifest_sha, variant, seed, gts):
-    """Validate one run completely and return its probabilities; computes no metric."""
+def validate_run(freeze, freeze_sha, manifest_sha, variant, seed):
+    """Check one run's claim, receipt, artifact digests, arguments and recording lists.
+
+    Reads JSON metadata only; no label or prediction array is loaded here."""
     who = f"{variant} seed {seed}"
-    claim = json.loads((FINAL_CLAIMS / f"{variant}_seed{seed}.json").read_text())
-    receipt = json.loads((FINAL_CLAIMS / f"{variant}_seed{seed}.receipt.json").read_text())
+    paths = {n: FINAL_CLAIMS / f"{variant}_seed{seed}{n}" for n in (".json", ".receipt.json")}
+    if missing := [str(p) for p in paths.values() if not p.is_file()]:
+        fail(f"{who}: missing {missing}")
+    claim, receipt = (json.loads(p.read_text()) for p in paths.values())
     for name, record in (("claim", claim), ("receipt", receipt)):
         if (record.get("variant"), record.get("seed"), record.get("freeze_sha256"), record.get("manifest_sha256")) != (
                 variant, seed, freeze_sha, manifest_sha):
@@ -53,7 +57,7 @@ def load_run(freeze, freeze_sha, manifest_sha, variant, seed, gts):
         fail(f"{who}: receipt must bind exactly {sorted(ARTIFACTS)}")
     out = final_out(variant, seed)
     for name, digest in receipt["artifacts_sha256"].items():
-        if sha256_file(out / name) != digest:
+        if not (out / name).is_file() or sha256_file(out / name) != digest:
             fail(f"{who}: {name} does not match its receipt")
     res = json.loads((out / "results.json").read_text())
     drift = {k: v for k, v in freeze["cv_args"].items() if res["args"].get(k) != v}
@@ -65,23 +69,29 @@ def load_run(freeze, freeze_sha, manifest_sha, variant, seed, gts):
         fail(f"{who}: training recordings differ from the freeze")
     if sorted(fold["test_recordings"]) != sorted(check + freeze["evaluation_recordings"]):
         fail(f"{who}: test recordings differ from the freeze")
-    decim = int(res["args"]["decim"])
-    z = np.load(out / "pred_final.npz")
-    if sorted(k[3:] for k in z.files if k.startswith("gt_")) != sorted(check + freeze["evaluation_recordings"]):
+    if variant == "fit8" and "calib_check" not in fold:
+        fail(f"{who}: missing P13/P14 reproduction check")
+    return {"decim": int(res["args"]["decim"]), "device": receipt["device"], "calib_check": fold.get("calib_check"),
+            "expected": sorted(check + freeze["evaluation_recordings"])}
+
+
+def load_arrays(freeze, variant, seed, run, gts):
+    """Load one validated run's probabilities and enforce the frame policy."""
+    who = f"{variant} seed {seed}"
+    z = np.load(final_out(variant, seed) / "pred_final.npz")
+    if sorted(k[3:] for k in z.files if k.startswith("gt_")) != run["expected"]:
         fail(f"{who}: saved recordings differ from the freeze")
     probs, frames = {}, {}
     for r in freeze["evaluation_recordings"]:
         cached, gt, prob = z[f"gt_{r}"], gts[r], z[f"prob15_{r}"].astype(np.float64)
         tail = len(gt) - len(cached)
-        if not 0 <= tail <= MAX_TAIL or not np.array_equal(gt[: len(cached)], cached):
+        if not 0 <= tail <= FINAL_MAX_TAIL or not np.array_equal(gt[: len(cached)], cached):
             fail(f"{who} {r}: cached labels are not a prefix of the full stream (tail {tail})")
-        if prob.shape != (-(-len(cached) // decim), BG + 1) or not np.isfinite(prob).all():
-            fail(f"{who} {r}: probabilities have shape {prob.shape}, expected ({-(-len(cached) // decim)}, {BG + 1})")
+        expected = (-(-len(cached) // run["decim"]), BG + 1)
+        if prob.shape != expected or not np.isfinite(prob).all():
+            fail(f"{who} {r}: probabilities have shape {prob.shape}, expected {expected}")
         probs[r], frames[r] = prob, {"scored": len(gt), "tail_held": tail}
-    calib_check = fold.get("calib_check") if variant == "fit8" else None
-    if variant == "fit8" and calib_check is None:
-        fail(f"{who}: missing P13/P14 reproduction check")
-    return {"probs": probs, "frames": frames, "decim": decim, "device": receipt["device"], "calib_check": calib_check}
+    return probs, frames
 
 
 def report(gts, preds):
@@ -103,26 +113,33 @@ def line(name, m):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--freeze-sha256", required=True, help="sha256 of the pushed final freeze")
+    args = ap.parse_args()
     if REPORT.exists():
         fail(f"{REPORT} exists; the final report is written once")
-    freeze, freeze_sha = load_final_freeze()
+    freeze, freeze_sha = load_final_freeze(args.freeze_sha256)
     recs = freeze["evaluation_recordings"]
-    if recs != final_recordings():
-        fail("evaluation recordings differ from the protocol")
-    manifest_sha = sha256_file(ROOT / "data/tas_cache_final/manifest.json")
+    manifest_sha = sha256_file(FINAL_CACHE / "manifest.json")
+    # 1. Every run's metadata, before any protected array is read.
+    runs = {v: {s: validate_run(freeze, freeze_sha, manifest_sha, v, s) for s in freeze["seeds"]}
+            for v in freeze["variants"]}
+    if len({run["decim"] for v in runs.values() for run in v.values()}) != 1:
+        fail("runs disagree on decim")
+    # 2. Scoring streams (verified once) and every run's arrays, with the frame policy enforced.
     gts = {}
-    for r in recs:  # verified once, then used for every run and decoder
+    for r in recs:
         path = ROOT / freeze["gt_streams"]["dir"] / f"{r}.npz"
         if sha256_file(path) != freeze["gt_streams"]["sha256"][r]:
             fail(f"ground-truth stream drifted: {path}")
         gts[r] = np.load(path)["gt"]
-    runs = {v: {s: load_run(freeze, freeze_sha, manifest_sha, v, s, gts) for s in freeze["seeds"]}
-            for v in freeze["variants"]}
-    if len({run["decim"] for v in runs.values() for run in v.values()}) != 1:
-        fail("runs disagree on decim")
+    for v, seeds in runs.items():
+        for s, run in seeds.items():
+            run["probs"], run["frames"] = load_arrays(freeze, v, s, run, gts)
     if any(run["frames"] != runs[freeze["variants"][0]][freeze["seeds"][0]]["frames"]
            for v in runs.values() for run in v.values()):
         fail("runs disagree on frame counts")
+    # 3. Metrics.
 
     primary = (freeze["decoder"]["method"], tuple(freeze["decoder"]["params"]))
     secondary = (freeze["secondary_decoder"]["method"], tuple(freeze["secondary_decoder"]["params"]))

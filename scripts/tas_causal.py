@@ -65,6 +65,13 @@ FINAL_CLAIMS = ROOT / "outputs/tas/final_claims"
 FINAL_WINDOW_FILES = ("val.npz", "val_meta.json", "t1_config.json", "parents.json")
 # fit8: the 22 fit recordings (the recipe compared with B40); all12: + P13/P14 + spent P15/P16.
 FINAL_VARIANTS = ("fit8", "all12")
+FINAL_CODE = ("scripts/tas_causal.py", "scripts/tas_decode.py", "scripts/tas_final.py", "src/har/online_decoding.py",
+              "src/har/stream_eval.py", "src/har/protocol.py", "src/har/prepare_data.py")
+FINAL_CV_KEYS = ("cache", "extra_cache", "train_set", "fingers", "holdout_calib", "drop_subjects", "pretrain_epochs",
+                 "open_selection", "open_final", "decim", "hidden", "stages", "layers", "dropout", "epochs",
+                 "steps_per_epoch", "batch", "crop", "lr", "weight_decay", "smooth", "boundary_weight",
+                 "boundary_radius", "class_weight_power", "yaw_aug", "abs_root", "jitter", "folds")
+FINAL_MAX_TAIL = 29  # 30 Hz frames: window-rebuilt streams end at most one 1 s window early
 FINAL_FREEZE_KEYS = ("cv_args", "variants", "seeds", "training_recordings", "evaluation_recordings",
                      "windows_sha256", "label_sources_sha256", "dev_cache_sha256", "selection_cache_sha256",
                      "gt_streams", "decoder", "secondary_decoder", "reproduction_check", "code_sha256")
@@ -92,19 +99,47 @@ def final_recordings():
     return sorted(r for r in set(S_TRAIN + S_VAL) if r[:3] in FINAL_SUBJECTS)
 
 
-def load_final_freeze():
-    """The complete final freeze, checked against the current code. Returns (freeze, its sha256).
+def load_final_freeze(expected_sha256):
+    """The final freeze, checked against the digest of the pushed freeze, its required structure and
+    the current code. Returns (freeze, its sha256).
 
     Read once per process; claims, receipts and the manifest carry this digest, so a freeze edited
     mid-run cannot be picked up silently."""
     raw = FINAL_FREEZE.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != expected_sha256:
+        raise SystemExit(f"{FINAL_FREEZE.relative_to(ROOT)} has sha256 {digest}, not the pushed freeze "
+                         f"{expected_sha256}; nothing was opened")
     freeze = json.loads(raw)
+    problems = []
     if missing := [k for k in FINAL_FREEZE_KEYS if k not in freeze]:
-        raise SystemExit(f"final freeze is incomplete (missing {missing}); nothing was opened")
-    for rel, digest in freeze["code_sha256"].items():
-        if sha256_file(ROOT / rel) != digest:
+        problems.append(f"missing {missing}")
+    else:
+        recs = final_recordings()
+        expect = {
+            "code files": (sorted(freeze["code_sha256"]), sorted(FINAL_CODE)),
+            "variants": (freeze["variants"], list(FINAL_VARIANTS)),
+            "seeds": (freeze["seeds"], [0, 1, 2]),
+            "cv_args keys": (sorted(freeze["cv_args"]), sorted(FINAL_CV_KEYS)),
+            "folds/open_final": ((freeze["cv_args"].get("folds"), freeze["cv_args"].get("open_final")), ("final", True)),
+            "evaluation recordings": (freeze["evaluation_recordings"], recs),
+            "ground-truth streams": (sorted(freeze["gt_streams"].get("sha256", {})), recs),
+            "dev cache": (sorted(freeze["dev_cache_sha256"]), dev_recordings()),
+            "selection cache": (sorted(freeze["selection_cache_sha256"]), selection_recordings()),
+            "training lists": (sorted(freeze["training_recordings"]), sorted(FINAL_VARIANTS)),
+            "window files": (sorted(freeze["windows_sha256"]), sorted(FINAL_WINDOW_FILES)),
+            "label sources": (sorted(freeze["label_sources_sha256"]), ["InHARD.csv", "classes.json"]),
+            "reproduction seeds": (sorted(freeze["reproduction_check"]), ["0", "1", "2"]),
+        }
+        problems += [name for name, (got, want) in expect.items() if got != want]
+        if not {"method", "params"} <= set(freeze["decoder"]) or not {"method", "params"} <= set(freeze["secondary_decoder"]):
+            problems.append("decoders")
+    if problems:
+        raise SystemExit(f"final freeze is malformed ({problems}); nothing was opened")
+    for rel, digest_ in freeze["code_sha256"].items():
+        if sha256_file(ROOT / rel) != digest_:
             raise SystemExit(f"{rel} changed since the final freeze")
-    return freeze, hashlib.sha256(raw).hexdigest()
+    return freeze, digest
 
 
 def label_sources(data_root):
@@ -215,15 +250,21 @@ def cmd_prepare(args):
     if args.open_final and (args.open_selection or args.source != "windows" or Path(args.cache).resolve() != FINAL_CACHE):
         raise SystemExit(f"--open-final needs --source windows and --cache {FINAL_CACHE.relative_to(ROOT)}")
     if args.open_final:
-        freeze, freeze_sha = load_final_freeze()
-        if FINAL_CACHE.exists() and any(FINAL_CACHE.iterdir()):
-            raise SystemExit(f"{FINAL_CACHE} already exists: the final cache is prepared exactly once")
+        freeze, freeze_sha = load_final_freeze(args.freeze_sha256)
         labels = {n: sha256_file(path) for n, path in label_sources(args.data_root).items()}
         if labels != freeze["label_sources_sha256"]:
             raise SystemExit("label sources differ from the final freeze; final cache not built")
         actual = {n: sha256_file(Path(args.windows) / n) for n in FINAL_WINDOW_FILES}
         if actual != freeze["windows_sha256"]:
             raise SystemExit("window archive differs from the final freeze; final cache not built")
+        gt_paths = {r: ROOT / freeze["gt_streams"]["dir"] / f"{r}.npz" for r in final_recordings()}
+        if any(sha256_file(p) != freeze["gt_streams"]["sha256"][r] for r, p in gt_paths.items()):
+            raise SystemExit("ground-truth streams differ from the final freeze; final cache not built")
+        try:  # exclusive reservation: an interrupted or concurrent preparation never opens the archive twice
+            FINAL_CACHE.mkdir(parents=True, exist_ok=False)
+        except FileExistsError:
+            raise SystemExit(f"{FINAL_CACHE} already exists: the final cache is prepared exactly once")
+        label_check = {}
         args.force = True
     if args.source == "dt":
         classes = json.loads(CLASSES_JSON.read_text())
@@ -266,6 +307,15 @@ def cmd_prepare(args):
             pos = mocap.world_positions()[::step].astype(np.float32)  # (T, 59, 3) at 30 Hz
             names, parents, frame_time = mocap.joint_names, mocap.parents, mocap.frame_time
         gt, _ = inhard_timeline(df[df["File"] == rec], len(pos), step, class_map)
+        if args.open_final:
+            # Final labels are the verified full-length scoring stream's prefix, so the scorer's prefix
+            # check holds by construction; the tail bound is enforced before any run is claimed.
+            full = np.load(gt_paths[rec])["gt"]
+            tail = len(full) - len(pos)
+            if not 0 <= tail <= FINAL_MAX_TAIL:
+                raise SystemExit(f"{rec}: rebuilt stream is {tail} frames shorter than the scoring stream; no manifest written")
+            label_check[rec] = {"tail": tail, "timeline_vs_stream_mismatch": int((gt != full[: len(pos)]).sum())}
+            gt = full[: len(pos)]
         np.savez_compressed(
             dst, pos=pos, gt=gt, names=np.array(names), parents=np.array(parents),
             step=np.int64(step), frame_time=np.float64(frame_time),
@@ -277,6 +327,7 @@ def cmd_prepare(args):
         (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
     if args.open_final:
         manifest = {"freeze_sha256": freeze_sha, "windows_sha256": actual, "label_sources_sha256": labels,
+                    "label_check": label_check,
                     "recordings_sha256": {r: sha256_file(out / f"{r}.npz") for r in recs}}
         with open(out / "manifest.json", "x") as handle:
             json.dump(manifest, handle, indent=2)
@@ -579,7 +630,7 @@ def open_final(args, dev_data):
     """
     if not args.open_final:
         raise SystemExit("fold 'final' needs --open-final")
-    freeze, freeze_sha = load_final_freeze()
+    freeze, freeze_sha = load_final_freeze(args.freeze_sha256)
     drift = {k: (getattr(args, k), v) for k, v in freeze["cv_args"].items() if getattr(args, k) != v}
     if drift or args.seed not in freeze["seeds"] or args.variant not in freeze["variants"]:
         raise SystemExit(f"run does not match the final freeze: {drift or {'seed': args.seed, 'variant': args.variant}}")
@@ -853,11 +904,12 @@ def cmd_cv(args):
                 p30 = p15[np.minimum(np.arange(len(gt30)) // args.decim, len(p15) - 1)]  # hold latest
                 gts[rec], preds[rec] = gt30, np.where(p30 == BG, -1, p30)
         scored = [r for r in gts if r[:3] in test_subj]
-        m = stream_metrics({r: gts[r] for r in scored}, {r: preds[r] for r in scored})
+        # Final-subject metrics are computed only by scripts/tas_final.py, after all six runs exist.
+        m = {} if fold == "final" else stream_metrics({r: gts[r] for r in scored}, {r: preds[r] for r in scored})
         if fold in ("selection", "final") and any(r[:3] in CALIBRATION_SUBJECTS for r in gts):
             check = [r for r in gts if r[:3] in CALIBRATION_SUBJECTS]
             m["calib_check"] = stream_metrics({r: gts[r] for r in check}, {r: preds[r] for r in check})
-        m["by_subject"] = {
+        m["by_subject"] = {} if fold == "final" else {
             s: stream_metrics({r: gts[r] for r in gts if r[:3] == s}, {r: preds[r] for r in gts if r[:3] == s})["target_macro_f1"]
             for s in test_subj if any(r[:3] == s for r in gts)
         }
@@ -867,9 +919,12 @@ def cmd_cv(args):
         all_gt.update(gts); all_pred.update(preds)
         np.savez_compressed(out_dir / f"pred_{fold}.npz", **{f"gt_{r}": gts[r] for r in gts}, **{f"pred_{r}": preds[r] for r in preds},
                             **{f"prob15_{r}": probs[r] for r in probs}, **{f"bnd15_{r}": bnds[r] for r in bnds})
-        print(f"[{fold}] acc {m['frame_accuracy']:.4f} mF1 {m['frame_macro_f1']:.4f} F1@50 {m['f1_50']:.4f} "
-              f"edit {m['edit_score']:.1f} target {m['target_macro_f1']:.4f} bgFP {m['background_false_positive_rate']:.3f} "
-              f"short {m['short_action_recall_majority']:.3f}", flush=True)
+        if fold == "final":
+            print(f"[final] saved predictions for {len(scored)} recordings; metrics come only from tas_final.py", flush=True)
+        else:
+            print(f"[{fold}] acc {m['frame_accuracy']:.4f} mF1 {m['frame_macro_f1']:.4f} F1@50 {m['f1_50']:.4f} "
+                  f"edit {m['edit_score']:.1f} target {m['target_macro_f1']:.4f} "
+                  f"bgFP {m['background_false_positive_rate']:.3f} short {m['short_action_recall_majority']:.3f}", flush=True)
         (out_dir / "results.json").write_text(json.dumps(results, indent=2))
         if fold == "selection":
             write_selection_receipt(args, device)
@@ -894,6 +949,7 @@ def main():
     p.add_argument("--skip-missing", action="store_true")
     p.add_argument("--open-selection", action="store_true", help="read P15/P16 (selection) into a separate cache")
     p.add_argument("--open-final", action="store_true", help="read P02/P05/P06/P07 (final) into a separate cache")
+    p.add_argument("--freeze-sha256", default=None, help="sha256 of the pushed final freeze (required with --open-final)")
     v = sub.add_parser("verify")
     v.add_argument("--cache", default="data/tas_cache")
     v.add_argument("--bvh-cache", default="data/tas_cache_bvh")
@@ -911,6 +967,7 @@ def main():
     c.add_argument("--open-selection", action="store_true", help="allow fold 'selection' (P15/P16, one shot)")
     c.add_argument("--open-final", action="store_true", help="allow fold 'final' (P02/P05/P06/P07, one shot)")
     c.add_argument("--variant", choices=FINAL_VARIANTS, default=None, help="training set for fold 'final'")
+    c.add_argument("--freeze-sha256", default=None, help="sha256 of the pushed final freeze (required with --open-final)")
     c.add_argument("--folds", default="calib")
     c.add_argument("--train-set", choices=["all_fit", "true_s3"], default="all_fit")
     c.add_argument("--drop-subjects", default=None, help="comma-separated subjects removed from training")
