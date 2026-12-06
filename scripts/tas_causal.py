@@ -469,6 +469,37 @@ def anchor_features(p, up, hips_idx, hand_idx, shoulder_idx):
     return np.concatenate([local.reshape(len(p), -1), np.sin(rel)[:, None], np.cos(rel)[:, None]], 1).astype(np.float32)
 
 
+def palm_frames(pos, names):
+    """(T, V, 3) positions with hand joints -> (T, 2, 3, 3) right/left palm frames in world axes.
+
+    InHARD's finger joints are rigid in the hand frame (Round 5), so Hand, InHandIndex and InHandPinky
+    give the hand rotation the suit measures; columns are the palm axes."""
+    names = [str(n) for n in names]
+    out = []
+    for side in ("Right", "Left"):
+        h = pos[:, names.index(f"{side}Hand")]
+        u = pos[:, names.index(f"{side}InHandIndex")] - h
+        u = u / (np.linalg.norm(u, axis=1, keepdims=True) + 1e-9)
+        n = np.cross(u, pos[:, names.index(f"{side}InHandPinky")] - h)
+        n = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
+        out.append(np.stack([u, np.cross(n, u), n], 2))
+    return np.stack(out, 1).astype(np.float32)
+
+
+def causal_standardise(x, mu0, sd0, prior=450, cap=2700):
+    """Per-recording running standardisation, causal: mean/variance are a recursive average whose weight
+    1/min(prior + t, cap) starts from the training statistics (worth `prior` frames) and settles into an
+    exponential window of ~`cap` frames. Computed in closed form (weights do not depend on the data)."""
+    T = len(x)
+    w = 1.0 / np.minimum(prior + np.arange(1, T + 1), cap)
+    keep = np.cumprod(1 - w)  # product of (1 - w_s) for s <= t
+    def run(v, init):
+        return keep[:, None] * (init + np.cumsum(w[:, None] * v / keep[:, None], 0))
+    m = run(x, mu0)
+    var = run((x - m) ** 2, sd0**2)
+    return ((x - m) / np.sqrt(var + 1e-6)).astype(np.float32)
+
+
 def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False):
     import torch
     import torch.nn as nn
@@ -779,6 +810,14 @@ def cmd_cv(args):
     keep_of = {rec: [list(v["names"]).index(n) for n in kept_names] for rec, v in data.items()}
     hips_k = keep.index(names.index("Hips"))
     hands_k = [kept_names.index(n) for n in ("RightHand", "LeftHand")]
+    if args.hand_orient:  # palm rotation where a finger-joint cache has the recording (frame-aligned prefix)
+        hand_src = load_cache(args.hand_orient, list(data))
+        for rec, v in hand_src.items():
+            T = len(data[rec]["gt"])
+            if not np.array_equal(v["gt"][:T], data[rec]["gt"]):
+                raise SystemExit(f"--hand-orient cache labels are not a prefix of {rec}")
+            data[rec]["hand"] = palm_frames(v["pos"][:T], v["names"])
+        print(f"hand orientation for {len(hand_src)} of {len(data)} recordings", flush=True)
     shoulders_k = [kept_names.index(n) for n in ("RightArm", "LeftArm")]
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -820,26 +859,43 @@ def cmd_cv(args):
         rng = np.random.default_rng(args.seed)
         torch.manual_seed(args.seed)
 
+        rn_prior = {}
+
         def feats(rec, aug):
             pos = data[rec]["pos"][:, keep_of[rec]]
             gt = data[rec]["gt"]
+            hand = data[rec].get("hand")
+            if hand is not None and aug and rng.random() < args.hand_drop:
+                hand = None  # modality dropout: the model must also work without hand rotation
             if aug:
                 center = pos[:, hips_k].mean(0, keepdims=True)[:, None]
                 rot = rotation_about(up, rng.uniform(-args.yaw_aug, args.yaw_aug))
                 pos = (pos - center) @ rot.T * rng.uniform(0.9, 1.1) + center
+                if hand is not None:
+                    hand = np.einsum("ij,tsjk->tsik", rot, hand)
                 pos = pos + rng.normal(0, args.jitter, size=(1, 1, 3)).astype(np.float32)  # rig offset
                 pos = pos + rng.normal(0, args.jitter * 0.1, size=pos.shape).astype(np.float32)
                 speed = rng.uniform(0.85, 1.15)
                 idx = np.clip(np.round(np.arange(0, len(pos) - 1, speed)).astype(int), 0, len(pos) - 1)
                 pos, gt = pos[idx], gt[idx]
+                if hand is not None:
+                    hand = hand[idx]
             x = frame_features(pos.astype(np.float32), up, hips_k, kept_parent, args.decim, args.abs_root)
             if args.anchor == "oracle":
                 x = np.concatenate([x, anchor_features(pos[:: args.decim], up, hips_k, hands_k, shoulders_k)], 1)
             if args.rec_norm == "oracle":  # whole-recording standardisation (not causal; Round 5 screen)
                 x = (x - x.mean(0)) / (x.std(0) + 1e-3)
+            if args.rec_norm == "causal" and rn_prior:
+                x = causal_standardise(x, rn_prior["mu"], rn_prior["sd"])
+            if args.hand_orient:  # 18 palm-axis values + availability flag; zeros when absent
+                h = hand[:: args.decim].reshape(len(x), 18) if hand is not None else np.zeros((len(x), 18), np.float32)
+                x = np.concatenate([x, h, np.full((len(x), 1), float(hand is not None), np.float32)], 1)
             y = gt[:: args.decim]
             return x, np.where(y == -2, -100, np.where(y < 0, BG, y))  # -2: unlabeled (ignored)
 
+        if args.rec_norm == "causal":  # running-standardisation start values from training recordings
+            raw = np.concatenate([feats(r, False)[0] for r in train_recs])
+            rn_prior.update(mu=raw.mean(0), sd=raw.std(0) + 1e-4)
         # Normalisation from (InHARD, when pretraining) training recordings only.
         stack = np.concatenate([feats(r, False)[0] for r in train_recs])
         mu, sd = stack.mean(0), stack.std(0) + 1e-4
@@ -1014,8 +1070,11 @@ def main():
     c.add_argument("--jitter", type=float, default=2.0)
     c.add_argument("--anchor", choices=["none", "oracle"], default="none",
                    help="oracle: append whole-recording workstation-anchor features (upper-bound screen)")
-    c.add_argument("--rec-norm", choices=["none", "oracle"], default="none",
-                   help="oracle: standardise features per whole recording (upper-bound screen)")
+    c.add_argument("--rec-norm", choices=["none", "oracle", "causal"], default="none",
+                   help="oracle: standardise per whole recording (upper-bound screen); causal: running statistics")
+    c.add_argument("--hand-orient", default=None,
+                   help="finger-joint cache (e.g. data/tas_cache_bvh): add palm rotation where available")
+    c.add_argument("--hand-drop", type=float, default=0.25, help="training probability of hiding hand rotation")
     c.add_argument("--seed", type=int, default=0)
     c.add_argument("--device", default="auto")
     args = ap.parse_args()
