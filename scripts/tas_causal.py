@@ -486,6 +486,20 @@ def palm_frames(pos, names):
     return np.stack(out, 1).astype(np.float32)
 
 
+ALIGN_TOL_CM = 1.0  # dev: window cache == BVH + one translation to < 0.01 cm; a 1-frame shift gives >= 15 cm
+
+
+def aligned_prefix(pos, names, raw, raw_names):
+    """Max residual (cm) between `pos` and the first len(pos) frames of `raw` (same joints by name) after
+    removing one constant translation; inf when the streams cannot correspond."""
+    names, raw_names = [str(n) for n in names], [str(n) for n in raw_names]
+    if len(raw) < len(pos):
+        return float("inf")
+    off = pos - raw[: len(pos)][:, [raw_names.index(n) for n in names]]
+    worst = float(np.linalg.norm(off - np.median(off.reshape(-1, 3), 0), axis=2).max())
+    return worst if np.isfinite(worst) else float("inf")
+
+
 def causal_standardise(x, mu0, sd0, prior=450, cap=2700):
     """Per-recording running standardisation, causal: mean/variance are a recursive average whose weight
     1/min(prior + t, cap) starts from the training statistics (worth `prior` frames) and settles into an
@@ -798,6 +812,8 @@ def cmd_cv(args):
     if "all12" in folds:  # train-only: dev + spent P15/P16, model saved for a later frozen evaluation
         if folds != ["all12"] or not args.save_model:
             raise SystemExit("fold 'all12' runs alone and needs --save-model (it has no test recordings)")
+        if recs != dev_recordings():
+            raise SystemExit("fold 'all12' needs every development recording in --cache")
         data.update(spent_selection())
     if (args.open_final or args.variant) and folds != ["final"]:
         raise SystemExit("--open-final and --variant are only valid with --folds final")
@@ -824,13 +840,21 @@ def cmd_cv(args):
     keep_of = {rec: [list(v["names"]).index(n) for n in kept_names] for rec, v in data.items()}
     hips_k = keep.index(names.index("Hips"))
     hands_k = [kept_names.index(n) for n in ("RightHand", "LeftHand")]
+    hand_recs = []
     if args.hand_orient:  # palm rotation where a finger-joint cache has the recording (frame-aligned prefix)
+        if args.rec_norm == "causal":
+            raise SystemExit("--rec-norm causal does not support --hand-orient (its prior covers body features only)")
         hand_src = load_cache(args.hand_orient, list(data))
         for rec, v in hand_src.items():
             T = len(data[rec]["gt"])
             if not np.array_equal(v["gt"][:T], data[rec]["gt"]):
                 raise SystemExit(f"--hand-orient cache labels are not a prefix of {rec}")
+            if aligned_prefix(data[rec]["pos"], data[rec]["names"], v["pos"], v["names"]) > ALIGN_TOL_CM:
+                raise SystemExit(f"--hand-orient cache positions are not frame-aligned with {rec}")
             data[rec]["hand"] = palm_frames(v["pos"][:T], v["names"])
+            if not np.isfinite(data[rec]["hand"]).all():
+                raise SystemExit(f"non-finite palm frames for {rec}")
+        hand_recs = sorted(hand_src)
         print(f"hand orientation for {len(hand_src)} of {len(data)} recordings", flush=True)
     shoulders_k = [kept_names.index(n) for n in ("RightArm", "LeftArm")]
     out_dir = Path(args.out)
@@ -981,12 +1005,18 @@ def cmd_cv(args):
         for phase, phase_recs, epochs in phases + [("train", train_recs, args.epochs)]:
             train_phase(phase, phase_recs, epochs, class_weights(phase_recs))
 
+        # The exact input files of every training recording, so a frozen check can verify the recipe.
+        inputs = {"body": {r: sha256_file((SELECTION_CACHE if r[:3] in SELECTION_SUBJECTS else Path(args.cache)) / f"{r}.npz")
+                           for r in train_recs if r[:1] == "P"},
+                  "hand": {r: sha256_file(Path(args.hand_orient) / f"{r}.npz") for r in hand_recs if r in train_recs}}
         if args.save_model:
             torch.save({"state_dict": model.state_dict(), "mu": mu, "sd": sd, "rn_prior": dict(rn_prior),
                         "in_dim": int(stack.shape[1]), "kept_names": kept_names, "kept_parent": kept_parent,
-                        "args": vars(args), "train_recordings": train_recs}, out_dir / f"model_{fold}.pt")
+                        "args": vars(args), "train_recordings": train_recs, "input_sha256": inputs},
+                       out_dir / f"model_{fold}.pt")
         if fold == "all12":
-            results["folds"][fold] = {"train_recordings": train_recs, "train_seconds": time.time() - t0}
+            results["folds"][fold] = {"train_recordings": train_recs, "input_sha256": inputs,
+                                      "train_seconds": time.time() - t0}
             (out_dir / "results.json").write_text(json.dumps(results, indent=2))
             continue
         # Causal evaluation: whole recording through the causal model == streaming.
