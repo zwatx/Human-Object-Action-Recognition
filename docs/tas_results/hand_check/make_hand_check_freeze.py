@@ -13,7 +13,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 import torch  # noqa: E402
 from tas_causal import ALIGN_TOL_CM, SELECTION_CACHE, dev_recordings, selection_recordings, sha256_file  # noqa: E402
 from tas_hand_check import (  # noqa: E402
-    CODE, DECODER, FINAL_FREEZE_SHA, RECS, RUN_ONLY_ARGS, SEEDS, body_path, body_provenance, model_path,
+    CODE, DECODER, FINAL_FREEZE_SHA, HAND_RECS, RECS, RUN_ONLY_ARGS, SEEDS, body_path, body_provenance, model_path,
 )
 
 
@@ -54,7 +54,7 @@ for r in training:
     if sha256_file(src) != body_inputs[r]:
         raise SystemExit(f"{r}: training input differs from the first-look freeze")
 hand_inputs = {p.stem: sha256_file(p) for p in sorted((ROOT / "data/tas_cache_bvh").glob("*.npz"))}
-if len(hand_inputs) != 15 or set(hand_inputs) - set(training):
+if sorted(hand_inputs) != HAND_RECS or set(HAND_RECS) - set(dev_recordings()):
     raise SystemExit("hand cache is not the 15 development raw-BVH recordings")
 inputs = {"body": dict(sorted(body_inputs.items())), "hand": hand_inputs}
 for s in SEEDS:

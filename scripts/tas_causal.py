@@ -946,6 +946,12 @@ def cmd_cv(args):
             w = (counts.sum() / np.maximum(counts, 1)) ** args.class_weight_power
             return torch.tensor(w / w.mean(), dtype=torch.float32, device=device)
 
+        # The exact input files of every training recording (hashed before training), so a frozen check
+        # can verify the recipe of a saved model.
+        inputs = {} if not args.save_model else {
+            "body": {r: sha256_file((SELECTION_CACHE if r[:3] in SELECTION_SUBJECTS else Path(args.cache)) / f"{r}.npz")
+                     for r in train_recs if r[:1] == "P"},
+            "hand": {r: sha256_file(Path(args.hand_orient) / f"{r}.npz") for r in hand_recs if r in train_recs}}
         model = build_model(stack.shape[1], args.hidden, args.stages, args.layers, args.dropout,
                             boundary_head=args.boundary_weight > 0).to(device)
         t0 = time.time()
@@ -1005,10 +1011,6 @@ def cmd_cv(args):
         for phase, phase_recs, epochs in phases + [("train", train_recs, args.epochs)]:
             train_phase(phase, phase_recs, epochs, class_weights(phase_recs))
 
-        # The exact input files of every training recording, so a frozen check can verify the recipe.
-        inputs = {"body": {r: sha256_file((SELECTION_CACHE if r[:3] in SELECTION_SUBJECTS else Path(args.cache)) / f"{r}.npz")
-                           for r in train_recs if r[:1] == "P"},
-                  "hand": {r: sha256_file(Path(args.hand_orient) / f"{r}.npz") for r in hand_recs if r in train_recs}}
         if args.save_model:
             torch.save({"state_dict": model.state_dict(), "mu": mu, "sd": sd, "rn_prior": dict(rn_prior),
                         "in_dim": int(stack.shape[1]), "kept_names": kept_names, "kept_parent": kept_parent,

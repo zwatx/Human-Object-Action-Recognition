@@ -39,6 +39,10 @@ CLAIM = ROOT / "outputs/tas/hand_check_claim.json"
 REPORT = ROOT / "outputs/tas/hand_check_report.json"
 RECS = ["P02_R02", "P05_R03", "P07_R01", "P07_R02"]  # the final recordings with a local raw BVH
 SEEDS = [0, 1, 2]
+# The 15 development recordings with a local raw BVH (finger-joint cache), as used in Round 4/5.
+HAND_RECS = ["P03_R03", "P04_R02", "P08_R02", "P08_R03", "P08_R04", "P09_R01", "P09_R02", "P09_R03", "P10_R02",
+             "P10_R03", "P12_R01", "P12_R02", "P13_R02", "P14_R01", "P14_R02"]
+PROBE_REC = "P09_R01"  # development recording used for the pre-claim inference/scoring probe
 FINAL_FREEZE_SHA = "2b892392ca7ff3919e743162fc836de95a36da216364caa2cc7936409dd50cb9"  # pushed in 201739c
 CODE = ["scripts/tas_causal.py", "scripts/tas_decode.py", "scripts/tas_final.py", "scripts/tas_hand_check.py",
         "src/har/bvh.py", "src/har/online_decoding.py", "src/har/stream_eval.py", "src/har/prepare_data.py"]
@@ -124,6 +128,31 @@ def check_models(freeze):
     return ckpts
 
 
+def expected_shape(n30, decim):
+    return (-(-n30 // decim), BG + 1)
+
+
+def checked(prob, shape, what):
+    if prob.shape != shape or not np.isfinite(prob).all():
+        raise RuntimeError(f"{what}: probabilities have shape {prob.shape} (expected {shape}) or are not finite")
+    return prob
+
+
+def probe(ckpts, decim):
+    """Before the claim: run every checkpoint (hand present and masked), the frozen decoder and the metrics on
+    a slice of a development recording, so a load, inference or scoring failure cannot burn the one shot."""
+    z = np.load(ROOT / "data/tas_cache" / f"{PROBE_REC}.npz")
+    b = np.load(ROOT / "data/tas_cache_bvh" / f"{PROBE_REC}.npz")
+    n = 900
+    pos, gt = z["pos"][:n], z["gt"][:n]
+    hand = palm_frames(b["pos"][:n], b["names"])
+    for s, c in ckpts.items():
+        for h in (hand, None):
+            p = checked(predict(c, features(c, pos, z["names"], h)), expected_shape(n, decim), f"probe seed {s}")
+            pred = decode(p, np.zeros(len(p)), n, DECODER["method"], tuple(DECODER["params"]), decim)
+            stream_metrics({PROBE_REC: gt}, {PROBE_REC: pred})
+
+
 def load_freeze(expected):
     raw = FREEZE.read_bytes()  # hash and parse the same bytes
     if hashlib.sha256(raw).hexdigest() != expected:
@@ -145,6 +174,7 @@ def load_freeze(expected):
         "alignment tolerance": (freeze["align_tol_cm"], ALIGN_TOL_CM),
         "hand-orient cache": (freeze["train_args"].get("hand_orient"), "data/tas_cache_bvh"),
         "training fold": (freeze["train_args"].get("folds"), "all12"),
+        "hand recordings": (sorted(freeze["training_inputs_sha256"].get("hand", {})), HAND_RECS),
     }
     if bad := [k for k, (a, b) in exact.items() if a != b]:
         fail(f"freeze does not pin the approved check: {bad}")
@@ -177,7 +207,10 @@ def main():
         fail("final cache manifest differs from the freeze")
     ckpts = check_models(freeze)
     decim = freeze["train_args"]["decim"]
-    torch.zeros(2).sum().item()
+    try:
+        probe(ckpts, decim)
+    except Exception as exc:  # noqa: BLE001
+        fail(f"pre-claim probe failed: {exc!r}")
     # Claim before any final array is read: from here on, an error is recorded, not retried.
     with open(CLAIM, "x") as h:
         json.dump({"freeze_sha256": args.freeze_sha256, "claimed_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}, h)
@@ -206,19 +239,18 @@ def main():
             hand = palm_frames(raw, bnames)
             if not np.isfinite(hand).all():
                 raise RuntimeError(f"{r}: non-finite palm frames")
+            shape = expected_shape(len(pos), decim)
             for s, c in ckpts.items():
                 # Round to float16 like the saved body probabilities, so all arms are decoded alike.
                 for arm, h in (("hand12", hand), ("masked", None)):
-                    probs[arm].setdefault(r, []).append(predict(c, features(c, pos, names, h)).astype(np.float16).astype(np.float64))
-                probs["body"].setdefault(r, []).append(body[s][f"prob15_{r}"].astype(np.float64))
-            if not all(np.isfinite(p[r][-1]).all() for p in probs.values()):
-                raise RuntimeError(f"{r}: non-finite probabilities")
+                    p = predict(c, features(c, pos, names, h)).astype(np.float16).astype(np.float64)
+                    probs[arm].setdefault(r, []).append(checked(p, shape, f"{arm} seed {s} {r}"))
+                probs["body"].setdefault(r, []).append(
+                    checked(body[s][f"prob15_{r}"].astype(np.float64), shape, f"body seed {s} {r}"))
         method, params = freeze["decoder"]["method"], tuple(freeze["decoder"]["params"])
         res = {}
         for arm, pr in probs.items():
             ens = {r: np.mean(pr[r], 0) for r in recs}
-            if any(v.shape != (-(-len(np.load(FINAL_CACHE / f"{r}.npz")["gt"]) // decim), BG + 1) for r, v in ens.items()):
-                raise RuntimeError(f"{arm}: probability shapes differ from the cache")
             for dec, (m, p) in {"raw": ("argmax", ()), "primary": (method, params)}.items():
                 pred = {r: decode(ens[r], np.zeros(len(ens[r])), len(gts[r]), m, p, decim) for r in recs}
                 pooled = stream_metrics(gts, pred)
