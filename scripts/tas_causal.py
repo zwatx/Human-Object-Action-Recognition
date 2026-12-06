@@ -486,6 +486,7 @@ def palm_frames(pos, names):
     return np.stack(out, 1).astype(np.float32)
 
 
+HAND_DIM = 19  # --hand-orient appends 18 palm-axis values + an availability flag
 ALIGN_TOL_CM = 1.0  # dev: window cache == BVH + one translation to < 0.01 cm; a 1-frame shift gives >= 15 cm
 
 
@@ -842,8 +843,6 @@ def cmd_cv(args):
     hands_k = [kept_names.index(n) for n in ("RightHand", "LeftHand")]
     hand_recs = []
     if args.hand_orient:  # palm rotation where a finger-joint cache has the recording (frame-aligned prefix)
-        if args.rec_norm == "causal":
-            raise SystemExit("--rec-norm causal does not support --hand-orient (its prior covers body features only)")
         hand_src = load_cache(args.hand_orient, list(data))
         for rec, v in hand_src.items():
             T = len(data[rec]["gt"])
@@ -928,13 +927,15 @@ def cmd_cv(args):
             if args.rec_norm == "causal" and rn_prior:
                 x = causal_standardise(x, rn_prior["mu"], rn_prior["sd"])
             if args.hand_orient:  # 18 palm-axis values + availability flag; zeros when absent
-                h = hand[:: args.decim].reshape(len(x), 18) if hand is not None else np.zeros((len(x), 18), np.float32)
+                h = hand[:: args.decim].reshape(len(x), HAND_DIM - 1) if hand is not None else np.zeros((len(x), HAND_DIM - 1), np.float32)
                 x = np.concatenate([x, h, np.full((len(x), 1), float(hand is not None), np.float32)], 1)
             y = gt[:: args.decim]
             return x, np.where(y == -2, -100, np.where(y < 0, BG, y))  # -2: unlabeled (ignored)
 
         if args.rec_norm == "causal":  # running-standardisation start values from training recordings
             raw = np.concatenate([feats(r, False)[0] for r in train_recs])
+            if args.hand_orient:  # only the body block is standardised; the 19 hand values are appended after
+                raw = raw[:, :-HAND_DIM]
             rn_prior.update(mu=raw.mean(0), sd=raw.std(0) + 1e-4)
         # Normalisation from (InHARD, when pretraining) training recordings only.
         stack = np.concatenate([feats(r, False)[0] for r in train_recs])
