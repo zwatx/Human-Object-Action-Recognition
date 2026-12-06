@@ -647,6 +647,16 @@ def open_selection(args, dev_data):
     return load_cache(SELECTION_CACHE, recs)
 
 
+def spent_selection():
+    """P15/P16 after their one-shot evaluation (spent): training data, checked against the cache manifest."""
+    manifest = json.loads((SELECTION_CACHE / "manifest.json").read_text())
+    recs = selection_recordings()
+    if sorted(manifest["recordings_sha256"]) != recs or any(
+            sha256_file(SELECTION_CACHE / f"{r}.npz") != manifest["recordings_sha256"][r] for r in recs):
+        raise SystemExit("selection cache differs from its manifest")
+    return load_cache(SELECTION_CACHE, recs)
+
+
 def claim_selection(args):
     """Write-once claim, taken only after every input and the device have been validated."""
     claim = SELECTION_CLAIMS / f"seed{args.seed}.json"
@@ -785,6 +795,10 @@ def cmd_cv(args):
         if folds != ["selection"]:
             raise SystemExit("fold 'selection' must run alone (never pooled with development folds)")
         data.update(open_selection(args, data))
+    if "all12" in folds:  # train-only: dev + spent P15/P16, model saved for a later frozen evaluation
+        if folds != ["all12"] or not args.save_model:
+            raise SystemExit("fold 'all12' runs alone and needs --save-model (it has no test recordings)")
+        data.update(spent_selection())
     if (args.open_final or args.variant) and folds != ["final"]:
         raise SystemExit("--open-final and --variant are only valid with --folds final")
     if "final" in folds:
@@ -829,7 +843,7 @@ def cmd_cv(args):
 
     for fold in folds:
         test_subj = (tuple(sorted(SELECTION_SUBJECTS)) if fold == "selection"
-                     else tuple(sorted(FINAL_SUBJECTS)) if fold == "final" else FOLDS[fold])
+                     else tuple(sorted(FINAL_SUBJECTS)) if fold == "final" else () if fold == "all12" else FOLDS[fold])
         train_recs = [r for r in recs if r[:3] not in test_subj]
         if fold == "selection":
             # Same 22 fit recordings as the calib fold; P13/P14 are re-scored as a reproduction check.
@@ -839,6 +853,8 @@ def cmd_cv(args):
             # all12 adds P13/P14 and the spent P15/P16.
             train_recs = ([r for r in recs if r[:3] in FIT_SUBJECTS] if args.variant == "fit8"
                           else recs + selection_recordings())
+        if fold == "all12":
+            train_recs = recs + selection_recordings()
         if args.train_set == "true_s3" and fold == "calib":
             train_recs = list(TRUE_S3_TRAIN)
         if args.holdout_calib and fold != "calib":
@@ -965,6 +981,14 @@ def cmd_cv(args):
         for phase, phase_recs, epochs in phases + [("train", train_recs, args.epochs)]:
             train_phase(phase, phase_recs, epochs, class_weights(phase_recs))
 
+        if args.save_model:
+            torch.save({"state_dict": model.state_dict(), "mu": mu, "sd": sd, "rn_prior": dict(rn_prior),
+                        "in_dim": int(stack.shape[1]), "kept_names": kept_names, "kept_parent": kept_parent,
+                        "args": vars(args), "train_recordings": train_recs}, out_dir / f"model_{fold}.pt")
+        if fold == "all12":
+            results["folds"][fold] = {"train_recordings": train_recs, "train_seconds": time.time() - t0}
+            (out_dir / "results.json").write_text(json.dumps(results, indent=2))
+            continue
         # Causal evaluation: whole recording through the causal model == streaming.
         model.eval()
         gts, preds, probs, bnds = {}, {}, {}, {}
@@ -1075,6 +1099,7 @@ def main():
     c.add_argument("--hand-orient", default=None,
                    help="finger-joint cache (e.g. data/tas_cache_bvh): add palm rotation where available")
     c.add_argument("--hand-drop", type=float, default=0.25, help="training probability of hiding hand rotation")
+    c.add_argument("--save-model", action="store_true", help="save weights and normalisation per fold")
     c.add_argument("--seed", type=int, default=0)
     c.add_argument("--device", default="auto")
     args = ap.parse_args()
