@@ -1,0 +1,191 @@
+{
+  "kind": "tas_hand_check_freeze",
+  "decision": "Second look at the protected final subjects, approved by the project owner on 2026-12-05: does the mocap suit's hand rotation help? Fixed before any final array is read; run once, reported whatever the result. Labelled a second look: the final subjects were opened once before (final_freeze.json).",
+  "recordings": [
+    "P02_R02",
+    "P05_R03",
+    "P07_R01",
+    "P07_R02"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "final_freeze_sha256": "2b892392ca7ff3919e743162fc836de95a36da216364caa2cc7936409dd50cb9",
+  "final_manifest_sha256": "52f3995aa0a0403caf70ae93326080eac8d5823357a50a24658ae44ef2baf619",
+  "train_args": {
+    "cmd": "cv",
+    "cache": "data/tas_cache",
+    "extra_cache": null,
+    "pretrain_epochs": 0,
+    "holdout_calib": false,
+    "open_selection": false,
+    "open_final": false,
+    "variant": null,
+    "freeze_sha256": null,
+    "folds": "all12",
+    "train_set": "all_fit",
+    "drop_subjects": null,
+    "fingers": false,
+    "decim": 2,
+    "hidden": 96,
+    "stages": 3,
+    "layers": 11,
+    "dropout": 0.3,
+    "epochs": 40,
+    "steps_per_epoch": 25,
+    "batch": 8,
+    "crop": 1800,
+    "lr": 0.002,
+    "weight_decay": 0.01,
+    "smooth": 0.3,
+    "boundary_weight": 0.0,
+    "boundary_radius": 2,
+    "class_weight_power": 0.5,
+    "yaw_aug": 25.0,
+    "abs_root": false,
+    "jitter": 2.0,
+    "anchor": "none",
+    "rec_norm": "none",
+    "hand_orient": "data/tas_cache_bvh",
+    "hand_drop": 0.25,
+    "save_model": true
+  },
+  "training_recordings": [
+    "P01_R01",
+    "P01_R02",
+    "P01_R03",
+    "P03_R01",
+    "P03_R03",
+    "P03_R04",
+    "P04_R01",
+    "P04_R02",
+    "P08_R01",
+    "P08_R02",
+    "P08_R03",
+    "P08_R04",
+    "P09_R01",
+    "P09_R02",
+    "P09_R03",
+    "P10_R01",
+    "P10_R02",
+    "P10_R03",
+    "P11_R01",
+    "P11_R02",
+    "P12_R01",
+    "P12_R02",
+    "P13_R02",
+    "P14_R01",
+    "P14_R02",
+    "P15_R01",
+    "P15_R02",
+    "P16_R01",
+    "P16_R02"
+  ],
+  "training_inputs_sha256": {
+    "body": {
+      "P01_R01": "f25f7b969b31941a7eec3ffe1f61888da536bacc684fa362fef9deaf1c3089a3",
+      "P01_R02": "6e7b8e99452384a9f0b881bab625497a83585912f93e6a5eb001b4fe8b98635b",
+      "P01_R03": "fc02746d2ef33ce209dd82c1952f0d45d39e24e225b20c0b71e652fdf9424588",
+      "P03_R01": "a7493271985d991c55e8721c9f4cea9652ac63640b8e8c8be85b958cab9b74c4",
+      "P03_R03": "4824630c53f0feb904ff1046ee96422f09e399d87dd32fa86a9b4f56c4796bdb",
+      "P03_R04": "1be8b5b0891da8121c8ebac05f4ce8a783f80ec0935f954f5f982918f5ebf6f0",
+      "P04_R01": "316a8610c99abb07461adf6daa051465b8fe285413968925cb74ac5d117282f9",
+      "P04_R02": "d2c5e9ae16d906ab1de50ea2e40f62bc9af7e3ab713f8981b7405efedae3c98e",
+      "P08_R01": "8ad3713b1a41450775dfb1f04b4b832f15da4132f5afbba8793d1b7f55a6eb3a",
+      "P08_R02": "d9ce32b15d0eccffdc47ee8c4e9b5a1a16f73d822502da2859f52ba5ef02b26e",
+      "P08_R03": "54d48fdb67e6ab9160706ded7dbeef6cdc37b84f4c3522b6217310bf6fa7853a",
+      "P08_R04": "fcbd6df4cb3ab72cad3e4a29906b42fc5bd3c4115ab47f92506cf904169ecae8",
+      "P09_R01": "85dde86105499e463a9397577966717b5e71550351c08cea1eaa1ad968af414a",
+      "P09_R02": "bbc9195c45e05835f2eca61eac5c856e709f694c700609b512a4f50c2acc6f5c",
+      "P09_R03": "304d79fa6a12a1545e8e694ef9e9ccb655091c78afc230a03ea356ddcb31d94e",
+      "P10_R01": "0bb532c2c77ae2c1a349ed9029043d1f7a883f34fc5cca86d7c315ad23668cdb",
+      "P10_R02": "a63f06237648e33a4c0f233dcda11ae8418e9893d18b7e60c18bee45fa9bbc50",
+      "P10_R03": "9354a004dfe2492de5118232a0cc2621c8b625d8ff36294b31b1efa7e9a8beeb",
+      "P11_R01": "4084a4acb6f6bc332266a41b3fe7f9066a380582e1d6aab14bfa23758c7de520",
+      "P11_R02": "46069ec125349e2f3221b332610401cf50df3a6d681e0b035bc000e4024ca671",
+      "P12_R01": "509fe4ff4c286c91efac73590f8855e20723836a5655da02802cde2a8233f920",
+      "P12_R02": "61173390bf64f15e045a7675d6422ccbcc0c5d2ca8bcbf4a50089650e3ad9f82",
+      "P13_R02": "bc3078b8d01e774131ae0a98a24ad42febfa0e453086257384ef1190885b55de",
+      "P14_R01": "d6b38dc857f6ba213e2ca642281ff11197a6136801416c50e8a1efee27683911",
+      "P14_R02": "3eb6d9586bb7065e677d23bd50993ca21a6bdfefb0157b6d61b36d8cad8a2eb7",
+      "P15_R01": "611c78a2ef19cc6f06310a6e1f55a43f3f40a9521a9d76ea37987090e5e36f2f",
+      "P15_R02": "fccfba56460c55c88ffbba602cd40ceeb6af3f1480a542aa6f75ae81305a95ca",
+      "P16_R01": "cefeb22291de8b38bd002ad641cd2a14cca9d06415dd21cc45912eabcac68b5b",
+      "P16_R02": "d0b7ce6621051ddedafd9152c8c79cdda010acc6a89c32bdceeaa3d070b168e0"
+    },
+    "hand": {
+      "P03_R03": "acb384a07293716000fd18616fc0f995f694d3ed92686210d9686704155bd790",
+      "P04_R02": "e49980a7b89828ca63843001441ab025118dbb8c60a92658d4bb210af70b3b12",
+      "P08_R02": "8299c4a570d4d297e34023969d74076bfd584c3fca22f4868d4c4e32d4114f9b",
+      "P08_R03": "6506321db3f881aeef9aaf65dc572a9ae348a937c67c89cd916aa7df88f6fe6b",
+      "P08_R04": "8c1b598c40274f4227ef22ef4ea1639fe45e74961cf5ef490563f0d732f7627c",
+      "P09_R01": "8dc30783aba537776c37debda91ed53036e79b2340a3c69f0b7c16563abbd5ca",
+      "P09_R02": "bfd6a83126e8bf629a64812083a353c193c80d70d2367acf457bacb4f0361661",
+      "P09_R03": "0cbf9af456d2c573884bb9a159d44edcd5af3ede9ec6cb0aa50cf32ca0adaefd",
+      "P10_R02": "31ee5bc57d80b0303b1b01662b4da0716dbf4571b7cea0a394edb81d1aab7940",
+      "P10_R03": "61049cd8dbf985f1fc38c81a23cf61888e2dc4b12ad6a892d996543c6658e6d0",
+      "P12_R01": "f6590877df1b49f8876c2f5b41e9e96584dd23799da8a405d322cfd1941f0666",
+      "P12_R02": "43bad72024aa090920785733d63ba2bbd503cb0bc1b7c6d83bf31c5fcea9a31f",
+      "P13_R02": "9dcfd891e0d0673f1b7f1c89c88a7b22435febb1911e394d877036369c0f5977",
+      "P14_R01": "8b4f6d326fe121b10b55a1da65704e04fcefbea55b558fa28a7d63187191f7f5",
+      "P14_R02": "6650c78af3bedbefa61906039aaa7f21107f754f41d4158ad6dcb6ebf4eb1d3d"
+    }
+  },
+  "models_sha256": {
+    "outputs/tas/r5_hand12_s0/model_all12.pt": "5ecb3373c9284cf06de3b755a756c1704362cd4254fddfb2b4e9b1f57578a349",
+    "outputs/tas/r5_hand12_s1/model_all12.pt": "11aec4256a2cd9831adf4650b6b333fcd0b85be33f3d1e449b1cc1867967aa6c",
+    "outputs/tas/r5_hand12_s2/model_all12.pt": "f423e13f89a988db94e8459bd3fc707b55ed3573a2a524d54a7c693abb783be8"
+  },
+  "body_predictions_sha256": {
+    "outputs/tas/final_all12_s0/pred_final.npz": "390e99cc5fc79e5c26345b3a59c51dee0ac70e1a16bafaa281d0fc5699ced894",
+    "outputs/tas/final_all12_s1/pred_final.npz": "5d29619523f80ad52ee84241c267830026b2b9c73e1fee7d7be0f7231bff9781",
+    "outputs/tas/final_all12_s2/pred_final.npz": "a9799f7548aafcb23cc061e851dd0920060a34690fc298a3158f3d6651eb7521"
+  },
+  "bvh_sha256": {
+    "P02_R02": "9226a74a5d0876bcaf666f3d111ea375aa1eadd5061c72587b99e49ac9099cff",
+    "P05_R03": "7b09f34d2b11f1d10eb4129c20d5075bbc90fe2051ffe081da279033a3c8375a",
+    "P07_R01": "02ecb645a6ed3559949ad383711e6ef14a5f1eeb3d2d72f871f1ba089b3e9f6e",
+    "P07_R02": "bb3baf74a0ee184019cec6ed57e649ecedace9f804e80548458112ad1fc579ea"
+  },
+  "final_cache_sha256": {
+    "P02_R02": "005d8cd6f14875d6367f677829cd1dc989f44aae46d891256105a524362afb25",
+    "P05_R03": "c7e5f60cb1757b24f81fcf6993253f03da4b4ac851170d164b93398890100c1d",
+    "P07_R01": "b916ae3b263fb817a3ea141a76a530b548037ed3c8fa0565c194632fa831c2b3",
+    "P07_R02": "d975e9f1928f5e003ffc965903496cea2cfa1aa05d7d092c64d6938d4b3b318a"
+  },
+  "gt_streams": {
+    "dir": "data/processed_xsubject_phase16/streams",
+    "sha256": {
+      "P02_R02": "cd6e5ce262d8188fe08dd202815f140b3d481a7ffdfb525d80486e2ebcbb3324",
+      "P05_R03": "f1f2d01cd2bc444d0d23e2d84f010d9aaf264814ed3e717ab72974263095da66",
+      "P07_R01": "3e52a7c64f99e736fce13234eb39a82b599128baa4886715c71f2bd7de0d9831",
+      "P07_R02": "8cbfc205ba212764655df04af18cb85db90a3bf1429d6f0f9141f222210a8e01"
+    }
+  },
+  "code_sha256": {
+    "scripts/tas_causal.py": "3222fb5f1be475139c8d69182fbd0ee2a1ca874aba0c90fcd822668a7d8d5ac7",
+    "scripts/tas_decode.py": "b29aa1bacd8ab228d793e47d915ae001a547c9df8e4b5aa442a421c6438705b0",
+    "scripts/tas_final.py": "8f5dfd165f0c264bd07224fbb6b418db760f9490dda49b78ebac933750666dda",
+    "scripts/tas_hand_check.py": "b1543ca4e8b12668b2c4bb70ca1bd457e4e0e018d3d7366f64c909e9c848c2fc",
+    "src/har/bvh.py": "4ef9f3a7e467f6903955a0519eb547f19103653bbda302c77d6e6b0553c28c52",
+    "src/har/online_decoding.py": "bb59119b6dcbd434ba3e8ec95cf970265df211d2750b7388434a5d8145c2ccca",
+    "src/har/stream_eval.py": "2da4869bbbe7728a2615b6c487ef9ef4690af65f339210041e72046fc8080a96",
+    "src/har/prepare_data.py": "39e95c930d129b41efa5941f59604d94d5c9a39dcd1cfc03f3d138c7306b94a9"
+  },
+  "decoder": {
+    "method": "cusum",
+    "params": [
+      0.5,
+      0.5,
+      0.0
+    ]
+  },
+  "align_tol_cm": 1.0,
+  "primary": "hand12 vs body (the scored all12 models), 3-seed mean + decoder, pooled over the 4 recordings and paired by recording: target macro-F1 and frame macro-F1; also edit, F1@50, BG FP",
+  "comparisons": [
+    "hand12 vs body: hand rotation plus retraining",
+    "hand12 vs masked (same models without the hand modality): the effect of supplying it"
+  ]
+}
