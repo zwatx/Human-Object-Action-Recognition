@@ -217,7 +217,7 @@ def main():
     report = {"freeze_sha256": args.freeze_sha256, "label": "second look at the final subjects", "status": "aborted"}
     try:
         gts, probs, align = {}, {"hand12": {}, "masked": {}, "body": {}}, {}
-        body = {s: np.load(ROOT / f"outputs/tas/final_all12_s{s}/pred_final.npz") for s in seeds}
+        body = {s: np.load(ROOT / body_path(s)) for s in seeds}
         for r in recs:
             gts[r] = np.load(ROOT / freeze["gt_streams"]["dir"] / f"{r}.npz")["gt"]
             z = np.load(FINAL_CACHE / f"{r}.npz")
