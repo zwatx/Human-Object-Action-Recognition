@@ -312,6 +312,31 @@ macro-F1 +0.022 (7 of 8 subjects), F1@50 +0.020, edit +1.9, frame macro-F1 +0.01
 the 10 without it: no change (target +0.006, edit -0.4). The suit streams this rotation live, so a deployed
 model needs no new sensor; the limit is that only 15 training recordings carry it.
 
+**Combined: running normalisation + hand rotation** (`--rec-norm causal --hand-orient data/tas_cache_bvh`;
+the running statistics cover the body features, the hand values are appended unnormalised). Same folds and
+seeds; 3-seed ensemble + CUSUM(0.5, 0.5, 0):
+
+| 10 dev subjects (25 recordings) | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---:|---:|---:|---:|---:|---:|
+| control | 0.610 | 0.465 | 0.499 | 59.2 | 0.496 | **0.350** |
+| running normalisation | 0.645 | 0.507 | 0.532 | **62.6** | 0.531 | 0.381 |
+| hand rotation | 0.616 | 0.475 | 0.501 | 59.8 | 0.512 | 0.375 |
+| **combined** | **0.648** | **0.514** | **0.545** | **62.6** | **0.541** | 0.396 |
+
+Combined vs control, paired by subject: frame macro-F1 +0.054 (10 of 10 better), target +0.065 (9 of 10),
+F1@50 +0.046 (9 of 10), edit +3.3 (7 of 10); background false positives +0.036. On the 15 recordings with
+hand rotation the two parts add up (target +0.074 vs +0.062 for normalisation alone, F1@50 +0.067 vs +0.047,
+edit +5.9 vs +5.3); on the 10 without, the combined model is slightly below normalisation alone (target
+0.471 vs 0.486).
+
+The extra background false positives are an operating point, not a loss (`bias_sweep.*`): raising the
+decoder's background offset moves each model along its own curve, and the combined model stays ahead of the
+control at every matched rate. At the control's rate (0.350; combined interpolated between offsets 0.25 and
+0.5): target macro-F1 ~0.538 vs 0.496, frame macro-F1 ~0.506 vs 0.465, edit ~62.9 vs 59.2, F1@50 ~0.539 vs
+0.499. At 0.285: target 0.538 vs ~0.490, edit 63.0 vs ~59.2. Onset latency is unchanged at the default offset
+(median 0.20 s) and rises by ~0.03 s at offset >= 0.75 for every model. This sweep is descriptive; the offset
+was not selected on held-out data.
+
 ## Second look: hand rotation on four final recordings (`hand_check/`)
 
 Approved by the project owner on 2026-12-05, after the final evaluation: the four final recordings with a
@@ -352,9 +377,10 @@ the same model, but the retrained hand12 model still has more background false p
    (wrist) rotation, which joint positions cannot recover; the suit records it, and it helped on dev and on
    the second look at four final recordings. Training on it for every recording, and adding video, both
    need the access-restricted InHARD release (or new recordings that keep the suit's rotations).
-6. Causal running normalisation (Round 5) is the strongest unshipped gain (+0.05 frame macro-F1 on dev
-   folds). It is not combined with hand rotation yet (its start statistics cover body features only), and
-   with every split spent, confirming either needs new recordings.
+6. Round 5's combined model (causal running normalisation + hand rotation) is the strongest unshipped
+   recipe: +0.054 frame macro-F1 (10 of 10 dev subjects) and +0.065 target macro-F1, and ahead of the control
+   at every matched background false-positive rate. With every split spent, confirming it needs new
+   recordings that keep the suit's joint rotations.
 5. Done (final evaluation): the all12 model is the deliverable; 4 more subjects gave +0.05 frame macro-F1 on
    the final subjects. All splits are now spent; new recordings are the only route to a fresh test.
 2. Done (Round 4): InHARD-DT pretraining then InHARD fine-tune does not help (raises background FP).

@@ -1,0 +1,164 @@
+{
+ "control bias 0.0": {
+  "frame_accuracy": 0.609795555262681,
+  "frame_macro_f1": 0.4651449812695216,
+  "f1_50": 0.49944364965824195,
+  "edit_score": 59.17298733853846,
+  "target_macro_f1": 0.49554117106322426,
+  "background_false_positive_rate": 0.35037476474019613,
+  "onset_latency_median_s": 0.2
+ },
+ "control bias 0.25": {
+  "frame_accuracy": 0.6072618243521524,
+  "frame_macro_f1": 0.4602593481921264,
+  "f1_50": 0.4987029831387808,
+  "edit_score": 59.0804545203053,
+  "target_macro_f1": 0.49181230639264933,
+  "background_false_positive_rate": 0.320129434165777,
+  "onset_latency_median_s": 0.23333333333333334
+ },
+ "control bias 0.5": {
+  "frame_accuracy": 0.6060592082502759,
+  "frame_macro_f1": 0.45752767586399185,
+  "f1_50": 0.5010720765297707,
+  "edit_score": 59.14640837234701,
+  "target_macro_f1": 0.4910513945443922,
+  "background_false_positive_rate": 0.29176618202229876,
+  "onset_latency_median_s": 0.23333333333333334
+ },
+ "control bias 0.75": {
+  "frame_accuracy": 0.6024513599446467,
+  "frame_macro_f1": 0.4533043462371578,
+  "f1_50": 0.49732620320855614,
+  "edit_score": 59.283370427455104,
+  "target_macro_f1": 0.48782946454812154,
+  "background_false_positive_rate": 0.26510890740394244,
+  "onset_latency_median_s": 0.23333333333333334
+ },
+ "control bias 1.0": {
+  "frame_accuracy": 0.5998846806477652,
+  "frame_macro_f1": 0.44926540041052665,
+  "f1_50": 0.49678075228736024,
+  "edit_score": 59.10564654388152,
+  "target_macro_f1": 0.4837069069022836,
+  "background_false_positive_rate": 0.2412362283588496,
+  "onset_latency_median_s": 0.26666666666666666
+ },
+ "control bias 1.5": {
+  "frame_accuracy": 0.5896410273306865,
+  "frame_macro_f1": 0.43954021770216095,
+  "f1_50": 0.48263888888888884,
+  "edit_score": 58.45683733787519,
+  "target_macro_f1": 0.4758128214956553,
+  "background_false_positive_rate": 0.20019371099640093,
+  "onset_latency_median_s": 0.3
+ },
+ "r5_rncausal bias 0.0": {
+  "frame_accuracy": 0.6449119454374722,
+  "frame_macro_f1": 0.5069830249884824,
+  "f1_50": 0.5318889227952395,
+  "edit_score": 62.62998358116878,
+  "target_macro_f1": 0.5308853592985343,
+  "background_false_positive_rate": 0.38052103855509206,
+  "onset_latency_median_s": 0.2
+ },
+ "r5_rncausal bias 0.25": {
+  "frame_accuracy": 0.6408461145615394,
+  "frame_macro_f1": 0.4997421201220168,
+  "f1_50": 0.5301055245189323,
+  "edit_score": 62.69230300098748,
+  "target_macro_f1": 0.529729147313597,
+  "background_false_positive_rate": 0.3513543260288145,
+  "onset_latency_median_s": 0.2
+ },
+ "r5_rncausal bias 0.5": {
+  "frame_accuracy": 0.6384903049373157,
+  "frame_macro_f1": 0.4972549623231775,
+  "f1_50": 0.5342812006319115,
+  "edit_score": 62.79018301534676,
+  "target_macro_f1": 0.5280404223002383,
+  "background_false_positive_rate": 0.3230791243382458,
+  "onset_latency_median_s": 0.2
+ },
+ "r5_rncausal bias 0.75": {
+  "frame_accuracy": 0.6336897250457159,
+  "frame_macro_f1": 0.49405015283310577,
+  "f1_50": 0.5302281065560694,
+  "edit_score": 62.85780136764222,
+  "target_macro_f1": 0.5248294766758843,
+  "background_false_positive_rate": 0.30075833452568324,
+  "onset_latency_median_s": 0.23333333333333334
+ },
+ "r5_rncausal bias 1.0": {
+  "frame_accuracy": 0.6277326567931335,
+  "frame_macro_f1": 0.4872922219296753,
+  "f1_50": 0.5250242169841782,
+  "edit_score": 62.452164631939496,
+  "target_macro_f1": 0.520912714043575,
+  "background_false_positive_rate": 0.27913094202978306,
+  "onset_latency_median_s": 0.23333333333333334
+ },
+ "r5_rncausal bias 1.5": {
+  "frame_accuracy": 0.617040905421657,
+  "frame_macro_f1": 0.47857844937160543,
+  "f1_50": 0.5160862354892205,
+  "edit_score": 62.20147088664519,
+  "target_macro_f1": 0.5134198733584214,
+  "background_false_positive_rate": 0.23195791188350925,
+  "onset_latency_median_s": 0.26666666666666666
+ },
+ "r5_combo bias 0.0": {
+  "frame_accuracy": 0.6477586860183523,
+  "frame_macro_f1": 0.5137840815890485,
+  "f1_50": 0.5452341263827853,
+  "edit_score": 62.5773170065439,
+  "target_macro_f1": 0.5404839384292544,
+  "background_false_positive_rate": 0.39607294980023555,
+  "onset_latency_median_s": 0.2
+ },
+ "r5_combo bias 0.25": {
+  "frame_accuracy": 0.6452842622032586,
+  "frame_macro_f1": 0.5077268199616572,
+  "f1_50": 0.5408068986757006,
+  "edit_score": 62.93957051858998,
+  "target_macro_f1": 0.5397495056780133,
+  "background_false_positive_rate": 0.36228358849620834,
+  "onset_latency_median_s": 0.2
+ },
+ "r5_combo bias 0.5": {
+  "frame_accuracy": 0.6407966919820102,
+  "frame_macro_f1": 0.5036148574383402,
+  "f1_50": 0.5366005931012955,
+  "edit_score": 62.87910607799253,
+  "target_macro_f1": 0.536741742321005,
+  "background_false_positive_rate": 0.3359565030762627,
+  "onset_latency_median_s": 0.2
+ },
+ "r5_combo bias 0.75": {
+  "frame_accuracy": 0.638566086225927,
+  "frame_macro_f1": 0.5025068410673563,
+  "f1_50": 0.5411132194813408,
+  "edit_score": 63.0510541702551,
+  "target_macro_f1": 0.5387993636172971,
+  "background_false_positive_rate": 0.30956337981663495,
+  "onset_latency_median_s": 0.23333333333333334
+ },
+ "r5_combo bias 1.0": {
+  "frame_accuracy": 0.6342136043887251,
+  "frame_macro_f1": 0.5002798846157336,
+  "f1_50": 0.5365541513357863,
+  "edit_score": 62.951235817478526,
+  "target_macro_f1": 0.5380539570439024,
+  "background_false_positive_rate": 0.2846451016432416,
+  "onset_latency_median_s": 0.23333333333333334
+ },
+ "r5_combo bias 1.5": {
+  "frame_accuracy": 0.6233208678604966,
+  "frame_macro_f1": 0.4897499068859008,
+  "f1_50": 0.5261775808304612,
+  "edit_score": 63.07184674769955,
+  "target_macro_f1": 0.5317162647520162,
+  "background_false_positive_rate": 0.23634942822237143,
+  "onset_latency_median_s": 0.26666666666666666
+ }
+}
