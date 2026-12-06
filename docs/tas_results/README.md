@@ -261,13 +261,100 @@ B40 scored frame accuracy 0.617 / macro-F1 0.390 / F1@50 0.451 / edit 64.1 / tar
 false positives) is this recipe's strength and edit its weakness; CUSUM lifts edit by ~5 over raw argmax but
 does not close it. No unopened split remains, so any further change to the recipe has no held-out test.
 
+## Round 5: method ideas tested against kill criteria (`round5/`)
+
+Five model reviews proposed method-level changes; each was given a kill criterion and a cheap test first.
+Evidence: development subjects only (12 non-final subjects for the decoder test, 10 dev subjects for
+retraining, paired against the control runs `s2d_ctrl_hold_s*` (f1-f4) + `s2_smooth03*` (calib), 3-seed
+ensemble + frozen CUSUM).
+
+**Killed: causal semi-Markov decoder** (`hsmm_loso.*`). An exact online filter over (class, elapsed duration)
+with per-class log-normal durations, a bigram over actions and a class prior, tuned by the same inner loop as
+CUSUM under nested leave-one-subject-out on the 12 non-final subjects. Against nested CUSUM: target macro-F1
+-0.024 (better on 2 of 12 subjects), F1@50 -0.027 (0 of 12), background false positives +0.028, edit +0.04.
+No setting kept target macro-F1 within 0.005 of the reference; its fragmentation gains come from suppressing
+real short actions.
+
+**Killed: distilling hand information into a body-only model** (`hand_probe.*`). InHARD's finger joints do
+not articulate: in the recording checked (P09_R01) every finger joint keeps a fixed distance to the hand and
+moves < 0.001 cm in the palm frame, and across the 15 recordings in-palm finger positions are near-constant
+(predictable at R² 0.98 from body proportions alone).
+The "finger" channels are the palm (wrist) rotation, so the Round 4 finger gain is a hand-rotation gain.
+Body joint positions do not predict it: leave-one-subject-out R² of palm orientation from the model's body
+features is 0.00 (MLP) / -0.07 (ridge); forearm direction alone reaches ~0.24, and the model already has it.
+Forearm roll and wrist bend are invisible to joint positions.
+
+**Diagnostics** (`diag.*`): accuracy is flat within a recording (second half minus first half +0.004, 14 of
+29 recordings), so the model does not adapt to a worker in context. 57% of background false-positive frames
+fall in background gaps longer than 3 s; gaps flanked by the same action (annotation convention) hold ~16%.
+
+**Screens with whole-recording (non-causal) upper bounds** (`screen_cmp.json`): a workstation frame inferred
+from standing position and heading gives frame macro-F1 +0.010 (6 of 10 subjects) with background FP +0.029,
+and was dropped. Per-recording feature standardisation gives +0.038 (8 of 10), so its causal form was built.
+
+**Kept: causal running normalisation** (`--rec-norm causal`). Each feature is standardised with running
+statistics that start from the training mean/variance (worth 30 s) and settle into a ~3 min window; past frames
+only (checked: changing future frames leaves earlier outputs unchanged).
+
+| 10 dev subjects, 3-seed ensemble | Decoder | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---|---:|---:|---:|---:|---:|---:|
+| control | CUSUM | 0.610 | 0.465 | 0.499 | 59.2 | 0.496 | **0.350** |
+| running normalisation | CUSUM | **0.645** | **0.507** | **0.532** | **62.6** | **0.531** | 0.381 |
+
+Paired by subject: frame macro-F1 +0.050 (8 of 10 better), target +0.059 (9 of 10), edit +3.2 (9 of 10),
+F1@50 +0.034 (7 of 10); background false positives +0.022 (better on 5 of 10). This is the largest gain of
+any change since Round 4, but it is development-fold evidence only and is not in the final model.
+
+**Hand rotation with partial availability** (`--hand-orient data/tas_cache_bvh`): one model trained on all 25
+dev recordings, with the 18 palm-axis values + an availability flag where a raw BVH exists (15 recordings) and
+masked elsewhere; hand input hidden on 25% of training crops. On the 15 recordings with hand rotation: target
+macro-F1 +0.022 (7 of 8 subjects), F1@50 +0.020, edit +1.9, frame macro-F1 +0.015, background FP +0.031. On
+the 10 without it: no change (target +0.006, edit -0.4). The suit streams this rotation live, so a deployed
+model needs no new sensor; the limit is that only 15 training recordings carry it.
+
+## Second look: hand rotation on four final recordings (`hand_check/`)
+
+Approved by the project owner on 2026-12-05, after the final evaluation: the four final recordings with a
+local raw BVH (P02_R02, P05_R03, P07_R01, P07_R02; 3 subjects). This is a second look at subjects already
+opened once, not a held-out test. `hand_check_freeze.json` (sha256 `6a5902ac...0617`, pushed in b48684f before
+any final array was read) pins the three trained models, their training arguments and input files, the
+already-scored all12 body runs (validated against the first look's claims and receipts), the BVH, cache and
+ground-truth files, the code and the decoder. `scripts/tas_hand_check.py` probed every model on a dev
+recording, claimed, and scored once (`hand_check_report.json`). Three protocol reviews were resolved first;
+a rehearsal on development recordings reproduced the training pipeline's probabilities (max difference 6e-5).
+BVH and final cache agree to < 0.0001 cm after one translation.
+
+- **hand12**: all12 training set (29 recordings) with hand rotation where available, 3 seeds.
+- **masked**: the same hand12 models without the hand input.
+- **body**: the all12 models from the final evaluation.
+
+| 4 final recordings, 3-seed ensemble + CUSUM | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---:|---:|---:|---:|---:|---:|
+| body (all12) | 0.628 | 0.534 | 0.551 | 61.9 | 0.587 | **0.364** |
+| hand12, hand masked | 0.626 | **0.558** | 0.560 | 64.0 | 0.589 | 0.409 |
+| **hand12** | **0.653** | 0.548 | **0.586** | **67.2** | **0.611** | 0.383 |
+
+Per recording, hand12 vs body: edit better on 4 of 4 (+1.2 to +8.8), target macro-F1 on 3 of 4 (+0.026,
+-0.011, +0.042, +0.028), F1@50 on 3 of 4; background false positives worse on 3 of 4 (pooled +0.019).
+hand12 vs masked (the hand input alone): target macro-F1 better on 4 of 4 (+0.013 to +0.034), F1@50 on 4 of 4,
+edit on 3 of 4; background false positives pooled -0.026; frame macro-F1 -0.010 (P05_R03 -0.10).
+
+Reading: consistent in direction with the development result. Hand rotation improves the target actions and
+segment quality (edit +5.3, F1@50 +0.035 over the deliverable) and lowers background false positives within
+the same model, but the retrained hand12 model still has more background false positives than the body model
+(+0.019; masked +0.045), as on dev. Four recordings from three subjects are too few for a firm claim.
+
 ## Open directions
 
 1. Edit gap and background false positives: -1.8 edit on P13/P14 but -4.3 on P15/P16, with +7.5 pts
    background FP. Round 4: a 3-seed ensemble + CUSUM decoder reaches +1.2 edit and -0.04 BG FP on P13/P14;
-   the dominant remaining error is "Assemble system" vs background. Finger joints help (paired test above:
-   +0.047 target macro-F1, +2.7 edit, -0.04 BG FP); using them for every recording, and adding video, both
-   need the access-restricted InHARD release, which is not available.
+   the dominant remaining error is "Assemble system" vs background. Round 5: the missing information is hand
+   (wrist) rotation, which joint positions cannot recover; the suit records it, and it helped on dev and on
+   the second look at four final recordings. Training on it for every recording, and adding video, both
+   need the access-restricted InHARD release (or new recordings that keep the suit's rotations).
+6. Causal running normalisation (Round 5) is the strongest unshipped gain (+0.05 frame macro-F1 on dev
+   folds). It is not combined with hand rotation yet (its start statistics cover body features only), and
+   with every split spent, confirming either needs new recordings.
 5. Done (final evaluation): the all12 model is the deliverable; 4 more subjects gave +0.05 frame macro-F1 on
    the final subjects. All splits are now spent; new recordings are the only route to a fresh test.
 2. Done (Round 4): InHARD-DT pretraining then InHARD fine-tune does not help (raises background FP).

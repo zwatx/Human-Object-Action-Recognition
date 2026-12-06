@@ -1,0 +1,24 @@
+hand12  frame_accu=0.6527 frame_macr=0.5480 f1_50=0.5863 edit_score=67.1911 target_mac=0.6113 background=0.3831 onset_late=0.2000
+masked  frame_accu=0.6258 frame_macr=0.5578 f1_50=0.5601 edit_score=63.9789 target_mac=0.5894 background=0.4088 onset_late=0.1667
+body    frame_accu=0.6276 frame_macr=0.5340 f1_50=0.5513 edit_score=61.8573 target_mac=0.5866 background=0.3637 onset_late=0.2000
+{
+ "hand12-body": {
+  "frame_accuracy": 0.02512354047317089,
+  "frame_macro_f1": 0.014076076674300886,
+  "f1_50": 0.03499880672656974,
+  "edit_score": 5.333876529999472,
+  "target_macro_f1": 0.02472415670812811,
+  "background_false_positive_rate": 0.019397153223555674,
+  "onset_latency_median_s": 0.0
+ },
+ "hand12-masked": {
+  "frame_accuracy": 0.026916517251935113,
+  "frame_macro_f1": -0.009771589400929148,
+  "f1_50": 0.026227209916313998,
+  "edit_score": 3.2122776724707194,
+  "target_macro_f1": 0.021945324730693994,
+  "background_false_positive_rate": -0.025676807144850655,
+  "onset_latency_median_s": 0.033333333333333354
+ }
+}
+wrote outputs/tas/hand_check_report.json
