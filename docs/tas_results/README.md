@@ -459,8 +459,14 @@ enrolled (8 subjects of f1-f4, 14 recordings, 3-seed ensemble + CUSUM, per-subje
 Limits. All of this is development data: every held-out subject is spent, so nothing here is confirmed on
 fresh subjects. InHARD cannot separate the worker from the worker's recording session and annotator, so
 "worker-specific" may partly be session- or annotator-specific. The enrolment session is a different
-recording of the same task, not a scripted onboarding. Bone-length augmentation, anticipatory targets
-(`--label-lead`) and shorter training were implemented but not run.
+recording of the same task, not a scripted onboarding.
+
+**Three small screens, all dropped** (seed 0 vs `r5_rncausal` seed 0, CUSUM, per-subject paired;
+`logs/cmp_leftover_seed0.txt`). Anticipatory targets (`--label-lead 2`, train on the label 0.13 s ahead) do
+not recover the causal lag: frame macro-F1 -0.016, edit -2.4, target -0.026 (better on at most 2 of 10
+subjects). Bone-length augmentation (`--bone-aug 0.08`) is neutral (frame macro-F1 -0.002, edit +0.8).
+Shorter training (15 epochs instead of 40) is worse (frame macro-F1 -0.030, BG FP +0.068), so the
+memorisation of training recordings does not come at the cost of out-of-fold accuracy.
 
 ## Open directions
 
