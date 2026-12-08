@@ -950,7 +950,8 @@ def cmd_cv(args):
         def pseudo_labels(rec, transcript=False):
             runs = args.pseudo.split("+")
             ps = [z[f"prob15_{rec}"].astype(np.float32) for run in runs
-                  for path in sorted(Path(run).glob("pred_*.npz")) if f"prob15_{rec}" in (z := np.load(path)).files]
+                  for path in sorted(Path(run).glob("pred_*.npz")) + sorted(Path(run).glob("enrol_*.npz"))
+                  if f"prob15_{rec}" in (z := np.load(path)).files]
             if len(ps) != len(runs):
                 raise SystemExit(f"--pseudo: need exactly one saved probability stream per run for {rec}")
             pm = np.mean(ps, 0)
@@ -982,9 +983,9 @@ def cmd_cv(args):
                 test_recs.remove(rec)
                 if args.enrol_subjects and subj not in args.enrol_subjects.split(","):
                     continue  # control: same scored recordings, but this subject's session is not used
-                n = len(data[rec]["gt"]) if minutes == "all" or mode == "shot" else int(float(minutes) * 60 * 30)
-                gt = data[rec]["gt"] if mode in ("gt", "shot") else pseudo_labels(rec, transcript=mode == "tr")
-                if mode == "shot":
+                n = len(data[rec]["gt"]) if minutes == "all" or "shot" in mode else int(float(minutes) * 60 * 30)
+                gt = data[rec]["gt"] if mode in ("gt", "shot", "trshot") else pseudo_labels(rec, transcript=mode == "tr")
+                if "shot" in mode:
                     # Demonstration budget: true labels only for the first K segments of each action, with
                     # 1 s of the surrounding labels; the rest of the session is unlabelled input.
                     cut = np.flatnonzero(np.diff(gt)) + 1
@@ -994,7 +995,9 @@ def cmd_cv(args):
                         if c >= 0 and seen.get(c, 0) < int(minutes):
                             seen[c] = seen.get(c, 0) + 1
                             keep_lab[max(a - 30, 0) : b + 30] = True
-                    gt = np.where(keep_lab, gt, -2)
+                    # trshot: the unlabelled rest follows the session's action order, aligned with the
+                    # posteriors of models that were enrolled with the demonstrations (--pseudo).
+                    gt = np.where(keep_lab, gt, pseudo_labels(rec, transcript=True) if mode == "trshot" else -2)
                     print(f"[{fold}] {rec}: {keep_lab.sum() / 30:.0f} s labelled, {sum(seen.values())} segments "
                           f"of {len(seen)} classes", flush=True)
                 clip = {**data[rec], "pos": data[rec]["pos"][:n], "gt": gt[:n]}
@@ -1158,6 +1161,12 @@ def cmd_cv(args):
                 gt30 = data[rec]["gt"]
                 p30 = p15[np.minimum(np.arange(len(gt30)) // args.decim, len(p15) - 1)]  # hold latest
                 gts[rec], preds[rec] = gt30, np.where(p30 == BG, -1, p30)
+        if enrolled := sorted({r[3:] for r in pseudo_recs if r.startswith("en:")}):
+            # Posteriors on the enrolment sessions, for a second labelling pass (trshot).
+            with torch.no_grad():
+                ep = {f"prob15_{r}": torch.softmax(model(torch.tensor((feats(r, False)[0] - mu) / sd, device=device).T[None])[0][-1][0], 0)
+                      .T.cpu().numpy().astype(np.float16) for r in enrolled}
+            np.savez_compressed(out_dir / f"enrol_{fold}.npz", **ep)
         scored = [r for r in gts if r[:3] in test_subj or r in within]
         # Final-subject metrics are computed only by scripts/tas_final.py, after all six runs exist.
         m = {} if fold == "final" else stream_metrics({r: gts[r] for r in scored}, {r: preds[r] for r in scored})
@@ -1232,7 +1241,8 @@ def main():
                    "the test recordings for self-training (transductive screen)")
     c.add_argument("--pseudo-conf", type=float, default=0.5, help="ignore pseudo-labels below this probability")
     c.add_argument("--enrol", default=None, help="MODE:MINUTES, MODE gt|pl|tr (pl and tr need --pseudo), MINUTES a number "
-                   "or 'all'; or shot:K (K labelled segments per action): worker-enrolment screen")
+                   "or 'all'; shot:K (K labelled segments per action); trshot:K (shot:K plus the rest aligned to the "
+                   "action order, needs --pseudo from shot:K runs): worker-enrolment screen")
     c.add_argument("--enrol-subjects", default=None, help="comma-separated subjects whose session is enrolled "
                    "(default: every test subject with several recordings); the scored recordings do not change")
     c.add_argument("--enrol-rep", type=int, default=1, help="times each enrolment clip enters the sampling list")
