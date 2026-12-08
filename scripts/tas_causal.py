@@ -453,6 +453,15 @@ def frame_features(pos, up, hips_idx, bone_parents, decim, abs_root=False):
     return np.concatenate(parts, axis=1).astype(np.float32)
 
 
+def scale_bones(pos, parents, scale):
+    """Rebuild joint positions with every bone vector scaled (a parent precedes its children)."""
+    out = pos.copy()
+    for j, p in enumerate(parents):
+        if p != j:
+            out[:, j] = out[:, p] + scale[j] * (pos[:, j] - pos[:, p])
+    return out
+
+
 def anchor_features(p, up, hips_idx, hand_idx, shoulder_idx):
     """Oracle workstation anchor (Round 5 screen): hips and wrists relative to the recording's median
     standing point, rotated into its mean shoulder heading, plus heading relative to it.
@@ -856,6 +865,10 @@ def cmd_cv(args):
         hand_recs = sorted(hand_src)
         print(f"hand orientation for {len(hand_src)} of {len(data)} recordings", flush=True)
     shoulders_k = [kept_names.index(n) for n in ("RightArm", "LeftArm")]
+    bone_key_of = [n.removeprefix("Left").removeprefix("Right") for n in kept_names]
+    bone_keys = sorted(set(bone_key_of))
+    if any(p > j for j, p in enumerate(kept_parent)):
+        raise SystemExit("joint order: a parent must precede its children")
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     if folds == ["selection"]:
@@ -866,8 +879,13 @@ def cmd_cv(args):
 
     for fold in folds:
         test_subj = (tuple(sorted(SELECTION_SUBJECTS)) if fold == "selection"
-                     else tuple(sorted(FINAL_SUBJECTS)) if fold == "final" else () if fold == "all12" else FOLDS[fold])
-        train_recs = [r for r in recs if r[:3] not in test_subj]
+                     else tuple(sorted(FINAL_SUBJECTS)) if fold == "final"
+                     else () if fold in ("all12", "within") else FOLDS[fold])
+        # Diagnostic fold "within": hold out the first recording of every subject that has several, so each
+        # test subject is seen in training through their other recordings (seen-worker upper bound).
+        within = [v[0] for s in sorted({r[:3] for r in recs}) if len(v := [r for r in recs if r[:3] == s]) > 1]
+        within = within if fold == "within" else []
+        train_recs = [r for r in recs if r[:3] not in test_subj and r not in within]
         if fold == "selection":
             # Same 22 fit recordings as the calib fold; P13/P14 are re-scored as a reproduction check.
             train_recs = [r for r in recs if r[:3] in FIT_SUBJECTS]
@@ -889,7 +907,7 @@ def cmd_cv(args):
         # --pretrain-epochs, used alone first and then dropped for InHARD fine-tuning.
         pretrain_recs = extra if args.pretrain_epochs else []
         train_recs = train_recs if args.pretrain_epochs else train_recs + extra
-        test_recs = [r for r in recs if r[:3] in test_subj]
+        test_recs = [r for r in recs if r[:3] in test_subj] + within
         if fold == "selection":
             test_recs = [r for r in recs if r[:3] in CALIBRATION_SUBJECTS] + selection_recordings()
         if fold == "final":
@@ -897,6 +915,28 @@ def cmd_cv(args):
             test_recs = check + final_recordings()
         rng = np.random.default_rng(args.seed)
         torch.manual_seed(args.seed)
+        # Self-training screen (transductive): the fold's test recordings re-enter training with pseudo-labels
+        # from the mean of earlier out-of-fold probabilities (runs that never trained on these subjects).
+        # Frames below --pseudo-conf are ignored. Statistics and class weights use labelled recordings only.
+        pseudo_recs = []
+        for rec in test_recs if args.pseudo else []:
+            if args.pseudo_skip and rec in args.pseudo_skip.split(","):
+                continue
+            ps = [z[f"prob15_{rec}"].astype(np.float32) for run in args.pseudo.split("+")
+                  for path in sorted(Path(run).glob("pred_*.npz")) if f"prob15_{rec}" in (z := np.load(path)).files]
+            if len(ps) != len(args.pseudo.split("+")):
+                raise SystemExit(f"--pseudo: need exactly one saved probability stream per run for {rec}")
+            pm = np.mean(ps, 0)
+            lab = np.where(pm.argmax(1) == BG, -1, pm.argmax(1))
+            lab[pm.max(1) < args.pseudo_conf] = -2
+            T = len(data[rec]["gt"])
+            lab30 = np.repeat(lab, args.decim)[:T]
+            data["pl:" + rec] = {**data[rec], "gt": np.r_[lab30, np.full(T - len(lab30), -2)]}
+            keep_of["pl:" + rec] = keep_of[rec]
+            pseudo_recs.append("pl:" + rec)
+        if pseudo_recs:
+            kept = np.mean([np.mean(data[r]["gt"] != -2) for r in pseudo_recs])
+            print(f"[{fold}] {len(pseudo_recs)} pseudo-labelled recordings, {kept:.2f} of frames kept", flush=True)
 
         rn_prior = {}
 
@@ -912,6 +952,9 @@ def cmd_cv(args):
                 pos = (pos - center) @ rot.T * rng.uniform(0.9, 1.1) + center
                 if hand is not None:
                     hand = np.einsum("ij,tsjk->tsik", rot, hand)
+                if args.bone_aug:  # synthetic body proportions: one factor per bone, shared left/right
+                    f = {n: float(np.exp(rng.normal(0, args.bone_aug))) for n in bone_keys}
+                    pos = scale_bones(pos, kept_parent, [f[n] for n in bone_key_of])
                 pos = pos + rng.normal(0, args.jitter, size=(1, 1, 3)).astype(np.float32)  # rig offset
                 pos = pos + rng.normal(0, args.jitter * 0.1, size=pos.shape).astype(np.float32)
                 speed = rng.uniform(0.85, 1.15)
@@ -930,6 +973,8 @@ def cmd_cv(args):
                 h = hand[:: args.decim].reshape(len(x), HAND_DIM - 1) if hand is not None else np.zeros((len(x), HAND_DIM - 1), np.float32)
                 x = np.concatenate([x, h, np.full((len(x), 1), float(hand is not None), np.float32)], 1)
             y = gt[:: args.decim]
+            if aug and args.label_lead:  # anticipatory targets: train on the label `label_lead` frames ahead
+                y = np.r_[y[args.label_lead:], np.full(args.label_lead, -2)]
             return x, np.where(y == -2, -100, np.where(y < 0, BG, y))  # -2: unlabeled (ignored)
 
         if args.rec_norm == "causal":  # running-standardisation start values from training recordings
@@ -1010,7 +1055,8 @@ def cmd_cv(args):
 
         phases = [("pretrain", pretrain_recs, args.pretrain_epochs)] if pretrain_recs else []
         for phase, phase_recs, epochs in phases + [("train", train_recs, args.epochs)]:
-            train_phase(phase, phase_recs, epochs, class_weights(phase_recs))
+            weights = class_weights(phase_recs)
+            train_phase(phase, phase_recs + (pseudo_recs if phase == "train" else []), epochs, weights)
 
         if args.save_model:
             torch.save({"state_dict": model.state_dict(), "mu": mu, "sd": sd, "rn_prior": dict(rn_prior),
@@ -1038,7 +1084,7 @@ def cmd_cv(args):
                 gt30 = data[rec]["gt"]
                 p30 = p15[np.minimum(np.arange(len(gt30)) // args.decim, len(p15) - 1)]  # hold latest
                 gts[rec], preds[rec] = gt30, np.where(p30 == BG, -1, p30)
-        scored = [r for r in gts if r[:3] in test_subj]
+        scored = [r for r in gts if r[:3] in test_subj or r in within]
         # Final-subject metrics are computed only by scripts/tas_final.py, after all six runs exist.
         m = {} if fold == "final" else stream_metrics({r: gts[r] for r in scored}, {r: preds[r] for r in scored})
         if fold in ("selection", "final") and any(r[:3] in CALIBRATION_SUBJECTS for r in gts):
@@ -1106,6 +1152,12 @@ def main():
     c.add_argument("--folds", default="calib")
     c.add_argument("--train-set", choices=["all_fit", "true_s3"], default="all_fit")
     c.add_argument("--drop-subjects", default=None, help="comma-separated subjects removed from training")
+    c.add_argument("--bone-aug", type=float, default=0.0, help="log-std of random bone-length factors (training)")
+    c.add_argument("--label-lead", type=int, default=0, help="train on the label this many model frames ahead")
+    c.add_argument("--pseudo", default=None, help="runs joined by + whose out-of-fold probabilities pseudo-label "
+                   "the test recordings for self-training (transductive screen)")
+    c.add_argument("--pseudo-conf", type=float, default=0.5, help="ignore pseudo-labels below this probability")
+    c.add_argument("--pseudo-skip", default=None, help="comma-separated test recordings left out of self-training")
     c.add_argument("--fingers", action="store_true")
     c.add_argument("--decim", type=int, default=2)  # 30 Hz -> 15 Hz
     c.add_argument("--hidden", type=int, default=96)
