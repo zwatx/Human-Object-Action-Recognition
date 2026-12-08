@@ -28,10 +28,10 @@ whose receptive field spans minutes.
 \paragraph{Online and procedure-aware segmentation.}
 Temporal convolutional networks~\cite{lea2017tcn} and their multi-stage
 refinement~\cite{abufarha2019mstcn} are the common backbone for temporal
-action segmentation~\cite{ding2023tassurvey}; causal variants and dedicated
-online models restrict every decision to past
-frames~\cite{ghoddoosian2022online,zhong2024onlinetas}; we also study a
-fixed decision delay of up to one second. Procedure knowledge
+action segmentation~\cite{ding2023tassurvey}. Causal variants and online
+models decide from past
+frames~\cite{ghoddoosian2022online,zhong2024onlinetas}; we also study fixed
+decision delays of up to four seconds. Procedure knowledge
 enters either as a grammar or transcript decoded with dynamic
 programming~\cite{kuehne2016htk,richard2018nnviterbi,ghoddoosian2022online},
 which we use to align a new worker's step order,

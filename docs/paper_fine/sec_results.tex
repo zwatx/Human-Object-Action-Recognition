@@ -86,9 +86,9 @@ scores 60.4\,\%, 54.6 and 58.5, although it stays 4.7 points behind in
 verb accuracy and 2.7 in object accuracy. The operation output: with the
 object-level probabilities alone the filter scores 61.1\,\%, 54.6 and
 59.4. The order of the steps: with uniform transitions as well it scores
-61.0\,\%, 54.9 and 59.4 (Table~\ref{tab:main}). The order raises macro-F1
-on all ten workers (0.5 points on the per-worker average, 0.1 pooled),
-and the order-free filter is ahead in F1@50 on eight of ten. The filter is
+61.0\,\%, 54.9 and 59.4 (Table~\ref{tab:main}). Without both, the filter
+loses macro-F1 on all ten workers (0.5 points on the per-worker average,
+0.1 pooled) and is ahead in F1@50 on eight of ten. The filter is
 therefore a duration-aware fixed-lag smoother. Its advantage over the
 change detector on the same network, 4.1 points of F1@50 and 2.7 of edit
 score for a further half second of delay (ten of ten workers), needs the
@@ -220,7 +220,7 @@ enrolled workers gain, 5.3 points on average; the tenth, whose model merely
 has more training data, gains 0.3. The step order alone gives the
 enrolled workers 1.2 points of frame accuracy (seven of nine) and 3.9 of
 edit score (all nine), but the tenth worker gains 1.5 and 1.8 from the
-added data alone, so only part of this is specific to the worker.
+added data alone, so at most the edit-score gain is specific to the worker.
 Pseudo-labelling the session with the model's own predictions, without
 any annotation, gave no clear gain with the crop-trained network (0.1
 points, five of nine workers, one seed). Enrolment and delay are complementary. One second late and with

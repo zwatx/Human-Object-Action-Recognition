@@ -1,0 +1,4 @@
+P10_R01, seed 0: share of frames (30 Hz, background included) with the right label, stretch 40-90 s | whole recording
+baseline (Flat, crops, no delay)         62.5 | 62.9
+ours (Multi-WD + filter)                 72.9 | 71.2
+ours + enrolment (annotated session)     80.0 | 76.9

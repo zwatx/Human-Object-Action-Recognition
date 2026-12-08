@@ -72,7 +72,7 @@ training. The network's probabilities for the object-level class and the
 operation of a state are multiplied and raised to a power $\gamma=0.3$ that
 accounts for the correlation between neighbouring frames, and a forward
 (filtering) pass gives the posterior over states at every frame. With a
-decision delay of $L$ frames the pass is extended by $L$ backward steps
+decision delay of $L$ frames the pass is extended $L$ frames backward
 (fixed-lag smoothing). The decoded label of a frame is the object-level class
 with the largest posterior mass. To see what the order contributes we also
 run the filter with uniform transitions between steps, which leaves it the

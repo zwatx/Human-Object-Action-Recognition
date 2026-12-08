@@ -480,8 +480,8 @@ the development workers, and the configuration was chosen with knowledge of all 
 Code: `scripts/tas_fine.py` (`cv` trains, `decode` scores saved probabilities, `describe` prints the event
 log). Scripts for the tables and figures are in `round7/`, their printed output in `round7/logs/`
 (`tables.txt` holds the paper's table rows and the paired per-worker differences, `readme_tables.txt` the
-tables below, `label_stats.txt` the dataset facts, `event_log_P10_R01.txt` the event log quoted in the
-paper), the decoded metrics of every row, trimmed to the summary
+tables below, `label_stats.txt` the dataset facts, `event_log_P10_R01.txt` and `timeline_P10_R01.txt` the event log and
+the percentages quoted for the paper's timeline figure), the decoded metrics of every row, trimmed to the summary
 and per-recording scores, in `round7/eval/`. `round7/run_matrix.sh` lists the training runs. The paper
 builds with `tectonic main.tex` in `docs/paper_fine/` once IEEE's `ieeeconf.cls` is placed next to it.
 
@@ -624,7 +624,7 @@ the crop-trained network with targets delayed by 1 s (`r7_mhdelay15_s0`), traine
 Counted over the nine enrolled workers (`logs/tables.txt`): full annotation +5.3 frame accuracy (9 of 9;
 the worker without a session, whose model only has more training data, +0.3); step order +1.2 frame accuracy
 (7 of 9) and +3.9 edit (9 of 9), while the worker without a session gains +1.5 and +1.8 from the added data
-alone, so only part of the step-order gain is specific to the worker; full annotation with the final system
+alone, so at most the edit gain of the step order is specific to the worker; full annotation with the final system
 +5.1 (9 of 9). The enrolment session is each worker's last recording; the scored recordings precede it.
 
 With the crop-trained network the same comparison gave 56.3 (none), 56.8 (motion only, pseudo-labels from
