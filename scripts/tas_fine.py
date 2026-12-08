@@ -94,12 +94,20 @@ def load_labels(data_root, cache, recs):
     return labels, fine_names
 
 
+# One-shot folds: "final" scores P02/P05/P06/P07 and leaves P15/P16 unopened; "heldout" scores both groups.
+HELD_FOLDS = {"final": tc.FINAL_SUBJECTS, "heldout": tc.FINAL_SUBJECTS | tc.SELECTION_SUBJECTS}
+
+
+def held_recordings(fold):
+    return [r for r in tc.final_recordings() + tc.selection_recordings() if r[:3] in HELD_FOLDS[fold]]
+
+
 def fold_split(fold, recs, holdout_calib, enrol=False):
     """Training and test recordings of a fold. With `enrol` (worker enrolment, as in tas_causal.py --enrol
     gt:all) the last recording of every test subject that has several joins training with its labels and the
     subject is scored on the other recordings only."""
-    if fold == "heldout":  # one-shot test: all development recordings train, the protected workers are scored
-        test_subj = tuple(sorted(tc.FINAL_SUBJECTS | tc.SELECTION_SUBJECTS))
+    if fold in HELD_FOLDS:  # one-shot test: all development recordings train, the protected workers are scored
+        test_subj = tuple(sorted(HELD_FOLDS[fold]))
         holdout_calib = False
     else:
         test_subj = tc.FOLDS[fold]
@@ -187,18 +195,19 @@ def cmd_cv(args):
     device = torch.device(args.device if args.device != "auto" else ("mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"))
     recs = tc.dev_recordings()
     data = tc.load_cache(args.cache, recs)
-    if "heldout" in args.folds.split(","):
-        # One-shot test on the protected workers (P02/P05/P06/P07 and P15/P16), which no object-level model
-        # has seen. Each (output directory) may be claimed once; the claim is written before any data is read.
-        if args.folds != "heldout" or not args.open_heldout:
-            raise SystemExit("fold 'heldout' runs alone and needs --open-heldout")
+    if held_fold := next((f for f in args.folds.split(",") if f in HELD_FOLDS), None):
+        # One-shot test on protected workers, which no object-level model has seen. Each output directory may
+        # be claimed once; the claim is written before any data is read.
+        if args.folds != held_fold or not args.open_heldout:
+            raise SystemExit(f"fold '{held_fold}' runs alone and needs --open-heldout")
         claims = tc.ROOT / "outputs/tas/fine_heldout_claims"
         claims.mkdir(parents=True, exist_ok=True)
         with open(claims / f"{Path(args.out).name}.json", "x") as handle:
             json.dump({"args": vars(args), "time": time.strftime("%Y-%m-%d %H:%M:%S")}, handle, indent=2)
-        held = tc.final_recordings() + tc.selection_recordings()
+        held = held_recordings(held_fold)
         data.update(tc.load_cache(tc.FINAL_CACHE, tc.final_recordings(), allow_final=True))
-        data.update(tc.load_cache(tc.SELECTION_CACHE, tc.selection_recordings()))
+        if held_fold == "heldout":
+            data.update(tc.load_cache(tc.SELECTION_CACHE, tc.selection_recordings()))
         if missing := [r for r in held if r not in data]:
             raise SystemExit(f"held-out streams missing: {missing}")
         recs = recs + held
@@ -235,7 +244,7 @@ def cmd_cv(args):
         if args.pseudo:
             # Label-free enrolment: the enrolled sessions keep their motion but their labels are the
             # predictions of earlier runs whose training set did not contain the worker.
-            if not args.enrol or fold == "heldout":
+            if not args.enrol or fold in HELD_FOLDS:
                 raise SystemExit("--pseudo replaces the labels of the sessions that --enrol adds")
             base_train, _ = fold_split(fold, recs, args.holdout_calib, False)
             labels = dict(true_labels)
@@ -655,8 +664,8 @@ def load_probs(runs, fold, rec, head):
 
 def cmd_decode(args):
     recs = tc.dev_recordings()
-    if args.folds == "heldout":  # predictions exist only if a claimed cv run wrote them
-        recs = recs + tc.final_recordings() + tc.selection_recordings()
+    if args.folds in HELD_FOLDS:  # predictions exist only if a claimed cv run wrote them
+        recs = recs + held_recordings(args.folds)
     labels, fine_names = load_labels(args.data_root, args.cache, recs)
     n_fine = len(fine_names)
     pows = {h: float(v) * args.obs_pow for h, v in (kv.split("=") for kv in args.pows.split(","))}
@@ -775,7 +784,7 @@ def main():
     c.add_argument("--pseudo-transcript", action="store_true",
                    help="with --pseudo: the order of the enrolled session's steps is known and the predictions are aligned to it")
     c.add_argument("--pseudo-conf", type=float, default=0.0, help="ignore pseudo-labels below this probability")
-    c.add_argument("--open-heldout", action="store_true", help="allow the one-shot fold 'heldout'")
+    c.add_argument("--open-heldout", action="store_true", help="allow a one-shot fold ('final' or 'heldout')")
     c.add_argument("--heads", default="coarse,fine,op")
     c.add_argument("--head-weights", default=None, help="comma-separated loss weights, one per head")
     c.add_argument("--decim", type=int, default=2)
