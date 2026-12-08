@@ -1,0 +1,62 @@
+\section{TASK AND PROTOCOL}
+\label{sec:task}
+
+\subsection{Label sets}
+
+Every annotated segment in InHARD has a meta-action and an action. The action
+string carries an operation tag and names the parts, for example
+``[OP040] Screw FIXA2 with B820''. We derive three label sets from the
+annotation.
+
+\emph{Primitive} is the meta-action: 13 classes such as ``Picking left'',
+``Picking in front'', ``Take screwdriver'' and ``Assemble system'', plus
+background for unannotated frames.
+
+\emph{Object-level action} is the action string without the operation tag.
+We remove the marker ``(x2)'' and merge the spelling ``Profile P360-1'' with
+``P360-1''; neither changes what the worker does.
+This gives \NFINE{} classes: 16 picks of a named part (``Catch Bolt B820'',
+``Catch Fixation FIXA2''), 14 placements (``Place FIXA1 on LARD at
+160\,mm''), 6 screwing actions (``Screw FIXL with B820PT''), and 10 classes
+for tools, sheets, sub-assemblies and unnamed components. Each class parses
+into a verb, a primary object (used for factorised scores) and, where
+present, a second part (used in the event log).
+
+\emph{Operation} is the tag, OP010 to OP070. Every recording performs the
+seven operations in this order; three development recordings repeat one or two
+pairs of operations. Inside an operation the order of steps is not fixed: the
+normalised edit distance between the step sequences of two recordings is
+0.51 on average for different workers and 0.34 for the same worker.
+
+The primitive of a segment does not determine its object-level class.
+Counting each class under its most frequent primitive, ``Picking in front''
+covers eight object-level classes, ``Picking left'' seven and ``Assemble
+system'' twenty.
+
+\subsection{Input}
+
+The input is the motion-capture skeleton only: 21 body joints at 15\,Hz, as
+hip-relative positions, bone vectors and frame-to-frame velocities. Features
+are standardised with a causal running estimate of each recording's mean and
+variance, initialised from the training set. No image, object detection, or
+finger joint is used.
+
+\subsection{Evaluation}
+
+All models are causal: the label of a frame is computed from that frame and
+earlier ones, or, where stated, from at most $d$ further seconds (decision
+delay $d$). We report results on workers that are absent from training.
+The \NDEVSUBJ{} development workers (\NDEVREC{} recordings, \DEVHOURS{} hours)
+are split into five folds of two workers, and every recording is scored by
+a model that was trained without its worker. Because the fifth fold was
+held out during earlier development, the models of the first four folds
+are trained on six workers and the model of the fifth on eight. All design choices were made on these folds and there is no separate
+test set; Section~\ref{sec:limits} states what this means for the numbers.
+
+Decisions are held to the 30\,Hz annotation rate. We report frame accuracy
+and macro-F1 over the \NFINE{} classes and background, and the segmental F1
+score at 10\,\% and 50\,\% overlap and the edit
+score~\cite{lea2017tcn,abufarha2019mstcn} over action segments (background
+is not a segment). On annotated action frames we also report \emph{verb
+accuracy} and \emph{object accuracy}: the fraction of frames whose
+predicted class has the right verb or the right primary object.

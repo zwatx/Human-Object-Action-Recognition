@@ -1,0 +1,57 @@
+\section{INTRODUCTION}
+\label{sec:intro}
+
+A collaborative robot that hands over the next part, holds a workpiece, or
+stays out of the way has to know three things about its human partner: what
+the worker is doing, with which object, and when. A label such as
+``manipulating an object'' is not enough. The useful statement is ``the
+worker is screwing fixation FIXA2 with bolt B820, and started 1.2\,s ago''.
+
+Wearable motion capture is an attractive sensor for this setting. It is not
+occluded by the workpiece, does not depend on lighting or camera placement,
+and records no images of the worker. It also has an obvious blind spot: a
+skeleton contains no objects. Picking bolt B820 and picking the fixture key LARD
+are nearly the same reach. On
+InHARD~\cite{dallel2020inhard}, the published results we are aware of use its
+13 \emph{meta-actions} such as ``Picking left'' or ``Assemble
+system''~\cite{dallel2020inhard,akremi2025spd,tuli2022industrial}, and methods
+that want object-level labels add detected object centres to the
+skeleton~\cite{aganian2023object}.
+
+InHARD carries a second annotation track that names the part and the operation
+of every segment, for example ``Catch Bolt B820'', ``Place FIXA1 on LARD at
+160\,mm'', or ``Screw FIXA2 with B820''. We ask how far a causal model can go
+on this object-level track when its only input is the skeleton stream. The
+skeleton does not show the object; the question is how much of the object's
+identity is implied by what it does show: the motion primitive, where the hands go, and where the
+worker is in the assembly procedure.
+
+We make the following contributions.
+\begin{itemize}
+    \item \textbf{Task.} We define online object-level action segmentation on
+    InHARD from the skeleton alone: \NFINE{} action--object classes with
+    timestamps, with factorised verb and object scores and a timed
+    plain-language event log as the system output. To our knowledge these
+    are the first results on InHARD's object-level track. They are
+    cross-validated on ten workers, each scored by models trained without
+    that worker; we did not run a separate test.
+    \item \textbf{A measured recipe.} Starting from a causal multi-stage
+    temporal convolutional network, three changes carry the result:
+    training on whole recordings, targets delayed by half a second, and
+    duration-aware fixed-lag smoothing. Predicting the motion primitive and
+    the operation next to the object-level class raises verb and object
+    accuracy but hardly frame accuracy, and the order of the assembly steps
+    adds almost nothing to the filter. Each part is measured separately.
+    \item \textbf{Enrolment.} We measure what one session of a
+    new worker is worth when it is fully annotated and when only the order
+    of its steps is written down.
+    \item \textbf{Analysis.} We separate recognising the motion from naming
+    the object. When the motion primitive is known, the network names the
+    exact action--object class on \PGIVEN{} of action frames although no
+    object is ever observed. The verb needs seconds of context, the object
+    needs minutes. Our explicit models of the procedure add almost nothing to
+    this network: procedure trackers do not improve which class it names, and
+    the filter works as well without the order of the steps. The remaining
+    error is dominated by recognising the motion primitive, and where
+    the background lies, on unseen workers.
+\end{itemize}

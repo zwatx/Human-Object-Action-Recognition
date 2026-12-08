@@ -1,0 +1,110 @@
+\section{METHOD}
+\label{sec:method}
+
+\input{fig_pipeline}
+
+Fig.~\ref{fig:pipeline} shows the system. We start from an existing model, the
+multi-stage temporal convolutional network, and change what it predicts, what
+it is trained on, when it decides, how its output is decoded, and what it
+knows of a new worker. Section~\ref{sec:results} measures each change.
+
+\subsection{Causal multi-granularity network}
+
+The backbone is a multi-stage temporal convolutional
+network~\cite{abufarha2019mstcn} made causal: every dilated convolution is
+padded on the left only, so the output at frame $t$ depends on frames
+$\le t$. A frame-wise encoder maps the pose features to 96 channels. Each of
+three stages has 11 residual layers with dilations $1,2,\dots,1024$, a
+receptive field of 273\,s per stage at 15\,Hz. The stages are chained, so a
+decision can depend on up to 819\,s of the past. The longest recording
+lasts 627\,s: the network can see the whole assembly so far.
+
+The baseline (\textsc{Flat}) predicts the \NFINE{} object-level classes and
+background with one softmax. Our network (\textsc{Multi}) predicts three label
+sets side by side: primitive ($13{+}1$ outputs), object-level action
+($\NFINE{+}1$) and operation ($7$). Each stage outputs the concatenated
+logits, and the next stage receives the concatenation of the three softmax
+vectors, so refinement can use the agreement between granularities. The loss
+is the sum over stages and label sets of a class-weighted cross-entropy and
+the truncated smoothing loss of~\cite{abufarha2019mstcn}, with random yaw,
+scale, offset and speed as augmentation.
+
+\subsection{Training on whole recordings}
+
+Segmentation networks are usually trained on crops of fixed length; our
+starting recipe used eight two-minute crops per update. A frame near the
+start of a crop is then trained without the history it will have online,
+and few training frames see an assembly from its beginning. This matters if
+the object is inferred from the course of the assembly. We therefore train
+on whole recordings from their first frame, four per update and the same
+number of updates, so that every training frame sees exactly the history it
+will have at test time (\textsc{Multi-W}). An update then holds about 1.7
+times as many frames; Section~\ref{sec:main} controls for this.
+
+\subsection{Decision delay}
+
+A causal model must label the first frame of an action before the action has
+shown what it is. A robot that hands over the next part, or a system that
+keeps a log, can wait a moment. We use a delay in two places. First, we train the
+network to output, at frame $t$, the labels of frame $t-d$, and move each
+decision back to the frame it describes before scoring (\textsc{Multi-WD}).
+Second, the decoder of Section~\ref{sec:graph} can smooth over a fixed lag.
+The delay we report for a system is the sum of the two: every decision is
+available exactly that long after its frame, and nothing later is used.
+Both delays are eight frames at 15\,Hz, 0.53\,s each and 1.07\,s together;
+in the text we call them half a second and one second.
+
+\subsection{Online step-graph decoding}
+\label{sec:graph}
+
+Frame-wise labels flicker, and a log needs events. As a generic baseline we
+use a causal CUSUM change detector~\cite{page1954cusum} that switches class
+only after accumulated evidence. Our decoder, the \emph{step-graph filter}, is
+given the procedure: which steps exist, how long they last and in which
+order the training workers performed them.
+
+A \emph{step} is a pair (operation, object-level class). The \emph{step graph}
+is a first-order model: transition probabilities between steps are counted
+from the training recordings, with a small mass spread over the steps of the
+same and the next operation so that unseen orders remain possible. Each step
+has an ``inside'' state and a ``pause after'' state, with mean durations from
+training. The network's probabilities for the object-level class and the
+operation of a state are multiplied and raised to a power $\gamma=0.3$ that
+accounts for the correlation between neighbouring frames, and a forward
+(filtering) pass gives the posterior over states at every frame. With a
+decision delay of $L$ frames the pass is extended by $L$ backward steps
+(fixed-lag smoothing). The decoded label of a frame is the object-level class
+with the largest posterior mass. To see what the order contributes we also
+run the filter with uniform transitions between steps, which leaves it the
+list of steps and their durations.
+
+For the analysis in Section~\ref{sec:whenwhich} we also use a stronger
+procedure model, the \emph{execution memory}: a state is a position in the
+step sequence of one training recording, and when a step ends the track
+advances to the next stored step, skips one, repeats, or switches to another
+stored execution at an occurrence of the current step.
+
+\subsection{Worker enrolment}
+
+Workers differ in how they move and in the order in which they do things.
+A workstation usually sees the same worker again, so we study what one
+session of a worker is worth. We compare three ways to use it, in order of annotation cost. With
+\emph{motion only}, the model trained without the worker labels the session
+and the network is retrained with these predictions as targets (we tried
+this only with the crop-trained network). With
+\emph{motion and step order}, somebody lists the steps the worker performed
+in their order, each with its primitive and operation and without any
+timestamp; we align the probabilities of a
+model trained without the worker to this order by dynamic
+programming~\cite{richard2018nnviterbi}, with optional background between
+steps, and retrain on the aligned labels. With \emph{full annotation} the
+session joins the training set with its timestamps.
+All are evaluated on the worker's other recordings, against the model
+trained without the session.
+
+\subsection{Event log}
+
+Consecutive frames with the same decoded class form an event. Each class
+parses into a sentence template (``places FIXA1 on LARD at 160\,mm''), and
+the log lists start time, end time and sentence for every event of at
+least 0.3\,s.

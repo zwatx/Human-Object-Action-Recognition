@@ -1,0 +1,55 @@
+% Paste-ready for Overleaf with the RAS ieeeconf class (ieeeconf.cls must sit next to this file).
+\documentclass[letterpaper,10pt,conference]{ieeeconf}
+
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{fig/}}
+\urlstyle{same}
+\frenchspacing
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\renewcommand{\paragraph}[1]{\smallskip\noindent\textbf{#1}\ }
+
+% \input is not expandable enough inside a tabular; this primitive form is.
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+
+\input{numbers}
+
+\title{\LARGE \bf
+Naming Objects the Sensor Cannot See:\\
+Online Fine-Grained Action--Object Segmentation from Body Motion
+}
+
+\author{Zachary Wilson, Ci-Jyun (Polar) Liang, and Fanru Gao}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+\input{sec_abstract}
+\input{sec_intro}
+\input{sec_related}
+\input{sec_task}
+\input{sec_method}
+\input{sec_results}
+\input{sec_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

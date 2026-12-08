@@ -1,0 +1,28 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Latex,
+  box/.style={draw, rounded corners=1.5pt, minimum height=5.5mm, inner xsep=3pt, align=center},
+  head/.style={draw, rounded corners=1.5pt, minimum height=4.5mm, minimum width=19mm, inner sep=1.5pt, align=center}]
+\node[box, minimum width=80mm] (in) {skeleton stream: 21 joints, 15\,Hz (no image, no object)};
+\node[box, minimum width=80mm, below=3.5mm of in] (tcn) {causal MS-TCN (whole recordings, targets delayed 0.53\,s)};
+\node[head, below=4mm of tcn, xshift=-27mm] (c) {primitive (13+1)};
+\node[head, below=4mm of tcn] (f) {object-level (\NFINE+1)};
+\node[head, below=4mm of tcn, xshift=27mm] (o) {operation (7)};
+\node[box, minimum width=80mm, below=4mm of f] (dec) {step-graph filter, 0.53\,s lag (decisions 1.07\,s late)};
+\node[draw, rounded corners=1.5pt, below=3.5mm of dec, minimum width=80mm, align=left, inner sep=3pt, font=\scriptsize\ttfamily] (log)
+  {46.4--49.7\,s\ \ screws FIXA1 with bolt B820\\49.7--51.4\,s\ \ puts down the screwdriver};
+\draw[->] (in) -- (tcn);
+\draw[->] (tcn.south -| c) -- (c);
+\draw[->] (tcn) -- (f);
+\draw[->] (tcn.south -| o) -- (o);
+\draw[->] (f) -- (dec);
+\draw[->] (o) -- (o |- dec.north);
+\draw[->] (dec) -- (log);
+\end{tikzpicture}
+\caption{System. A causal network reads the body pose and predicts three
+label sets side by side; an online filter over assembly steps turns the
+object-level and operation probabilities into events, and each event is
+printed as a timed sentence (two lines our system wrote for the recording
+of Fig.~\ref{fig:timeline}).}
+\label{fig:pipeline}
+\end{figure}
