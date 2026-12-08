@@ -1,0 +1,15 @@
+class                     frames  unseen    seen   delta
+Consult sheets              1998   0.000   0.130  +0.130
+Turn sheets                 5129   0.655   0.716  +0.061
+Take screwdriver            5656   0.603   0.647  +0.045
+Put down screwdriver        5883   0.644   0.698  +0.054
+Picking in front            6828   0.585   0.651  +0.066
+Picking left                9950   0.802   0.842  +0.041
+Take measuring rod           855   0.468   0.650  +0.182
+Put down measuring rod       644   0.282   0.504  +0.221
+Take component              4331   0.446   0.547  +0.101
+Put down component          1416   0.441   0.482  +0.042
+Assemble system            38018   0.714   0.766  +0.051
+Take subsystem               797   0.243   0.486  +0.243
+Put down subsystem          2736   0.414   0.588  +0.174
+BG                         45908   0.615   0.636  +0.021

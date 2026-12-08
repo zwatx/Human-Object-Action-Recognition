@@ -1,0 +1,38 @@
+error rate 0.352
+  within 0.25 s of a GT boundary: 0.315 of error frames (0.212 of all frames; error rate there 0.524, elsewhere 0.306)
+  within 0.50 s of a GT boundary: 0.507 of error frames (0.402 of all frames; error rate there 0.445, elsewhere 0.290)
+  within 1.00 s of a GT boundary: 0.713 of error frames (0.655 of all frames; error rate there 0.383, elsewhere 0.293)
+  within 2.00 s of a GT boundary: 0.862 of error frames (0.855 of all frames; error rate there 0.355, elsewhere 0.333)
+
+class                       n  med s   hit  part  miss |    onset med/IQR   offset med/IQR | pred  spBG spOth
+Consult sheets             68   1.40  0.00  0.00  1.00 |                -                - |   12  0.67  0.33
+Turn sheets               151   2.63  0.66  0.13  0.21 |       +0.30/0.52       +0.17/0.90 |  185  0.10  0.24
+Take screwdriver          287   1.57  0.76  0.10  0.14 |       +0.13/0.27       +0.13/0.30 |  376  0.09  0.24
+Put down screwdriver      279   1.63  0.74  0.08  0.18 |       +0.17/0.30       +0.20/0.40 |  328  0.16  0.12
+Picking in front          289   1.90  0.70  0.16  0.13 |       +0.30/0.53       +0.13/0.33 |  399  0.12  0.25
+Picking left              391   2.00  0.85  0.07  0.09 |       +0.17/0.33       +0.13/0.33 |  435  0.08  0.12
+Take measuring rod         50   1.50  0.40  0.18  0.42 |       +0.43/0.57       +0.33/0.33 |   51  0.20  0.24
+Put down measuring rod     47   1.37  0.19  0.36  0.45 |       +0.77/0.68       +0.27/0.95 |   59  0.37  0.15
+Take component            281   1.17  0.53  0.10  0.36 |       +0.20/0.33       +0.13/0.33 |  342  0.18  0.30
+Put down component        217   0.33  0.41  0.11  0.49 |       +0.03/0.20       +0.17/0.28 |  181  0.15  0.24
+Assemble system           903   2.90  0.82  0.08  0.10 |       +0.23/0.60       +0.17/0.37 | 1105  0.17  0.06
+Take subsystem             26   2.30  0.38  0.23  0.38 |       +0.65/1.06       +0.15/1.23 |   24  0.17  0.12
+Put down subsystem         51   4.47  0.57  0.27  0.16 |       +0.73/1.62       +0.07/1.43 |   62  0.18  0.06
+BG                       1825   0.67  0.47  0.14  0.39 |                -                - |    0  0.00  0.00
+
+BG gaps by neighbours:
+  x|BG|y                 n= 815 median  0.97 s, frames  46969, share <1 s 0.50, predicted as action 0.345
+  asm|BG|x or x|BG|asm   n= 858 median  0.40 s, frames  32373, share <1 s 0.72, predicted as action 0.448
+  asm|BG|asm             n= 107 median  1.13 s, frames   5707, share <1 s 0.42, predicted as action 0.643
+
+per-subject share of BG among (assemble + BG) frames, and asm segment median duration:
+  P01 bg/(asm+bg) 0.604  bg share of all 0.391  asm median 3.1 s  n_asm 95
+  P03 bg/(asm+bg) 0.594  bg share of all 0.360  asm median 3.7 s  n_asm 84
+  P04 bg/(asm+bg) 0.611  bg share of all 0.385  asm median 3.2 s  n_asm 73
+  P08 bg/(asm+bg) 0.348  bg share of all 0.198  asm median 2.7 s  n_asm 159
+  P09 bg/(asm+bg) 0.407  bg share of all 0.211  asm median 2.1 s  n_asm 98
+  P10 bg/(asm+bg) 0.428  bg share of all 0.266  asm median 2.9 s  n_asm 125
+  P11 bg/(asm+bg) 0.461  bg share of all 0.315  asm median 3.7 s  n_asm 79
+  P12 bg/(asm+bg) 0.467  bg share of all 0.304  asm median 3.3 s  n_asm 79
+  P13 bg/(asm+bg) 0.305  bg share of all 0.200  asm median 3.4 s  n_asm 41
+  P14 bg/(asm+bg) 0.450  bg share of all 0.246  asm median 2.2 s  n_asm 70

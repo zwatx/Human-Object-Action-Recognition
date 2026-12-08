@@ -1,0 +1,61 @@
+{0: 'Consult sheets', 1: 'Turn sheets', 2: 'Take screwdriver', 3: 'Put down screwdriver', 4: 'Picking in front', 5: 'Picking left', 6: 'Take measuring rod', 7: 'Put down measuring rod', 8: 'Take component', 9: 'Put down component', 10: 'Assemble system', 11: 'Take subsystem', 12: 'Put down subsystem', 13: 'BG'}
+take {2: 'screwdriver', 6: 'measuring rod', 8: 'component', 11: 'subsystem'} put {3: 'screwdriver', 7: 'measuring rod', 9: 'component', 12: 'subsystem'}
+consistency {'take ok measuring rod': 46, 'take ok screwdriver': 275, 'put down ok screwdriver': 275, 'put down ok measuring rod': 45, 'put down not held subsystem': 25, 'take ok subsystem': 26, 'put down ok subsystem': 26, 'recordings ending with something held': 21, 'take while already held measuring rod': 4, 'put down not held component': 122, 'take ok component': 116, 'take while already held component': 165, 'put down ok component': 95, 'take while already held screwdriver': 12, 'put down not held screwdriver': 4, 'put down not held measuring rod': 2}
+
+frames by possession state (GT):
+  held=-                                             total   92984  assemble   20581  bg   33666  P(asm|asm or bg) 0.379
+  held=component                                     total  112693  assemble   33228  bg   33682  P(asm|asm or bg) 0.497
+  held=component,measuring rod                       total   10642  assemble    3149  bg    2846  P(asm|asm or bg) 0.525
+  held=component,measuring rod,screwdriver           total    6282  assemble    2735  bg    2251  P(asm|asm or bg) 0.549
+  held=component,measuring rod,screwdriver,subsystem total     545  assemble     453  bg       3  P(asm|asm or bg) 0.993
+  held=component,measuring rod,subsystem             total    1001  assemble     192  bg     332  P(asm|asm or bg) 0.366
+  held=component,screwdriver                         total   31676  assemble   18775  bg    3348  P(asm|asm or bg) 0.849
+  held=component,screwdriver,subsystem               total    3477  assemble    2308  bg      97  P(asm|asm or bg) 0.960
+  held=component,subsystem                           total   15797  assemble    3115  bg    6725  P(asm|asm or bg) 0.317
+  held=measuring rod                                 total    7585  assemble    2681  bg    1868  P(asm|asm or bg) 0.589
+  held=measuring rod,screwdriver                     total    3038  assemble    1651  bg     730  P(asm|asm or bg) 0.693
+  held=measuring rod,subsystem                       total     717  assemble      82  bg     508  P(asm|asm or bg) 0.139
+  held=screwdriver                                   total   10541  assemble    5343  bg    1793  P(asm|asm or bg) 0.749
+  held=screwdriver,subsystem                         total     809  assemble     470  bg      16  P(asm|asm or bg) 0.967
+  held=subsystem                                     total    5718  assemble     765  bg    2992  P(asm|asm or bg) 0.204
+assemble-vs-bg frames: prior acc 0.513, possession-state rule acc 0.620
+
+next-action entropy given previous action (GT, action segments):
+  Consult sheets               n=  68 H=2.17 bits  top [(33, 'Picking in front'), (18, 'Picking left'), (5, 'Turn sheets')]
+  Turn sheets                  n= 151 H=2.07 bits  top [(79, 'Picking in front'), (32, 'Picking left'), (21, 'Consult sheets')]
+  Take screwdriver             n= 287 H=0.34 bits  top [(274, 'Assemble system'), (7, 'Put down screwdriver'), (4, 'Take measuring rod')]
+  Put down screwdriver         n= 278 H=3.01 bits  top [(84, 'Turn sheets'), (51, 'Picking in front'), (33, 'Put down subsystem')]
+  Picking in front             n= 289 H=1.79 bits  top [(119, 'Picking left'), (105, 'Put down component'), (52, 'Assemble system')]
+  Picking left                 n= 391 H=2.31 bits  top [(167, 'Assemble system'), (96, 'Put down component'), (40, 'Picking in front')]
+  Take measuring rod           n=  50 H=1.00 bits  top [(41, 'Assemble system'), (4, 'Put down measuring rod'), (3, 'Take screwdriver')]
+  Put down measuring rod       n=  47 H=1.94 bits  top [(25, 'Take screwdriver'), (10, 'Turn sheets'), (4, 'Put down screwdriver')]
+  Take component               n= 281 H=1.45 bits  top [(202, 'Assemble system'), (32, 'Take screwdriver'), (27, 'Take component')]
+  Put down component           n= 217 H=2.21 bits  top [(88, 'Picking left'), (44, 'Take component'), (38, 'Picking in front')]
+  Assemble system              n= 903 H=2.74 bits  top [(266, 'Put down screwdriver'), (191, 'Take screwdriver'), (168, 'Take component')]
+  Take subsystem               n=  26 H=1.69 bits  top [(12, 'Picking in front'), (7, 'Assemble system'), (6, 'Take component')]
+  Put down subsystem           n=  27 H=1.38 bits  top [(20, 'Turn sheets'), (3, 'Consult sheets'), (1, 'Take screwdriver')]
+  mean 2.12 bits (uniform over 13: 3.70)
+
+combined model: frames 303505, error rate 0.352
+  bg <-> other action              0.378 of error frames
+  assemble <-> bg                  0.350 of error frames
+  other action <-> other action    0.114 of error frames
+  assemble <-> other action        0.109 of error frames
+  take <-> put                     0.027 of error frames
+  take X <-> take Y                0.016 of error frames
+  put X <-> put Y                  0.005 of error frames
+top confusions (gt -> pred):
+  BG                         -> Assemble system            0.177
+  Assemble system            -> BG                         0.173
+  Picking left               -> BG                         0.033
+  BG                         -> Put down screwdriver       0.031
+  BG                         -> Picking in front           0.030
+  Put down subsystem         -> BG                         0.029
+  Picking in front           -> BG                         0.029
+  Take component             -> BG                         0.027
+  BG                         -> Picking left               0.024
+  Turn sheets                -> Picking in front           0.024
+  BG                         -> Take component             0.024
+  Put down screwdriver       -> BG                         0.024
+  Consult sheets             -> BG                         0.022
+  Assemble system            -> Take screwdriver           0.020

@@ -1,0 +1,7 @@
+seeds ['0', '1', '2'], 14 recordings
+                           frame_acc frame_mac     f1_50 edit_scor target_ma backgroun
+base (nobody enrolled)        0.6487    0.5146    0.5319   63.4186    0.5379    0.3765
+other worker enrolled         0.6460    0.5229    0.5320   62.9216    0.5461    0.3933
+own session enrolled          0.6933    0.6084    0.6116   67.4458    0.6008    0.4107
+paired other worker enrolled - base (nobody enrolled): frame_acc -0.0020 (5/8); frame_mac +0.0086 (6/8); f1_50 -0.0025 (4/8); edit_scor -0.7128 (5/8); target_ma +0.0047 (6/8); backgroun +0.0144 (2/8)
+paired own session enrolled - other worker enrolled: frame_acc +0.0481 (8/8); frame_mac +0.0725 (8/8); f1_50 +0.0852 (8/8); edit_scor +4.8565 (6/8); target_ma +0.0427 (7/8); backgroun +0.0132 (4/8)

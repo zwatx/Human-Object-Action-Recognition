@@ -1,0 +1,38 @@
+seeds ['0', '1', '2']
+arm                    view   recs frame_acc frame_mac     f1_50 edit_scor target_ma backgroun
+r5_rncausal            raw      16    0.6665    0.5337    0.4910   56.8173    0.5620    0.3754
+r6_engt1               raw      16    0.6785    0.5763    0.5162   58.3004    0.5706    0.3818
+  paired per subject, raw: frame_acc +0.0115 (8/10); frame_mac +0.0336 (9/10); f1_50 +0.0263 (9/10); edit_scor +1.6100 (9/10); target_ma +0.0018 (5/10); backgroun -0.0027 (5/10)
+r5_rncausal            cusum    16    0.6557    0.5196    0.5369   63.6892    0.5433    0.3757
+r6_engt1               cusum    16    0.6715    0.5693    0.5722   65.9906    0.5586    0.3795
+  paired per subject, cusum: frame_acc +0.0161 (8/10); frame_mac +0.0398 (10/10); f1_50 +0.0370 (10/10); edit_scor +2.4574 (8/10); target_ma +0.0076 (7/10); backgroun -0.0066 (4/10)
+r5_rncausal            raw      16    0.6665    0.5337    0.4910   56.8173    0.5620    0.3754
+r6_enshot1             raw      16    0.6777    0.5739    0.5128   57.2274    0.5689    0.3911
+  paired per subject, raw: frame_acc +0.0117 (8/10); frame_mac +0.0396 (10/10); f1_50 +0.0226 (9/10); edit_scor +0.6602 (7/10); target_ma +0.0073 (6/10); backgroun +0.0147 (4/10)
+r5_rncausal            cusum    16    0.6557    0.5196    0.5369   63.6892    0.5433    0.3757
+r6_enshot1             cusum    16    0.6636    0.5578    0.5604   64.2740    0.5495    0.3959
+  paired per subject, cusum: frame_acc +0.0096 (7/10); frame_mac +0.0381 (10/10); f1_50 +0.0241 (9/10); edit_scor +0.6286 (7/10); target_ma +0.0067 (6/10); backgroun +0.0200 (4/10)
+r5_rncausal            raw      16    0.6665    0.5337    0.4910   56.8173    0.5620    0.3754
+r6_entrshot1           raw      16    0.6816    0.5845    0.5393   61.0363    0.5851    0.3816
+  paired per subject, raw: frame_acc +0.0146 (9/10); frame_mac +0.0444 (10/10); f1_50 +0.0511 (10/10); edit_scor +4.2762 (10/10); target_ma +0.0095 (6/10); backgroun +0.0103 (6/10)
+r5_rncausal            cusum    16    0.6557    0.5196    0.5369   63.6892    0.5433    0.3757
+r6_entrshot1           cusum    16    0.6729    0.5742    0.5813   66.7685    0.5695    0.3810
+  paired per subject, cusum: frame_acc +0.0177 (8/10); frame_mac +0.0464 (9/10); f1_50 +0.0432 (10/10); edit_scor +2.6328 (7/10); target_ma +0.0160 (7/10); backgroun +0.0069 (5/10)
+r5_rncausal            raw      16    0.6665    0.5337    0.4910   56.8173    0.5620    0.3754
+r6_engt3               raw      16    0.6871    0.5965    0.5343   59.0643    0.5898    0.4013
+  paired per subject, raw: frame_acc +0.0216 (8/10); frame_mac +0.0526 (10/10); f1_50 +0.0452 (9/10); edit_scor +2.0316 (8/10); target_ma +0.0206 (8/10); backgroun +0.0177 (3/10)
+r5_rncausal            cusum    16    0.6557    0.5196    0.5369   63.6892    0.5433    0.3757
+r6_engt3               cusum    16    0.6782    0.5877    0.5826   66.4394    0.5781    0.3996
+  paired per subject, cusum: frame_acc +0.0248 (8/10); frame_mac +0.0571 (10/10); f1_50 +0.0468 (9/10); edit_scor +3.0191 (8/10); target_ma +0.0270 (8/10); backgroun +0.0160 (2/10)
+r5_rncausal            raw      16    0.6665    0.5337    0.4910   56.8173    0.5620    0.3754
+r6_enshot3             raw      16    0.6829    0.6010    0.5215   57.8280    0.5846    0.3936
+  paired per subject, raw: frame_acc +0.0173 (8/10); frame_mac +0.0631 (9/10); f1_50 +0.0330 (8/10); edit_scor +0.7232 (7/10); target_ma +0.0181 (6/10); backgroun +0.0201 (3/10)
+r5_rncausal            cusum    16    0.6557    0.5196    0.5369   63.6892    0.5433    0.3757
+r6_enshot3             cusum    16    0.6726    0.5913    0.5718   64.5765    0.5635    0.3897
+  paired per subject, cusum: frame_acc +0.0185 (9/10); frame_mac +0.0651 (9/10); f1_50 +0.0374 (10/10); edit_scor +0.9264 (6/10); target_ma +0.0165 (7/10); backgroun +0.0164 (3/10)
+r5_rncausal            raw      16    0.6665    0.5337    0.4910   56.8173    0.5620    0.3754
+r6_engtall             raw      16    0.7019    0.6172    0.5518   59.6678    0.6132    0.4086
+  paired per subject, raw: frame_acc +0.0355 (9/10); frame_mac +0.0698 (10/10); f1_50 +0.0590 (9/10); edit_scor +2.7972 (9/10); target_ma +0.0360 (8/10); backgroun +0.0226 (4/10)
+r5_rncausal            cusum    16    0.6557    0.5196    0.5369   63.6892    0.5433    0.3757
+r6_engtall             cusum    16    0.6923    0.6064    0.6031   67.3548    0.5974    0.4104
+  paired per subject, cusum: frame_acc +0.0378 (9/10); frame_mac +0.0735 (10/10); f1_50 +0.0644 (9/10); edit_scor +3.6671 (8/10); target_ma +0.0390 (9/10); backgroun +0.0206 (3/10)

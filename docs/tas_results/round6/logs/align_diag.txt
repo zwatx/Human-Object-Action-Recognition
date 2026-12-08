@@ -1,0 +1,27 @@
+prior power 0.0: free-running acc 0.666, aligned acc 0.698 (min 0.538, max 0.803), segments per recording 121
+prior power 1.0: free-running acc 0.666, aligned acc 0.700 (min 0.545, max 0.802), segments per recording 121
+  P01_R01 free 0.675 aligned 0.716 n_seg 109
+  P01_R02 free 0.673 aligned 0.693 n_seg 102
+  P01_R03 free 0.673 aligned 0.681 n_seg 98
+  P03_R01 free 0.520 aligned 0.612 n_seg 113
+  P03_R03 free 0.568 aligned 0.608 n_seg 101
+  P03_R04 free 0.520 aligned 0.538 n_seg 107
+  P04_R01 free 0.561 aligned 0.606 n_seg 147
+  P04_R02 free 0.521 aligned 0.550 n_seg 150
+  P08_R01 free 0.734 aligned 0.772 n_seg 148
+  P08_R02 free 0.709 aligned 0.720 n_seg 161
+  P08_R03 free 0.728 aligned 0.744 n_seg 144
+  P08_R04 free 0.650 aligned 0.676 n_seg 135
+  P09_R01 free 0.688 aligned 0.707 n_seg 128
+  P09_R02 free 0.690 aligned 0.713 n_seg 102
+  P09_R03 free 0.661 aligned 0.712 n_seg 109
+  P10_R01 free 0.756 aligned 0.793 n_seg 124
+  P10_R02 free 0.743 aligned 0.778 n_seg 113
+  P10_R03 free 0.714 aligned 0.748 n_seg 116
+  P11_R01 free 0.624 aligned 0.637 n_seg 110
+  P11_R02 free 0.617 aligned 0.664 n_seg 110
+  P12_R01 free 0.704 aligned 0.742 n_seg 136
+  P12_R02 free 0.729 aligned 0.751 n_seg 118
+  P13_R02 free 0.781 aligned 0.803 n_seg 111
+  P14_R01 free 0.682 aligned 0.709 n_seg 133
+  P14_R02 free 0.723 aligned 0.768 n_seg 112

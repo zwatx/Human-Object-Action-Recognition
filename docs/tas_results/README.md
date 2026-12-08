@@ -369,6 +369,99 @@ segment quality (edit +5.3, F1@50 +0.035 over the deliverable) and lowers backgr
 the same model, but the retrained hand12 model still has more background false positives than the body model
 (+0.019; masked +0.045), as on dev. Four recordings from three subjects are too few for a firm claim.
 
+## Round 6: where the error is, and worker enrolment (`round6/`)
+
+Development subjects only (f1-f4 + calib, same folds and seeds as Round 5); no selection or final recording
+was read. Scripts are in `round6/`, their printed output in `round6/logs/`. Enrolment runs use the causal
+running-normalisation recipe (`r5_rncausal`) as the paired baseline.
+
+**Diagnostics on the combined model** (3-seed ensemble + CUSUM, 25 recordings, frame error rate 0.352):
+
+- Background is the problem, not object identity. 73% of error frames involve background (35% "Assemble
+  system" <-> background, 38% background <-> another action). Take X <-> take Y, put X <-> put Y and take <->
+  put together are under 5% (`logs/poss_diag.txt`). A tool-possession state read from the true labels
+  predicts assemble-vs-background at 0.62 (prior 0.51), below what the model already does, so it was not built.
+- Per-worker class priors do not explain it. Background share ranges 0.20-0.39 across subjects, but reweighting
+  with each recording's true class prior gives +0.005 frame macro-F1, the best per-recording background
+  offset +0.000, and causal online estimates of the prior do not help (`logs/prior_diag.txt`).
+- Causal lag costs about 2 points. Advancing the decoded labels by 0.13-0.2 s (not causal) gives +0.017 to
+  +0.020 frame macro-F1 and +0.02 target macro-F1.
+- Segments are short: 65% of frames lie within 1 s of a ground-truth boundary (background median 0.67 s);
+  the error rate is 0.52 within 0.25 s of a boundary and 0.31 elsewhere. "Consult sheets" is never detected
+  (0 of 68 segments) and half of the "Put down component" segments are missed (`logs/err_diag.txt`).
+- The action order is not the limit either. Forcing the out-of-fold posteriors onto each recording's true
+  action order (order only, background optional, `transcript_align`) raises frame accuracy from 0.666 to
+  0.698 (`logs/align_diag.txt`): with every action identified and ordered correctly, about 30% of frames are
+  still wrong because of where boundaries and background gaps fall.
+- The model memorises its training recordings. The hand12 models trained on every development recording
+  score frame accuracy 0.886 / macro-F1 0.867 / F1@50 0.849 on them; the same recipe out of fold scores
+  0.628 / 0.489 / 0.468 (`logs/gap_diag.txt`).
+
+**Seen worker vs unseen worker.** Fold `within` holds out the first recording of each of the 9 subjects that
+have several, while their other recordings stay in training (16 training recordings, fewer than the usual
+folds). Same 9 recordings, 3-seed ensemble + CUSUM, per-recording paired difference seen - unseen
+(`logs/within_cmp.txt`):
+
+| Recipe | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---:|---:|---:|---:|---:|---:|
+| control | +0.054 (8/9) | +0.107 (9/9) | +0.088 (9/9) | +5.0 (8/9) | +0.072 (9/9) | +0.062 |
+| causal running normalisation | +0.053 (9/9) | +0.099 (9/9) | +0.087 (9/9) | +5.4 (9/9) | +0.049 (8/9) | +0.029 |
+
+A seen worker's new recording still reaches only 0.69 frame accuracy, so most of the 0.89 in-sample figure is
+memorisation; the part that belongs to the worker is about +0.10 frame macro-F1, on every class and largest
+on the rare ones (`logs/within_cls.txt`). Running normalisation does not remove it.
+
+**Adapting to a new worker without labels does not capture it** (seed 0, single model vs `r5_rncausal`
+seed 0, CUSUM, per-subject paired; `logs/cmp_unsupervised_seed0.txt`):
+
+| Unlabelled adaptation | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---:|---:|---:|---:|---:|
+| self-training on the test recordings' own pseudo-labels (`--pseudo`, transductive) | +0.018 | +0.057 | +3.8 | +0.016 | +0.034 |
+| pseudo-labelled enrolment session (`--enrol pl:all`) | -0.010 | +0.014 | +0.6 | +0.010 | +0.027 |
+| enrolment session aligned to its action order (`--enrol tr:all`) | -0.003 | +0.016 | +2.5 | +0.011 | -0.004 |
+
+The transductive student is taught by the 3-seed ensemble and ends about level with that ensemble, so its
+gain is mostly ensemble distillation. Alignment cannot place a class the base model cannot localise.
+
+**Labelled enrolment works.** `--enrol`: the last recording of each test subject with several recordings is an
+enrolment session (4.1-7.6 min, median 6.2) that joins training; the subject is scored on their other
+recordings (16 scored recordings; P13 has one recording and is never enrolled). 3-seed ensemble + CUSUM,
+per-subject paired difference from the unseen-worker baseline (frame acc 0.656, frame macro-F1 0.520, F1@50
+0.537, edit 63.7, target 0.543, BG FP 0.376; `logs/cmp_enrolment.txt`). "Per-class" is the mean change in
+per-class frame F1 over the enrolled subjects' recordings (`logs/enrol_cls.txt`):
+
+| Enrolment labels | Labelled time | Frame macro-F1 | Per-class | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---|---:|---:|---:|---:|---:|---:|
+| first minute (`gt:1`) | 60 s | +0.040 (10/10) | +0.053 | +0.037 (10/10) | +2.5 | +0.008 | -0.007 |
+| one segment per action (`shot:1`) | 35-56 s | +0.038 (10/10) | +0.040 | +0.024 | +0.6 | +0.007 | +0.020 |
+| `shot:1` + rest aligned to the action order (`trshot:1`) | 35-56 s + order | +0.046 (9/10) | +0.059 | +0.043 (10/10) | +2.6 | +0.016 | +0.007 |
+| first 3 minutes (`gt:3`) | 180 s | +0.057 (10/10) | +0.071 | +0.047 | +3.0 | +0.027 | +0.016 |
+| three segments per action (`shot:3`) | 78-125 s | +0.065 (9/10) | +0.077 | +0.037 (10/10) | +0.9 | +0.017 | +0.016 |
+| whole session (`gt:all`) | 4-8 min | +0.074 (10/10) | +0.092 | +0.064 | +3.7 | +0.039 | +0.021 |
+
+The gain follows the labelled time: about +0.04 frame macro-F1 from the first minute and +0.07 from a session.
+Choosing segments per action instead of the first minutes does not clearly help at one segment and helps a
+little at three. The two-stage `trshot:1` (the `shot:1` models label the rest of the session by alignment)
+is ahead of `shot:1` by +0.008 frame macro-F1 (7/10), +0.019 F1@50 (9/10), +2.0 edit (7/10) and -0.013 BG FP
+(8/10) (`logs/cmp_trshot1_vs_shot1.txt`), but not ahead of simply labelling the first minute, so it is not
+a method result. "Consult sheets" needs minutes of labels (0.00 -> +0.14 with 3 min, +0.19 with a session).
+
+**The gain is the worker's own session, not extra data.** Runs that enrol only one subject of each fold
+(`--enrol-subjects`) score the same recordings with the other subject's session, the own session, or nobody
+enrolled (8 subjects of f1-f4, 14 recordings, 3-seed ensemble + CUSUM, per-subject paired;
+`logs/cross_cmp.txt`):
+
+| Comparison | Frame acc | Frame macro-F1 | F1@50 | Edit | Target macro-F1 | BG FP |
+|---|---:|---:|---:|---:|---:|---:|
+| other worker's session - nobody | -0.002 | +0.009 (6/8) | -0.003 | -0.7 | +0.005 | +0.014 |
+| own session - other worker's session | +0.048 (8/8) | +0.073 (8/8) | +0.085 (8/8) | +4.9 (6/8) | +0.043 (7/8) | +0.013 |
+
+Limits. All of this is development data: every held-out subject is spent, so nothing here is confirmed on
+fresh subjects. InHARD cannot separate the worker from the worker's recording session and annotator, so
+"worker-specific" may partly be session- or annotator-specific. The enrolment session is a different
+recording of the same task, not a scripted onboarding. Bone-length augmentation, anticipatory targets
+(`--label-lead`) and shorter training were implemented but not run.
+
 ## Open directions
 
 1. Edit gap and background false positives: -1.8 edit on P13/P14 but -4.3 on P15/P16, with +7.5 pts
@@ -381,6 +474,10 @@ the same model, but the retrained hand12 model still has more background false p
    recipe: +0.054 frame macro-F1 (10 of 10 dev subjects) and +0.065 target macro-F1, and ahead of the control
    at every matched background false-positive rate. With every split spent, confirming it needs new
    recordings that keep the suit's joint rotations.
+7. Round 6: a worker the model has seen scores about +0.10 frame macro-F1 over an unseen one, unlabelled
+   adaptation does not capture this, and labelled enrolment does (+0.04 from one labelled minute, +0.07 from a
+   session, 10 of 10 subjects; another worker's session gives nothing). No label-cheap method beat labelling
+   the first minute. Confirming enrolment needs fresh subjects with at least two recordings each.
 5. Done (final evaluation): the all12 model is the deliverable; 4 more subjects gave +0.05 frame macro-F1 on
    the final subjects. All splits are now spent; new recordings are the only route to a fresh test.
 2. Done (Round 4): InHARD-DT pretraining then InHARD fine-tune does not help (raises background FP).

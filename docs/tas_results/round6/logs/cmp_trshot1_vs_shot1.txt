@@ -1,0 +1,8 @@
+seeds ['0', '1', '2']
+arm                    view   recs frame_acc frame_mac     f1_50 edit_scor target_ma backgroun
+r6_enshot1             raw      16    0.6777    0.5739    0.5128   57.2274    0.5689    0.3911
+r6_entrshot1           raw      16    0.6816    0.5845    0.5393   61.0363    0.5851    0.3816
+  paired per subject, raw: frame_acc +0.0028 (7/10); frame_mac +0.0048 (7/10); f1_50 +0.0285 (9/10); edit_scor +3.6160 (9/10); target_ma +0.0022 (5/10); backgroun -0.0045 (6/10)
+r6_enshot1             cusum    16    0.6636    0.5578    0.5604   64.2740    0.5495    0.3959
+r6_entrshot1           cusum    16    0.6729    0.5742    0.5813   66.7685    0.5695    0.3810
+  paired per subject, cusum: frame_acc +0.0081 (7/10); frame_mac +0.0082 (7/10); f1_50 +0.0191 (9/10); edit_scor +2.0041 (7/10); target_ma +0.0093 (7/10); backgroun -0.0130 (8/10)

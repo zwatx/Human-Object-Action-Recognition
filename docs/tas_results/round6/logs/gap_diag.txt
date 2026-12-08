@@ -1,0 +1,5 @@
+                             frame_a frame_m   f1_50 edit_sc target_ backgro
+out-of-fold (r5_hand) raw     0.6284  0.4894  0.4675 55.1425  0.5342  0.3799
+out-of-fold (r5_hand) cusum   0.6161  0.4745  0.5011 59.8419  0.5122  0.3751
+in-sample (hand12 all12) raw  0.8857  0.8674  0.8486 81.8106  0.8417  0.2279
+in-sample (hand12 all12) cusum  0.8708  0.8523  0.8703 87.3896  0.8194  0.2411

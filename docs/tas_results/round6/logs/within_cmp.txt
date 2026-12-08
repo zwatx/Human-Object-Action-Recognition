@@ -1,0 +1,14 @@
+                                   frame_ac frame_ma    f1_50 edit_sco target_m backgrou
+control unseen worker raw            0.6174   0.4663   0.4446  52.4936   0.5131   0.3586
+control seen worker raw              0.6593   0.5710   0.5222  56.8188   0.5926   0.4284
+   seen - unseen per recording, raw: frame_ac +0.049 (8/9); frame_ma +0.098 (9/9); f1_50 +0.081 (9/9); edit_sco +4.325 (9/9); target_m +0.065 (8/9); backgrou +0.058 (2/9)
+control unseen worker cusum          0.6059   0.4535   0.4910  58.1842   0.4929   0.3568
+control seen worker cusum            0.6512   0.5681   0.5765  63.1693   0.5840   0.4331
+   seen - unseen per recording, cusum: frame_ac +0.054 (8/9); frame_ma +0.107 (9/9); f1_50 +0.088 (9/9); edit_sco +4.985 (8/9); target_m +0.072 (9/9); backgrou +0.062 (2/9)
+running norm unseen worker raw       0.6483   0.5090   0.4638  54.2495   0.5507   0.3789
+running norm seen worker raw         0.6911   0.6037   0.5282  57.9749   0.6044   0.4250
+   seen - unseen per recording, raw: frame_ac +0.044 (9/9); frame_ma +0.094 (9/9); f1_50 +0.068 (9/9); edit_sco +3.725 (9/9); target_m +0.043 (7/9); backgrou +0.033 (2/9)
+running norm unseen worker cusum     0.6378   0.4935   0.5088  61.4662   0.5332   0.3762
+running norm seen worker cusum       0.6876   0.5959   0.5927  66.8563   0.5935   0.4186
+   seen - unseen per recording, cusum: frame_ac +0.053 (9/9); frame_ma +0.099 (9/9); f1_50 +0.087 (9/9); edit_sco +5.390 (9/9); target_m +0.049 (8/9); backgrou +0.029 (2/9)
+recordings: ['P01_R01', 'P03_R01', 'P04_R01', 'P08_R01', 'P09_R01', 'P10_R01', 'P11_R01', 'P12_R01', 'P14_R01']
