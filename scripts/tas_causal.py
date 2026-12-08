@@ -844,6 +844,8 @@ def cmd_cv(args):
         raise SystemExit("--pretrain-epochs needs a non-empty --extra-cache")
     data.update(load_cache(args.extra_cache, extra) if extra else {})
     folds = [f for f in args.folds.split(",")]
+    if (args.enrol or args.pseudo or "within" in folds) and set(folds) & {"selection", "final", "all12"}:
+        raise SystemExit("--enrol, --pseudo and fold 'within' are development-fold screens only")
     if "selection" in folds:
         if folds != ["selection"]:
             raise SystemExit("fold 'selection' must run alone (never pooled with development folds)")
