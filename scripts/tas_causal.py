@@ -553,10 +553,15 @@ def transcript_align(prob, actions, prior_power=0.0):
     return states[path]
 
 
-def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False):
+def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False, heads=(NUM_CLASSES + 1,), tally=False):
+    """`heads`: sizes of the label sets predicted side by side (one softmax each); outputs are concatenated.
+    `tally`: refinement stages also see how much of each class the previous stage has predicted since the
+    start of the stream (log seconds at 15 Hz), a causal summary of progress with unbounded memory."""
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
+
+    n_out = sum(heads)
 
     class CausalResidual(nn.Module):
         def __init__(self, dilation):
@@ -571,7 +576,7 @@ def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False):
             return x + self.drop(self.out(h))
 
     class Stage(nn.Module):
-        def __init__(self, dim_in, dim_out=NUM_CLASSES + 1):
+        def __init__(self, dim_in, dim_out=n_out):
             super().__init__()
             self.inp = nn.Conv1d(dim_in, hidden, 1)
             self.layers = nn.ModuleList(CausalResidual(2**i) for i in range(layers))
@@ -590,7 +595,7 @@ def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False):
                 nn.Conv1d(in_dim, hidden, 1), nn.GELU(), nn.Dropout(dropout),
                 nn.Conv1d(hidden, hidden, 1), nn.GELU(),
             )
-            self.stages = nn.ModuleList([Stage(hidden)] + [Stage(NUM_CLASSES + 1) for _ in range(stages - 1)])
+            self.stages = nn.ModuleList([Stage(hidden)] + [Stage(n_out * (2 if tally else 1)) for _ in range(stages - 1)])
             # Action-start head: "a label change happened within the last few frames" (causal).
             self.boundary = Stage(hidden, 1) if boundary_head else None
 
@@ -598,7 +603,10 @@ def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False):
             h = self.encoder(x)
             outs = [self.stages[0](h)]
             for stage in self.stages[1:]:
-                outs.append(stage(F.softmax(outs[-1], dim=1)))
+                prob = torch.cat([F.softmax(o, dim=1) for o in torch.split(outs[-1], heads, dim=1)], 1)
+                if tally:
+                    prob = torch.cat([prob, torch.log1p(torch.cumsum(prob, dim=2) / 15.0)], 1)
+                outs.append(stage(prob))
             return outs, (self.boundary(h)[:, 0] if self.boundary is not None else None)
 
     return CausalMSTCN()
