@@ -1,0 +1,5 @@
+argmax             acc 0.5785 mF1 0.5327 act-acc 0.5564 F1@50 0.4412 edit 50.6
+oracle_order       acc 0.6386 mF1 0.6127 act-acc 0.5912 F1@50 0.5423 edit 100.0
+oracle_coarse      acc 0.8514 mF1 0.7585 act-acc 0.7922 F1@50 0.7325 edit 69.6
+oracle_op          acc 0.5906 mF1 0.5531 act-acc 0.5663 F1@50 0.4615 edit 53.1
+oracle_op+coarse   acc 0.8745 mF1 0.7999 act-acc 0.8253 F1@50 0.7722 edit 73.6

@@ -1,0 +1,2 @@
+most frequent class of the true primitive: action-frame accuracy 0.4216 (212648 frames)
+recording length (s): min 245 mean 405 max 627

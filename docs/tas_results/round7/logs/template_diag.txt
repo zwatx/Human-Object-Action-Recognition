@@ -1,0 +1,9 @@
+{} {'causal': 0.7803, 'causal_pick': 0.5815, 'op_causal': 0.8317}
+{'p_sw': 0.3} {'causal': 0.789, 'causal_pick': 0.5951, 'op_causal': 0.8511}
+{'p_sw': 0.02} {'causal': 0.7634, 'causal_pick': 0.5516, 'op_causal': 0.8013}
+{'p_skip': 0.1, 'p_ins': 0.1, 'p_sw': 0.1} {'causal': 0.789, 'causal_pick': 0.5965, 'op_causal': 0.8511}
+{'p_sw': 0.3, 'p_skip': 0.1, 'p_ins': 0.1} {'causal': 0.7916, 'causal_pick': 0.5951, 'op_causal': 0.8605}
+{'p_sw': 0.5, 'p_skip': 0.05, 'p_ins': 0.05} {'causal': 0.7854, 'causal_pick': 0.587, 'op_causal': 0.8353}
+{'own_weight': 1.0} {'causal': 0.8327, 'causal_pick': 0.663, 'op_causal': 0.8835}
+{'own_weight': 5.0} {'causal': 0.8359, 'causal_pick': 0.6821, 'op_causal': 0.8754}
+{'p_sw': 0.3, 'own_weight': 5.0} {'causal': 0.8375, 'causal_pick': 0.6753, 'op_causal': 0.8809}

@@ -468,6 +468,180 @@ subjects). Bone-length augmentation (`--bone-aug 0.08`) is neutral (frame macro-
 Shorter training (15 epochs instead of 40) is worse (frame macro-F1 -0.030, BG FP +0.068), so the
 memorisation of training recordings does not come at the cost of out-of-fold accuracy.
 
+## Round 7: object-level action segmentation (`round7/`, paper in `docs/paper_fine/`)
+
+A different task on the same data. InHARD's second annotation column (`Action_label`) names the part and the
+operation of every segment ("[OP040] Screw FIXA2 with B820"). Round 7 segments these object-level classes
+online from the skeleton alone, which no earlier round and, as far as we found, no published work does.
+Development subjects only (f1-f4 + calib, 10 workers, 25 recordings, 2.81 h); no selection or final recording
+was read, and there is **no untouched test set for this task**: every number below is cross-validated on
+the development workers, and the configuration was chosen with knowledge of all five folds.
+
+Code: `scripts/tas_fine.py` (`cv` trains, `decode` scores saved probabilities, `describe` prints the event
+log). Scripts for the tables and figures are in `round7/`, their printed output in `round7/logs/`
+(`tables.txt` holds the paper's table rows and the paired per-worker differences, `readme_tables.txt` the
+tables below, `label_stats.txt` the dataset facts), the decoded metrics of every row, trimmed to the summary
+and per-recording scores, in `round7/eval/`. `round7/run_matrix.sh` lists the training runs.
+
+**Labels.** Three label sets per frame: the 13 meta-actions ("primitive"), 46 object-level classes (the
+action string without its operation tag, with "(x2)" removed and "Profile P360-1" merged into "P360-1"),
+and the operation OP010-OP070. 3091 object-level segments (124 per recording, median 1.9 s); 30% of frames
+are background. Counting each class under its most frequent primitive, "Picking in front" covers 8
+object-level classes, "Picking left" 7 and "Assemble system" 20. The normalised edit distance between the step
+sequences of two recordings is 0.51 for different workers and 0.34 for the same worker
+(`logs/label_stats.txt`).
+
+**Model.** Causal MS-TCN (3 stages, 11 layers, hidden 96) with running normalisation, as in Round 5. One
+stage has a receptive field of 4095 frames (273 s at 15 Hz); the three chained stages together see 12283
+frames (819 s), more than the longest development recording (627 s). Names used below:
+
+- `Flat`: one softmax over 46 classes + background, trained on 2-minute crops (the recipe of the earlier rounds).
+- `Multi`: three heads side by side (primitive, object-level, operation); each stage passes on all three.
+- `-W`: trained on whole recordings from their first frame (`--crop 0 --batch 4`) instead of 8 two-minute
+  crops per step. Same number of steps, about 1.7 times as many frames per step; `mhb13` is the control with
+  13 crops per step.
+- `-D`: targets delayed by 8 model frames (`--delay 8`, 0.53 s, called 0.5 s below); decisions are moved
+  back before scoring, so the system is 0.53 s late and uses nothing later. With an 8-frame decoder lag the
+  final system is 16 frames (1.07 s) late.
+- step-graph filter (`decode --decoder graph`): online forward filter over (operation, class) steps with
+  transition counts and mean durations from the training recordings; `--lag N` adds fixed-lag smoothing over
+  N model frames. `--no-order` makes the transitions between steps uniform (the filter keeps the list of
+  steps and their durations); `--pows fine=1` drops the operation stream.
+- change detector: the causal CUSUM decoder of Round 4 (`--decoder cusum`).
+
+**Main table** (object-level classes + background, 10 unseen workers, mean of 3 seeds; values x100 except edit):
+
+| Model | delay (s) | frame acc | macro-F1 | F1@10 | F1@50 | edit | verb acc | object acc |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Flat, crops (baseline) | 0 | 55.4 ± 0.3 | 50.5 ± 0.3 | 54.4 ± 0.7 | 38.9 ± 0.7 | 47.4 ± 0.7 | 61.5 ± 0.3 | 54.1 ± 0.5 |
+| Multi, crops | 0 | 55.2 ± 0.1 | 50.5 ± 0.3 | 52.9 ± 0.4 | 38.5 ± 0.2 | 46.6 ± 0.3 | 64.2 ± 0.4 | 55.2 ± 0.5 |
+| Multi, 13 crops per step (same frames per step as -W) | 0 | 55.5 ± 0.4 | 50.4 ± 0.4 | 52.9 ± 0.2 | 38.1 ± 0.2 | 46.2 ± 0.2 | 63.2 ± 0.7 | 54.8 ± 0.2 |
+| Flat-W | 0 | 57.9 ± 0.0 | 52.5 ± 0.2 | 57.7 ± 0.3 | 42.3 ± 0.4 | 50.3 ± 0.2 | 59.9 ± 0.4 | 54.5 ± 0.3 |
+| Multi-W | 0 | 58.0 ± 0.5 | 52.5 ± 0.7 | 55.9 ± 0.2 | 41.6 ± 0.5 | 49.2 ± 0.2 | 63.5 ± 0.3 | 56.4 ± 0.3 |
+| Multi-W + change detector | 0 | 57.7 ± 0.5 | 52.0 ± 0.6 | 59.9 ± 0.5 | 44.4 ± 0.4 | 52.8 ± 0.3 | 63.0 ± 0.3 | 55.9 ± 0.3 |
+| Multi-W + step-graph filter | 0 | 54.5 ± 0.5 | 47.8 ± 0.6 | 61.3 ± 0.5 | 39.4 ± 0.6 | 55.7 ± 0.6 | 57.9 ± 0.2 | 50.7 ± 0.3 |
+| Multi-W + step-graph filter, 8-frame lag | 0.53 | 58.4 ± 0.5 | 52.4 ± 0.6 | 63.9 ± 0.4 | 50.1 ± 0.7 | 56.2 ± 0.5 | 62.5 ± 0.2 | 55.8 ± 0.3 |
+| Flat-W + step-graph filter, 8-frame lag | 0.53 | 58.3 ± 0.1 | 52.5 ± 0.3 | 64.8 ± 0.2 | 50.2 ± 0.3 | 56.7 ± 0.3 | 58.9 ± 0.5 | 53.9 ± 0.4 |
+| Flat-WD | 0.53 | 60.3 ± 0.4 | 55.4 ± 0.5 | 63.6 ± 0.7 | 49.2 ± 0.6 | 54.9 ± 0.7 | 62.1 ± 0.4 | 56.8 ± 0.3 |
+| Multi-WD | 0.53 | 61.0 ± 0.3 | 56.4 ± 0.6 | 62.2 ± 0.7 | 48.1 ± 0.8 | 54.5 ± 0.7 | 66.6 ± 0.2 | 59.4 ± 0.5 |
+| Multi-WD + change detector | 0.53 | 60.7 ± 0.3 | 56.1 ± 0.5 | 65.1 ± 1.0 | 50.3 ± 1.0 | 56.6 ± 0.7 | 66.2 ± 0.2 | 59.1 ± 0.4 |
+| **Multi-WD + step-graph filter, 8-frame lag (final system)** | 1.07 | 61.1 ± 0.3 | 56.3 ± 0.4 | 67.3 ± 0.9 | 54.4 ± 1.0 | 59.3 ± 0.9 | 65.8 ± 0.2 | 58.8 ± 0.4 |
+| same, filter without the operation stream | 1.07 | 61.1 ± 0.3 | 56.4 ± 0.4 | 67.4 ± 0.9 | 54.6 ± 0.9 | 59.4 ± 0.8 | 65.7 ± 0.2 | 58.9 ± 0.4 |
+| same, filter without the step order | 1.07 | 60.9 ± 0.3 | 56.0 ± 0.4 | 67.5 ± 0.9 | 54.7 ± 0.9 | 59.1 ± 1.2 | 65.1 ± 0.3 | 58.2 ± 0.4 |
+| same, filter without either | 1.07 | 61.0 ± 0.3 | 56.2 ± 0.5 | 67.7 ± 1.0 | 54.9 ± 1.0 | 59.4 ± 1.0 | 65.4 ± 0.2 | 58.5 ± 0.5 |
+| Flat-WD + step-graph filter, 8-frame lag | 1.07 | 60.4 ± 0.3 | 55.2 ± 0.5 | 67.7 ± 0.5 | 54.6 ± 0.3 | 58.5 ± 0.5 | 61.1 ± 0.4 | 56.1 ± 0.3 |
+| ensemble of the three final networks (one decode) | 1.07 | 62.4 | 57.4 | 69.3 | 57.3 | 60.7 | 65.0 | 58.9 |
+| Multi-W, targets delayed 15 frames + filter, 15-frame lag | 2 | 61.2 ± 0.4 | 56.4 ± 0.4 | 68.3 ± 0.5 | 56.1 ± 0.5 | 60.0 ± 0.5 | 66.5 ± 0.1 | 59.2 ± 0.5 |
+
+Paired per-worker differences (3 seeds): whole recordings vs crops +2.4 frame accuracy for Flat (10 of 10
+workers) and +2.8 for Multi (9 of 10); whole recordings vs 13 crops per step, which has the same number of
+frames per step, +2.6 (9 of 10), so the gain is not a matter of frames per step; delayed targets +2.9 (10 of
+10); step-graph filter at 8 frames of lag +8.2 F1@50 and +7.6 edit over frame-wise decisions (10 of 10) and
+-0.6 macro-F1 (better on 0 of 10); final system vs the Flat crop baseline +5.6 frame accuracy (9 of 10),
++15.0 F1@50 and +12.5 edit (10 of 10), with the baseline deciding at once and the final system 1.07 s late;
+final system vs the change detector on the same network +3.8 F1@50 and +2.8 edit (10 of 10).
+
+What the gain does **not** come from:
+
+- The three heads. Multi and Flat have the same frame accuracy with crops (55.2 vs 55.4) and with whole
+  recordings (58.0 vs 57.9). Multi has higher verb accuracy (+2.7 / +3.6) and object accuracy (+1.1 / +1.9)
+  and reports the primitive and the operation (operation accuracy 0.884 for Multi-W).
+- The operation stream in the filter. Dropping it (`--pows fine=1`) gives 61.1 / 54.6 / 59.4 (accuracy /
+  F1@50 / edit) against 61.1 / 54.4 / 59.3 with it.
+- The order of the steps. With uniform transitions (`--no-order`) the filter scores 60.9 / 54.7 / 59.1, and
+  without order and operation stream 61.0 / 54.9 / 59.4. The order is worth 0.5 to 0.6 macro-F1 (10 of 10
+  workers) and nothing on F1@50 or edit. The filter is a duration-aware fixed-lag smoother; its advantage
+  over the change detector comes from the lag and the durations, not from the procedure.
+- The same holds with delayed targets and with the filter. Multi-WD is 0.7 ahead of Flat-WD in frame accuracy
+  (61.0 vs 60.3; 7 of 10 workers), and with the filter the two score 61.1 / 54.4 / 59.3 and 60.4 / 54.6 /
+  58.5. Multi-W has a lower edit score than Flat-W on 8 of 10 workers.
+
+**Motion or object** (`logs/oracle_diag_mhfull_s*.txt`, Multi-W, mean of 3 seeds). Frame accuracy 0.580;
+with the true operation of every frame 0.586; with the true step order forced by an offline alignment 0.622;
+with the true primitive of every frame (which also gives the action/background split) 0.859; with both
+0.875. The network's own primitive head is right on 0.641 of frames. The task is limited mainly by
+recognising the primitive of an unseen worker (which primitive, and where the background lies), less by the
+missing objects. With the primitive given, the exact class is right on 0.803 of action
+frames (most frequent class of the primitive: 0.422, `logs/prior_diag.txt`). Where that comes from (all rows
+at frame level, `decode --oracle coarse`; "procedure only" gives the tracker the true primitive stream and no
+pose):
+
+| Source of the object-level class (primitive given) | action-frame accuracy |
+| --- | --- |
+| most frequent class of the primitive | 0.422 |
+| procedure only, step graph | 0.662 |
+| procedure only, execution memory | 0.704 |
+| pose, 2.9 s of history (Multi-W, 3 layers) | 0.645 |
+| pose, 12.5 s of history (Multi-W, 5 layers) | 0.678 |
+| pose, whole history (Multi-W) | 0.803 |
+| pose, whole history + step graph | 0.795 |
+| pose, whole history + execution memory | 0.777 |
+
+The network with long history already contains what the explicit procedure trackers know; adding them
+lowers the accuracy slightly. A tally of executed steps as an extra input (`--tally`) gave 58.9 against 58.4
+frame accuracy with whole-recording training (`mhtally`, seed 0 against seed 0; not repeated).
+
+**History and delay** (Multi-W, mean of 3 seeds):
+
+| history (s) | frame acc | verb acc | object acc | object acc, primitive given |
+| --- | --- | --- | --- | --- |
+| 2.9 (3 layers) | 42.8 | 64.5 | 45.2 | 66.1 |
+| 12.5 (5) | 47.6 | 63.3 | 47.2 | 69.7 |
+| 51 (7) | 53.3 | 60.5 | 50.7 | 76.9 |
+| 204 (9) | 57.4 | 63.0 | 55.8 | 82.2 |
+| 819 (11) | 58.0 | 63.5 | 56.4 | 82.6 |
+
+| targets delayed by (s) | frame acc | macro-F1 | F1@50 | edit |
+| --- | --- | --- | --- | --- |
+| 0 | 58.0 | 52.5 | 41.6 | 49.2 |
+| 0.27 | 59.9 | 54.7 | 45.5 | 52.5 |
+| 0.53 | 61.0 | 56.4 | 48.1 | 54.5 |
+| 1 | 61.1 | 56.5 | 49.8 | 55.3 |
+| 2 | 60.8 | 55.4 | 50.0 | 55.3 |
+| 4 | 60.8 | 54.8 | 49.6 | 55.7 |
+
+Verb accuracy does not improve with the length of history; object accuracy does. The shorter networks also
+have fewer layers, so history and capacity vary together. Half a second of delay gives the whole
+frame-accuracy gain.
+
+**Worker enrolment** (the last recording of each of the 9 workers with several is the enrolment session; the
+same 16 recordings are scored in every row; 3 seeds). "Step order" means the list of the session's steps in
+order, each with its class, primitive and operation, and no timestamp; the teacher that is aligned to it is
+the crop-trained network with targets delayed by 1 s (`r7_mhdelay15_s0`), trained without the worker:
+
+| What is used of the worker's session | delay (s) | frame acc | macro-F1 | F1@50 | edit | object acc |
+| --- | --- | --- | --- | --- | --- | --- |
+| nothing (Multi-W) | 0 | 58.9 ± 0.5 | 53.2 ± 0.7 | 41.6 ± 0.3 | 48.9 ± 0.6 | 57.7 ± 0.2 |
+| motion + step order | 0 | 60.4 ± 0.3 | 55.3 ± 0.2 | 45.0 ± 0.5 | 52.6 ± 0.3 | 58.6 ± 0.6 |
+| motion + full annotation | 0 | 63.6 ± 0.2 | 60.5 ± 0.2 | 48.7 ± 0.3 | 54.4 ± 0.2 | 66.2 ± 0.1 |
+| nothing (final system) | 1.07 | 62.5 ± 0.2 | 57.9 ± 0.4 | 55.3 ± 1.0 | 59.8 ± 0.7 | 61.0 ± 0.3 |
+| motion + full annotation (final system) | 1.07 | 66.9 ± 0.2 | 64.3 ± 0.2 | 61.9 ± 0.3 | 66.7 ± 0.4 | 69.6 ± 0.2 |
+| nothing (ensemble, one decode) | 1.07 | 64.0 | 59.0 | 58.1 | 61.6 | 61.1 |
+| motion + full annotation (ensemble, one decode) | 1.07 | 68.4 | 66.0 | 63.9 | 67.7 | 70.6 |
+
+Counted over the nine enrolled workers (`logs/tables.txt`): full annotation +5.3 frame accuracy (9 of 9;
+the worker without a session, whose model only has more training data, +0.3); step order +1.2 frame accuracy
+(7 of 9) and +3.9 edit (9 of 9); full annotation with the final system +5.1 (9 of 9).
+
+With the crop-trained network the same comparison gave 56.3 (none), 56.8 (motion only, pseudo-labels from
+the model's own predictions, 1 seed, 5 of 9 enrolled workers better), 58.8 (step order) and 62.0 (full
+annotation). Pseudo-labelling without any annotation gave no clear gain, as in Round 6, and was not repeated
+with whole-recording training.
+
+**Crop-trained reference** (the configuration before whole-recording training; 3 seeds): Flat 55.4 / 38.9 /
+47.4 (accuracy / F1@50 / edit), Multi 55.2 / 38.5 / 46.6, Multi-D 57.7 / 44.3 / 50.8, Multi-D + step graph
+0.5 s lag 57.9 / 51.3 / 56.2, targets delayed 1 s + step graph 1 s lag 58.0 / 53.5 / 57.7. Hip position as
+an extra input (`--abs-root`): +1.2 frame accuracy, no macro-F1 gain (seed 0 only).
+
+**Compute.** The crop-trained matrix ran on the Mac. The whole-recording matrix ran on two rented RTX 5090
+instances (Vast.ai); only the code and the development cache were uploaded.
+
+**Caveats.** No untouched test set (above). Classes are tied to one workstation. InHARD cannot separate a
+worker from that worker's session and annotator, so part of the enrolment gain may belong to those. "Consult
+sheets" is almost never detected (0.05 of its frames). The "±" values are standard deviations over three
+seeds, not over workers. The baseline decides without delay and the final system 1.07 s late; the rows in
+between show what each step and each half second accounts for.
+
 ## Open directions
 
 1. Edit gap and background false positives: -1.8 edit on P13/P14 but -4.3 on P15/P16, with +7.5 pts
@@ -484,6 +658,11 @@ memorisation of training recordings does not come at the cost of out-of-fold acc
    adaptation does not capture this, and labelled enrolment does (+0.04 from one labelled minute, +0.07 from a
    session, 10 of 10 subjects; another worker's session gives nothing). No label-cheap method beat labelling
    the first minute. Confirming enrolment needs fresh subjects with at least two recordings each.
+8. Round 7: object-level classes (which part, which operation) can be segmented online from the skeleton alone;
+   whole-recording training, targets delayed by half a second and a step-graph filter take the flat baseline
+   from 55.4 / 38.9 / 47.4 (frame accuracy / F1@50 / edit) to 61.1 / 54.4 / 59.3 on unseen development
+   workers. The limit is the timing of the primitives, not the object. There is no untouched test set for
+   this task: a one-shot run on the final subjects (P02/P05/P06/P07) or new recordings would be the test.
 5. Done (final evaluation): the all12 model is the deliverable; 4 more subjects gave +0.05 frame macro-F1 on
    the final subjects. All splits are now spent; new recordings are the only route to a fresh test.
 2. Done (Round 4): InHARD-DT pretraining then InHARD fine-tune does not help (raises background FP).

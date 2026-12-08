@@ -1,0 +1,8 @@
+25 recordings, 10 workers, 2.81 h, 46 object-level classes
+classes by verb: {'pick': 17, 'consult': 1, 'place': 14, 'put down': 5, 'screw': 6, 'take': 2, 'turn': 1} | picks of a named part: 16
+3091 segments (124 per recording), median 1.9 s, background 30% of frames
+object-level classes per primitive (each class under its most frequent primitive): {'Consult sheets': 1, 'Turn sheets': 1, 'Take screwdriver': 1, 'Put down screwdriver': 1, 'Picking in front': 8, 'Picking left': 7, 'Take measuring rod': 1, 'Put down measuring rod': 1, 'Take component': 1, 'Put down component': 1, 'Assemble system': 20, 'Take subsystem': 1, 'Put down subsystem': 2}
+object-level classes per primitive (every co-occurring pair): {'Consult sheets': 1, 'Turn sheets': 1, 'Take screwdriver': 2, 'Put down screwdriver': 2, 'Picking in front': 13, 'Picking left': 11, 'Take measuring rod': 1, 'Put down measuring rod': 1, 'Take component': 5, 'Put down component': 1, 'Assemble system': 23, 'Take subsystem': 2, 'Put down subsystem': 2}
+normalised edit distance between step sequences: different workers 0.51, same worker 0.34
+recordings whose operation sequence is not OP010..OP070 once: [('P04_R01', [0, 1, 0, 1, 2, 3, 4, 3, 4, 5, 6]), ('P08_R01', [0, 1, 2, 3, 2, 3, 4, 5, 6]), ('P11_R01', [0, 1, 2, 3, 2, 3, 4, 5, 6])]
+enrolment sessions: 9, minutes min 4.1 median 6.2 max 7.6; workers with one recording: ['P13']

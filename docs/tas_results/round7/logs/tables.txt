@@ -1,0 +1,235 @@
+--- tab_main
+Flat causal MS-TCN~\cite{abufarha2019mstcn}, 2\,min crops & 0 & 55.4\,{\scriptsize$\pm$0.3} & 50.5\,{\scriptsize$\pm$0.3} & 54.4\,{\scriptsize$\pm$0.7} & 38.9\,{\scriptsize$\pm$0.7} & 47.4\,{\scriptsize$\pm$0.7} & 61.5\,{\scriptsize$\pm$0.3} & 54.1\,{\scriptsize$\pm$0.5} \\
+\textsc{Multi}, 2\,min crops & 0 & 55.2\,{\scriptsize$\pm$0.1} & 50.5\,{\scriptsize$\pm$0.3} & 52.9\,{\scriptsize$\pm$0.4} & 38.5\,{\scriptsize$\pm$0.2} & 46.6\,{\scriptsize$\pm$0.3} & 64.2\,{\scriptsize$\pm$0.4} & 55.2\,{\scriptsize$\pm$0.5} \\
+\textsc{Flat-W}: whole recordings & 0 & 57.9\,{\scriptsize$\pm$0.0} & 52.5\,{\scriptsize$\pm$0.2} & 57.7\,{\scriptsize$\pm$0.3} & 42.3\,{\scriptsize$\pm$0.4} & 50.3\,{\scriptsize$\pm$0.2} & 59.9\,{\scriptsize$\pm$0.4} & 54.5\,{\scriptsize$\pm$0.3} \\
+\textsc{Multi-W}: whole recordings & 0 & 58.0\,{\scriptsize$\pm$0.5} & 52.5\,{\scriptsize$\pm$0.7} & 55.9\,{\scriptsize$\pm$0.2} & 41.6\,{\scriptsize$\pm$0.5} & 49.2\,{\scriptsize$\pm$0.2} & 63.5\,{\scriptsize$\pm$0.3} & 56.4\,{\scriptsize$\pm$0.3} \\
+\quad + change detector~\cite{page1954cusum} & 0 & 57.7\,{\scriptsize$\pm$0.5} & 52.0\,{\scriptsize$\pm$0.6} & 59.9\,{\scriptsize$\pm$0.5} & 44.4\,{\scriptsize$\pm$0.4} & 52.8\,{\scriptsize$\pm$0.3} & 63.0\,{\scriptsize$\pm$0.3} & 55.9\,{\scriptsize$\pm$0.3} \\
+\quad + step-graph filter & 0 & 54.5\,{\scriptsize$\pm$0.5} & 47.8\,{\scriptsize$\pm$0.6} & 61.3\,{\scriptsize$\pm$0.5} & 39.4\,{\scriptsize$\pm$0.6} & 55.7\,{\scriptsize$\pm$0.6} & 57.9\,{\scriptsize$\pm$0.2} & 50.7\,{\scriptsize$\pm$0.3} \\
+\midrule
+\textsc{Multi-W} + filter, 8-frame lag & 0.53 & 58.4\,{\scriptsize$\pm$0.5} & 52.4\,{\scriptsize$\pm$0.6} & 63.9\,{\scriptsize$\pm$0.4} & 50.1\,{\scriptsize$\pm$0.7} & 56.2\,{\scriptsize$\pm$0.5} & 62.5\,{\scriptsize$\pm$0.2} & 55.8\,{\scriptsize$\pm$0.3} \\
+\textsc{Flat-WD}: targets delayed 8 frames & 0.53 & 60.3\,{\scriptsize$\pm$0.4} & 55.4\,{\scriptsize$\pm$0.5} & 63.6\,{\scriptsize$\pm$0.7} & 49.2\,{\scriptsize$\pm$0.6} & 54.9\,{\scriptsize$\pm$0.7} & 62.1\,{\scriptsize$\pm$0.4} & 56.8\,{\scriptsize$\pm$0.3} \\
+\textsc{Multi-WD}: targets delayed 8 frames & 0.53 & 61.0\,{\scriptsize$\pm$0.3} & 56.4\,{\scriptsize$\pm$0.6} & 62.2\,{\scriptsize$\pm$0.7} & 48.1\,{\scriptsize$\pm$0.8} & 54.5\,{\scriptsize$\pm$0.7} & 66.6\,{\scriptsize$\pm$0.2} & 59.4\,{\scriptsize$\pm$0.5} \\
+\quad + change detector & 0.53 & 60.7\,{\scriptsize$\pm$0.3} & 56.1\,{\scriptsize$\pm$0.5} & 65.1\,{\scriptsize$\pm$1.0} & 50.3\,{\scriptsize$\pm$1.0} & 56.6\,{\scriptsize$\pm$0.7} & 66.2\,{\scriptsize$\pm$0.2} & 59.1\,{\scriptsize$\pm$0.4} \\
+\midrule
+\textsc{Flat-WD} + filter, 8-frame lag & 1.07 & 60.4\,{\scriptsize$\pm$0.3} & 55.2\,{\scriptsize$\pm$0.5} & 67.7\,{\scriptsize$\pm$0.5} & 54.6\,{\scriptsize$\pm$0.3} & 58.5\,{\scriptsize$\pm$0.5} & 61.1\,{\scriptsize$\pm$0.4} & 56.1\,{\scriptsize$\pm$0.3} \\
+\textbf{\textsc{Multi-WD} + filter, 8-frame lag (ours)} & 1.07 & 61.1\,{\scriptsize$\pm$0.3} & 56.3\,{\scriptsize$\pm$0.4} & 67.3\,{\scriptsize$\pm$0.9} & 54.4\,{\scriptsize$\pm$1.0} & 59.3\,{\scriptsize$\pm$0.9} & 65.8\,{\scriptsize$\pm$0.2} & 58.8\,{\scriptsize$\pm$0.4} \\
+\quad filter without the step order & 1.07 & 61.0\,{\scriptsize$\pm$0.3} & 56.2\,{\scriptsize$\pm$0.5} & 67.7\,{\scriptsize$\pm$1.0} & 54.9\,{\scriptsize$\pm$1.0} & 59.4\,{\scriptsize$\pm$1.0} & 65.4\,{\scriptsize$\pm$0.2} & 58.5\,{\scriptsize$\pm$0.5} \\
+\quad ensemble of the three networks$^\ast$ & 1.07 & 62.4 & 57.4 & 69.3 & 57.3 & 60.7 & 65.0 & 58.9 \\
+\textsc{Multi-W}, 15-frame delay + filter, 15-frame lag & 2.0 & 61.2\,{\scriptsize$\pm$0.4} & 56.4\,{\scriptsize$\pm$0.4} & 68.3\,{\scriptsize$\pm$0.5} & 56.1\,{\scriptsize$\pm$0.5} & 60.0\,{\scriptsize$\pm$0.5} & 66.5\,{\scriptsize$\pm$0.1} & 59.2\,{\scriptsize$\pm$0.5} \\
+--- tab_main_crop
+Flat causal MS-TCN~\cite{abufarha2019mstcn} & 0 & 55.4\,{\scriptsize$\pm$0.3} & 50.5\,{\scriptsize$\pm$0.3} & 54.4\,{\scriptsize$\pm$0.7} & 38.9\,{\scriptsize$\pm$0.7} & 47.4\,{\scriptsize$\pm$0.7} & 61.5\,{\scriptsize$\pm$0.3} & 54.1\,{\scriptsize$\pm$0.5} \\
+\textsc{Multi} & 0 & 55.2\,{\scriptsize$\pm$0.1} & 50.5\,{\scriptsize$\pm$0.3} & 52.9\,{\scriptsize$\pm$0.4} & 38.5\,{\scriptsize$\pm$0.2} & 46.6\,{\scriptsize$\pm$0.3} & 64.2\,{\scriptsize$\pm$0.4} & 55.2\,{\scriptsize$\pm$0.5} \\
+\quad + change detector~\cite{page1954cusum} & 0 & 54.5\,{\scriptsize$\pm$0.1} & 49.7\,{\scriptsize$\pm$0.4} & 58.0\,{\scriptsize$\pm$0.2} & 42.0\,{\scriptsize$\pm$0.4} & 51.5\,{\scriptsize$\pm$0.1} & 63.5\,{\scriptsize$\pm$0.5} & 54.4\,{\scriptsize$\pm$0.6} \\
+\quad + step-graph filter & 0 & 51.4\,{\scriptsize$\pm$0.2} & 45.3\,{\scriptsize$\pm$0.4} & 58.8\,{\scriptsize$\pm$0.4} & 34.9\,{\scriptsize$\pm$0.3} & 53.7\,{\scriptsize$\pm$0.8} & 57.7\,{\scriptsize$\pm$0.5} & 48.6\,{\scriptsize$\pm$0.6} \\
+\textsc{Multi} + step graph, 0.5\,s lag & 0.5 & 55.6\,{\scriptsize$\pm$0.2} & 50.4\,{\scriptsize$\pm$0.4} & 61.9\,{\scriptsize$\pm$0.2} & 47.4\,{\scriptsize$\pm$0.3} & 54.5\,{\scriptsize$\pm$0.3} & 62.9\,{\scriptsize$\pm$0.5} & 54.2\,{\scriptsize$\pm$0.6} \\
+Flat, targets delayed 0.5\,s & 0.5 & 57.3\,{\scriptsize$\pm$0.4} & 52.6\,{\scriptsize$\pm$0.5} & 59.6\,{\scriptsize$\pm$0.6} & 45.0\,{\scriptsize$\pm$0.4} & 52.3\,{\scriptsize$\pm$0.4} & 63.1\,{\scriptsize$\pm$0.2} & 55.7\,{\scriptsize$\pm$0.2} \\
+\textsc{Multi-D}: targets delayed 0.5\,s & 0.5 & 57.7\,{\scriptsize$\pm$0.4} & 53.3\,{\scriptsize$\pm$0.1} & 58.5\,{\scriptsize$\pm$0.6} & 44.3\,{\scriptsize$\pm$0.6} & 50.8\,{\scriptsize$\pm$0.5} & 66.4\,{\scriptsize$\pm$0.2} & 57.3\,{\scriptsize$\pm$0.3} \\
+\quad + change detector & 0.5 & 57.2\,{\scriptsize$\pm$0.4} & 52.7\,{\scriptsize$\pm$0.0} & 62.3\,{\scriptsize$\pm$0.1} & 47.4\,{\scriptsize$\pm$0.5} & 53.9\,{\scriptsize$\pm$0.5} & 65.8\,{\scriptsize$\pm$0.1} & 56.8\,{\scriptsize$\pm$0.3} \\
+\textsc{Multi-D} + step graph, 0.5\,s lag & 1 & 57.9\,{\scriptsize$\pm$0.4} & 53.2\,{\scriptsize$\pm$0.1} & 64.7\,{\scriptsize$\pm$0.1} & 51.3\,{\scriptsize$\pm$0.5} & 56.2\,{\scriptsize$\pm$0.4} & 65.3\,{\scriptsize$\pm$0.2} & 56.5\,{\scriptsize$\pm$0.3} \\
+Targets delayed 1\,s + step graph, 1\,s lag & 2 & 58.0\,{\scriptsize$\pm$0.6} & 53.5\,{\scriptsize$\pm$0.4} & 66.2\,{\scriptsize$\pm$0.5} & 53.5\,{\scriptsize$\pm$0.7} & 57.7\,{\scriptsize$\pm$1.0} & 65.9\,{\scriptsize$\pm$0.1} & 56.8\,{\scriptsize$\pm$0.4} \\
+--- tab_enrol
+\multicolumn{6}{@{}l}{\emph{No delay, frame-wise decisions (\textsc{Multi-W})}} \\
+Nothing (unseen worker) & 58.9 & 53.2 & 41.6 & 48.9 & 57.7 \\  % max sd 0.68
+Motion + step order & 60.4 & 55.3 & 45.0 & 52.6 & 58.6 \\  % max sd 0.58
+Motion + full annotation & 63.6 & 60.5 & 48.7 & 54.4 & 66.2 \\  % max sd 0.41
+\midrule
+\multicolumn{6}{@{}l}{\emph{One second late (\textsc{Multi-WD} + step-graph filter)}} \\
+Nothing (unseen worker) & 62.5 & 57.9 & 55.3 & 59.8 & 61.0 \\  % max sd 0.98
+Motion + full annotation & 66.9 & 64.3 & 61.9 & 66.7 & 69.6 \\  % max sd 0.37
+--- tab_enrol_crop
+Nothing (unseen worker) & 56.3 & 51.4 & 39.0 & 46.7 & 56.7 \\  % max sd 0.70
+Motion only$^\dagger$ & 56.8 & 51.4 & 39.2 & 46.8 & 58.9 \\  % max sd 0.00
+Motion + step order & 58.8 & 54.6 & 42.8 & 50.4 & 58.7 \\  % max sd 0.89
+Motion + full annotation & 62.0 & 59.5 & 46.9 & 51.4 & 66.5 \\  % max sd 1.04
+Nothing, one second late & 59.3 & 54.6 & 52.2 & 56.7 & 58.4 \\  % max sd 0.69
+Motion + full annotation, one second late & 64.8 & 62.6 & 60.6 & 64.9 & 69.1 \\  % max sd 0.57
+--- paired
+multi - flat                                 frame_accuracy    -0.1  better on 4/10 workers
+multi - flat                                 frame_macro_f1    +0.5  better on 5/10 workers
+multi - flat                                 f1_50             -0.3  better on 5/10 workers
+multi - flat                                 edit_score        -0.8  better on 4/10 workers
+graph(0.5 s) - argmax                        frame_accuracy    +0.3  better on 7/10 workers
+graph(0.5 s) - argmax                        frame_macro_f1    -0.8  better on 0/10 workers
+graph(0.5 s) - argmax                        f1_50             +8.3  better on 10/10 workers
+graph(0.5 s) - argmax                        edit_score        +8.3  better on 9/10 workers
+graph(1 s) - argmax                          frame_accuracy    +0.5  better on 9/10 workers
+graph(1 s) - argmax                          frame_macro_f1    -0.5  better on 2/10 workers
+graph(1 s) - argmax                          f1_50             +9.6  better on 10/10 workers
+graph(1 s) - argmax                          edit_score        +9.0  better on 10/10 workers
+delayed targets(0.5 s) - argmax              frame_accuracy    +2.7  better on 10/10 workers
+delayed targets(0.5 s) - argmax              frame_macro_f1    +2.3  better on 9/10 workers
+delayed targets(0.5 s) - argmax              f1_50             +5.4  better on 10/10 workers
+delayed targets(0.5 s) - argmax              edit_score        +4.4  better on 10/10 workers
+delayed targets(1 s) - argmax                frame_accuracy    +2.5  better on 9/10 workers
+delayed targets(1 s) - argmax                frame_macro_f1    +2.4  better on 7/10 workers
+delayed targets(1 s) - argmax                f1_50             +6.5  better on 10/10 workers
+delayed targets(1 s) - argmax                edit_score        +5.8  better on 10/10 workers
+ours(1 s) - flat                             frame_accuracy    +2.7  better on 9/10 workers
+ours(1 s) - flat                             frame_macro_f1    +2.2  better on 7/10 workers
+ours(1 s) - flat                             f1_50            +11.5  better on 10/10 workers
+ours(1 s) - flat                             edit_score        +9.1  better on 9/10 workers
+ours(1 s) - graph(1 s)                       frame_accuracy    +2.3  better on 9/10 workers
+ours(1 s) - graph(1 s)                       frame_macro_f1    +2.2  better on 8/10 workers
+ours(1 s) - graph(1 s)                       f1_50             +2.2  better on 9/10 workers
+ours(1 s) - graph(1 s)                       edit_score        +0.9  better on 8/10 workers
+ours(1 s) - delayed+cusum(0.5 s)             frame_accuracy    +0.7  better on 9/10 workers
+ours(1 s) - delayed+cusum(0.5 s)             frame_macro_f1    +0.2  better on 6/10 workers
+ours(1 s) - delayed+cusum(0.5 s)             f1_50             +3.6  better on 10/10 workers
+ours(1 s) - delayed+cusum(0.5 s)             edit_score        +2.3  better on 9/10 workers
+2 s system - flat                            frame_accuracy    +2.8  better on 9/10 workers
+2 s system - flat                            frame_macro_f1    +2.5  better on 7/10 workers
+2 s system - flat                            f1_50            +13.6  better on 10/10 workers
+2 s system - flat                            edit_score       +10.7  better on 10/10 workers
+annotated enrol - none                       frame_accuracy    +5.7  better on 10/10 workers | enrolled workers  +6.0, better on 9/9; worker without a session  +2.4
+annotated enrol - none                       frame_macro_f1    +8.7  better on 10/10 workers | enrolled workers  +9.5, better on 9/9; worker without a session  +1.5
+annotated enrol - none                       f1_50             +7.5  better on 10/10 workers | enrolled workers  +8.1, better on 9/9; worker without a session  +2.1
+annotated enrol - none                       edit_score        +4.0  better on 10/10 workers | enrolled workers  +4.4, better on 9/9; worker without a session  +0.8
+label-free enrol - none (seed 0)             frame_accuracy    +0.4  better on 6/10 workers | enrolled workers  +0.1, better on 5/9; worker without a session  +2.8
+label-free enrol - none (seed 0)             frame_macro_f1    -0.6  better on 5/10 workers | enrolled workers  -0.8, better on 4/9; worker without a session  +1.2
+label-free enrol - none (seed 0)             f1_50             +0.7  better on 7/10 workers | enrolled workers  +0.8, better on 6/9; worker without a session  +0.4
+label-free enrol - none (seed 0)             edit_score        +0.1  better on 5/10 workers | enrolled workers  +0.4, better on 5/9; worker without a session  -2.9
+transcript enrol - none                      frame_accuracy    +2.1  better on 8/10 workers | enrolled workers  +2.1, better on 7/9; worker without a session  +1.6
+transcript enrol - none                      frame_macro_f1    +2.0  better on 8/10 workers | enrolled workers  +2.2, better on 8/9; worker without a session  -0.4
+transcript enrol - none                      f1_50             +2.6  better on 8/10 workers | enrolled workers  +3.2, better on 8/9; worker without a session  -2.8
+transcript enrol - none                      edit_score        +3.4  better on 9/10 workers | enrolled workers  +3.9, better on 9/9; worker without a session  -1.2
+transcript enrol - annotated                 frame_accuracy    -3.6  better on 0/10 workers | enrolled workers  -3.9, better on 0/9; worker without a session  -0.8
+transcript enrol - annotated                 frame_macro_f1    -6.7  better on 0/10 workers | enrolled workers  -7.3, better on 0/9; worker without a session  -1.8
+transcript enrol - annotated                 f1_50             -4.9  better on 0/10 workers | enrolled workers  -4.9, better on 0/9; worker without a session  -4.8
+transcript enrol - annotated                 edit_score        -0.7  better on 4/10 workers | enrolled workers  -0.5, better on 4/9; worker without a session  -2.0
+annotated enrol - none, 1 s system           frame_accuracy    +5.2  better on 9/10 workers | enrolled workers  +5.9, better on 9/9; worker without a session  -1.7
+annotated enrol - none, 1 s system           frame_macro_f1    +9.3  better on 9/10 workers | enrolled workers +10.4, better on 9/9; worker without a session  -0.7
+annotated enrol - none, 1 s system           f1_50             +8.4  better on 9/10 workers | enrolled workers  +9.4, better on 9/9; worker without a session  -0.7
+annotated enrol - none, 1 s system           edit_score        +7.7  better on 9/10 workers | enrolled workers  +8.6, better on 9/9; worker without a session  -0.1
+annotated enrol 1 s system - flat (different recordings!) frame_accuracy    +8.9  better on 10/10 workers | enrolled workers  +9.6, better on 9/9; worker without a session  +3.4
+annotated enrol 1 s system - flat (different recordings!) frame_macro_f1   +12.5  better on 9/10 workers | enrolled workers +14.0, better on 9/9; worker without a session  -1.4
+annotated enrol 1 s system - flat (different recordings!) f1_50            +20.6  better on 10/10 workers | enrolled workers +21.9, better on 9/9; worker without a session  +8.7
+annotated enrol 1 s system - flat (different recordings!) edit_score       +17.0  better on 10/10 workers | enrolled workers +17.9, better on 9/9; worker without a session  +9.2
+flat delayed - multi delayed                 frame_accuracy    -0.8  better on 4/10 workers
+flat delayed - multi delayed                 frame_macro_f1    -1.2  better on 4/10 workers
+flat delayed - multi delayed                 f1_50             +0.4  better on 5/10 workers
+flat delayed - multi delayed                 edit_score        +1.4  better on 8/10 workers
+multi delayed(0.5 s) - flat                  frame_accuracy    +2.5  better on 9/10 workers
+multi delayed(0.5 s) - flat                  frame_macro_f1    +2.8  better on 9/10 workers
+multi delayed(0.5 s) - flat                  f1_50             +5.2  better on 10/10 workers
+multi delayed(0.5 s) - flat                  edit_score        +3.6  better on 9/10 workers
+hip position - none (seed 0)                 frame_accuracy    +1.2  better on 8/10 workers
+hip position - none (seed 0)                 frame_macro_f1    -0.0  better on 4/10 workers
+hip position - none (seed 0)                 f1_50             +0.3  better on 6/10 workers
+hip position - none (seed 0)                 edit_score        +0.9  better on 5/10 workers
+control: 13 crops per step - 8 crops per step frame_accuracy    +0.3  better on 6/10 workers
+control: 13 crops per step - 8 crops per step frame_macro_f1    -0.2  better on 4/10 workers
+control: 13 crops per step - 8 crops per step f1_50             -0.5  better on 4/10 workers
+control: 13 crops per step - 8 crops per step edit_score        -0.6  better on 3/10 workers
+W: whole recordings - 13 crops per step (same frames) frame_accuracy    +2.6  better on 9/10 workers
+W: whole recordings - 13 crops per step (same frames) frame_macro_f1    +2.2  better on 8/10 workers
+W: whole recordings - 13 crops per step (same frames) f1_50             +3.5  better on 9/10 workers
+W: whole recordings - 13 crops per step (same frames) edit_score        +3.2  better on 9/10 workers
+W: whole recordings - crops (multi)          frame_accuracy    +2.8  better on 9/10 workers
+W: whole recordings - crops (multi)          frame_macro_f1    +2.0  better on 8/10 workers
+W: whole recordings - crops (multi)          f1_50             +3.0  better on 9/10 workers
+W: whole recordings - crops (multi)          edit_score        +2.6  better on 9/10 workers
+W: whole recordings - crops (flat)           frame_accuracy    +2.4  better on 10/10 workers
+W: whole recordings - crops (flat)           frame_macro_f1    +1.7  better on 8/10 workers
+W: whole recordings - crops (flat)           f1_50             +3.0  better on 9/10 workers
+W: whole recordings - crops (flat)           edit_score        +2.7  better on 9/10 workers
+W: multi - flat                              frame_accuracy    +0.3  better on 8/10 workers
+W: multi - flat                              frame_macro_f1    +0.8  better on 9/10 workers
+W: multi - flat                              f1_50             -0.2  better on 4/10 workers
+W: multi - flat                              edit_score        -0.9  better on 2/10 workers
+W: graph(0.5 s) - argmax                     frame_accuracy    +0.2  better on 8/10 workers
+W: graph(0.5 s) - argmax                     frame_macro_f1    -0.6  better on 0/10 workers
+W: graph(0.5 s) - argmax                     f1_50             +8.2  better on 10/10 workers
+W: graph(0.5 s) - argmax                     edit_score        +7.6  better on 10/10 workers
+W: delayed targets(0.5 s) - argmax           frame_accuracy    +2.9  better on 10/10 workers
+W: delayed targets(0.5 s) - argmax           frame_macro_f1    +3.4  better on 9/10 workers
+W: delayed targets(0.5 s) - argmax           f1_50             +6.5  better on 10/10 workers
+W: delayed targets(0.5 s) - argmax           edit_score        +5.6  better on 9/10 workers
+W: ours - delayed + cusum                    frame_accuracy    +0.4  better on 10/10 workers
+W: ours - delayed + cusum                    frame_macro_f1    -0.0  better on 6/10 workers
+W: ours - delayed + cusum                    f1_50             +3.8  better on 10/10 workers
+W: ours - delayed + cusum                    edit_score        +2.8  better on 10/10 workers
+W: ours(1 s) - flat crops baseline           frame_accuracy    +5.6  better on 9/10 workers
+W: ours(1 s) - flat crops baseline           frame_macro_f1    +5.3  better on 9/10 workers
+W: ours(1 s) - flat crops baseline           f1_50            +15.0  better on 10/10 workers
+W: ours(1 s) - flat crops baseline           edit_score       +12.5  better on 10/10 workers
+W: ours(1 s) - crop-trained system(1 s)      frame_accuracy    +3.0  better on 9/10 workers
+W: ours(1 s) - crop-trained system(1 s)      frame_macro_f1    +3.1  better on 8/10 workers
+W: ours(1 s) - crop-trained system(1 s)      f1_50             +3.5  better on 9/10 workers
+W: ours(1 s) - crop-trained system(1 s)      edit_score        +3.4  better on 8/10 workers
+W: multi delayed - flat delayed              frame_accuracy    +0.8  better on 7/10 workers
+W: multi delayed - flat delayed              frame_macro_f1    +1.8  better on 8/10 workers
+W: multi delayed - flat delayed              f1_50             -0.4  better on 4/10 workers
+W: multi delayed - flat delayed              edit_score        -0.4  better on 4/10 workers
+W: ours - flat delayed + graph               frame_accuracy    +0.7  better on 7/10 workers
+W: ours - flat delayed + graph               frame_macro_f1    +1.8  better on 9/10 workers
+W: ours - flat delayed + graph               f1_50             +0.4  better on 5/10 workers
+W: ours - flat delayed + graph               edit_score        +1.1  better on 7/10 workers
+W: ours - ours without operation stream      frame_accuracy    -0.1  better on 6/10 workers
+W: ours - ours without operation stream      frame_macro_f1    -0.0  better on 6/10 workers
+W: ours - ours without operation stream      f1_50             -0.2  better on 4/10 workers
+W: ours - ours without operation stream      edit_score        -0.0  better on 4/10 workers
+W: ours - same filter without step order     frame_accuracy    +0.2  better on 8/10 workers
+W: ours - same filter without step order     frame_macro_f1    +0.6  better on 10/10 workers
+W: ours - same filter without step order     f1_50             -0.3  better on 5/10 workers
+W: ours - same filter without step order     edit_score        +0.3  better on 6/10 workers
+W: ours - filter without step order or operation frame_accuracy    +0.1  better on 7/10 workers
+W: ours - filter without step order or operation frame_macro_f1    +0.5  better on 10/10 workers
+W: ours - filter without step order or operation f1_50             -0.4  better on 2/10 workers
+W: ours - filter without step order or operation edit_score        -0.0  better on 5/10 workers
+W: order-free filter (0.5 s lag) - change detector frame_accuracy    +0.3  better on 9/10 workers
+W: order-free filter (0.5 s lag) - change detector frame_macro_f1    -0.5  better on 2/10 workers
+W: order-free filter (0.5 s lag) - change detector f1_50             +4.3  better on 10/10 workers
+W: order-free filter (0.5 s lag) - change detector edit_score        +2.8  better on 10/10 workers
+W: 2 s system - ours (1 s)                   frame_accuracy    +0.2  better on 7/10 workers
+W: 2 s system - ours (1 s)                   frame_macro_f1    +0.1  better on 6/10 workers
+W: 2 s system - ours (1 s)                   f1_50             +1.7  better on 10/10 workers
+W: 2 s system - ours (1 s)                   edit_score        +0.8  better on 6/10 workers
+W: annotated enrol - none                    frame_accuracy    +4.8  better on 10/10 workers | enrolled workers  +5.3, better on 9/9; worker without a session  +0.3
+W: annotated enrol - none                    frame_macro_f1    +7.9  better on 10/10 workers | enrolled workers  +8.8, better on 9/9; worker without a session  +0.1
+W: annotated enrol - none                    f1_50             +7.0  better on 9/10 workers | enrolled workers  +7.8, better on 8/9; worker without a session  +0.0
+W: annotated enrol - none                    edit_score        +4.8  better on 9/10 workers | enrolled workers  +5.0, better on 8/9; worker without a session  +2.9
+W: transcript enrol - none                   frame_accuracy    +1.3  better on 8/10 workers | enrolled workers  +1.2, better on 7/9; worker without a session  +1.5
+W: transcript enrol - none                   frame_macro_f1    +1.1  better on 6/10 workers | enrolled workers  +1.2, better on 5/9; worker without a session  +0.8
+W: transcript enrol - none                   f1_50             +2.8  better on 8/10 workers | enrolled workers  +3.0, better on 7/9; worker without a session  +0.6
+W: transcript enrol - none                   edit_score        +3.7  better on 10/10 workers | enrolled workers  +3.9, better on 9/9; worker without a session  +1.8
+W: annotated enrol - none, 1 s system        frame_accuracy    +4.6  better on 9/10 workers | enrolled workers  +5.1, better on 9/9; worker without a session  -0.4
+W: annotated enrol - none, 1 s system        frame_macro_f1    +8.0  better on 9/10 workers | enrolled workers  +9.0, better on 9/9; worker without a session  -1.2
+W: annotated enrol - none, 1 s system        f1_50             +6.5  better on 9/10 workers | enrolled workers  +7.5, better on 9/9; worker without a session  -1.9
+W: annotated enrol - none, 1 s system        edit_score        +6.1  better on 9/10 workers | enrolled workers  +6.4, better on 8/9; worker without a session  +3.0
+--- ladder (action-frame accuracy, verb, object)
+mh_s{s}_argmax acc 0.5521 act-acc 0.5296 verb 0.6422 obj 0.5516 by verb {'consult': 0.035, 'pick': 0.518, 'place': 0.462, 'put down': 0.53, 'screw': 0.689, 'take': 0.606, 'turn': 0.586}
+mh_s{s}_oracleprim acc 0.8477 act-acc 0.787 verb 0.9548 obj 0.8069 by verb {'consult': 0.98, 'pick': 0.759, 'place': 0.64, 'put down': 0.983, 'screw': 0.762, 'take': 0.981, 'turn': 0.992}
+mhdelay8_s{s}_graph8 acc 0.5787 act-acc 0.5481 verb 0.6532 obj 0.565 by verb {'consult': 0.049, 'pick': 0.55, 'place': 0.473, 'put down': 0.546, 'screw': 0.702, 'take': 0.622, 'turn': 0.607}
+mhenroldelay8_s{s}_graph8 acc 0.6475 act-acc 0.6751 verb 0.7672 obj 0.6914 by verb {'consult': 0.089, 'pick': 0.696, 'place': 0.622, 'put down': 0.684, 'screw': 0.772, 'take': 0.706, 'turn': 0.757}
+mhfull_s{s}_argmax acc 0.5804 act-acc 0.5412 verb 0.6347 obj 0.5636 by verb {'consult': 0.043, 'pick': 0.538, 'place': 0.466, 'put down': 0.555, 'screw': 0.693, 'take': 0.641, 'turn': 0.563}
+mhfull_s{s}_oracleprim acc 0.859 act-acc 0.8031 verb 0.9547 obj 0.8256 by verb {'consult': 0.972, 'pick': 0.776, 'place': 0.667, 'put down': 0.984, 'screw': 0.785, 'take': 0.982, 'turn': 0.992}
+mhfulldelay8_s{s}_graph8 acc 0.6107 act-acc 0.5703 verb 0.6577 obj 0.5883 by verb {'consult': 0.051, 'pick': 0.58, 'place': 0.501, 'put down': 0.57, 'screw': 0.705, 'take': 0.65, 'turn': 0.61}
+mhfullenroldelay8_s{s}_graph8 acc 0.669 act-acc 0.6804 verb 0.7603 obj 0.6959 by verb {'consult': 0.096, 'pick': 0.695, 'place': 0.627, 'put down': 0.698, 'screw': 0.772, 'take': 0.738, 'turn': 0.751}
+--- extra heads (mh argmax, seeds)
+op acc 0.8163 coarse acc 0.6269 coarse mF1 0.5071
+mhfull_s{s}_argmax op acc 0.884 coarse acc 0.6407 coarse mF1 0.5194 coarse F1@50 0.483
+mhfulldelay8_s{s}_graph8 op acc 0.8871 coarse acc 0.6721 coarse mF1 0.5664 coarse F1@50 0.6049
+ours op acc 0.8225 coarse acc 0.6535 coarse mF1 0.5473 coarse F1@50 0.5856 bgFP 0.349
+--- curves (seed 0): acc, F1@50, edit, verb, obj | obj given primitive
+mhL3       39.7 19.6 28.6 63.5 42.2 | 62.6 act-acc 60.9
+mhL5       47.0 28.9 37.8 63.6 47.8 | 70.0 act-acc 68.3
+mhL7       51.9 34.5 43.5 63.1 51.9 | 76.4 act-acc 74.0
+mhL9       54.9 37.7 46.4 63.6 54.0 | 79.4 act-acc 77.4
+mh         55.3 38.3 46.3 64.5 55.6 | 80.8 act-acc 78.7
+mhdelay4   57.4 43.5 50.5 65.8 57.3
+mhdelay8   57.8 44.1 50.6 66.6 57.8
+mhdelay15  57.7 45.7 52.9 66.5 57.6
+mhdelay30  58.0 45.2 52.0 65.6 56.8
+mhdelay60  56.8 44.8 51.9 66.2 56.4
+mhabs      56.6 39.0 47.4 64.0 55.2
+mhtally    58.9 41.5 48.5 63.5 56.5 | 82.8 act-acc 80.5
+mhfullL3   42.9 21.8 31.8 65.2 45.2 | 66.3 act-acc 64.8
+mhfullL5   47.4 30.1 38.8 63.0 46.9 | 69.6 act-acc 67.6
+mhfullL7   53.4 36.9 44.8 61.1 51.3 | 77.0 act-acc 74.4
+mhfullL9   56.9 40.6 48.6 62.5 55.4 | 82.0 act-acc 79.9
+mhfull     58.4 41.6 48.9 63.2 56.6 | 82.9 act-acc 80.6
+mhfulldelay4 60.7 46.6 53.7 65.3 58.9
+mhfulldelay8 61.4 49.0 55.4 66.6 59.9
+mhfulldelay15 61.8 50.3 55.6 67.4 60.2
+mhfulldelay30 61.0 50.4 55.7 67.7 59.3
+mhfulldelay60 60.8 49.1 55.8 67.4 58.8

@@ -1,0 +1,4 @@
+bigram, other workers only       {'causal': np.float64(0.7366), 'offline': np.float64(0.7971), 'causal_pick': np.float64(0.5027), 'offline_pick': np.float64(0.6168), 'op_causal': np.float64(0.6916), 'majority': np.float64(0.5599)}
+bigram, + own other sessions x1  {'causal': np.float64(0.7761), 'offline': np.float64(0.8307), 'causal_pick': np.float64(0.5815), 'offline_pick': np.float64(0.6793), 'op_causal': np.float64(0.767), 'majority': np.float64(0.5599)}
+bigram, + own other sessions x5  {'causal': np.float64(0.7819), 'offline': np.float64(0.8307), 'causal_pick': np.float64(0.5897), 'offline_pick': np.float64(0.6753), 'op_causal': np.float64(0.7786), 'majority': np.float64(0.5599)}
+bigram eps 0.1                   {'causal': np.float64(0.732), 'offline': np.float64(0.7877), 'causal_pick': np.float64(0.4946), 'offline_pick': np.float64(0.6073), 'op_causal': np.float64(0.6864), 'majority': np.float64(0.5599)}
