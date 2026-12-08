@@ -524,6 +524,35 @@ def causal_standardise(x, mu0, sd0, prior=450, cap=2700):
     return ((x - m) / np.sqrt(var + 1e-6)).astype(np.float32)
 
 
+def transcript_align(prob, actions, prior_power=0.0):
+    """Viterbi alignment of frame posteriors (T, C) to an ordered action list (no times).
+
+    Background is optional before, between and after actions (as the blank in CTC), and two equal consecutive
+    actions must be separated by background. Returns per-frame labels (BG for background).
+    """
+    logp = np.log(np.maximum(prob, 1e-9))
+    if prior_power:
+        logp = logp - prior_power * np.log(np.maximum(prob.mean(0), 1e-9))
+    states = np.full(2 * len(actions) + 1, BG)
+    states[1::2] = actions
+    S, T = len(states), len(logp)
+    skip = np.zeros(S, bool)  # entering an action directly from the previous action (no background between)
+    skip[3::2] = states[3::2] != states[1:-2:2]
+    score = np.full(S, -np.inf)
+    score[:2] = logp[0, states[:2]]
+    back = np.zeros((T, S), np.int8)
+    for t in range(1, T):
+        cand = np.stack([score, np.r_[-np.inf, score[:-1]], np.where(skip, np.r_[-np.inf, -np.inf, score[:-2]], -np.inf)])
+        back[t] = cand.argmax(0)
+        score = cand.max(0) + logp[t, states]
+    s = S - 1 if score[S - 1] >= score[S - 2] else S - 2
+    path = np.empty(T, np.int64)
+    for t in range(T - 1, -1, -1):
+        path[t] = s
+        s -= int(back[t, s])
+    return states[path]
+
+
 def build_model(in_dim, hidden, stages, layers, dropout, boundary_head=False):
     import torch
     import torch.nn as nn
@@ -918,24 +947,31 @@ def cmd_cv(args):
         # Screens on the gap to a seen worker. Statistics and class weights use the labelled training
         # recordings only; pseudo-labels come from the mean of earlier out-of-fold probabilities (runs that
         # never trained on these subjects), with frames below --pseudo-conf ignored.
-        def pseudo_labels(rec):
+        def pseudo_labels(rec, transcript=False):
             runs = args.pseudo.split("+")
             ps = [z[f"prob15_{rec}"].astype(np.float32) for run in runs
                   for path in sorted(Path(run).glob("pred_*.npz")) if f"prob15_{rec}" in (z := np.load(path)).files]
             if len(ps) != len(runs):
                 raise SystemExit(f"--pseudo: need exactly one saved probability stream per run for {rec}")
             pm = np.mean(ps, 0)
-            lab = np.where(pm.argmax(1) == BG, -1, pm.argmax(1))
-            lab[pm.max(1) < args.pseudo_conf] = -2
             T = len(data[rec]["gt"])
+            if transcript:  # only the order of the recording's actions is taken from its labels, no times
+                g = data[rec]["gt"][:: args.decim]
+                order = [int(c) for i, c in enumerate(g) if c >= 0 and (i == 0 or g[i - 1] != c)]
+                lab = transcript_align(pm.astype(np.float64), order)
+                lab = np.where(lab == BG, -1, lab)
+            else:
+                lab = np.where(pm.argmax(1) == BG, -1, pm.argmax(1))
+                lab[pm.max(1) < args.pseudo_conf] = -2
             lab30 = np.repeat(lab, args.decim)[:T]
             return np.r_[lab30, np.full(T - len(lab30), -2)]
 
         pseudo_recs = []
         if args.enrol:
             # Worker enrolment: the last recording of every test subject that has several becomes an
-            # enrolment session (its first K minutes, with true labels "gt" or pseudo-labels "pl") that joins
-            # training; the subject is scored on their other recordings only.
+            # enrolment session (its first K minutes, with true labels "gt", pseudo-labels "pl", or "tr":
+            # pseudo-labels aligned to the session's action order) that joins training; the subject is scored
+            # on their other recordings only.
             mode, minutes = args.enrol.split(":")
             for subj in sorted({r[:3] for r in test_recs}):
                 own = [r for r in test_recs if r[:3] == subj]
@@ -944,7 +980,7 @@ def cmd_cv(args):
                 rec = own[-1]
                 test_recs.remove(rec)
                 n = len(data[rec]["gt"]) if minutes == "all" else int(float(minutes) * 60 * 30)
-                gt = pseudo_labels(rec) if mode == "pl" else data[rec]["gt"]
+                gt = data[rec]["gt"] if mode == "gt" else pseudo_labels(rec, transcript=mode == "tr")
                 clip = {**data[rec], "pos": data[rec]["pos"][:n], "gt": gt[:n]}
                 if "hand" in clip:
                     clip["hand"] = clip["hand"][:n]
@@ -1179,7 +1215,7 @@ def main():
     c.add_argument("--pseudo", default=None, help="runs joined by + whose out-of-fold probabilities pseudo-label "
                    "the test recordings for self-training (transductive screen)")
     c.add_argument("--pseudo-conf", type=float, default=0.5, help="ignore pseudo-labels below this probability")
-    c.add_argument("--enrol", default=None, help="MODE:MINUTES, MODE gt|pl (pl needs --pseudo), MINUTES a number "
+    c.add_argument("--enrol", default=None, help="MODE:MINUTES, MODE gt|pl|tr (pl and tr need --pseudo), MINUTES a number "
                    "or 'all': worker-enrolment screen")
     c.add_argument("--enrol-rep", type=int, default=1, help="times each enrolment clip enters the sampling list")
     c.add_argument("--fingers", action="store_true")
