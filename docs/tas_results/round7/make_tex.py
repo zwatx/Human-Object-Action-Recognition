@@ -59,8 +59,8 @@ def table(name, rows, note=None):
 
 
 main = table("tab_main", [
-    (r"Flat causal MS-TCN~\cite{abufarha2019mstcn}, 2\,min crops", "0", "flat_s{s}_argmax"),
-    (r"\textsc{Multi}, 2\,min crops", "0", "mh_s{s}_argmax"),
+    (r"\textsc{Flat} (baseline): causal MS-TCN~\cite{abufarha2019mstcn}, crops", "0", "flat_s{s}_argmax"),
+    (r"\textsc{Multi}, crops", "0", "mh_s{s}_argmax"),
     (r"\textsc{Flat-W}: whole recordings", "0", "flatfull_s{s}_argmax"),
     (r"\textsc{Multi-W}: whole recordings", "0", "mhfull_s{s}_argmax"),
     (r"\quad + change detector~\cite{page1954cusum}", "0", "mhfull_s{s}_cusum"),
@@ -73,7 +73,7 @@ main = table("tab_main", [
     (r"\midrule", "", None),
     (r"\textsc{Flat-WD} + filter, 8-frame lag", "1.07", "flatfulldelay8_s{s}_graph8"),
     (r"\textbf{\textsc{Multi-WD} + filter, 8-frame lag (ours)}", "1.07", "mhfulldelay8_s{s}_graph8"),
-    (r"\quad filter without the step order", "1.07", "mhfulldelay8_s{s}_graph8free"),
+    (r"\quad filter without step order or operation input", "1.07", "mhfulldelay8_s{s}_graph8free"),
     (r"\quad ensemble of the three networks$^\ast$", "1.07", "mhfulldelay8_e3_graph8"),
     (r"\textsc{Multi-W}, 15-frame delay + filter, 15-frame lag", "2.0", "mhfulldelay15_s{s}_graph15"),
 ])

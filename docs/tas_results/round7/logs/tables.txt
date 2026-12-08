@@ -1,6 +1,6 @@
 --- tab_main
-Flat causal MS-TCN~\cite{abufarha2019mstcn}, 2\,min crops & 0 & 55.4\,{\scriptsize$\pm$0.3} & 50.5\,{\scriptsize$\pm$0.3} & 54.4\,{\scriptsize$\pm$0.7} & 38.9\,{\scriptsize$\pm$0.7} & 47.4\,{\scriptsize$\pm$0.7} & 61.5\,{\scriptsize$\pm$0.3} & 54.1\,{\scriptsize$\pm$0.5} \\
-\textsc{Multi}, 2\,min crops & 0 & 55.2\,{\scriptsize$\pm$0.1} & 50.5\,{\scriptsize$\pm$0.3} & 52.9\,{\scriptsize$\pm$0.4} & 38.5\,{\scriptsize$\pm$0.2} & 46.6\,{\scriptsize$\pm$0.3} & 64.2\,{\scriptsize$\pm$0.4} & 55.2\,{\scriptsize$\pm$0.5} \\
+\textsc{Flat} (baseline): causal MS-TCN~\cite{abufarha2019mstcn}, crops & 0 & 55.4\,{\scriptsize$\pm$0.3} & 50.5\,{\scriptsize$\pm$0.3} & 54.4\,{\scriptsize$\pm$0.7} & 38.9\,{\scriptsize$\pm$0.7} & 47.4\,{\scriptsize$\pm$0.7} & 61.5\,{\scriptsize$\pm$0.3} & 54.1\,{\scriptsize$\pm$0.5} \\
+\textsc{Multi}, crops & 0 & 55.2\,{\scriptsize$\pm$0.1} & 50.5\,{\scriptsize$\pm$0.3} & 52.9\,{\scriptsize$\pm$0.4} & 38.5\,{\scriptsize$\pm$0.2} & 46.6\,{\scriptsize$\pm$0.3} & 64.2\,{\scriptsize$\pm$0.4} & 55.2\,{\scriptsize$\pm$0.5} \\
 \textsc{Flat-W}: whole recordings & 0 & 57.9\,{\scriptsize$\pm$0.0} & 52.5\,{\scriptsize$\pm$0.2} & 57.7\,{\scriptsize$\pm$0.3} & 42.3\,{\scriptsize$\pm$0.4} & 50.3\,{\scriptsize$\pm$0.2} & 59.9\,{\scriptsize$\pm$0.4} & 54.5\,{\scriptsize$\pm$0.3} \\
 \textsc{Multi-W}: whole recordings & 0 & 58.0\,{\scriptsize$\pm$0.5} & 52.5\,{\scriptsize$\pm$0.7} & 55.9\,{\scriptsize$\pm$0.2} & 41.6\,{\scriptsize$\pm$0.5} & 49.2\,{\scriptsize$\pm$0.2} & 63.5\,{\scriptsize$\pm$0.3} & 56.4\,{\scriptsize$\pm$0.3} \\
 \quad + change detector~\cite{page1954cusum} & 0 & 57.7\,{\scriptsize$\pm$0.5} & 52.0\,{\scriptsize$\pm$0.6} & 59.9\,{\scriptsize$\pm$0.5} & 44.4\,{\scriptsize$\pm$0.4} & 52.8\,{\scriptsize$\pm$0.3} & 63.0\,{\scriptsize$\pm$0.3} & 55.9\,{\scriptsize$\pm$0.3} \\
@@ -13,7 +13,7 @@ Flat causal MS-TCN~\cite{abufarha2019mstcn}, 2\,min crops & 0 & 55.4\,{\scriptsi
 \midrule
 \textsc{Flat-WD} + filter, 8-frame lag & 1.07 & 60.4\,{\scriptsize$\pm$0.3} & 55.2\,{\scriptsize$\pm$0.5} & 67.7\,{\scriptsize$\pm$0.5} & 54.6\,{\scriptsize$\pm$0.3} & 58.5\,{\scriptsize$\pm$0.5} & 61.1\,{\scriptsize$\pm$0.4} & 56.1\,{\scriptsize$\pm$0.3} \\
 \textbf{\textsc{Multi-WD} + filter, 8-frame lag (ours)} & 1.07 & 61.1\,{\scriptsize$\pm$0.3} & 56.3\,{\scriptsize$\pm$0.4} & 67.3\,{\scriptsize$\pm$0.9} & 54.4\,{\scriptsize$\pm$1.0} & 59.3\,{\scriptsize$\pm$0.9} & 65.8\,{\scriptsize$\pm$0.2} & 58.8\,{\scriptsize$\pm$0.4} \\
-\quad filter without the step order & 1.07 & 61.0\,{\scriptsize$\pm$0.3} & 56.2\,{\scriptsize$\pm$0.5} & 67.7\,{\scriptsize$\pm$1.0} & 54.9\,{\scriptsize$\pm$1.0} & 59.4\,{\scriptsize$\pm$1.0} & 65.4\,{\scriptsize$\pm$0.2} & 58.5\,{\scriptsize$\pm$0.5} \\
+\quad filter without step order or operation input & 1.07 & 61.0\,{\scriptsize$\pm$0.3} & 56.2\,{\scriptsize$\pm$0.5} & 67.7\,{\scriptsize$\pm$1.0} & 54.9\,{\scriptsize$\pm$1.0} & 59.4\,{\scriptsize$\pm$1.0} & 65.4\,{\scriptsize$\pm$0.2} & 58.5\,{\scriptsize$\pm$0.5} \\
 \quad ensemble of the three networks$^\ast$ & 1.07 & 62.4 & 57.4 & 69.3 & 57.3 & 60.7 & 65.0 & 58.9 \\
 \textsc{Multi-W}, 15-frame delay + filter, 15-frame lag & 2.0 & 61.2\,{\scriptsize$\pm$0.4} & 56.4\,{\scriptsize$\pm$0.4} & 68.3\,{\scriptsize$\pm$0.5} & 56.1\,{\scriptsize$\pm$0.5} & 60.0\,{\scriptsize$\pm$0.5} & 66.5\,{\scriptsize$\pm$0.1} & 59.2\,{\scriptsize$\pm$0.5} \\
 --- tab_main_crop

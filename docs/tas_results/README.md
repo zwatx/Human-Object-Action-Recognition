@@ -480,8 +480,10 @@ the development workers, and the configuration was chosen with knowledge of all 
 Code: `scripts/tas_fine.py` (`cv` trains, `decode` scores saved probabilities, `describe` prints the event
 log). Scripts for the tables and figures are in `round7/`, their printed output in `round7/logs/`
 (`tables.txt` holds the paper's table rows and the paired per-worker differences, `readme_tables.txt` the
-tables below, `label_stats.txt` the dataset facts), the decoded metrics of every row, trimmed to the summary
-and per-recording scores, in `round7/eval/`. `round7/run_matrix.sh` lists the training runs.
+tables below, `label_stats.txt` the dataset facts, `event_log_P10_R01.txt` the event log quoted in the
+paper), the decoded metrics of every row, trimmed to the summary
+and per-recording scores, in `round7/eval/`. `round7/run_matrix.sh` lists the training runs. The paper
+builds with `tectonic main.tex` in `docs/paper_fine/` once IEEE's `ieeeconf.cls` is placed next to it.
 
 **Labels.** Three label sets per frame: the 13 meta-actions ("primitive"), 46 object-level classes (the
 action string without its operation tag, with "(x2)" removed and "Profile P360-1" merged into "P360-1"),
@@ -559,7 +561,7 @@ What the gain does **not** come from:
 **Motion or object** (`logs/oracle_diag_mhfull_s*.txt`, Multi-W, mean of 3 seeds). Frame accuracy 0.580;
 with the true operation of every frame 0.586; with the true step order forced by an offline alignment 0.622;
 with the true primitive of every frame (which also gives the action/background split) 0.859; with both
-0.875. The network's own primitive head is right on 0.641 of frames. The task is limited mainly by
+0.875. The primitive implied by the predicted object-level class is right on 0.641 of frames. The task is limited mainly by
 recognising the primitive of an unseen worker (which primitive, and where the background lies), less by the
 missing objects. With the primitive given, the exact class is right on 0.803 of action
 frames (most frequent class of the primitive: 0.422, `logs/prior_diag.txt`). Where that comes from (all rows
@@ -621,7 +623,9 @@ the crop-trained network with targets delayed by 1 s (`r7_mhdelay15_s0`), traine
 
 Counted over the nine enrolled workers (`logs/tables.txt`): full annotation +5.3 frame accuracy (9 of 9;
 the worker without a session, whose model only has more training data, +0.3); step order +1.2 frame accuracy
-(7 of 9) and +3.9 edit (9 of 9); full annotation with the final system +5.1 (9 of 9).
+(7 of 9) and +3.9 edit (9 of 9), while the worker without a session gains +1.5 and +1.8 from the added data
+alone, so only part of the step-order gain is specific to the worker; full annotation with the final system
++5.1 (9 of 9). The enrolment session is each worker's last recording; the scored recordings precede it.
 
 With the crop-trained network the same comparison gave 56.3 (none), 56.8 (motion only, pseudo-labels from
 the model's own predictions, 1 seed, 5 of 9 enrolled workers better), 58.8 (step order) and 62.0 (full
