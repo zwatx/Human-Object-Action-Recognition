@@ -980,6 +980,8 @@ def cmd_cv(args):
                     continue
                 rec = own[-1]
                 test_recs.remove(rec)
+                if args.enrol_subjects and subj not in args.enrol_subjects.split(","):
+                    continue  # control: same scored recordings, but this subject's session is not used
                 n = len(data[rec]["gt"]) if minutes == "all" or mode == "shot" else int(float(minutes) * 60 * 30)
                 gt = data[rec]["gt"] if mode in ("gt", "shot") else pseudo_labels(rec, transcript=mode == "tr")
                 if mode == "shot":
@@ -1231,6 +1233,8 @@ def main():
     c.add_argument("--pseudo-conf", type=float, default=0.5, help="ignore pseudo-labels below this probability")
     c.add_argument("--enrol", default=None, help="MODE:MINUTES, MODE gt|pl|tr (pl and tr need --pseudo), MINUTES a number "
                    "or 'all'; or shot:K (K labelled segments per action): worker-enrolment screen")
+    c.add_argument("--enrol-subjects", default=None, help="comma-separated subjects whose session is enrolled "
+                   "(default: every test subject with several recordings); the scored recordings do not change")
     c.add_argument("--enrol-rep", type=int, default=1, help="times each enrolment clip enters the sampling list")
     c.add_argument("--fingers", action="store_true")
     c.add_argument("--decim", type=int, default=2)  # 30 Hz -> 15 Hz
