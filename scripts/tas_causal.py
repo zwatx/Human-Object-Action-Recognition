@@ -970,8 +970,9 @@ def cmd_cv(args):
         if args.enrol:
             # Worker enrolment: the last recording of every test subject that has several becomes an
             # enrolment session (its first K minutes, with true labels "gt", pseudo-labels "pl", or "tr":
-            # pseudo-labels aligned to the session's action order) that joins training; the subject is scored
-            # on their other recordings only.
+            # pseudo-labels aligned to the session's action order; or "shot:K": the whole session with true
+            # labels for K segments per action) that joins training; the subject is scored on their other
+            # recordings only.
             mode, minutes = args.enrol.split(":")
             for subj in sorted({r[:3] for r in test_recs}):
                 own = [r for r in test_recs if r[:3] == subj]
@@ -979,8 +980,21 @@ def cmd_cv(args):
                     continue
                 rec = own[-1]
                 test_recs.remove(rec)
-                n = len(data[rec]["gt"]) if minutes == "all" else int(float(minutes) * 60 * 30)
-                gt = data[rec]["gt"] if mode == "gt" else pseudo_labels(rec, transcript=mode == "tr")
+                n = len(data[rec]["gt"]) if minutes == "all" or mode == "shot" else int(float(minutes) * 60 * 30)
+                gt = data[rec]["gt"] if mode in ("gt", "shot") else pseudo_labels(rec, transcript=mode == "tr")
+                if mode == "shot":
+                    # Demonstration budget: true labels only for the first K segments of each action, with
+                    # 1 s of the surrounding labels; the rest of the session is unlabelled input.
+                    cut = np.flatnonzero(np.diff(gt)) + 1
+                    seen, keep_lab = {}, np.zeros(len(gt), bool)
+                    for a, b in zip(np.r_[0, cut], np.r_[cut, len(gt)]):
+                        c = int(gt[a])
+                        if c >= 0 and seen.get(c, 0) < int(minutes):
+                            seen[c] = seen.get(c, 0) + 1
+                            keep_lab[max(a - 30, 0) : b + 30] = True
+                    gt = np.where(keep_lab, gt, -2)
+                    print(f"[{fold}] {rec}: {keep_lab.sum() / 30:.0f} s labelled, {sum(seen.values())} segments "
+                          f"of {len(seen)} classes", flush=True)
                 clip = {**data[rec], "pos": data[rec]["pos"][:n], "gt": gt[:n]}
                 if "hand" in clip:
                     clip["hand"] = clip["hand"][:n]
@@ -1216,7 +1230,7 @@ def main():
                    "the test recordings for self-training (transductive screen)")
     c.add_argument("--pseudo-conf", type=float, default=0.5, help="ignore pseudo-labels below this probability")
     c.add_argument("--enrol", default=None, help="MODE:MINUTES, MODE gt|pl|tr (pl and tr need --pseudo), MINUTES a number "
-                   "or 'all': worker-enrolment screen")
+                   "or 'all'; or shot:K (K labelled segments per action): worker-enrolment screen")
     c.add_argument("--enrol-rep", type=int, default=1, help="times each enrolment clip enters the sampling list")
     c.add_argument("--fingers", action="store_true")
     c.add_argument("--decim", type=int, default=2)  # 30 Hz -> 15 Hz
