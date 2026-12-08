@@ -915,26 +915,48 @@ def cmd_cv(args):
             test_recs = check + final_recordings()
         rng = np.random.default_rng(args.seed)
         torch.manual_seed(args.seed)
-        # Self-training screen (transductive): the fold's test recordings re-enter training with pseudo-labels
-        # from the mean of earlier out-of-fold probabilities (runs that never trained on these subjects).
-        # Frames below --pseudo-conf are ignored. Statistics and class weights use labelled recordings only.
-        pseudo_recs = []
-        for rec in test_recs if args.pseudo else []:
-            if args.pseudo_skip and rec in args.pseudo_skip.split(","):
-                continue
-            ps = [z[f"prob15_{rec}"].astype(np.float32) for run in args.pseudo.split("+")
+        # Screens on the gap to a seen worker. Statistics and class weights use the labelled training
+        # recordings only; pseudo-labels come from the mean of earlier out-of-fold probabilities (runs that
+        # never trained on these subjects), with frames below --pseudo-conf ignored.
+        def pseudo_labels(rec):
+            runs = args.pseudo.split("+")
+            ps = [z[f"prob15_{rec}"].astype(np.float32) for run in runs
                   for path in sorted(Path(run).glob("pred_*.npz")) if f"prob15_{rec}" in (z := np.load(path)).files]
-            if len(ps) != len(args.pseudo.split("+")):
+            if len(ps) != len(runs):
                 raise SystemExit(f"--pseudo: need exactly one saved probability stream per run for {rec}")
             pm = np.mean(ps, 0)
             lab = np.where(pm.argmax(1) == BG, -1, pm.argmax(1))
             lab[pm.max(1) < args.pseudo_conf] = -2
             T = len(data[rec]["gt"])
             lab30 = np.repeat(lab, args.decim)[:T]
-            data["pl:" + rec] = {**data[rec], "gt": np.r_[lab30, np.full(T - len(lab30), -2)]}
-            keep_of["pl:" + rec] = keep_of[rec]
-            pseudo_recs.append("pl:" + rec)
-        if pseudo_recs:
+            return np.r_[lab30, np.full(T - len(lab30), -2)]
+
+        pseudo_recs = []
+        if args.enrol:
+            # Worker enrolment: the last recording of every test subject that has several becomes an
+            # enrolment session (its first K minutes, with true labels "gt" or pseudo-labels "pl") that joins
+            # training; the subject is scored on their other recordings only.
+            mode, minutes = args.enrol.split(":")
+            for subj in sorted({r[:3] for r in test_recs}):
+                own = [r for r in test_recs if r[:3] == subj]
+                if len(own) < 2:
+                    continue
+                rec = own[-1]
+                test_recs.remove(rec)
+                n = len(data[rec]["gt"]) if minutes == "all" else int(float(minutes) * 60 * 30)
+                gt = pseudo_labels(rec) if mode == "pl" else data[rec]["gt"]
+                clip = {**data[rec], "pos": data[rec]["pos"][:n], "gt": gt[:n]}
+                if "hand" in clip:
+                    clip["hand"] = clip["hand"][:n]
+                data["en:" + rec] = clip
+                keep_of["en:" + rec] = keep_of[rec]
+                pseudo_recs += ["en:" + rec] * args.enrol_rep
+            print(f"[{fold}] enrolment {args.enrol}: {sorted(set(pseudo_recs))}; scored on {test_recs}", flush=True)
+        elif args.pseudo:  # transductive self-training: the test recordings themselves, pseudo-labelled
+            for rec in test_recs:
+                data["pl:" + rec] = {**data[rec], "gt": pseudo_labels(rec)}
+                keep_of["pl:" + rec] = keep_of[rec]
+                pseudo_recs.append("pl:" + rec)
             kept = np.mean([np.mean(data[r]["gt"] != -2) for r in pseudo_recs])
             print(f"[{fold}] {len(pseudo_recs)} pseudo-labelled recordings, {kept:.2f} of frames kept", flush=True)
 
@@ -1157,7 +1179,9 @@ def main():
     c.add_argument("--pseudo", default=None, help="runs joined by + whose out-of-fold probabilities pseudo-label "
                    "the test recordings for self-training (transductive screen)")
     c.add_argument("--pseudo-conf", type=float, default=0.5, help="ignore pseudo-labels below this probability")
-    c.add_argument("--pseudo-skip", default=None, help="comma-separated test recordings left out of self-training")
+    c.add_argument("--enrol", default=None, help="MODE:MINUTES, MODE gt|pl (pl needs --pseudo), MINUTES a number "
+                   "or 'all': worker-enrolment screen")
+    c.add_argument("--enrol-rep", type=int, default=1, help="times each enrolment clip enters the sampling list")
     c.add_argument("--fingers", action="store_true")
     c.add_argument("--decim", type=int, default=2)  # 30 Hz -> 15 Hz
     c.add_argument("--hidden", type=int, default=96)
