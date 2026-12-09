@@ -5,14 +5,15 @@ and private, but they contain no objects, and work on the InHARD assembly
 dataset has reported motion primitives such as ``picking left''. We
 study InHARD's object-level annotation instead: \NFINE{} action--object
 classes such as ``screw FIXA2 with bolt B820'', segmented online from the
-skeleton alone. All results are five-fold cross-validated on ten workers,
-each scored by models that never saw that worker; there is no separate test
-set. Starting from a causal multi-stage temporal convolutional network, we
+skeleton alone. Results are five-fold cross-validated on ten workers,
+each scored by models that never saw that worker, and repeated in one test
+on four held-out workers. Starting from a causal multi-stage temporal convolutional network, we
 train on whole recordings instead of crops, delay its targets by half a
 second, and smooth its output with a duration-aware fixed-lag filter. One second after each frame, the system reaches \FullAcc{} frame
 accuracy, an F1@50 of \FullFfifty{} and an edit score of \FullEdit; the
 baseline, which decides without delay, reaches \FlatAcc, \FlatFfifty{} and
-\FlatEdit. An oracle analysis separates recognising the motion from naming
+\FlatEdit{} (held-out workers: 62.9\,\%, 54.3 and 58.5 against 57.0\,\%,
+39.5 and 47.6). An oracle analysis separates recognising the motion from naming
 the object. When the motion primitive is given, the network names the exact
 class on \PGIVEN{} of action frames although it never observes an object.
 It needs minutes of assembly history for this, and our explicit models of

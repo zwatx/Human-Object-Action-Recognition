@@ -84,6 +84,32 @@ step sequence of one training recording, and when a step ends the track
 advances to the next stored step, skips one, repeats, or switches to another
 stored execution at an occurrence of the current step.
 
+% Table I is placed here so that it floats to the top of the page where Section V starts.
+\begin{table*}[t]
+\caption{Online object-level action segmentation on InHARD from the skeleton
+alone: \NFINE{} classes and background, mean and standard deviation over
+three seeds. Upper block: \NDEVSUBJ{} unseen workers, cross-validated. Lower
+block: one test on four held-out workers
+(Section~\ref{sec:heldout}). Delay is the time between a frame and
+the decision about it; eight frames at 15\,Hz are 0.53\,s. Verb and object
+accuracy are on annotated action frames. All values in per cent, except the
+edit score. $^\ast$One decoding of the averaged probabilities of the three
+seeds.}
+\label{tab:main}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Model & Delay (s) & Acc. & Macro-F1 & F1@10 & F1@50 & Edit & Verb & Object \\
+\midrule
+\tabinput{auto/tab_main.tex}
+\midrule
+\multicolumn{9}{@{}l}{\emph{Held-out test: four further workers, networks trained on all ten development workers}} \\
+\tabinput{auto/tab_heldout.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{Worker enrolment}
 
 Workers differ in how they move and in the order in which they do things.

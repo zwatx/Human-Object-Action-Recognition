@@ -2,17 +2,12 @@
 
 A skeleton stream contains no objects, yet on a fixed workstation our
 causal system, one second late, names the right object on 59\,\% of action
-frames for workers it has never seen (56\,\% without delay). Without
-delay, it names the exact action--object class on \PGIVEN{} when the motion
-primitive is known. It infers the object from a short stretch of motion and from the
-course of the assembly; our explicit models of the procedure do not
-improve which class it names.
+frames for workers it has never seen. Without delay, it names the exact
+action--object class on \PGIVEN{} when the motion primitive is known; our
+explicit models of the procedure do not improve which class it names.
 What limits the result is the problem the 13 meta-actions already pose:
 recognising the motion primitive, and the background, of a worker with
 unfamiliar habits. Three changes help: training on whole recordings,
-deciding half a second late (three points of frame accuracy), and a second
-half second of smoothing (six points of F1@50, five of edit score). Beyond
-these, one
-annotated session of the worker adds about five points of frame accuracy. The next steps are
-a test on the unopened workers, hand orientation as input, and a second
-workstation.
+deciding half a second late, and a second half second of smoothing; one
+annotated session of a worker adds about five points of frame accuracy.
+A test on four held-out workers repeats these findings.

@@ -11,30 +11,7 @@ and count on how many of the ten workers a method is ahead.
 \subsection{Main results}
 \label{sec:main}
 
-\begin{table*}[t]
-\caption{Online object-level action segmentation on InHARD from the skeleton
-alone: \NFINE{} classes and background, \NDEVSUBJ{} unseen workers, mean and
-standard deviation over three seeds. Delay is the time between a frame and
-the decision about it; eight frames at 15\,Hz are 0.53\,s. Verb and object
-accuracy are on annotated action frames. All values in per cent, except the
-edit score. $^\ast$One decoding of the averaged probabilities of the three
-seeds.}
-\label{tab:main}
-\centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccccccc@{}}
-\toprule
-Model & Delay (s) & Acc. & Macro-F1 & F1@10 & F1@50 & Edit & Verb & Object \\
-\midrule
-\tabinput{auto/tab_main.tex}
-\bottomrule
-\end{tabular}
-\end{table*}
-
-Table~\ref{tab:main} gives the main comparison. The flat causal network
-trained on crops labels \FlatAcc{} of frames with the right one of 47 labels
-and names the right object on \FlatObj{} of action frames, from an input
-that contains no object.
+Table~\ref{tab:main} gives the main comparison.
 
 \paragraph{Whole recordings.} Training on whole recordings is the largest
 change to the network at zero delay: 2.5 points of frame accuracy for the
@@ -48,15 +25,11 @@ of it on nine of ten workers.
 changes frame accuracy at zero delay by at most 0.3 points, and
 \textsc{Multi-W} has a lower edit score than \textsc{Flat-W} on eight of
 ten workers. It raises verb accuracy by three to five points and object
-accuracy by one to three, and
-the network also reports the primitive and the operation (the operation is
-right on \OpAcc{} of frames for \textsc{Multi-W}). With delayed targets it
-is 0.7 points of frame accuracy ahead of the flat network (seven of ten
-workers).
+accuracy by one to three, and the network also reports the primitive and
+the operation (right on \OpAcc{} of frames for \textsc{Multi-W}).
 
 \paragraph{Decoding.} Frame-wise decisions are fragmented: at zero delay
-no network exceeds an edit score of 50.3 without a decoder, and nothing
-repairs this for free. The change detector raises the edit score by 3.6
+no network exceeds an edit score of 50.3 without a decoder. The change detector raises the edit score by 3.6
 points and costs 0.3 points of frame accuracy. The step-graph filter raises
 it by 6.5 points and costs 3.5 points of frame accuracy and 2.2 of F1@50,
 because a filter has to wait for evidence before it accepts a new step.
@@ -76,8 +49,7 @@ at eight frames of lag, decides 1.07\,s after each frame and reaches
 \FullEdit. The baseline, which decides without delay, reaches \FlatAcc,
 \FlatFfifty{} and \FlatEdit{} (our system is ahead on nine of ten workers
 in frame accuracy and on all ten in F1@50 and edit score). A second of additional delay buys 1.7 points of F1@50 and no
-frame accuracy (last row). Averaging the three networks before the filter
-adds 1.3 points of frame accuracy and three of F1@50.
+frame accuracy (last row).
 
 \paragraph{What the gain does not come from.} Three parts of the system
 that carry knowledge of the task add little to these scores. The three
@@ -93,8 +65,7 @@ therefore a duration-aware fixed-lag smoother. Its advantage over the
 change detector on the same network, 4.1 points of F1@50 and 2.7 of edit
 score for a further half second of delay (ten of ten workers), needs the
 lag: at zero delay the change detector is ahead in frame accuracy and
-F1@50. The gains come from training on whole recordings, delayed targets
-and smoothing.
+F1@50.
 
 \subsection{Motion or object?}
 \label{sec:whenwhich}
@@ -143,9 +114,7 @@ execution memory. A network that sees only \ShortHistory{} of pose reaches
 \WhichShort: a short stretch of motion already carries much of the object.
 The network with the whole history is ten points ahead of the better of
 the two. Giving it the explicit trackers as well lowers its accuracy
-(\WhichLongGraph{} and \WhichLongMemory). The remaining
-confusions are between neighbouring steps of the same primitive, such as
-``place PAL4019 on FIXT'' and ``place FIXT on LARD''.
+(\WhichLongGraph{} and \WhichLongMemory).
 
 \begin{figure*}[t]
 \centering
@@ -165,10 +134,10 @@ their scores on the whole recording (63\,\%, 71\,\% and 77\,\%).}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{curves}
+\includegraphics[width=0.85\columnwidth]{curves}
 \caption{\textsc{Multi-W}, means of three seeds; the horizontal axes are
 not linear. Left: accuracy on action frames against the length of history
-the network sees (819\,s covers every recording). The verb needs seconds; the object needs minutes. Right:
+the network sees (819\,s covers every recording). Right:
 scores against the decision delay of a network trained with delayed
 targets (no decoder).}
 \label{fig:curves}
@@ -187,9 +156,7 @@ Fig.~\ref{fig:curves} (right) trains the network with delayed targets and
 no decoder. Half a second gives the whole gain in frame accuracy
 (58.0\,\% to 61.0\,\%); delays of 1, 2 and 4\,s do not add to it (61.1,
 60.8 and 60.8\,\%), and F1@50 and the edit score level off after one
-second. Most of what a delay buys comes in the first half second. More
-future context does not close the gap to the
-primitive oracle.
+second.
 
 \subsection{Worker enrolment}
 \label{sec:enrol}
@@ -221,31 +188,40 @@ has more training data, gains 0.3. The step order alone gives the
 enrolled workers 1.2 points of frame accuracy (seven of nine) and 3.9 of
 edit score (all nine), but the tenth worker gains 1.5 and 1.8 from the
 added data alone, so at most the edit-score gain is specific to the worker.
-Pseudo-labelling the session with the model's own predictions, without
-any annotation, gave no clear gain with the crop-trained network (0.1
-points, five of nine workers, one seed). Enrolment and delay are complementary. One second late and with
-an annotated session, the system reaches 66.9\,\% frame accuracy (all nine
-enrolled workers better than without the session), an F1@50 of 61.9 and an
-edit score of 66.7, and names the right object on 69.6\,\% of action
-frames.
+One second late and with
+an annotated session, the system reaches 66.9\,\% frame accuracy (better for
+all nine enrolled workers), an F1@50 of 61.9 and an
+edit score of 66.7.
 
-\subsection{Event log}
+\paragraph{Event log.} For seconds 57 to 68 of Fig.~\ref{fig:timeline}
+our system writes the four annotated events with every boundary within 0.6\,s and one wrong
+fragment (``66.5--67.1\,s picks bolt B820'').
 
-Fig.~\ref{fig:timeline} shows a stretch of one recording. For the seconds
-57 to 68 of the figure our system writes the four annotated events with
-every boundary within 0.6\,s and one wrong fragment (``66.5--67.1\,s
-picks bolt B820''). Later the
-placement of LARD is held through the pause that follows it, so that the
-placement of FIXA1 starts two seconds late.
+\subsection{Test on held-out workers}
+\label{sec:heldout}
+
+After everything above was fixed, we ran one test on four further workers
+of InHARD (nine recordings). No object-level model had read them; only
+their meta-action labels had been scored before, once, by a 13-class
+model. What would be trained and reported was committed to the repository
+before the run. The networks train on all ten development workers (lower
+block of Table~\ref{tab:main}). Frame accuracy is 1.6 to 2.1 points higher
+than in cross-validation in every row, perhaps because more workers train;
+F1@50 and the edit score differ by at most one point. Our system is ahead
+of the baseline on all four workers, on the per-worker average by 5.6
+points of frame accuracy, 13.5 of F1@50 and 9.3 of edit score. The
+findings repeat: the filter adds 5.7 points of F1@50 and no frame
+accuracy, and step order and operation input change its frame accuracy
+and macro-F1 by 0.1 points. With the true primitive given, the network
+names the exact class on 83.3\,\% of action frames. An annotated session
+adds 5.1 points of frame accuracy for the three workers with a second
+recording, 0.7 for the fourth.
 
 \subsection{Limitations}
 \label{sec:limits}
 
-There is no untouched test set in this study. All results are
-cross-validated on ten workers, the configuration was chosen with knowledge
-of all five folds, and the remaining six workers of InHARD are kept
-unopened for a later test; the numbers are therefore optimistic by an
-amount we cannot state. All baselines are variants of our own network,
+The held-out test is a single run on four workers of the same workstation.
+All baselines are variants of our own network,
 and we measured neither inference cost nor use on a robot. The
 object-level
 classes are tied to one workstation: the network learns where its bins are

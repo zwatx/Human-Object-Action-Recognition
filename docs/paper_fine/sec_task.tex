@@ -50,8 +50,9 @@ The \NDEVSUBJ{} development workers (\NDEVREC{} recordings, \DEVHOURS{} hours)
 are split into five folds of two workers, and every recording is scored by
 a model that was trained without its worker. Because the fifth fold was
 held out during earlier development, the models of the first four folds
-are trained on six workers and the model of the fifth on eight. All design choices were made on these folds and there is no separate
-test set; Section~\ref{sec:limits} states what this means for the numbers.
+are trained on six workers and the model of the fifth on eight. All design choices were made on these folds. Four further workers (nine
+recordings) were kept for a single test after all choices were fixed
+(Section~\ref{sec:heldout}); the last two workers of InHARD remain unopened.
 
 Decisions are held to the 30\,Hz annotation rate. We report frame accuracy
 and macro-F1 over the \NFINE{} classes and background, and the segmental F1
