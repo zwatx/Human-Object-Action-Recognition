@@ -57,3 +57,17 @@ so runs are not bit-identical to unpadded ones. Memory now stays at 9 GB.
 the three unfinished runs were removed, and these runs start again with the same seeds and arguments.
 `run_heldout.sh` skips finished trainings and runs one training at a time instead of three. Everything
 else in this protocol stands.
+
+## Outcome
+
+The run finished on 2026-12-08 without a further fault: 12 trainings (the three baseline runs from the first
+launch, nine from the restart), 25 decodes, memory near 9 GB throughout. Nothing was repeated or changed after
+the first score was read. All rows are in `logs/heldout_tables.txt` (printed by `heldout_tables.py` from
+`eval_heldout/`) and in the README.
+
+Primary comparison, final system (1.07 s late) against the flat baseline (no delay), mean of three seeds:
+frame accuracy 62.9 against 57.0, F1@50 54.3 against 39.5, edit score 58.5 against 47.6; ahead on four of four
+workers in each (per-worker differences +5.6, +13.5 and +9.3).
+
+Deviations from the plan above: the restart described in the previous section; trainings ran one at a time
+instead of three in parallel. The paper's main table carries six of the rows; the README carries all of them.

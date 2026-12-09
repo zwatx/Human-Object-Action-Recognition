@@ -473,9 +473,10 @@ memorisation of training recordings does not come at the cost of out-of-fold acc
 A different task on the same data. InHARD's second annotation column (`Action_label`) names the part and the
 operation of every segment ("[OP040] Screw FIXA2 with B820"). Round 7 segments these object-level classes
 online from the skeleton alone, which no earlier round and, as far as we found, no published work does.
-Development subjects only (f1-f4 + calib, 10 workers, 25 recordings, 2.81 h); no selection or final recording
-was read, and there is **no untouched test set for this task**: every number below is cross-validated on
-the development workers, and the configuration was chosen with knowledge of all five folds.
+Everything was developed on the development subjects only (f1-f4 + calib, 10 workers, 25 recordings, 2.81 h):
+the numbers below are cross-validated on these workers, and the configuration was chosen with knowledge of
+all five folds. Afterwards the fixed system was tested once on the four final workers (P02, P05, P06, P07);
+see "One-shot test on the final workers" below. The selection workers P15 and P16 are still unopened.
 
 Code: `scripts/tas_fine.py` (`cv` trains, `decode` scores saved probabilities, `describe` prints the event
 log). Scripts for the tables and figures are in `round7/`, their printed output in `round7/logs/`
@@ -632,15 +633,63 @@ the model's own predictions, 1 seed, 5 of 9 enrolled workers better), 58.8 (step
 annotation). Pseudo-labelling without any annotation gave no clear gain, as in Round 6, and was not repeated
 with whole-recording training.
 
+**One-shot test on the final workers** (`round7/heldout_protocol.md`, written and pushed before the run;
+`round7/run_heldout.sh`; `logs/heldout_tables.txt`; decoded metrics in `round7/eval_heldout/`). Four workers,
+9 recordings, never read by an object-level model; networks trained on all 25 development recordings, 3 seeds,
+no choice made after the run. Each row is shown next to its cross-validated value:
+
+| Model | delay (s) | workers | frame acc | macro-F1 | F1@10 | F1@50 | edit | verb acc | object acc |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Flat, crops (baseline) | 0 | final (4) | 57.0 ± 0.4 | 52.9 ± 0.6 | 54.3 ± 0.3 | 39.5 ± 0.6 | 47.6 ± 1.1 | 61.7 ± 0.4 | 56.2 ± 0.5 |
+| Flat, crops (baseline) | 0 | development, cross-validated (10) | 55.4 ± 0.3 | 50.5 ± 0.3 | 54.4 ± 0.7 | 38.9 ± 0.7 | 47.4 ± 0.7 | 61.5 ± 0.3 | 54.1 ± 0.5 |
+| Multi-W | 0 | final (4) | 60.1 ± 0.8 | 55.8 ± 0.1 | 57.3 ± 0.2 | 41.9 ± 0.3 | 49.9 ± 0.5 | 64.5 ± 0.5 | 60.0 ± 0.2 |
+| Multi-W | 0 | development, cross-validated (10) | 58.0 ± 0.5 | 52.5 ± 0.7 | 55.9 ± 0.2 | 41.6 ± 0.5 | 49.2 ± 0.2 | 63.5 ± 0.3 | 56.4 ± 0.3 |
+| Multi-WD | 0.53 | final (4) | 62.7 ± 0.9 | 58.7 ± 1.1 | 61.6 ± 1.1 | 47.9 ± 1.6 | 55.3 ± 0.3 | 67.1 ± 0.9 | 61.8 ± 1.3 |
+| Multi-WD | 0.53 | development, cross-validated (10) | 61.0 ± 0.3 | 56.4 ± 0.6 | 62.2 ± 0.7 | 48.1 ± 0.8 | 54.5 ± 0.7 | 66.6 ± 0.2 | 59.4 ± 0.5 |
+| Multi-WD + step-graph filter, 8-frame lag (final system) | 1.07 | final (4) | 62.9 ± 0.9 | 58.7 ± 1.1 | 67.0 ± 1.1 | 54.3 ± 1.8 | 58.5 ± 1.1 | 66.3 ± 0.9 | 61.4 ± 1.3 |
+| Multi-WD + step-graph filter, 8-frame lag (final system) | 1.07 | development, cross-validated (10) | 61.1 ± 0.3 | 56.3 ± 0.4 | 67.3 ± 0.9 | 54.4 ± 1.0 | 59.3 ± 0.9 | 65.8 ± 0.2 | 58.8 ± 0.4 |
+| same, filter without step order or operation input | 1.07 | final (4) | 63.0 ± 0.9 | 58.6 ± 1.1 | 67.4 ± 1.2 | 54.6 ± 1.5 | 58.9 ± 1.1 | 66.1 ± 1.0 | 61.2 ± 1.4 |
+| same, filter without step order or operation input | 1.07 | development, cross-validated (10) | 61.0 ± 0.3 | 56.2 ± 0.5 | 67.7 ± 1.0 | 54.9 ± 1.0 | 59.4 ± 1.0 | 65.4 ± 0.2 | 58.5 ± 0.5 |
+| ensemble of the three final networks (one decode) | 1.07 | final (4) | 64.5 | 60.0 | 68.8 | 57.1 | 61.7 | 65.8 | 62.0 |
+| ensemble of the three final networks (one decode) | 1.07 | development, cross-validated (10) | 62.4 | 57.4 | 69.3 | 57.3 | 60.7 | 65.0 | 58.9 |
+
+Paired per worker (mean over seeds, then over the four workers): final system against the flat baseline +5.6
+frame accuracy, +5.7 macro-F1, +13.5 F1@50, +9.3 edit, ahead on 4 of 4 in each. Multi-W against the baseline
++3.0 frame accuracy (4 of 4), +2.5 F1@50 and +1.9 edit (3 of 4). Delayed targets +2.5 frame accuracy (3 of 4;
+P02 unchanged), +5.3 F1@50 and +5.1 edit (4 of 4). The filter on top +5.7 F1@50 (4 of 4), +2.4 edit (3 of 4),
++0.0 frame accuracy, -0.7 macro-F1 (lower on 4 of 4). With step order and operation input the filter is no
+better than without them: -0.1 frame accuracy, +0.1 macro-F1, -0.3 F1@50, -0.7 edit (ahead on 1 of 4 in the
+last two). With the true primitive given, Multi-W names the exact class on 83.3% of action frames (frame
+accuracy 88.7; development: 80.3 and 85.9).
+
+Enrolment on the final workers (final system; last recording of P02, P05, P07 joins training; the six other
+recordings are scored in both rows; P06 has one recording and no session):
+
+| What is used of the worker's session | frame acc | macro-F1 | F1@50 | edit | object acc |
+| --- | --- | --- | --- | --- | --- |
+| nothing | 61.6 ± 1.0 | 56.7 ± 1.4 | 50.8 ± 2.2 | 55.4 ± 1.3 | 58.4 ± 1.5 |
+| motion + full annotation | 64.5 ± 0.5 | 62.2 ± 0.8 | 55.8 ± 0.3 | 60.7 ± 0.3 | 65.4 ± 0.4 |
+
+The three enrolled workers gain +5.1 frame accuracy (3 of 3), +8.9 macro-F1, +6.6 F1@50 and +6.2 edit; P06
+gains +0.7, +2.9, +1.0 and +2.3 from the added data alone.
+
+Reading: every finding of the cross-validated study repeats. Frame accuracy is 1.6 to 2.1 points higher than
+in cross-validation in every row (10 training workers instead of 6 or 8 may explain it; this was not tested),
+and F1@50 and edit differ by at most 1.0. The first launch of this test was stopped for a memory fault before
+any held-out number existed and restarted with a padding change that leaves the loss unchanged; the protocol
+file records it.
+
 **Crop-trained reference** (the configuration before whole-recording training; 3 seeds): Flat 55.4 / 38.9 /
 47.4 (accuracy / F1@50 / edit), Multi 55.2 / 38.5 / 46.6, Multi-D 57.7 / 44.3 / 50.8, Multi-D + step graph
 0.5 s lag 57.9 / 51.3 / 56.2, targets delayed 1 s + step graph 1 s lag 58.0 / 53.5 / 57.7. Hip position as
 an extra input (`--abs-root`): +1.2 frame accuracy, no macro-F1 gain (seed 0 only).
 
-**Compute.** The crop-trained matrix ran on the Mac. The whole-recording matrix ran on two rented RTX 5090
+**Compute.** The crop-trained matrix and the one-shot test ran on the Mac (the final workers' data never
+left it). The whole-recording matrix ran on two rented RTX 5090
 instances (Vast.ai); only the code and the development cache were uploaded.
 
-**Caveats.** No untouched test set (above). Classes are tied to one workstation. InHARD cannot separate a
+**Caveats.** The one-shot test is a single run on four workers of the same workstation; their meta-action
+labels had been scored once before (Round 5), and P15/P16 are unopened. Classes are tied to one workstation. InHARD cannot separate a
 worker from that worker's session and annotator, so part of the enrolment gain may belong to those. "Consult
 sheets" is almost never detected (0.05 of its frames). The "±" values are standard deviations over three
 seeds, not over workers. The baseline decides without delay and the final system 1.07 s late; the rows in
@@ -665,8 +714,9 @@ between show what each step and each half second accounts for.
 8. Round 7: object-level classes (which part, which operation) can be segmented online from the skeleton alone;
    whole-recording training, targets delayed by half a second and a step-graph filter take the flat baseline
    from 55.4 / 38.9 / 47.4 (frame accuracy / F1@50 / edit) to 61.1 / 54.4 / 59.3 on unseen development
-   workers. The limit is the timing of the primitives, not the object. There is no untouched test set for
-   this task: a one-shot run on the final subjects (P02/P05/P06/P07) or new recordings would be the test.
+   workers. The limit is the timing of the primitives, not the object. The one-shot run on the final
+   subjects (P02/P05/P06/P07) repeats it: 57.0 / 39.5 / 47.6 to 62.9 / 54.3 / 58.5, ahead on 4 of 4 workers.
+   P15/P16 are the only unopened recordings left for this task.
 5. Done (final evaluation): the all12 model is the deliverable; 4 more subjects gave +0.05 frame macro-F1 on
    the final subjects. All splits are now spent; new recordings are the only route to a fresh test.
 2. Done (Round 4): InHARD-DT pretraining then InHARD fine-tune does not help (raises background FP).

@@ -1,0 +1,50 @@
+| Model | delay (s) | workers | frame acc | macro-F1 | F1@10 | F1@50 | edit | verb acc | object acc |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Flat, crops (baseline) | 0 | final (4) | 57.0 ± 0.4 | 52.9 ± 0.6 | 54.3 ± 0.3 | 39.5 ± 0.6 | 47.6 ± 1.1 | 61.7 ± 0.4 | 56.2 ± 0.5 |
+| Flat, crops (baseline) | 0 | development, cross-validated (10) | 55.4 ± 0.3 | 50.5 ± 0.3 | 54.4 ± 0.7 | 38.9 ± 0.7 | 47.4 ± 0.7 | 61.5 ± 0.3 | 54.1 ± 0.5 |
+| Multi-W | 0 | final (4) | 60.1 ± 0.8 | 55.8 ± 0.1 | 57.3 ± 0.2 | 41.9 ± 0.3 | 49.9 ± 0.5 | 64.5 ± 0.5 | 60.0 ± 0.2 |
+| Multi-W | 0 | development, cross-validated (10) | 58.0 ± 0.5 | 52.5 ± 0.7 | 55.9 ± 0.2 | 41.6 ± 0.5 | 49.2 ± 0.2 | 63.5 ± 0.3 | 56.4 ± 0.3 |
+| Multi-WD | 0.53 | final (4) | 62.7 ± 0.9 | 58.7 ± 1.1 | 61.6 ± 1.1 | 47.9 ± 1.6 | 55.3 ± 0.3 | 67.1 ± 0.9 | 61.8 ± 1.3 |
+| Multi-WD | 0.53 | development, cross-validated (10) | 61.0 ± 0.3 | 56.4 ± 0.6 | 62.2 ± 0.7 | 48.1 ± 0.8 | 54.5 ± 0.7 | 66.6 ± 0.2 | 59.4 ± 0.5 |
+| Multi-WD + step-graph filter, 8-frame lag (final system) | 1.07 | final (4) | 62.9 ± 0.9 | 58.7 ± 1.1 | 67.0 ± 1.1 | 54.3 ± 1.8 | 58.5 ± 1.1 | 66.3 ± 0.9 | 61.4 ± 1.3 |
+| Multi-WD + step-graph filter, 8-frame lag (final system) | 1.07 | development, cross-validated (10) | 61.1 ± 0.3 | 56.3 ± 0.4 | 67.3 ± 0.9 | 54.4 ± 1.0 | 59.3 ± 0.9 | 65.8 ± 0.2 | 58.8 ± 0.4 |
+| same, filter without step order or operation input | 1.07 | final (4) | 63.0 ± 0.9 | 58.6 ± 1.1 | 67.4 ± 1.2 | 54.6 ± 1.5 | 58.9 ± 1.1 | 66.1 ± 1.0 | 61.2 ± 1.4 |
+| same, filter without step order or operation input | 1.07 | development, cross-validated (10) | 61.0 ± 0.3 | 56.2 ± 0.5 | 67.7 ± 1.0 | 54.9 ± 1.0 | 59.4 ± 1.0 | 65.4 ± 0.2 | 58.5 ± 0.5 |
+| ensemble of the three final networks (one decode) | 1.07 | final (4) | 64.5 | 60.0 | 68.8 | 57.1 | 61.7 | 65.8 | 62.0 |
+| ensemble of the three final networks (one decode) | 1.07 | development, cross-validated (10) | 62.4 | 57.4 | 69.3 | 57.3 | 60.7 | 65.0 | 58.9 |
+
+--- exact-class accuracy on action frames with the true primitive given (Multi-W, no delay)
+final: 83.3 (frame accuracy 88.7; 3 seeds)
+development: 80.3 (frame accuracy 85.9; 3 seeds)
+
+--- enrolment, final system, the six recordings the enrolment runs score
+| What is used of the worker's session | frame acc | macro-F1 | F1@50 | edit | object acc |
+| --- | --- | --- | --- | --- | --- |
+| nothing | 61.6 ± 1.0 | 56.7 ± 1.4 | 50.8 ± 2.2 | 55.4 ± 1.3 | 58.4 ± 1.5 |
+| motion + full annotation | 64.5 ± 0.5 | 62.2 ± 0.8 | 55.8 ± 0.3 | 60.7 ± 0.3 | 65.4 ± 0.4 |
+
+--- paired per-worker differences on the final workers (mean over seeds, then over workers)
+final system (1.07 s) - flat baseline (0 s)        frame_accuracy    +5.6  better on 4/4 workers (P02 +3.6 P05 +6.6 P06 +6.2 P07 +6.0)
+final system (1.07 s) - flat baseline (0 s)        frame_macro_f1    +5.7  better on 4/4 workers (P02 +5.1 P05 +5.6 P06 +6.8 P07 +5.4)
+final system (1.07 s) - flat baseline (0 s)        f1_50            +13.5  better on 4/4 workers (P02 +13.9 P05 +15.2 P06 +11.7 P07 +13.0)
+final system (1.07 s) - flat baseline (0 s)        edit_score        +9.3  better on 4/4 workers (P02 +10.3 P05 +12.7 P06 +2.2 P07 +12.1)
+Multi-W - flat baseline                            frame_accuracy    +3.0  better on 4/4 workers (P02 +3.4 P05 +3.2 P06 +2.7 P07 +2.9)
+Multi-W - flat baseline                            frame_macro_f1    +3.0  better on 4/4 workers (P02 +5.9 P05 +2.8 P06 +1.8 P07 +1.5)
+Multi-W - flat baseline                            f1_50             +2.5  better on 3/4 workers (P02 +3.9 P05 +2.5 P06 -0.4 P07 +3.9)
+Multi-W - flat baseline                            edit_score        +1.9  better on 3/4 workers (P02 +3.0 P05 +2.4 P06 -1.0 P07 +3.2)
+Multi-WD - Multi-W                                 frame_accuracy    +2.5  better on 3/4 workers (P02 -0.0 P05 +2.9 P06 +3.6 P07 +3.5)
+Multi-WD - Multi-W                                 frame_macro_f1    +3.4  better on 3/4 workers (P02 -0.1 P05 +3.0 P06 +6.0 P07 +4.7)
+Multi-WD - Multi-W                                 f1_50             +5.3  better on 4/4 workers (P02 +3.9 P05 +6.9 P06 +6.7 P07 +3.7)
+Multi-WD - Multi-W                                 edit_score        +5.1  better on 4/4 workers (P02 +4.9 P05 +6.3 P06 +4.7 P07 +4.4)
+final system - Multi-WD                            frame_accuracy    +0.0  better on 2/4 workers (P02 +0.2 P05 +0.5 P06 -0.1 P07 -0.3)
+final system - Multi-WD                            frame_macro_f1    -0.7  better on 0/4 workers (P02 -0.7 P05 -0.2 P06 -1.1 P07 -0.8)
+final system - Multi-WD                            f1_50             +5.7  better on 4/4 workers (P02 +6.1 P05 +5.8 P06 +5.4 P07 +5.4)
+final system - Multi-WD                            edit_score        +2.4  better on 3/4 workers (P02 +2.5 P05 +4.0 P06 -1.5 P07 +4.6)
+final system - filter without order or operation   frame_accuracy    -0.1  better on 1/4 workers (P02 -0.1 P05 -0.1 P06 -0.3 P07 +0.2)
+final system - filter without order or operation   frame_macro_f1    +0.1  better on 2/4 workers (P02 -0.1 P05 +0.2 P06 -0.0 P07 +0.2)
+final system - filter without order or operation   f1_50             -0.3  better on 1/4 workers (P02 -1.1 P05 -0.5 P06 -0.5 P07 +0.9)
+final system - filter without order or operation   edit_score        -0.7  better on 1/4 workers (P02 -1.6 P05 -0.0 P06 -1.8 P07 +0.6)
+annotated enrolment - none (final system)          frame_accuracy    +4.0  better on 4/4 workers (P02 +8.5 P05 +2.4 P06 +0.7 P07 +4.5) | enrolled  +5.1, better on 3/3; worker without a session  +0.7
+annotated enrolment - none (final system)          frame_macro_f1    +7.4  better on 4/4 workers (P02 +10.2 P05 +6.3 P06 +2.9 P07 +10.1) | enrolled  +8.9, better on 3/3; worker without a session  +2.9
+annotated enrolment - none (final system)          f1_50             +5.2  better on 4/4 workers (P02 +10.2 P05 +5.6 P06 +1.0 P07 +4.0) | enrolled  +6.6, better on 3/3; worker without a session  +1.0
+annotated enrolment - none (final system)          edit_score        +5.3  better on 4/4 workers (P02 +8.0 P05 +5.3 P06 +2.3 P07 +5.4) | enrolled  +6.2, better on 3/3; worker without a session  +2.3
