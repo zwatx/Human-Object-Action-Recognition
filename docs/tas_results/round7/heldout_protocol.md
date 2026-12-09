@@ -34,3 +34,26 @@ standard deviation over the three seeds, and for the comparisons the number of t
 method is ahead. Primary comparison: final system (1.07 s late) against the flat baseline (no delay) on
 frame accuracy, F1@50 and edit score. All rows are reported whatever they show; the cross-validated tables
 stay as they are, and the paper states the held-out numbers next to them.
+
+## Restart before any held-out number was seen
+
+The first launch was stopped by hand after about 100 minutes. The three baseline trainings (`r7h_flat`,
+seeds 0-2) had finished. The three `r7h_mhfull` trainings were at epoch 24 of 40 and had written no
+prediction and no score. No prediction had been decoded, and no held-out score had been read: the baseline
+training logs end with a score line, which nobody looked at.
+
+**Cause.** With `--crop 0` the speed augmentation gives every batch a different length. The Mac's GPU
+backend (MPS) keeps a compiled graph for every input shape, so each of the three parallel trainings grew
+to 73 GB and the machine ran out of memory. The cross-validated whole-recording runs were trained on CUDA,
+where this does not happen.
+
+**Change.** `scripts/tas_fine.py` now pads a whole-recording batch to a multiple of 512 frames. The network
+is causal and has no normalisation layer, and padded frames are masked in the loss, so the loss and its
+gradients are the same as before. Check on a development fold, CPU, dropout off: the same loss after two
+updates, predictions equal up to float16 rounding. With dropout the masks are drawn for a different shape,
+so runs are not bit-identical to unpadded ones. Memory now stays at 9 GB.
+
+**What is kept and what is repeated.** The three finished baseline runs are kept as they are. The claims of
+the three unfinished runs were removed, and these runs start again with the same seeds and arguments.
+`run_heldout.sh` skips finished trainings and runs one training at a time instead of three. Everything
+else in this protocol stands.

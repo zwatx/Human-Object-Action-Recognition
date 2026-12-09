@@ -318,7 +318,9 @@ def cmd_cv(args):
             losses = []
             for _ in range(args.steps_per_epoch):
                 batch = [feats(train_recs[rng.integers(len(train_recs))], True) for _ in range(args.batch)]
-                crop = args.crop or max(len(x) for x, _ in batch)  # --crop 0: whole recordings from their start
+                # --crop 0: whole recordings from their start. The length is padded to a multiple of 512 frames:
+                # MPS keeps a compiled graph per input shape, and the padding is masked, so the loss is unchanged.
+                crop = args.crop or -(-max(len(x) for x, _ in batch) // 512) * 512
                 xs, yb_ = [], []
                 for x, y in batch:
                     L = min(crop, len(x))

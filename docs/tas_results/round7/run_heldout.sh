@@ -4,13 +4,13 @@ set -e
 cd "$(git rev-parse --show-toplevel)"; export PYTHONPATH=src
 T="python scripts/tas_fine.py cv --folds final --open-heldout"
 W="--heads coarse,fine,op --crop 0 --batch 4"
-for s in 0 1 2; do
-  ( $T --out outputs/tas/r7h_flat_s$s --heads fine --seed $s
-    $T --out outputs/tas/r7h_mhfull_s$s $W --seed $s
-    $T --out outputs/tas/r7h_mhfulldelay8_s$s $W --delay 8 --seed $s
-    $T --out outputs/tas/r7h_mhfullenroldelay8_s$s $W --delay 8 --enrol --seed $s ) > outputs/tas/r7h_train_s$s.log 2>&1 &
+run() { [ -f "$1/results.json" ] || $T --out "$@"; }  # a finished training is kept, never repeated
+for s in 0 1 2; do  # one training at a time: each needs about 9 GB
+  { run outputs/tas/r7h_flat_s$s --heads fine --seed $s
+    run outputs/tas/r7h_mhfull_s$s $W --seed $s
+    run outputs/tas/r7h_mhfulldelay8_s$s $W --delay 8 --seed $s
+    run outputs/tas/r7h_mhfullenroldelay8_s$s $W --delay 8 --enrol --seed $s; } >> outputs/tas/r7h_train_s$s.log 2>&1
 done
-wait
 E=outputs/tas/r7/eval_heldout; mkdir -p $E
 D="python scripts/tas_fine.py decode --folds final"
 ev() { # name variant "seeds" decode-flags...
