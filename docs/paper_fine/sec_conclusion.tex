@@ -8,6 +8,15 @@ explicit models of the procedure do not improve which class it names.
 What limits the result is the problem the 13 meta-actions already pose:
 recognising the motion primitive, and the background, of a worker with
 unfamiliar habits. Three changes help: training on whole recordings,
-deciding half a second late, and a second half second of smoothing; one
-annotated session of a worker adds about five points of frame accuracy.
-A test on four held-out workers repeats these findings.
+deciding half a second late, and a second half second of smoothing; under
+this same recipe the causal MS-TCN achieves higher frame accuracy,
+macro-F1, and edit score than unidirectional GRU and causal Transformer
+baselines while running inside the 15\,Hz frame budget. One annotated
+session of a worker adds about five points of frame accuracy, and a test on
+four held-out workers repeats the skeleton-only findings. When an overhead
+camera is optionally available, modality-dropout impulse injection with
+2\,Hz causal DINOv2 glimpses adds a further 1.6 points of cross-validated
+pooled accuracy (all ten workers), 2.4 of macro-F1 (nine of ten), and 4.2
+of object accuracy under the order-free filter (1.5 / 2.4 / 4.1 under the
+step-graph filter), avoids the camera-off collapse of always-on fusion, and
+recovers part of the gain at 0.4\,Hz.

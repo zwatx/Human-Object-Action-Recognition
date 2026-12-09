@@ -217,18 +217,149 @@ names the exact class on 83.3\,\% of action frames. An annotated session
 adds 5.1 points of frame accuracy for the three workers with a second
 recording, 0.7 for the fourth.
 
+\subsection{Backbone comparison and inference cost}
+\label{sec:backbones}
+
+\begin{table*}[t]
+\caption{Causal sequence backbones on InHARD under the same whole-recording,
+0.53\,s delayed protocol (skeleton only, ten unseen development workers,
+mean $\pm$ std over three seeds). All ``+ filter'' rows use the step-graph
+filter (1.07\,s total delay), matching Table~\ref{tab:main}. Latency reports
+single-frame streaming step time on CPU and an RTX~4090 GPU (ms/frame), or
+full 5-minute stream time (4,500 frames) marked with~$^\dagger$.}
+\label{tab:backbones}
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Backbone (delay) & Params & CPU / GPU (ms) & Acc. & Macro-F1 & F1@50 & Edit & Object \\
+\midrule
+\tabinput{auto/tab_backbones.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:backbones} compares three causal sequence architectures on
+the ten development workers under identical training and decoding. The two
+alternatives expose complementary weaknesses. The unidirectional GRU matches
+MS-TCN on local boundaries (48.8 against 48.1 raw F1@50) in a compact
+streaming state (2.7\,ms/frame on CPU, 0.4\,ms/frame on an RTX~4090 GPU),
+but its recurrent memory forgets multi-minute assembly progress (operation
+accuracy 82.1\,\% against 88.6\,\% for \textsc{Multi-WD}) and trails
+MS-TCN after filtering on eight of ten workers in accuracy (+1.9 points
+per-worker mean) and edit score (+2.6). The causal Transformer preserves
+long-range operation context (86.3\,\% raw, 87.3\,\% filtered) but produces
+fragmented frame decisions (39.2 raw F1@50); our fixed-lag filter lifts it
+by 12.9 points of F1@50 and 10.7 of edit score, confirming that the
+training and decoding recipe transfers across architectures while MS-TCN
+remains ahead on eight of ten workers in accuracy (+1.2) and all ten in
+edit score (+3.6). Implementing the causal MS-TCN with per-layer ring
+buffers matches batch inference to $<2\times 10^{-7}$ on CPU and runs in
+30.6\,ms/frame in uncompiled Python on CPU (0.12\,ms/frame amortised, or
+6.9\,ms for an entire 5-minute stream on GPU), well within the 66.7\,ms
+budget at 15\,Hz.
+
+\subsection{Sparse visual glimpses}
+\label{sec:res_active}
+
+\begin{table}[t]
+\caption{Optional overhead RGB glimpses (2\,Hz live DINOv2-base) on the ten
+development workers, all decoded with the same order-free 8-frame lag
+filter (1.07\,s delay; mean of three seeds, std at most 1.1). Cam (\%) is
+the share of captured 2\,Hz ticks encoded ($20\,\% = 0.4$\,Hz, $<1.4\,\%$ of
+30\,Hz video). $^\ast$Ensemble of the three seeds.}
+\label{tab:active}
+\centering
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model / query policy & Cam & Acc. & mF1 & F1@50 & Edit & Obj. \\
+\midrule
+\tabinput{auto/tab_active.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{active}
+\caption{Sparse visual glimpses (three seeds, ten development workers).
+Left: \textsc{Active-Pulse} filtered accuracy vs.\ 2\,Hz camera-on rate for
+online uncertainty querying (PI controller), uniform polling, and
+within-recording shuffled RGB. Right: 5-fold raw score with camera on vs.\
+off; naive always-on fusion collapses when the camera cuts out, whereas
+modality-dropout training retains the skeleton fallback.}
+\label{fig:active}
+\end{figure}
+
+Table~\ref{tab:active} and Fig.~\ref{fig:active} measure what optional
+overhead RGB glimpses add in cross-validation on the ten development
+workers (these multimodal runs were not evaluated on the four held-out
+workers). At 2\,Hz (100\,\% of live ticks), \textsc{Active-Pulse} reaches
+62.6\,\% frame accuracy, 58.6\,\% macro-F1, 56.3 F1@50, 60.4 edit score,
+and 62.7\,\% object accuracy (with the step-graph filter: 62.6\,\% /
+58.7\,\% / 55.8 / 60.4, ahead of skeleton-only \textsc{Multi-WD} on all ten
+workers in accuracy by 1.7 points, nine of ten in macro-F1 by 3.4, and
+eight of ten in F1@50 by 1.5; a three-seed ensemble reaches 63.9\,\%
+accuracy, 59.7\,\% macro-F1, 58.2 F1@50, and 62.1 edit). Both
+attribution controls confirm the gain comes from temporally aligned visual
+evidence: shuffling RGB frames within each recording at test time drops
+accuracy monotonically to 59.5\,\% (zero of ten workers ahead of camera
+off), and training end-to-end on within-recording shuffled RGB yields
+60.8\,\% accuracy and 55.7\,\% macro-F1, matching skeleton only.
+
+Three design findings stand out. First, modality dropout is essential for
+robustness: naive always-on fusion reaches 62.3\,\% accuracy (with lower
+F1@50, 52.8) when the camera is on, but when the camera turns off its
+5-fold mean (not pooled) raw accuracy collapses by 13.5 points (63.0\,\% to
+49.4\,\%) and macro-F1 by 25.2 points (58.8\,\% to 33.6\,\%).
+\textsc{Active-Pulse} drops only 1.2 points of 5-fold mean raw accuracy
+when camera-off (63.8\,\% to 62.6\,\%, macro-F1 60.0\,\% to 57.9\,\%) and
+matches skeleton only at 0\,\% camera (61.2\,\% pooled filtered). Second,
+impulse injection (\textsc{Active-Pulse}) is slightly ahead of a 5\,s
+decaying latch (\textsc{Active-Decay}) at 2\,Hz (62.6\,\% against 62.1\,\%
+accuracy, 58.6\,\% against 57.5\,\% macro-F1), though part of that gap
+(+0.4 accuracy, +0.9 macro-F1) is already present with the camera off
+because they are separately trained models; the camera's own addition is
+similar (+1.4 against +1.2 accuracy, +2.1 against +1.8 macro-F1), and we
+suspect avoiding stale-frame hold helps at transitions. On
+\textsc{Active-Decay}, causal running RGB standardisation performs almost
+identically to static training-fold standardisation (62.1\,\% against
+62.0\,\%). Third, fixed thresholds calibrated on each fold model's own
+training recordings fire 2.3--3.1$\times$ above target on unseen workers
+(15.6\,\% for a 5\,\% target, 23.0\,\% for 10\,\%) because the trained
+network is more confident (lower entropy) on its training recordings than
+on unseen workers; the causal integral controller corrects this online
+(hitting 20.2\,\% for a 20\,\% target). At 20\,\% rate (0.4\,Hz) on
+\textsc{Active-Pulse}, uncertainty querying reaches 61.8\,\% accuracy and
+57.3\,\% macro-F1 (ahead of camera-off on all ten workers), beating uniform
+polling (61.4\,\% / 56.9\,\%) on eight of ten workers in accuracy and nine
+of ten in macro-F1, but it does no better than random querying (61.7\,\% /
+57.1\,\%, ahead on six of ten workers by +0.08 accuracy); on
+\textsc{Active-Decay}, uniform polling (61.6\,\%) and uncertainty querying
+(61.7\,\%) are tied because the 5\,s hold bridges gaps between uniform
+ticks. Per class, the largest F1 gains over the shuffled-RGB training
+control (step-graph filter) appear on visually distinct picks and
+placements with similar hand paths (``Catch Bolt B840'' +12.8, ``Put down
+P360-1'' +10.7, ``Place P040 on P360-2'' +9.0), whereas ``Consult sheets''
+remains difficult (3.5 to 6.4).
+
 \subsection{Limitations}
 \label{sec:limits}
 
-The held-out test is a single run on four workers of the same workstation.
-All baselines are variants of our own network,
-and we measured neither inference cost nor use on a robot. The
-object-level
-classes are tied to one workstation: the network learns where its bins are
-and in which order its operations run, and a new product needs new
-recordings. InHARD cannot separate a worker from the session and the
-annotator of that worker, so part of the enrolment gain may belong to
-those. One class, consulting the instruction sheet, is almost never
-recognised. Frame accuracy near 60\,\% and an F1@50 of 54 are not enough
-for a robot to act on without confirmation: many events are still cut or
-misplaced.
+The held-out test is a single run on four workers of the same workstation,
+and covers only the skeleton-only system; the external-backbone and
+visual-glimpse experiments were evaluated only in cross-validation on the
+ten development workers. Our causal MS-TCN was tuned across earlier
+development rounds on this cross-validation split, whereas the GRU and
+Transformer baselines each used a single configuration. We did not test the
+system on a physical robot, and our latency numbers measure the temporal
+backbone rather than the frozen DINOv2 encoder itself (whose per-glimpse
+cost scales down linearly with the encoding rate). The object-level classes are tied to one
+workstation: the network learns where its bins are and in which order its
+operations run, and a new product needs new recordings. InHARD cannot
+separate a worker from the session and the annotator of that worker, so
+part of the enrolment gain may belong to those. One class, consulting the
+instruction sheet, is almost never recognised even with overhead RGB. Frame
+accuracy near 61--63\,\% and an F1@50 of 54--56 are not enough for a robot
+to act on without confirmation: many events are still cut or misplaced.

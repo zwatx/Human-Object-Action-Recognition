@@ -23,12 +23,16 @@ One way to close this gap is to give the model the objects: Aganian et
 al.~\cite{aganian2023object} add detected object centres as extra joints.
 We take the opposite position and ask how much object identity can be
 recovered when no object evidence is given at all, with a temporal backbone
-whose receptive field spans minutes.
+whose receptive field spans minutes, before quantifying what sparse causal
+visual glimpses from a frozen vision backbone~\cite{oquab2024dinov2} add
+when an overhead camera is optionally available.
 
 \paragraph{Online and procedure-aware segmentation.}
 Temporal convolutional networks~\cite{lea2017tcn} and their multi-stage
 refinement~\cite{abufarha2019mstcn} are the common backbone for temporal
-action segmentation~\cite{ding2023tassurvey}. Causal variants and online
+action segmentation~\cite{ding2023tassurvey}, alongside recurrent online
+detectors~\cite{an2023miniroad} and causal streaming
+transformers~\cite{zhao2022testra}. Causal variants and online
 models decide from past
 frames~\cite{ghoddoosian2022online,zhong2024onlinetas}; we also study fixed
 decision delays of up to four seconds. Procedure knowledge

@@ -134,3 +134,43 @@ Consecutive frames with the same decoded class form an event. Each class
 parses into a sentence template (``places FIXA1 on LARD at 160\,mm''), and
 the log lists start time, end time and sentence for every event of at
 least 0.3\,s.
+
+\subsection{External backbones and sparse visual glimpses}
+\label{sec:active_method}
+
+To test whether our recipe depends on the MS-TCN backbone, we train two
+causal alternatives under the exact same whole-recording, 0.53\,s delayed
+protocol: a two-layer unidirectional GRU (256 hidden units, MiniROAD
+style~\cite{an2023miniroad}) and a four-layer pre-norm causal Transformer
+with rotary position embeddings~\cite{su2024roformer} and a five-frame
+causal convolutional stem (128 channels, four heads, TeSTra
+style~\cite{zhao2022testra}).
+
+To measure what an optional overhead camera adds without sacrificing
+camera-off operation, we extend \textsc{Multi-WD} with gated residual
+visual injection before Stage~1 (\textsc{Active-MS-TCN}). We use strictly
+causal 2\,Hz DINOv2-base~\cite{oquab2024dinov2} features extracted from
+InHARD's overhead RGB stream (aligned so every 15\,Hz frame reads only
+ticks with $t_{\mathrm{rgb}} \le t$), causally standardised over observed
+glimpses. A binary hard gate $a_t \in \{0,1\}$ multiplies the visual
+residual: when no glimpse is active ($a_t=0$), the hidden state is
+bit-for-bit identical to the skeleton encoder. During training we apply
+multi-budget modality dropout (25\,\% camera off, 50\,\% sparse glimpses at
+5--35\,\%, 25\,\% camera on) so one frozen network operates at any camera
+rate. We compare \textsc{Active-Decay} (latching each glimpse with a 5\,s
+exponential decay) against \textsc{Active-Pulse} (emitting a glimpse only
+during its 0.5\,s capture slot so the 819\,s causal MS-TCN carries visual
+evidence forward without repeating older frames). At test time, a causal
+skeleton-only trigger scores each 2\,Hz tick from the action-weighted
+entropy of the unshifted camera-off posterior, with a one-tick refractory
+cooldown (capping the triggered rate at 50\,\%) and a one-line online
+integral rate controller
+$\tau_{u+1} = \tau_u + \eta(\mathbb{I}[\mathrm{fired}_u] - b)$ (with
+$\tau_0$ calibrated on the training folds and $\eta=0.05$) that maintains
+target encoding rate $b$ on unseen workers without using future frames;
+here ``camera-on rate'' denotes the share of captured 2\,Hz frames encoded
+by DINOv2 (assuming zero encoder latency in the budget sweep). To verify
+that gains come from aligned visual content rather than stationary room or
+worker cues, we evaluate two within-recording temporal-shuffle controls
+(shuffling RGB frames at test time, and shuffling during both training and
+testing).

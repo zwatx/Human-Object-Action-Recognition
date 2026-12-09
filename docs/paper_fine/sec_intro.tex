@@ -54,4 +54,13 @@ We make the following contributions.
     the filter works as well without the order of the steps. The remaining
     error is dominated by recognising the motion primitive, and where
     the background lies, on unseen workers.
+    \item \textbf{Backbone comparison and sparse visual glimpses.} Under the
+    same whole-recording protocol, we compare the causal MS-TCN against
+    unidirectional GRU and causal Transformer backbones with measured
+    streaming latency, and we test how much an optional overhead camera adds
+    when frames are encoded only sparsely. Modality-dropout impulse
+    injection with an exact camera-off fallback and an online
+    rate-controlled uncertainty trigger raises cross-validated accuracy on
+    all ten workers and macro-F1 on nine, passes temporal-shuffle controls,
+    and avoids the camera-off collapse of naive always-on fusion.
 \end{itemize}

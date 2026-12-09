@@ -19,7 +19,16 @@ class on \PGIVEN{} of action frames although it never observes an object.
 It needs minutes of assembly history for this, and our explicit models of
 the procedure add almost nothing, neither as a tracker nor as step order in
 the filter. Most of the remaining error comes from recognising the
-primitive, and where the background lies, on unseen workers. One annotated
+primitive, and where the background lies, on unseen workers. In cross-validation,
+the causal MS-TCN achieves higher frame accuracy, macro-F1, and edit score
+than unidirectional GRU and causal Transformer baselines under the same
+recipe while running inside the 15\,Hz frame budget. One annotated
 session of a new worker adds 5.3 points of frame accuracy for that worker;
-the order of its steps alone adds little.
+the order of its steps alone adds little. Finally, adding causal visual
+glimpses from a live overhead DINOv2 encoder with modality-dropout training
+raises cross-validated accuracy to 62.6\,\% (58.7\,\% macro-F1, 55.8 F1@50
+with the step-graph filter; 61.8\,\% at 20\,\% encoding rate with the
+order-free filter under an online uncertainty trigger), passes
+within-recording temporal-shuffle controls, and avoids the 13.5-point
+camera-off collapse of always-on multimodal fusion.
 \end{abstract}
