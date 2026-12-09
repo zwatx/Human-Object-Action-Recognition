@@ -1,0 +1,103 @@
+=== 1. STREAMING LATENCY BENCHMARK (T=4500 frames = 5 min at 15 Hz; GPU = RTX 4090) ===
+  gru           : params=922,948  CPU 5min=502.0ms (amort 0.112ms/f, step 2.70 ms/f)  GPU 5min=91.89ms (step 0.39 ms/f)
+  transformer   : params=662,340  CPU 5min=510.1ms (amort 0.113ms/f, step -)  GPU 5min=3.59ms (step -)
+  mstcn         : params=1,293,132  CPU 5min=560.3ms (amort 0.125ms/f, step 30.56 ms/f max_diff=1.79e-07)  GPU 5min=6.89ms (step 12.07 ms/f max_diff=1.41e-04)
+  mstcn_active  : params=1,369,132  CPU 5min=768.0ms (amort 0.171ms/f, step -)  GPU 5min=6.72ms (step -)
+
+=== 2. EXTERNAL BACKBONE COMPARISON (3 SEEDS, SKELETON-ONLY) ===
+  Causal GRU                 raw  : acc=58.32 ± 0.40 mF1=54.08 ± 0.06 F50=48.76 ± 0.83 ed=53.71 ± 0.35 obj=58.62 ± 0.40 op=82.12 ± 1.05
+  Causal GRU                 filt : acc=58.32 ± 0.40 mF1=53.84 ± 0.11 F50=53.35 ± 0.76 ed=56.73 ± 0.25 obj=58.02 ± 0.42 op=82.29 ± 1.10
+  Causal Transformer         raw  : acc=59.29 ± 0.20 mF1=54.48 ± 0.34 F50=39.24 ± 0.40 ed=45.00 ± 0.27 obj=57.55 ± 0.22 op=86.30 ± 0.07
+  Causal Transformer         filt : acc=59.71 ± 0.13 mF1=54.74 ± 0.26 F50=52.16 ± 0.33 ed=55.73 ± 0.28 obj=56.76 ± 0.33 op=87.27 ± 0.11
+  Causal MS-TCN (Multi-WD)   raw  : acc=60.97 ± 0.33 mF1=56.42 ± 0.56 F50=48.13 ± 0.81 ed=54.47 ± 0.75 obj=59.39 ± 0.47 op=88.63 ± 0.56
+  Causal MS-TCN (Multi-WD)   filt : acc=61.07 ± 0.25 mF1=56.33 ± 0.45 F50=54.40 ± 0.97 ed=59.28 ± 0.87 obj=58.83 ± 0.41 op=88.71 ± 0.63
+  MS-TCN vs Causal GRU (filt): acc 8/10 (+1.90), F1@50 6/10 (+0.61), edit 8/10 (+2.64)
+  MS-TCN vs Causal Transformer (filt): acc 8/10 (+1.21), F1@50 7/10 (+2.61), edit 10/10 (+3.63)
+
+=== 3. ACTIVE VISION & VISUAL ATTRIBUTION CONTROLS (3 SEEDS, FILTERED 1.07s) ===
+  Pulse 0% (camera off)          cam=  0.0% | acc 61.17 ± 0.40 | mF1 56.49 ± 0.59 | F50 55.33 ± 0.32 | ed 58.96 ± 0.16 | obj 59.75 ± 0.72
+  Pulse 10% pi_entropy           cam= 11.2% | acc 61.48 ± 0.40 | mF1 57.01 ± 0.57 | F50 55.62 ± 0.17 | ed 59.67 ± 0.29 | obj 60.34 ± 0.76
+  Pulse 15% pi_act_entropy       cam= 15.5% | acc 61.68 ± 0.40 | mF1 57.19 ± 0.53 | F50 55.91 ± 0.11 | ed 59.74 ± 0.09 | obj 60.47 ± 0.71
+  Pulse 20% pi_act_entropy       cam= 20.2% | acc 61.78 ± 0.42 | mF1 57.28 ± 0.54 | F50 55.69 ± 0.11 | ed 59.35 ± 0.26 | obj 60.64 ± 0.75
+  Pulse 20% pi_entropy           cam= 20.5% | acc 61.74 ± 0.38 | mF1 57.36 ± 0.59 | F50 55.79 ± 0.09 | ed 59.74 ± 0.12 | obj 60.78 ± 0.76
+  Pulse 20% uniform              cam= 20.1% | acc 61.43 ± 0.37 | mF1 56.92 ± 0.48 | F50 55.36 ± 0.63 | ed 59.42 ± 0.19 | obj 60.40 ± 0.78
+  Pulse 20% random               cam= 19.6% | acc 61.69 ± 0.40 | mF1 57.09 ± 0.47 | F50 55.55 ± 0.12 | ed 59.40 ± 0.24 | obj 60.55 ± 0.75
+  Pulse 50% pi_act_entropy       cam= 50.0% | acc 62.14 ± 0.44 | mF1 57.76 ± 0.60 | F50 56.04 ± 0.32 | ed 59.73 ± 0.23 | obj 61.52 ± 0.96
+  Pulse 100% aligned             cam=100.0% | acc 62.58 ± 0.31 | mF1 58.57 ± 0.48 | F50 56.30 ± 0.42 | ed 60.42 ± 0.57 | obj 62.72 ± 0.93
+  Pulse 10% test-shuffled RGB    cam= 11.2% | acc 60.86 ± 0.49 | mF1 56.07 ± 0.57 | F50 54.99 ± 0.37 | ed 59.00 ± 0.24 | obj 59.10 ± 0.80
+  Pulse 20% test-shuffled RGB    cam= 20.5% | acc 60.67 ± 0.45 | mF1 55.75 ± 0.62 | F50 54.81 ± 0.40 | ed 58.56 ± 0.31 | obj 58.56 ± 0.77
+  Pulse 50% test-shuffled RGB    cam= 50.0% | acc 60.34 ± 0.53 | mF1 55.28 ± 0.65 | F50 53.92 ± 0.55 | ed 58.10 ± 0.27 | obj 57.87 ± 0.86
+  Pulse 100% test-shuffled RGB   cam=100.0% | acc 59.47 ± 0.67 | mF1 53.94 ± 0.86 | F50 52.53 ± 0.76 | ed 56.68 ± 0.36 | obj 55.79 ± 1.12
+  Pulse fixed-tau tgt=5%         cam= 15.6% | acc 61.65 ± 0.34 | mF1 57.26 ± 0.56 | F50 55.78 ± 0.26 | ed 59.81 ± 0.41 | obj 60.59 ± 0.64
+  Pulse fixed-tau tgt=10%        cam= 23.0% | acc 61.82 ± 0.33 | mF1 57.46 ± 0.52 | F50 55.93 ± 0.23 | ed 59.82 ± 0.18 | obj 60.90 ± 0.71
+  Pulse fixed-tau tgt=20%        cam= 34.1% | acc 62.08 ± 0.31 | mF1 57.71 ± 0.48 | F50 56.10 ± 0.20 | ed 60.04 ± 0.43 | obj 61.32 ± 0.77
+  Decay 0% (camera off)          cam=  0.0% | acc 60.81 ± 0.13 | mF1 55.64 ± 0.14 | F50 54.73 ± 0.18 | ed 58.45 ± 0.36 | obj 58.79 ± 0.59
+  Decay 20% pi_act_entropy       cam= 20.2% | acc 61.68 ± 0.05 | mF1 56.81 ± 0.14 | F50 55.59 ± 0.29 | ed 59.59 ± 0.55 | obj 60.44 ± 0.61
+  Decay 20% uniform              cam= 20.1% | acc 61.61 ± 0.21 | mF1 56.81 ± 0.25 | F50 55.68 ± 0.54 | ed 59.67 ± 0.60 | obj 60.40 ± 0.67
+  Decay 100% aligned             cam=100.0% | acc 62.05 ± 0.12 | mF1 57.47 ± 0.11 | F50 56.04 ± 0.51 | ed 60.13 ± 0.30 | obj 61.08 ± 0.62
+  Decay 100% test-shuffled RGB   cam=100.0% | acc 60.60 ± 0.18 | mF1 55.26 ± 0.18 | F50 54.47 ± 0.16 | ed 58.07 ± 0.58 | obj 58.14 ± 0.78
+  TrainNorm-Decay 100% aligned   cam=100.0% | acc 61.97 ± 0.25 | mF1 57.34 ± 0.30 | F50 56.32 ± 0.45 | ed 60.03 ± 0.42 | obj 61.10 ± 0.66
+
+=== 4. PER-WORKER WIN COUNTS (ACTIVE VISION, 3 SEEDS, 10 WORKERS) ===
+  Pulse 100% vs Pulse 0%                          : acc 10/10 (+1.33), mF1 9/10 (+2.53), F50 9/10 (+1.13)
+  Pulse 20% pi_act_entropy vs Pulse 0%            : acc 10/10 (+0.57), mF1 9/10 (+0.84), F50 7/10 (+0.38)
+  Pulse 20% pi_act_entropy vs Pulse 20% uniform   : acc 8/10 (+0.34), mF1 9/10 (+0.38), F50 6/10 (+0.35)
+  Pulse 20% pi_entropy vs Pulse 20% uniform       : acc 8/10 (+0.28), mF1 9/10 (+0.49), F50 7/10 (+0.46)
+  Pulse 20% pi_act_entropy vs Pulse 20% random    : acc 6/10 (+0.08), mF1 6/10 (+0.14), F50 6/10 (+0.08)
+  Pulse 100% vs Pulse 100% test-shuffled          : acc 10/10 (+3.17), mF1 10/10 (+5.61), F50 10/10 (+4.18)
+  Decay 20% pi_act_entropy vs Decay 0%            : acc 10/10 (+0.78), mF1 10/10 (+1.26), F50 7/10 (+0.83)
+  Decay 20% pi_act_entropy vs Decay 20% uniform   : acc 6/10 (+0.07), mF1 6/10 (-0.21), F50 5/10 (-0.19)
+  Decay 100% vs Decay 0%                          : acc 10/10 (+1.14), mF1 10/10 (+2.17), F50 9/10 (+1.37)
+  Pulse 100% (graph) vs Round 7 Multi-WD (graph)  : acc 10/10 (+1.68), mF1 9/10 (+3.35), F50 8/10 (+1.52)
+  Pulse 100% (noord) vs Round 7 Multi-WD (noord)  : acc 10/10 (+1.77), mF1 9/10 (+3.49), F50 8/10 (+1.59)
+  Pulse 100% test-shuffled vs Pulse 0%            : acc 0/10 (-1.84)
+
+=== 4b. STEP-GRAPH ACTIVE-PULSE & ENSEMBLES (3 SEEDS, POOLED) ===
+  Active-Pulse 100% (step-graph)        : acc 62.60 ± 0.35 | mF1 58.69 ± 0.56 | F50 55.82 ± 0.32 | ed 60.37 ± 0.41 | obj 62.90 ± 0.98
+  Active-Pulse 100% (order-free)        : acc 62.58 ± 0.31 | mF1 58.57 ± 0.48 | F50 56.30 ± 0.42 | ed 60.42 ± 0.57 | obj 62.72 ± 0.93
+  Active-Pulse 3-seed ens (step-graph)  : acc 63.86 | mF1 59.72 | F50 58.23 | ed 62.11 | obj 62.98
+  Active-Pulse 3-seed ens (order-free)  : acc 63.49 | mF1 58.92 | F50 58.20 | ed 61.30 | obj 62.01
+  Shuffled-RGB Train 100% (step-graph)  : acc 60.89 ± 0.15 | mF1 55.83 ± 0.15 | F50 54.80 ± 0.20 | ed 58.60 ± 0.16 | obj 58.98 ± 0.65
+  Always-On RGB 100% (step-graph)       : acc 62.28 ± 0.44 | mF1 58.14 ± 0.50 | F50 52.25 ± 0.57 | ed 59.31 ± 0.38 | obj 61.96 ± 0.98
+
+=== 4c. PER-CLASS F1 GAINS (PULSE 100% vs SHUFFLED-RGB TRAIN, STEP-GRAPH, 3 SEEDS) ===
+   +12.8  (pulse  53.1 vs shuf  40.3)  Catch Bolt B840
+   +10.7  (pulse  66.6 vs shuf  55.9)  Put down P360-1
+    +9.0  (pulse  56.6 vs shuf  47.5)  Place P040 on P360-2
+    +7.8  (pulse  65.7 vs shuf  57.8)  Place BRIT1 and BRIT2 on P040
+    +7.3  (pulse  50.7 vs shuf  43.4)  Catch Profile P040
+    +5.7  (pulse  59.7 vs shuf  54.0)  Screw FIXL with B820PT
+    +5.6  (pulse  62.7 vs shuf  57.1)  Place LARD on P360-1
+    +5.4  (pulse  65.6 vs shuf  60.1)  Screw FIXA2 with B820
+    +2.9  (pulse   6.4 vs shuf   3.5)  Consult sheets
+
+=== 5. CAMERA-OFF COLLAPSE (5-FOLD MEAN, RAW 0.53s, 3 SEEDS) ===
+  r8_act_always    | ON acc 62.99 ± 0.43 (62.994), mF1 58.76 ± 0.62 (58.763) | OFF acc 49.45 ± 1.85 (49.450), mF1 33.61 ± 3.70 (33.611) | DROP acc -13.54, mF1 -25.15
+  r8_act_decay     | ON acc 63.31 ± 0.07 (63.314), mF1 58.74 ± 0.07 (58.739) | OFF acc 62.29 ± 0.08 (62.288), mF1 57.15 ± 0.00 (57.151) | DROP acc -1.03, mF1 -1.59
+  r8_act_pulse     | ON acc 63.77 ± 0.33 (63.774), mF1 59.96 ± 0.41 (59.963) | OFF acc 62.57 ± 0.53 (62.568), mF1 57.95 ± 0.59 (57.945) | DROP acc -1.21, mF1 -2.02
+
+=== 6. GENERATED LATEX TABLES ===
+--- tab_backbones.tex ---
+Causal GRU (0.53\,s, raw) & 0.92M & 2.7 / 0.4 & 58.3\,{\scriptsize$\pm$0.4} & 54.1\,{\scriptsize$\pm$0.1} & 48.8\,{\scriptsize$\pm$0.8} & 53.7\,{\scriptsize$\pm$0.3} & 58.6\,{\scriptsize$\pm$0.4} \\
+\quad + filter (1.07\,s) & 0.92M & 2.7 / 0.4 & 58.3\,{\scriptsize$\pm$0.4} & 53.8\,{\scriptsize$\pm$0.1} & 53.4\,{\scriptsize$\pm$0.8} & 56.7\,{\scriptsize$\pm$0.3} & 58.0\,{\scriptsize$\pm$0.4} \\
+Causal Transformer (0.53\,s, raw) & 0.66M & 510$^\dagger$ / 3.6$^\dagger$ & 59.3\,{\scriptsize$\pm$0.2} & 54.5\,{\scriptsize$\pm$0.3} & 39.2\,{\scriptsize$\pm$0.4} & 45.0\,{\scriptsize$\pm$0.3} & 57.6\,{\scriptsize$\pm$0.2} \\
+\quad + filter (1.07\,s) & 0.66M & 510$^\dagger$ / 3.6$^\dagger$ & 59.7\,{\scriptsize$\pm$0.1} & 54.7\,{\scriptsize$\pm$0.3} & 52.2\,{\scriptsize$\pm$0.3} & 55.7\,{\scriptsize$\pm$0.3} & 56.8\,{\scriptsize$\pm$0.3} \\
+\midrule
+Causal MS-TCN (0.53\,s, raw) & 1.29M & 30.6 / 6.9$^\dagger$ & 61.0\,{\scriptsize$\pm$0.3} & 56.4\,{\scriptsize$\pm$0.6} & 48.1\,{\scriptsize$\pm$0.8} & 54.5\,{\scriptsize$\pm$0.7} & 59.4\,{\scriptsize$\pm$0.5} \\
+\textbf{Causal MS-TCN + filter (1.07\,s)} & 1.29M & 30.6 / 6.9$^\dagger$ & 61.1\,{\scriptsize$\pm$0.3} & 56.3\,{\scriptsize$\pm$0.4} & 54.4\,{\scriptsize$\pm$1.0} & 59.3\,{\scriptsize$\pm$0.9} & 58.8\,{\scriptsize$\pm$0.4} \\
+--- tab_active.tex ---
+Skeleton only (\textsc{Multi-WD}) & 0 & 61.0 & 56.2 & 54.9 & 59.4 & 58.5 \\
+Shuffled-RGB train (ctrl) & 100 & 60.8 & 55.7 & 55.2 & 58.4 & 58.8 \\
+Always-on RGB (no dropout) & 100 & 62.3 & 58.1 & 52.8 & 59.3 & 61.9 \\
+\midrule
+\textsc{Active-Decay}, cam off & 0 & 60.8 & 55.6 & 54.7 & 58.5 & 58.8 \\
+\quad uniform (0.4\,Hz) & 20 & 61.6 & 56.8 & 55.7 & 59.7 & 60.4 \\
+\quad uncertainty (\textsc{pi}, 0.4\,Hz) & 20 & 61.7 & 56.8 & 55.6 & 59.6 & 60.4 \\
+\quad all live frames (2\,Hz) & 100 & 62.1 & 57.5 & 56.0 & 60.1 & 61.1 \\
+\midrule
+\textsc{Active-Pulse}, cam off & 0 & 61.2 & 56.5 & 55.3 & 59.0 & 59.8 \\
+\quad uniform (0.4\,Hz) & 20 & 61.4 & 56.9 & 55.4 & 59.4 & 60.4 \\
+\quad uncertainty (\textsc{pi}, 0.4\,Hz) & 20 & 61.8 & 57.3 & 55.7 & 59.3 & 60.6 \\
+\quad \textbf{all live frames (2\,Hz)} & \textbf{100} & 62.6 & 58.6 & 56.3 & 60.4 & 62.7 \\
+\quad test shuffled RGB (ctrl) & 100 & 59.5 & 53.9 & 52.5 & 56.7 & 55.8 \\
+\quad 3-seed ensemble$^\ast$ & 100 & 63.5 & 58.9 & 58.2 & 61.3 & 62.0 \\
