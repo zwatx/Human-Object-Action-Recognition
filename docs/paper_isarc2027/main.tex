@@ -1,0 +1,392 @@
+\documentclass[a4paper, 10pt, twocolumn, twoside]{article}
+\usepackage{ISARC}
+
+
+\usepackage{lscape}
+\usepackage{hologo}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{xcolor}
+% \usepackage[hidelinks]{hyperref}
+\graphicspath{{fig/}}
+\urlstyle{same}
+\frenchspacing
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+
+
+
+
+
+
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\providecommand{\doi}[1]{doi: \href{https://doi.org/#1}{#1}}
+
+\begin{document}
+
+ % Do not change the following line
+\linespread{0.5}
+
+% \title{Same Motion, Different Object: Hand-Localized Appearance for Action Recognition in Human-Robot Collaborative Assembly}
+
+\title{Context-Aware Multimodal Action Recognition for Human–Robot Collaboration in Construction}
+
+
+\author{Anonymous submission}
+
+%% For camera-ready submission
+% \author{Zachary Wilson$^{1}$, Fanru Gao$^{2}$ and Ci-Jyun Liang$^2$}
+
+% \affiliation{
+% $^1$School of ..., University of ..., Country\\
+% $^2$School of ..., University of ..., Country
+% }
+
+% \email{
+% \href{mailto:e.author1@aa.bb.edu}{author1@aa.bb.edu},
+% \href{mailto:e.author1@aa.bb.edu}{author2@cc.dd.edu}
+% }
+
+
+% Do not change the following three lines
+\maketitle
+\thispagestyle{fancy}
+\pagestyle{fancy}
+
+
+
+\begin{abstract}
+Human--robot collaboration in the factory preassembly of building components requires robots to coordinate tool and part delivery with workers' actions. However, similar body movements can correspond to different assembly actions depending on which tool or component the worker handles. This paper presents a context-aware multimodal method combining joint trajectories with hand-region visual cues to distinguish actions with similar motion. Specifically, a graph convolutional network encodes joint trajectories, and a frozen visual encoder extracts hand-crop features. On segmented clips, these features raise macro-F1 from 0.691 to 0.783 on InHARD and from 0.225 to 0.373 on IKEA ASM. In continuous InHARD recordings, injecting 2\,Hz hand-crop features as pulses into a causal temporal network trained with modality dropout raises five-fold cross-validation accuracy from 61.0\% to 62.6\% and object accuracy from 58.5\% to 62.7\%, reaches 61.8\% at a 20\% camera budget, and falls to 59.5\% when the frames are shuffled. Under camera outage, pulse injection loses 1.2 accuracy points versus 13.5 for always-on fusion. By contrast, correspondence controls reject late fusion, whose 0.0067 target macro-F1 gain is exceeded by shuffled and wrong-object inputs, showing why controls are needed before crediting visual evidence.
+\end{abstract}
+
+\begin{keywords}
+Construction robotics; Human-robot collaboration; Action recognition; Off-site assembly; Vision foundation models; Multimodal fusion
+\end{keywords}
+
+
+\section{Introduction}
+\label{sec:intro}
+Off-site and modular construction moves much of building assembly into factory-like cells, where a worker installs components while alternating between tools and parts. Collaborative robots are increasingly studied as teammates in such construction work~\cite{liang2021hrcconstruction}. A robot in such a cell could hand over the next tool or part, but only if it recognizes what the worker is doing~\cite{robinson2023robotic}. These workspaces are cluttered, so hands and tools are often occluded and a camera view can drop out at any time. A recognizer for this setting must therefore do two things: use object evidence when it is visible, and fall back cleanly to motion alone when it is not.
+
+The hardest cases share a body motion and differ only in the object. Taking a screwdriver and taking a component both involve a reach and a grasp (Fig.~\ref{fig:motivation}), yet they call for different help from the robot. Skeleton-based recognizers~\cite{yan2018stgcn,shi2019twostream,liu2020msg3d} model motion well but never see the object.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{fig/take_same_motion_different_object.pdf}
+    \caption{Same motion, different object. Two overhead InHARD frames labeled
+    \emph{Take screwdriver} (left) and \emph{Take component} (right). The
+    reaching motion is nearly identical; only the object in the hand differs.}
+    \label{fig:motivation}
+\end{figure}
+
+This method supplies the missing object evidence cheaply. It crops image regions around the hands and describes them with a frozen DINOv2 foundation model~\cite{oquab2023dinov2}. Hands are located by a lightweight, dataset-specific step. The method needs no object detector, no box or mask labels, and no fine-tuning of the image encoder, so it can be added to an existing skeleton recognizer.
+
+This method is evaluated in two settings. A \emph{trimmed} classifier receives a complete action segment. An \emph{online} recognizer must predict during the action, through transitions and occlusion, from current and past observations only; such access is termed \emph{causal} and does not refer to causal inference. Because trimmed-clip gains need not carry over to continuous streams, two online designs are tested under the same correspondence controls: late verb-mass-preserving fusion at $0.5$\,s updates, and sparse visual pulse injection into a causal temporal convolutional network trained with modality dropout.
+
+This study makes the following contributions:
+\begin{itemize}
+    \item \textbf{Hand-localized frozen appearance.} Adding hand-region DINOv2 features to a skeleton graph network raises trimmed-clip macro-F1 from $0.691$ to $0.783$ on InHARD and from $0.225$ to $0.373$ on IKEA ASM, where a factorized verb/object head ($0.394$) also removes concatenation's cross-verb error increase.
+    \item \textbf{Online fusion with exact camera-off fallback.} Two causal online designs keep an exact skeleton path when the camera is unavailable: verb-mass-preserving late fusion, and gated visual pulse injection into a causal multi-stage TCN trained with modality dropout. Under camera outage, pulse injection loses $1.2$ accuracy points versus $13.5$ for always-on fusion.
+    \item \textbf{Correspondence-controlled evaluation.} Temporal-shuffle, wrong-object, and forced-missing controls test whether online gains depend on aligned visual evidence. They reject late fusion's $+0.0067$ target macro-F1 gain and confirm pulse injection's $+1.6$-point accuracy and $+4.2$-point object-accuracy gains.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+\paragraph{Worker action recognition in construction}
+Vision-based studies have used both worker motion and object information to recognize construction activities. Jang et al.~\cite{jang2023multicamera} reconstructed three-dimensional joint trajectories from multiple camera views to recognize activities such as hammering, measuring, and lifting. In a controlled study of caulking, hammering, and screwdriving, Kim and Caldas~\cite{kim2013constructionobjects} improved action recognition by combining skeletal motion with visual information about hand-held tools. In off-site prefabrication, Chen et al.~\cite{chen2026prefabrication} used a vision-language model to identify and describe assembly operations in segmented videos of wall-panel production. For a robot assisting with preassembly, the distinction between a tool and a component matters even when the worker performs the same reaching motion. This study examines whether visual cues near the hands help resolve that distinction in both segmented action clips and continuous recordings.
+
+
+\paragraph{Recognition for collaborative assembly}
+Collaborative robots use vision to recognize activities in shared workspaces, where occlusion and camera placement limit the available evidence~\cite{robinson2023robotic}. InHARD, IKEA ASM, MECCANO, Assembly101, and HA-ViD support the study of assembly actions with visual, pose, or object information~\cite{dallel2020inhard,benshabat2021ikeaasm,ragusa2023meccano,sener2022assembly101,zheng2023havid}. InHARD provides synchronized RGB and skeleton recordings of industrial human-robot collaborative assembly~\cite{dallel2020inhard}.
+
+\paragraph{Skeletons and object cues}
+ST-GCN models joint connections and their evolution over time~\cite{yan2018stgcn}. Adaptive graphs with joint and bone streams~\cite{shi2019twostream} and multiscale aggregation in MS-G3D~\cite{liu2020msg3d} extend it. None of these models observes the manipulated object. Aganian et al.~\cite{aganian2023object} add object centers as extra skeleton joints and improve assembly classification, but their approach requires detected or ground-truth object locations. The proposed method instead uses frozen visual features and needs no object detector or box or mask labels. DINOv2 learns self-supervised visual representations~\cite{oquab2023dinov2}, whereas CLIP aligns images with language~\cite{radford2021clip} and underperformed DINOv2 in preliminary trimmed-clip experiments. DINOv2 CLS tokens therefore serve as appearance descriptors, not as object detections.
+
+\paragraph{Online action understanding}
+Temporal convolutional networks support causal and acausal receptive fields~\cite{lea2017tcn}, and MS-TCN refines offline segmentation in stages~\cite{abufarha2019mstcn}. Online detection restricts predictions to current and past observations~\cite{xu2019trn,kang2021cagqil}. Ghoddoosian et al.~\cite{ghoddoosian2022online} study weakly supervised online segmentation, and Shen and Elhamifar~\cite{shen2024progress} use task progress for online procedural recognition. This setting raises a further question: does a fusion gain depend on correct timing and object correspondence?
+
+\section{Method}
+\label{sec:method}
+Figure~\ref{fig:system-overview} shows how the system recognizes actions from joint trajectories and hand-region RGB images. For a complete clip, the classifier concatenates skeletal features with visual features pooled over the clip. For online recognition, two causal designs are evaluated. In late fusion (Fig.~\ref{fig:system-overview}), recent hand-region observations refine the choice between screwdriver and component within the \emph{Take} and \emph{Put down} action families every $0.5$\,s, and a causal decoder assigns an action label at each update. In pulse injection (Section~\ref{sec:glimpse-method}), sparse hand-region features enter a causal temporal network that labels every $15$\,Hz frame.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fig/System_Overview.pdf}
+    \caption{System overview for offline and online action recognition. ST-GCN encodes joint trajectories, and frozen DINOv2 encodes hand-region images.}
+    \label{fig:system-overview}
+\end{figure*}
+
+
+\subsection{Hand-Localized Appearance}
+\label{sec:appearance}
+The skeleton branch is an ST-GCN~\cite{yan2018stgcn}. The appearance branch locates the hands in each frame. On InHARD, the operator's dark motion-capture gloves are found as motion-gated blobs in the overhead view; on IKEA ASM, the pose wrists are used. Eight square hand crops spanning the segment are encoded with a frozen DINOv2 ViT-B model~\cite{oquab2023dinov2}, and their CLS tokens are mean-pooled. The \emph{concatenation model} joins these features with the skeleton features before a single action classifier. The \emph{factorized model} instead factorizes the classifier over verb families, $\log p(f\mid x)+\log p(o\mid f,x)$, so that it predicts the verb family $f$ and then the object $o$ within that family. Both terms read the same fused feature $x$. The online system below uses the same kind of hand-localized CLS features.
+
+\subsection{Verb-Mass-Preserving Online Fusion}
+\label{sec:fusion}
+In the first online design, a frozen skeleton backbone with a causal temporal model outputs two signals at each $0.5$\,s update $t$. The first is a probability vector $p_s(t)$ over 14 classes, including background. The second is a boundary probability $b(t)$. The skeleton is the primary signal; appearance can only refine it (Fig.~\ref{fig:model-schematic}).
+
+The appearance input is two ordered, hand-localized DINOv2 ViT-B CLS tokens from the newest available frame and the frame before it. A fixed deterministic projection reduces each 768-dimensional token to 32 dimensions, giving a 64-dimensional vector $z_a(t)$. Lightweight appearance classifiers map $z_a(t)$ to object probabilities.
+
+A \emph{verb family} $f$ is a verb with its two object classes: \emph{Take} or \emph{Put down}, each with \emph{screwdriver} and \emph{component}. Let $M_{s,f}(t)$ be the total skeleton probability of the family. Let $q_s(c\mid f,t)$ and $q_a(c\mid f,t)$ be the skeleton and appearance probabilities of object class $c$, normalized within the family. A family-specific gate weighs appearance using four reliability cues: whether the crop is fresh, the boundary probability $b(t)$, the skeleton's within-family entropy $H_{s,f}(t)$, and the appearance confidence $C_{a,f}(t)$:
+\begin{equation}
+g_f(t)=\sigma\!\left(\mathbf{w}_f^\top
+ [1,\operatorname{fresh}(t),b(t),H_{s,f}(t),C_{a,f}(t)]\right).
+\label{eq:gate}
+\end{equation}
+When appearance is available, the fused probability of class $c$ in family $f$ is
+\begin{equation}
+\begin{aligned}
+p_f(c,t)={}&M_{s,f}(t)\big[(1-g_f(t))q_s(c\mid f,t)\\
+&\qquad\quad{}+g_f(t)q_a(c\mid f,t)\big].
+\end{aligned}
+\label{eq:fusion}
+\end{equation}
+Because both $q_s$ and $q_a$ sum to one within the family, the fused probabilities of the family still sum to $M_{s,f}(t)$. The total probability of each verb family is therefore exactly the skeleton's, and all non-target classes are copied from $p_s(t)$. At each update, appearance can change the object split but not the probability of the verb family. The top-ranked class can still change verb if a shift of probability within one family lets one of its object classes overtake a class outside the family.
+
+Let $a(t)\in\{0,1\}$ indicate whether appearance is available at update $t$. When it is not, fusion is bypassed:
+\begin{equation}
+a(t)=0 \quad\Longrightarrow\quad p_{\mathrm{fused}}(t)=p_s(t).
+\label{eq:fallback}
+\end{equation}
+The evaluation verifies this equality element by element and checks that decoded labels match the skeleton-only labels when appearance is missing throughout a recording. The property covers missing appearance only. A crop that is present but occluded or misleading still passes through the gate.
+
+\paragraph{Output decoder}
+A causal decoder turns per-update probabilities into labels, separately for each recording. It starts from the most probable class. A label supported by a boundary replaces the current label at once, unless the one-update refractory period is active. Otherwise, a new label must persist for two updates. This suppresses brief label flicker.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig/Verb-mass-preserving online fusion.pdf}
+    \caption{Verb-mass-preserving online fusion. Two trailing hand-localized
+    CLS tokens supply appearance, which can only redistribute probability
+    between object classes within a verb family. When appearance is missing,
+    fusion is bypassed and the skeleton probability vector passes through
+    unchanged.}
+    \label{fig:model-schematic}
+\end{figure*}
+
+\subsection{Sparse Visual Glimpses in a Causal Temporal Model}
+\label{sec:glimpse-method}
+The second online design injects causal $2$\,Hz DINOv2 ViT-B hand-crop features into a causal multi-stage TCN~\cite{abufarha2019mstcn} on whole $15$\,Hz InHARD recordings ($46$ object-level classes plus background, $1.07$\,s delay with an order-free filter). Each causally standardized glimpse enters before Stage~1 as a gated residual pulse during its $0.5$\,s slot, letting the temporal network carry visual evidence forward without repeating frames. When no frame is encoded ($a_t{=}0$), a binary gate zeros the residual, keeping the hidden state bit-identical to the model's skeleton encoder. Training with modality dropout ($25\%$ off, $50\%$ sparse at $5$--$35\%$, $25\%$ on) supports any camera rate, while a causal skeleton-only entropy trigger with online rate control meets a target budget. Within-recording shuffling at test time, or during both training and testing, checks correspondence.
+
+\subsection{Correspondence-Controlled Evaluation}
+\label{sec:controls}
+A fusion gain may come from the intended object evidence. It may also come from recording-level context, from extra input acting as a regularizer, or from the gate's reliability cues. To tell these apart, the evaluation holds the fusion model fixed and changes only its appearance input. Table~\ref{tab:primary-fusion} lists the six conditions. All use the same decoder. The two key controls are \emph{within-recording shuffle}, which keeps recording context but breaks update-level timing, and \emph{wrong-object substitution}, which keeps the verb but contradicts the object. \emph{Forced missing} sets $a(t)=0$ throughout. The appearance-only condition uses appearance class probabilities with skeleton boundary timing.
+
+The acceptance rule was set before evaluation. Aligned fusion must outperform both shuffle and wrong-object substitution before a gain can be attributed to aligned object evidence. It must also (i) improve target macro-F1 by at least $0.05$; (ii) lower same-family confusion in both verb families; (iii) not reduce target F1 on either development subject; (iv) keep global macro-F1 and edit-score regressions within preset bounds; and (v) match the skeleton output exactly under forced-missing appearance.
+
+\section{Experimental Setup}
+\label{sec:protocol}
+
+\subsection{Datasets and Protocols}
+\label{sec:evidence-layers}
+The experiments use the InHARD~\cite{dallel2020inhard} and IKEA ASM~\cite{benshabat2021ikeaasm} datasets. The trimmed experiments classify complete action segments from both datasets and report three-seed means. They use a cross-subject split on InHARD, because the released cross-recording split places 8 of 9 validation subjects in training and overstates accuracy by about 7 points, and the official cross-environment split on IKEA ASM. The online experiments process continuous InHARD recordings, including background and transitions, and predict every $0.5$\,s. Each prediction step is an \emph{update}. The two settings differ in sampling unit, temporal context, decoder, and subject split, so their scores are not directly comparable.
+
+\subsection{Subjects and Target Actions}
+\label{sec:data}
+The online study uses eight training subjects and two development subjects. Training subjects fit the normalization, appearance classifiers, and fusion gates, with three fitting seeds per frozen skeleton backbone. The development subjects are used for evaluation. They are designated as development subjects because they also guided earlier skeleton checkpoint selection. The 25 recordings contain 20,246 updates across 14 classes: 18,156 training updates and 2,090 development updates. The pulse-injection study uses the same ten subjects in five-fold cross-validation, two subjects per fold. Six further subjects were not used. For reproducibility, the subject IDs are: training P01, P03, P04, P08--P12; development P13, P14; unused P02, P05--P07, P15, P16.
+
+The four \emph{target actions} (\emph{Take screwdriver}, \emph{Put down screwdriver}, \emph{Take component}, and \emph{Put down component}) have 254/249/262/199 training segments (964 total), 33/32/32/22 development segments (119), and 105/109/65/18 positive development updates (297), leaving only 18 updates in the smallest class. The primary metric is \emph{target macro-F1}: macro-F1 over the four target classes, computed over all 2,090 development updates so that false positives on other actions and background count against it. Additional metrics include global macro-F1 over all 14 classes, segmental F1 at 50\% overlap (F1@50), edit score (0--100), and background false-positive rate. The trimmed-clip evaluation measures same-verb confusion (correct verb, wrong object) and cross-verb error (wrong verb).
+
+
+\subsection{Input Timing Checks}
+\label{sec:alignment}
+At update $t$, the appearance cache selects the newest RGB frame whose decoded time does not exceed $t$, plus the frame before it. Hand crops use only localization available by $t$. Temporal state resets at each recording boundary. Availability and freshness are logged separately, so a missing crop or a reused localization is never treated as a new observation. Saved hashes identify every evaluated input.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Trimmed-Clip Recognition}
+\label{sec:historical-results}
+Hand-localized appearance gives large, consistent gains when the complete segment is available (Table~\ref{tab:historical-results}). Macro-F1 rises from $0.691$ to $0.783$ on InHARD and from $0.225$ to $0.373$ on IKEA ASM. Same-verb confusion, the error appearance targets, falls from $19.0\%$ to $7.2\%$ on IKEA ASM and from $6.7\%$ to $4.4\%$ on InHARD. In seed-0 paired McNemar tests over pooled verb-family clips, exact-label accuracy improves on InHARD ($p=5.1\times10^{-10}$) and IKEA ASM ($p=6.4\times10^{-17}$), and the same-verb confusion reduction is significant on IKEA ASM ($p=7.4\times10^{-15}$) but not on InHARD ($p=0.099$). The gain depends on aligned appearance: on IKEA ASM, shuffling the embeddings raises same-verb confusion from $7.2\%$ to $21.1\%$.
+
+On IKEA ASM, the factorized head cuts cross-verb error from $19.5\%$ under concatenation to $14.8\%$ ($p=3.1\times10^{-5}$), back to the skeleton-only level ($16.0\%$), removing the increase from object leakage across verbs. It raises macro-F1 ($0.373$ to $0.394$) and top-1 accuracy ($63.0\%$ to $66.9\%$) at a small cost in same-verb confusion ($7.2\%$ to $8.3\%$). On InHARD, cross-verb error is $7.7\%$ for both fused heads, and the factorized head performs on par ($0.786$).
+
+\begin{table}[tb]
+    \centering
+    \caption{Trimmed-clip results as three-seed mean $\pm$ population SD.
+    Hand-localized appearance raises macro-F1 on both datasets. SV conf.:
+    same-verb confusion (\%); CV err.: cross-verb error (\%).}
+    \label{tab:historical-results}
+    \footnotesize
+    \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Dataset and model & Top-1 & Macro-F1 & SV conf. & CV err. \\
+        \midrule
+        InHARD ST-GCN & $76.6{\pm}1.5$ & $0.691{\pm}0.018$ & $6.7{\pm}0.7$ & $6.6{\pm}1.5$ \\
+        InHARD + DINOv2 & $83.3{\pm}0.1$ & $0.783{\pm}0.011$ & $4.4{\pm}0.7$ & $7.7{\pm}0.9$ \\
+        InHARD + factorized & $83.1{\pm}1.0$ & $0.786{\pm}0.025$ & $5.1{\pm}0.7$ & $7.7{\pm}1.5$ \\
+        IKEA ASM ST-GCN & $50.9{\pm}2.4$ & $0.225{\pm}0.038$ & $19.0{\pm}1.9$ & $16.0{\pm}1.2$ \\
+        IKEA ASM + DINOv2 & $63.0{\pm}2.0$ & $0.373{\pm}0.007$ & $7.2{\pm}0.6$ & $19.5{\pm}2.2$ \\
+        IKEA ASM + factorized & $66.9{\pm}1.4$ & $0.394{\pm}0.014$ & $8.3{\pm}0.8$ & $14.8{\pm}0.6$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+Figure~\ref{fig:recognition-examples} compares the predicted and ground-truth labels for four InHARD clips from participants P13 and P14. The predictions were obtained from a separately trained ST-GCN and DINOv2 clip classifier. For P13, the classifier correctly distinguished \emph{Take screwdriver} from \emph{Take component}. For P14, it correctly recognized \emph{Put down screwdriver} but classified \emph{Put down component} as \emph{Consult sheets}.
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=\columnwidth]{fig/Recognition_Results.pdf}
+    \caption{Qualitative results for trimmed-clip action recognition on InHARD. Each panel shows one RGB frame from the indicated clip, together with the ground-truth action and the prediction for the entire clip.}
+    \label{fig:recognition-examples}
+\end{figure}
+\begin{table}[tb]
+    \centering
+    \caption{Six online conditions with a shared output decoder, and target
+    macro-F1 over all 2,090 development updates. Deltas are relative to the
+    fixed skeleton source. Both correspondence controls score above aligned
+    fusion.}
+    \label{tab:primary-fusion}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrr}
+        \toprule
+        Condition & Target macro-F1 & $\Delta$ \\
+        \midrule
+        Skeleton only & $0.5418$ & $0.0000$ \\
+        Appearance only & $0.1150$ & $-0.4268$ \\
+        Aligned fusion & $0.5485$ & $+0.0067$ \\
+        Within-recording shuffle & $0.5531\pm0.0027$ & $+0.0112$ \\
+        Wrong object & $0.5508$ & $+0.0090$ \\
+        Forced missing & $0.5418$ & $0.0000$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Online Fusion and Correspondence Controls}
+\label{sec:fusion-results}
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=\columnwidth]{fig/correspondence_controls.pdf}
+    \caption{Correspondence controls reject late within-verb fusion but confirm visual pulse injection. Each bar is the change from skeleton only for (a)~late fusion at $0.5$\,s updates (target macro-F1) and (b)~pulse injection at $15$\,Hz (accuracy, percentage points); the panels use different label sets and protocols and are not directly comparable.}
+    \label{fig:controls}
+\end{figure}
+Aligned fusion raises target macro-F1 from $0.5418$ to $0.5485$, a gain of $0.0067$ (Table~\ref{tab:primary-fusion}). Evaluated separately, the two development subjects move in opposite directions, by $-0.0072$ and $+0.0078$. The controls then decide the interpretation (Fig.~\ref{fig:controls}a). Within-recording shuffle reaches $0.5531$ and wrong-object substitution reaches $0.5508$, both above aligned fusion. The controls therefore do not support attributing the gain to correctly timed object identity. The candidate fails the acceptance rule on the minimum gain, on correspondence, and on per-subject non-regression. Without the controls, the same numbers would read as a small win for appearance.
+
+The secondary metrics move slightly in the same direction. Global macro-F1 changes from $0.4621$ to $0.4737$, F1@50 from $0.6213$ to $0.6236$, and edit score from $65.62$ to $66.03$. Background false-positive rate falls from $0.4151$ to $0.4108$. Forced-missing appearance reproduces the skeleton probabilities and decoded labels exactly, as Eq.~\ref{eq:fallback} requires.
+
+\subsection{Online Appearance Features and Object Visibility}
+\label{sec:online-representation}
+
+On the 297 development updates labeled with one of the four target actions, a logistic regression classifier achieved a macro-F1 of $0.5149$ with full DINOv2 CLS tokens from hand-region crops and $0.4052$ with the ordered grid-and-position representation. In a visual audit of 100 online hand crops, the manipulated object was identifiable in 81 cases and unidentifiable in 15, with four cases rated uncertain.
+
+\subsection{Ablations}
+\label{sec:component-ablation}
+All online ablations use the same development updates and cached appearance features, with three fusion fits per backbone; all are reported and none selected.
+
+\paragraph{Gating and weighting}
+Table~\ref{tab:component-ablation} varies appearance weighting (three fits on seed~0 agree at reported precision). Dropping reliability cues (intercept-only) lowers target macro-F1; fixed family weights help only at $0.1$ (slightly above the learned gate) and degrade through $0.9$. Unrestricted $0.5$ averaging beats fixed-$0.5$ constrained mixing on global and target macro-F1 ($0.5437$ vs.\ $0.5351$), yet trails the learned gate ($0.5485$) and cuts one subject's macro-F1 ($0.4283$ to $0.3217$); the constraint thus preserves per-subject and verb-probability stability.
+
+\begin{table}[tb]
+    \centering
+    \caption{Fusion weighting and reliability ablation (backbone seed 0).
+    F1 denotes macro-F1.}
+    \label{tab:component-ablation}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrr}
+        \toprule
+        Condition & Target F1 & Global F1 \\
+        \midrule
+        Skeleton only & 0.5418 & 0.4621 \\
+        Full learned fusion & 0.5485 & 0.4737 \\
+        \midrule
+        Fixed family weight 0.1 & 0.5496 & 0.4740 \\
+        Fixed family weight 0.3 & 0.5363 & 0.4696 \\
+        Fixed family weight 0.5 & 0.5351 & 0.4687 \\
+        Fixed family weight 0.7 & 0.4746 & 0.4547 \\
+        Fixed family weight 0.9 & 0.4017 & 0.4342 \\
+        \midrule
+        Intercept-only gate & 0.5354 & 0.4696 \\
+        Unrestricted class average (0.5) & 0.5437 & 0.4887 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Output decoding}
+Replacing the decoder with per-update argmax raises seed-0 target macro-F1 by $0.0545$ (skeleton) and $0.0566$ (fusion; Table~\ref{tab:backbone-ablation}) and global macro-F1 to $0.5028$ and $0.5097$, but cuts edit score from $65.62$ to $63.27$ and $66.03$ to $64.05$. This segmentation trade-off far exceeds appearance's gain ($+0.0067$ decoded; $+0.0088$ argmax).
+
+\paragraph{Backbone seeds}
+Across three skeleton backbones with the decoder (Table~\ref{tab:backbone-ablation}), mean target macro-F1 is $0.5155$ for skeleton and $0.5123$ for fusion. The full gate beats the intercept-only gate on every backbone, but late fusion offers no consistent advantage.
+
+\begin{table}[tb]
+    \centering
+    \caption{Target macro-F1 across three skeleton backbone seeds.}
+    \label{tab:backbone-ablation}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{crrrr}
+        \toprule
+        & \multicolumn{2}{c}{With decoder} & \multicolumn{2}{c}{Argmax} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        Seed & Skeleton & Fusion & Skeleton & Fusion \\
+        \midrule
+        0 & 0.5418 & 0.5485 & 0.5963 & 0.6051 \\
+        1 & 0.4906 & 0.4960 & 0.5715 & 0.5731 \\
+        2 & 0.5142 & 0.4923 & 0.5856 & 0.5728 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Sparse Visual Glimpses and Camera-Off Robustness}
+\label{sec:glimpse-results}
+Three-seed, five-fold cross-validation scores each of the ten subjects with models trained without that subject. Because the label set, rate, and protocol differ from Section~\ref{sec:fusion-results}, each design is judged against its own skeleton baseline and correspondence controls rather than by absolute scores.
+
+\begin{table}[tb]
+    \centering
+    \caption{Visual pulse injection raises online action and object accuracy, and shuffled controls do not match it. Three-seed, five-fold cross-validation means over ten InHARD subjects ($1.07$\,s order-free filter); accuracy and object accuracy in percent.}
+    \label{tab:glimpse}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Condition & Cam.\ (\%) & Acc. & Macro-F1 & Object \\
+        \midrule
+        Skeleton only & 0 & 61.0 & 0.562 & 58.5 \\
+        Trained on shuffled RGB & 100 & 60.8 & 0.557 & 58.8 \\
+        Always-on RGB & 100 & 62.3 & 0.581 & 61.9 \\
+        \midrule
+        Pulse, camera off & 0 & 61.2 & 0.565 & 59.8 \\
+        Pulse, uniform & 20 & 61.4 & 0.569 & 60.4 \\
+        Pulse, uncertainty trigger & 20 & 61.8 & 0.573 & 60.6 \\
+        Pulse, every frame & 100 & 62.6 & 0.586 & 62.7 \\
+        Pulse, test-time shuffled & 100 & 59.5 & 0.539 & 55.8 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=\columnwidth]{fig/camera_outage.pdf}
+    \caption{Visual pulse injection prevents accuracy collapse during camera outage. Unfiltered five-fold frame accuracy with the camera on versus cut out for always-on fusion and pulse injection.}
+    \label{fig:glimpse}
+\end{figure}
+
+In Table~\ref{tab:glimpse}, pulse injection on every $2$\,Hz frame raises accuracy, macro-F1, and object accuracy over skeleton only, improving accuracy on $10/10$ subjects and macro-F1 on $9/10$ under the step-graph filter. Shuffled controls confirm aligned visual use (Fig.~\ref{fig:controls}b): test-time shuffling falls below skeleton only on every metric, and training on shuffled frames does not exceed skeleton-only accuracy or macro-F1. At a $20\%$ camera budget, uncertainty triggering recovers about half of the object-accuracy gain, slightly above uniform sampling and close to random sampling ($61.7\%$ accuracy, $0.571$ macro-F1). On unfiltered five-fold means (Fig.~\ref{fig:glimpse}), camera outage lowers always-on fusion by $13.5$ accuracy points ($63.0\%$ to $49.5\%$; macro-F1 $-0.252$) versus $1.2$ for pulse injection ($63.8\%$ to $62.6\%$; $-0.020$), because its skeleton fallback is exact.
+
+\section{Discussion}
+\label{sec:discussion}
+Frozen hand-region features separate same-verb, different-object clips on InHARD and IKEA ASM, while a factorized head on IKEA ASM removes the cross-verb error increase from concatenation. This distinction matters in factory preassembly, where similar reaches indicate a tool or component~\cite{liang2021hrcconstruction}. In continuous streams, correspondence controls distinguish the two online gains: shuffled and wrong-object inputs outscore aligned late fusion, whereas shuffled pulse inputs drop object accuracy from $62.7\%$ to $55.8\%$. Pulse injection also recovers about half its object-accuracy gain at a $20\%$ budget and avoids outage collapse.
+
+Both online designs use development or cross-validation splits without a held-out test, and their protocols are not directly comparable. InHARD and IKEA ASM capture workbench assembly rather than construction sites, and robot responses are not evaluated. Exact fallback covers absent frames only, not occluded or misleading crops; testing other camera views on held-out participants remains future work.
+
+% \section{Reproducibility and Ethics}
+% \label{sec:reproducibility}
+% Versioned manifests record subject roles, input hashes, feature settings, model configurations, seeds, and evaluation outputs. Reproducing the primary online experiment requires the 25 recordings, the frozen skeleton probabilities and labels, the projection and trailing-frame settings, the three fitting seeds, and the six conditions in Table~\ref{tab:primary-fusion}. The evaluator checks input hashes and runs the controls deterministically, and unit tests verify Eq.~\ref{eq:fallback}. Saved predictions also cover the expert integration and all ablations, so every metric can be recomputed without changing subject roles or touching the held-out subjects.
+
+% The recordings show people at work. Any deployment should address consent, data access, retention, and human oversight. These experiments evaluate recognition; they do not validate a robot's response to recognition errors.
+
+\section{Conclusion}
+\label{sec:conclusion}
+Skeletons alone often confuse collaborative-assembly actions that share a motion but differ in object. Frozen hand-localized DINOv2 features reduce this confusion on trimmed clips, and a factorized verb/object head limits cross-verb errors. Online, causal visual pulse injection improves action and object accuracy while keeping an exact skeleton fallback during camera outage; correspondence controls confirm this gain and reject late fusion.
+
+
+
+\bibliography{ISARC}
+
+\end{document}
