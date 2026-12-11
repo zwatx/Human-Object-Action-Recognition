@@ -1,4 +1,4 @@
-# HAR — Action Recognition for Human–Robot Collaborative Assembly
+# HAR: Action Recognition for Human–Robot Collaborative Assembly
 
 Research codebase for skeleton-based and multimodal human–object action recognition in industrial assembly on InHARD (and IKEA ASM for trimmed clips). The repository keeps three evaluation tracks strictly separate—trimmed-clip classification, causal 13-class meta-action streaming, and causal 46-class object-level segmentation—and does not carry results across tracks without an explicit gate or protocol.
 
