@@ -7,3 +7,10 @@ __pycache__/
 .claude/
 AGENTS.md
 CLAUDE.md
+
+# Planning notes and working write-ups stay local. Docs already bound into
+# evidence manifests or repository checks remain tracked despite these rules.
+.plans/
+*.html
+docs/**/*.md
+!docs/tas_results/**/*.md
