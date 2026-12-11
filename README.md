@@ -11,7 +11,7 @@ Research codebase for skeleton-based and multimodal human–object action recogn
 
 The fine-grained paper builds with `tectonic main.tex` in [`docs/paper_fine/`](docs/paper_fine/) once IEEE's `ieeeconf.cls` is placed beside `main.tex`. For ISARC 2027, [`docs/paper_isarc2027/make_figs.py`](docs/paper_isarc2027/make_figs.py) regenerates Figs. 5–6; `ISARC.sty`, the bibliography, and co-author figures live in the Overleaf project and are not tracked here.
 
-## Current results
+## Results
 
 ### Continuous-stream object-level segmentation (InHARD, Rounds 7–8)
 
